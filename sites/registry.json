@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "generated_at": "2026-12-13T20:17:16.515Z",
+  "generated_at": "2026-12-13T20:18:07.495Z",
   "summary": {
-    "sites": 10,
-    "subapps": 18,
-    "capabilities": 19
+    "sites": 13,
+    "subapps": 21,
+    "capabilities": 22
   },
   "tiers": {
     "sites": [
@@ -93,6 +93,20 @@
         "health_score": 0.94
       },
       {
+        "root_domain": "ximalaya.com",
+        "layout": "flat",
+        "subapps": [],
+        "capability_count": 1,
+        "health_score": 0.93
+      },
+      {
+        "root_domain": "xueqiu.com",
+        "layout": "flat",
+        "subapps": [],
+        "capability_count": 1,
+        "health_score": 0.93
+      },
+      {
         "root_domain": "youtube.com",
         "layout": "multi_app",
         "subapps": [
@@ -101,6 +115,13 @@
         ],
         "capability_count": 2,
         "health_score": 0.955
+      },
+      {
+        "root_domain": "zhihu.com",
+        "layout": "flat",
+        "subapps": [],
+        "capability_count": 1,
+        "health_score": 0.95
       }
     ],
     "subapps": [
@@ -456,6 +477,51 @@
         ]
       },
       {
+        "id": "ximalaya.com",
+        "root_domain": "ximalaya.com",
+        "subapp": null,
+        "title": "Ximalaya Audio Platform",
+        "description": "Single-app map for Ximalaya creator audio upload under /webCenter/upload with Ant Design floating-feedback verification.",
+        "domains": [
+          "www.ximalaya.com",
+          "ximalaya.com",
+          "studio.ximalaya.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "passport.ximalaya.com"
+        ],
+        "status": "verified",
+        "health_score": 0.93,
+        "page_count": 1,
+        "capability_ids": [
+          "save_audio_draft"
+        ]
+      },
+      {
+        "id": "xueqiu.com",
+        "root_domain": "xueqiu.com",
+        "subapp": null,
+        "title": "Xueqiu Financial Community",
+        "description": "Single-app map for reading Xueqiu stock quote pages and investor discussions via same-origin API or DOM.",
+        "domains": [
+          "xueqiu.com",
+          "www.xueqiu.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [],
+        "status": "verified",
+        "health_score": 0.93,
+        "page_count": 1,
+        "capability_ids": [
+          "read_stock_quote"
+        ]
+      },
+      {
         "id": "youtube.com/studio",
         "root_domain": "youtube.com",
         "subapp": "studio",
@@ -498,6 +564,28 @@
         "page_count": 1,
         "capability_ids": [
           "read_video_meta"
+        ]
+      },
+      {
+        "id": "zhihu.com",
+        "root_domain": "zhihu.com",
+        "subapp": null,
+        "title": "Zhihu Q&A and Zhuanlan",
+        "description": "Single-app map for reading Zhihu questions, answers, and Zhuanlan articles from hydration state or clean DOM.",
+        "domains": [
+          "www.zhihu.com",
+          "zhihu.com",
+          "zhuanlan.zhihu.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [],
+        "status": "verified",
+        "health_score": 0.95,
+        "page_count": 2,
+        "capability_ids": [
+          "read_question_or_article"
         ]
       }
     ],
@@ -896,6 +984,52 @@
         "path": "xiaohongshu.com/www/capabilities/read_note/capability.json"
       },
       {
+        "site_id": "ximalaya.com",
+        "id": "save_audio_draft",
+        "title": "Upload Ximalaya Audio Track",
+        "description": "Uploads an MP3 episode to a target Ximalaya album with title, intro, and optional cover/LRC lyrics, verifying via Ant Design floating feedback.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "draft",
+          "ready_handoff"
+        ],
+        "default_mode": "draft",
+        "retry_policy": "check_first",
+        "path": "ximalaya.com/capabilities/save_audio_draft/capability.json"
+      },
+      {
+        "site_id": "xueqiu.com",
+        "id": "read_stock_quote",
+        "title": "Read Xueqiu Stock Quote",
+        "description": "Extracts stock name, symbol, and current price via same-origin page_fetch or DOM extraction.",
+        "status": "verified",
+        "strategies": [
+          "page_fetch",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": "read",
+        "retry_policy": "as_is",
+        "path": "xueqiu.com/capabilities/read_stock_quote/capability.json"
+      },
+      {
         "site_id": "youtube.com/studio",
         "id": "save_video_draft",
         "title": "Save YouTube Studio Video Draft",
@@ -939,6 +1073,28 @@
         "default_mode": "read",
         "retry_policy": "as_is",
         "path": "youtube.com/www/capabilities/read_video_meta/capability.json"
+      },
+      {
+        "site_id": "zhihu.com",
+        "id": "read_question_or_article",
+        "title": "Read Zhihu Question or Article",
+        "description": "Extracts clean question title and answers (or Zhuanlan article body) via DOM/initialData extraction.",
+        "status": "verified",
+        "strategies": [
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": "read",
+        "retry_policy": "as_is",
+        "path": "zhihu.com/capabilities/read_question_or_article/capability.json"
       }
     ]
   }

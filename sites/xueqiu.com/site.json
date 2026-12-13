@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "id": "xueqiu.com",
+  "root_domain": "xueqiu.com",
+  "title": "Xueqiu Financial Community",
+  "description": "Single-app map for reading Xueqiu stock quote pages and investor discussions via same-origin API or DOM.",
+  "domains": ["xueqiu.com", "www.xueqiu.com"],
+  "auth_redirect_hosts": [],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.93,
+  "pages": [
+    {
+      "id": "stock_detail",
+      "kind": "parameterized",
+      "path": "pages/parameterized/stock_detail.json",
+      "url_patterns": [
+        "https://xueqiu.com/S/:symbol",
+        "https://www.xueqiu.com/S/:symbol"
+      ],
+      "description": "Xueqiu security quote and community discussion page.",
+      "status": "verified"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "read_stock_quote",
+      "path": "capabilities/read_stock_quote/capability.json",
+      "title": "Read Xueqiu Stock Quote",
+      "description": "Reads stock symbol, name, current price, and change percentage from /S/:symbol page.",
+      "status": "verified"
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}

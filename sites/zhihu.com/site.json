@@ -1,0 +1,48 @@
+{
+  "v": 1,
+  "id": "zhihu.com",
+  "root_domain": "zhihu.com",
+  "title": "Zhihu Q&A and Zhuanlan",
+  "description": "Single-app map for reading Zhihu questions, answers, and Zhuanlan articles from hydration state or clean DOM.",
+  "domains": ["www.zhihu.com", "zhihu.com", "zhuanlan.zhihu.com"],
+  "auth_redirect_hosts": [],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.95,
+  "pages": [
+    {
+      "id": "question_detail",
+      "kind": "parameterized",
+      "path": "pages/parameterized/question_detail.json",
+      "url_patterns": [
+        "https://www.zhihu.com/question/:question_id",
+        "https://zhihu.com/question/:question_id",
+        "https://www.zhihu.com/question/:question_id/answer/:answer_id",
+        "https://zhihu.com/question/:question_id/answer/:answer_id"
+      ],
+      "description": "Zhihu question and answer detail page.",
+      "status": "verified"
+    },
+    {
+      "id": "zhuanlan_article",
+      "kind": "parameterized",
+      "path": "pages/parameterized/zhuanlan_article.json",
+      "url_patterns": [
+        "https://zhuanlan.zhihu.com/p/:article_id"
+      ],
+      "description": "Zhihu Zhuanlan long-form article page.",
+      "status": "verified"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "read_question_or_article",
+      "path": "capabilities/read_question_or_article/capability.json",
+      "title": "Read Zhihu Question or Article",
+      "description": "Extracts Zhihu question title + top answers or Zhuanlan article text from #js-initialData with DOM fallback.",
+      "status": "verified"
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}

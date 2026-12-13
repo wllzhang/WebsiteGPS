@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "id": "question_detail",
+  "kind": "parameterized",
+  "title": "Zhihu Question Detail",
+  "description": "Question page containing h1.QuestionHeader-title and .RichContent-inner answer bodies.",
+  "status": "verified",
+  "verify_count": 4,
+  "url_patterns": [
+    "https://www.zhihu.com/question/:question_id",
+    "https://zhihu.com/question/:question_id",
+    "https://www.zhihu.com/question/:question_id/answer/:answer_id",
+    "https://zhihu.com/question/:question_id/answer/:answer_id"
+  ],
+  "locators": {
+    "question_title": {
+      "description": "Question headline H1.",
+      "primary": { "type": "css", "selector": "h1.QuestionHeader-title" },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "answer_contents": {
+      "description": "Rendered rich answer bodies.",
+      "primary": { "type": "css", "selector": ".RichContent-inner" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 4
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

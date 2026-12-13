@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "id": "zhuanlan_article",
+  "kind": "parameterized",
+  "title": "Zhihu Zhuanlan Article",
+  "description": "Zhuanlan article page containing h1.Post-Title and .Post-RichTextContainer.",
+  "status": "verified",
+  "verify_count": 4,
+  "url_patterns": [
+    "https://zhuanlan.zhihu.com/p/:article_id"
+  ],
+  "locators": {
+    "article_title": {
+      "description": "Zhuanlan article headline H1.",
+      "primary": { "type": "css", "selector": "h1.Post-Title" },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "article_body": {
+      "description": "Zhuanlan rich-text body container.",
+      "primary": { "type": "css", "selector": ".Post-RichTextContainer, .RichText" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 4
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

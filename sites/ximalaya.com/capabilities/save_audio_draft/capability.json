@@ -1,0 +1,53 @@
+{
+  "v": 1,
+  "id": "save_audio_draft",
+  "title": "Upload Ximalaya Audio Track",
+  "description": "Uploads an MP3 episode to a target Ximalaya album with title, intro, and optional cover/LRC lyrics, verifying via Ant Design floating feedback.",
+  "status": "verified",
+  "verify_count": 4,
+  "guide": "GUIDE.md",
+  "pages": ["audio_upload"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "album_id": { "type": "string", "description": "Target Ximalaya album identifier." },
+      "title": { "type": "string", "description": "Audio track title." },
+      "mp3": { "type": "string", "description": "Audio MP3 file path." },
+      "intro": { "type": "string", "description": "Track summary/introduction text." },
+      "cover": { "type": "string", "description": "Optional track cover image path." },
+      "lrc": { "type": "string", "description": "Optional synchronized LRC subtitle/lyrics file path." }
+    },
+    "required": ["album_id", "title", "mp3", "intro"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Upload MP3, select album, fill title/intro/optional cover and LRC, and save draft.",
+      "slots": {
+        "required": ["audio_file_input", "track_title_input", "track_intro_editor", "save_draft_btn"]
+      }
+    }
+  ],
+  "modes": ["draft", "ready_handoff"],
+  "default_mode": "draft",
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 1,
+    "cooldown_ms": 5000,
+    "notes": "Poll .ant-message toasts for rate-limit/error alerts and verify redirect off /webCenter/upload before retrying."
+  },
+  "verify": {
+    "description": "Ant Design floating feedback confirms draft saved with zero error or rate-limit toasts.",
+    "strategy": "floating_feedback",
+    "exclude_editable": true,
+    "timeout_ms": 20000
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

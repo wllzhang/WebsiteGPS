@@ -1,0 +1,55 @@
+{
+  "v": 1,
+  "id": "read_stock_quote",
+  "title": "Read Xueqiu Stock Quote",
+  "description": "Extracts stock name, symbol, and current price via same-origin page_fetch or DOM extraction.",
+  "status": "verified",
+  "verify_count": 3,
+  "guide": "GUIDE.md",
+  "pages": ["stock_detail"],
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true,
+    "consequentialHint": false,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "symbol": { "type": "string", "description": "Market-prefixed ticker symbol (e.g. SH600519, AAPL, 00700)." }
+    },
+    "required": ["symbol"],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "symbol": { "type": "string", "description": "Ticker symbol." },
+      "name": { "type": "string", "description": "Security display name." },
+      "price": { "type": "string", "description": "Current price text." }
+    },
+    "required": ["symbol", "name"],
+    "additionalProperties": true
+  },
+  "strategies": [
+    {
+      "type": "page_fetch",
+      "description": "Same-origin authenticated quote fetch inside an active Xueqiu browser session.",
+      "endpoint": "https://stock.xueqiu.com/v5/stock/quote.json",
+      "method": "GET",
+      "fallback_on": ["EMPTY_RESULT", "AUTH_REQUIRED", "EVAL_ERROR"]
+    },
+    {
+      "type": "dom_extract",
+      "description": "Fallback to extracting .stock-name and .stock-current from the rendered quote page."
+    }
+  ],
+  "modes": ["read"],
+  "default_mode": "read",
+  "retry_policy": "as_is",
+  "verify": {
+    "description": "Non-empty stock name and price extracted.",
+    "strategy": "output_schema"
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

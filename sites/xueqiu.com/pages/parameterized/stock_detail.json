@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "id": "stock_detail",
+  "kind": "parameterized",
+  "title": "Xueqiu Stock Quote Page",
+  "description": "Stock symbol quote overview page on /S/:symbol.",
+  "status": "verified",
+  "verify_count": 3,
+  "url_patterns": [
+    "https://xueqiu.com/S/:symbol",
+    "https://www.xueqiu.com/S/:symbol"
+  ],
+  "locators": {
+    "stock_name": {
+      "description": "Stock display name and ticker heading.",
+      "primary": { "type": "css", "selector": ".stock-name, [data-testid='stock-name']" },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "stock_price": {
+      "description": "Current quoted stock price.",
+      "primary": { "type": "css", "selector": ".stock-current, [data-testid='stock-price']" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 3
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}
