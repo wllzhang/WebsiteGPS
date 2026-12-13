@@ -16,10 +16,10 @@ import path from 'node:path';
 import { ERROR_CODES, WebsiteGPSError } from './errors.mjs';
 
 const MAX_REJECTED = 20;
-const READ_ONLY_DIR_SEGMENTS = [
-  '.skills-manager',
-  path.join('.gemini', 'config', 'skills'),
-  'node_modules',
+const READ_ONLY_SEGMENT_SEQUENCES = [
+  ['.skills-manager'],
+  ['.gemini', 'config', 'skills'],
+  ['node_modules'],
 ];
 
 export function getDefaultWorkspaceDir() {
@@ -45,24 +45,59 @@ export function writePrivateFile(filePath, content) {
   }
 }
 
+function splitPathSegments(p) {
+  const norm = p.replace(/\\/g, '/');
+  const segs = norm.split('/').filter(Boolean);
+  return process.platform === 'win32' ? segs.map((s) => s.toLowerCase()) : segs;
+}
+
+function hasProtectedSegmentSequence(p) {
+  const segs = splitPathSegments(p);
+  for (const seq of READ_ONLY_SEGMENT_SEQUENCES) {
+    const target = process.platform === 'win32' ? seq.map((s) => s.toLowerCase()) : seq;
+    for (let i = 0; i <= segs.length - target.length; i++) {
+      let matched = true;
+      for (let j = 0; j < target.length; j++) {
+        if (segs[i + j] !== target[j]) {
+          matched = false;
+          break;
+        }
+      }
+      if (matched) return true;
+    }
+  }
+  return false;
+}
+
 /**
  * Detect whether a target path lives inside a protected read-only skill installation directory.
+ * Resolves symlinks/junctions on the nearest existing ancestor, checks whole path segments
+ * case-insensitively on Windows, and checks W_OK on the nearest existing ancestor directory.
  */
 export function isProtectedSkillPath(targetPath) {
   const normalized = path.resolve(targetPath);
-  for (const seg of READ_ONLY_DIR_SEGMENTS) {
-    if (normalized.includes(seg)) return true;
+  if (hasProtectedSegmentSequence(normalized)) return true;
+
+  // Walk up to nearest existing ancestor to handle uncreated nested paths and symlinks/junctions
+  let ancestor = normalized;
+  const tail = [];
+  while (!fs.existsSync(ancestor)) {
+    const parent = path.dirname(ancestor);
+    if (parent === ancestor) break;
+    tail.unshift(path.basename(ancestor));
+    ancestor = parent;
   }
-  try {
-    // Check if directory itself is marked read-only (Unix mode check)
-    const dir = fs.existsSync(normalized) && fs.statSync(normalized).isDirectory()
-      ? normalized
-      : path.dirname(normalized);
-    if (fs.existsSync(dir)) {
-      fs.accessSync(dir, fs.constants.W_OK);
+
+  if (fs.existsSync(ancestor)) {
+    try {
+      const realAncestor = fs.realpathSync(ancestor);
+      const effectiveReal = tail.length ? path.join(realAncestor, ...tail) : realAncestor;
+      if (hasProtectedSegmentSequence(effectiveReal)) return true;
+      const checkDir = fs.statSync(realAncestor).isDirectory() ? realAncestor : path.dirname(realAncestor);
+      fs.accessSync(checkDir, fs.constants.W_OK);
+    } catch {
+      return true;
     }
-  } catch {
-    return true;
   }
   return false;
 }

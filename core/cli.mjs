@@ -2,7 +2,7 @@
 /**
  * WebsiteGPS core/cli.mjs
  * Zero-dependency CLI supporting 5 typed error codes and subcommands:
- *   list | match | inspect | heal-apply | validate | stats
+ *   list | match | inspect | heal-apply | compile | promote | validate | stats
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,6 +41,22 @@ function parseArgs(argv) {
     }
   }
   return { command: positionals[0] || '', args: positionals.slice(1), flags };
+}
+
+function optionalStringFlag(flags, key) {
+  if (flags[key] === undefined) return undefined;
+  if (typeof flags[key] !== 'string' || !flags[key].trim()) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Flag --${key} requires a non-empty string value`);
+  }
+  return flags[key];
+}
+
+function requiredStringFlag(flags, key, usage) {
+  const v = flags[key];
+  if (typeof v !== 'string' || !v.trim()) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, usage || `Flag --${key} requires a non-empty string value`);
+  }
+  return v;
 }
 
 function paginateAndTruncate(items, flags) {
@@ -215,15 +231,15 @@ function cmdInspect(args, flags) {
 }
 
 function cmdHealApply(flags) {
-  const inputPath = flags.input;
-  if (!inputPath) {
-    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Usage: websitegps heal-apply --input <event.json|->');
-  }
+  const inputPath = requiredStringFlag(flags, 'input', 'Usage: websitegps heal-apply --input <event.json|->');
 
   let raw;
   try {
     raw = inputPath === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(path.resolve(inputPath), 'utf8');
   } catch (err) {
+    if (err && err.code === 'ENOENT') {
+      throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Heal input file not found: ${inputPath}`);
+    }
     throw new WebsiteGPSError(ERROR_CODES.EVAL_ERROR, `Failed to read heal input: ${err.message}`, {
       body_head: String(err.message).slice(0, 240),
     });
@@ -238,8 +254,9 @@ function cmdHealApply(flags) {
     });
   }
 
-  const sitesDir = path.resolve(flags['sites-dir'] || path.join(REPO_ROOT, 'sites'));
-  const workspaceDir = flags.workspace ? path.resolve(flags.workspace) : getDefaultWorkspaceDir();
+  const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
+  const wsFlag = optionalStringFlag(flags, 'workspace');
+  const workspaceDir = wsFlag ? path.resolve(wsFlag) : getDefaultWorkspaceDir();
   const inPlace = flags['in-place'] === true || flags['in-place'] === 'true';
 
   const result = applyHealEvent(event, { sitesDir, workspaceDir, inPlace });
@@ -309,18 +326,23 @@ function cmdStats(flags) {
 }
 
 function cmdCompile(flags) {
-  const tracePath = flags.trace;
-  if (!tracePath) {
-    throw new WebsiteGPSError(
-      ERROR_CODES.ARGUMENT_ERROR,
-      'Usage: websitegps compile --trace <file.jsonl> [--out-dir <dir>] [--workspace <dir>] [--cap-id <id>]'
-    );
-  }
-  const workspaceDir = flags.workspace ? path.resolve(flags.workspace) : getDefaultWorkspaceDir();
+  const tracePath = requiredStringFlag(
+    flags,
+    'trace',
+    'Usage: websitegps compile --trace <file.jsonl> [--out-dir <dir>] [--workspace <dir>] [--cap-id <id>]'
+  );
+  const wsFlag = optionalStringFlag(flags, 'workspace');
+  const workspaceDir = wsFlag ? path.resolve(wsFlag) : getDefaultWorkspaceDir();
+  const outDirFlag = optionalStringFlag(flags, 'out-dir');
   let vars = {};
-  if (flags.vars) {
+  const varsFlag = optionalStringFlag(flags, 'vars');
+  if (varsFlag) {
     try {
-      vars = JSON.parse(flags.vars);
+      const parsed = JSON.parse(varsFlag);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('--vars must be a JSON object');
+      }
+      vars = parsed;
     } catch (err) {
       throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid --vars JSON: ${err.message}`);
     }
@@ -328,12 +350,12 @@ function cmdCompile(flags) {
   const result = compileTrajectory(path.resolve(tracePath), {
     repoRoot: REPO_ROOT,
     workspaceDir,
-    outDir: flags['out-dir'] ? path.resolve(flags['out-dir']) : undefined,
-    rootDomain: flags['root-domain'] || undefined,
-    subapp: flags.subapp || undefined,
-    capabilityId: flags['cap-id'] || flags.capability || undefined,
-    title: flags.title || undefined,
-    description: flags.description || undefined,
+    outDir: outDirFlag ? path.resolve(outDirFlag) : undefined,
+    rootDomain: optionalStringFlag(flags, 'root-domain'),
+    subapp: optionalStringFlag(flags, 'subapp'),
+    capabilityId: optionalStringFlag(flags, 'cap-id') || optionalStringFlag(flags, 'capability'),
+    title: optionalStringFlag(flags, 'title'),
+    description: optionalStringFlag(flags, 'description'),
     readOnly: flags['read-only'] !== undefined ? flags['read-only'] === true || flags['read-only'] === 'true' : undefined,
     writeRegistry: flags['write-registry'] === true || flags['write-registry'] === 'true',
     vars,
@@ -342,19 +364,21 @@ function cmdCompile(flags) {
 }
 
 function cmdPromote(flags) {
-  const siteId = flags.site;
-  const capabilityId = flags.capability || flags['cap-id'];
-  const replayPath = flags.replay;
-  if (!siteId || !capabilityId || !replayPath) {
-    throw new WebsiteGPSError(
-      ERROR_CODES.ARGUMENT_ERROR,
-      'Usage: websitegps promote --site <site_id> --capability <cap_id> --replay <replay.json|-> [--sites-dir <dir>] [--write-registry]'
-    );
-  }
+  const usage =
+    'Usage: websitegps promote --site <site_id> --capability <cap_id> --replay <replay.json|-> [--sites-dir <dir>] [--write-registry]';
+  const siteId = requiredStringFlag(flags, 'site', usage);
+  const capabilityId =
+    flags.capability !== undefined
+      ? requiredStringFlag(flags, 'capability', usage)
+      : requiredStringFlag(flags, 'cap-id', usage);
+  const replayPath = requiredStringFlag(flags, 'replay', usage);
   let raw;
   try {
     raw = replayPath === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(path.resolve(replayPath), 'utf8');
   } catch (err) {
+    if (err && err.code === 'ENOENT') {
+      throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Replay report file not found: ${replayPath}`);
+    }
     throw new WebsiteGPSError(ERROR_CODES.EVAL_ERROR, `Failed to read replay report: ${err.message}`, {
       body_head: String(err.message).slice(0, 240),
     });
@@ -367,10 +391,12 @@ function cmdPromote(flags) {
       body_head: raw.slice(0, 240),
     });
   }
-  const workspaceDir = flags.workspace ? path.resolve(flags.workspace) : getDefaultWorkspaceDir();
+  const wsFlag = optionalStringFlag(flags, 'workspace');
+  const workspaceDir = wsFlag ? path.resolve(wsFlag) : getDefaultWorkspaceDir();
+  const sitesDirFlag = optionalStringFlag(flags, 'sites-dir');
   const result = promoteDraftToVerified({
     repoRoot: REPO_ROOT,
-    sitesDir: flags['sites-dir'] ? path.resolve(flags['sites-dir']) : undefined,
+    sitesDir: sitesDirFlag ? path.resolve(sitesDirFlag) : undefined,
     workspaceDir,
     siteId,
     capabilityId,

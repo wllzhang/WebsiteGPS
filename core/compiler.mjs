@@ -2,12 +2,12 @@
  * WebsiteGPS core/compiler.mjs
  * Phase 3 Trajectory-to-Map Distillation Compiler:
  *  - Lean Path extraction (via core/trace.mjs)
- *  - Two-pass URL path templatizer (UUID/int/hex/base62/query + cross-sample :slug)
- *  - Dynamic number (\d+) generalization for resilient locator text/name matchers
- *  - Hash-class-free locator synthesis with %var% placeholder stripping
- *  - Frozen-snapshot incremental atomic patching + cross-file validation + rollback
- *  - Read-only skill directory protection (defaults to user workspace compiled-sites/)
- *  - Draft -> Verified zero-recovery promotion gate (selfHeal: false && healed === false && verify_passed)
+ *  - Two-pass URL path templatizer (UUID/int/hex/base62/%var%/query + suffix-checked cross-sample :slug)
+ *  - Boundary-scoped dynamic number (\d+) generalization (preserves "Web3" and "%item1%")
+ *  - Hash-class-free locator synthesis with CJK collision disambiguation & %var% stripping
+ *  - Frozen-snapshot incremental atomic patching + cross-file validation + rollback (0700/0600 private mode)
+ *  - Strict path-traversal, flat-vs-multi-app conflict, and read-only skill directory guards
+ *  - Draft -> Verified zero-recovery promotion gate (self_heal_disabled: true, healed: false, outcome: 'ok')
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +25,12 @@ import { extractClassTokensFromCss, isLikelyHashClass, validateSites } from './v
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
+
+const ROOT_DOMAIN_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+const SUBAPP_RE = /^[a-z0-9_-]{1,64}$/;
+const SITE_ID_RE = /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/[a-z0-9_-]{1,64})?$/;
+const SAFE_CSS_ID_RE = /^[A-Za-z][A-Za-z0-9_-]*$/;
+const PLACEHOLDER_SEG_RE = /^%([A-Za-z0-9_]+)%$/;
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NUMERIC_ID_RE = /^\d+$/;
@@ -103,42 +109,87 @@ const ACTION_TO_METHOD = {
   mouse_seq: 'mouse_seq',
 };
 
+const GUARANTEED_READONLY_METHODS = new Set(['read', 'wait', 'hover', 'focus']);
+
 function sanitizeIdentifier(raw, fallback = 'item') {
   const cleaned = String(raw || '')
     .toLowerCase()
     .replace(/[^a-z0-9_.-]+/g, '_')
-    .replace(/^[_.-]+|[_.-]+$/g, '')
-    .slice(0, 64);
+    .slice(0, 64)
+    .replace(/^[_.-]+|[_.-]+$/g, '');
   return cleaned || fallback;
+}
+
+function sanitizeParamName(raw, fallback = 'param') {
+  const cleaned = String(raw || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_]+/g, '_')
+    .slice(0, 48)
+    .replace(/^_+|_+$/g, '');
+  return cleaned || fallback;
+}
+
+function assertInsideDir(baseDir, candidatePath, label = 'path') {
+  const base = path.resolve(baseDir);
+  const resolved = path.resolve(candidatePath);
+  const rel = path.relative(base, resolved);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.SECURITY_BLOCK,
+      `Path traversal detected for ${label}: escapes base directory ${base}`
+    );
+  }
+  return resolved;
 }
 
 function escapeRegexLiteral(s) {
   return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+function escapeCssAttrValue(s) {
+  return String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+}
+
 /**
- * SkillWeaver-inspired dynamic number generalization:
- * Converts dynamic counts inside labels (e.g. "Comments (42)", "草稿箱 (12)", "3 unread")
- * into a schema-compliant regexMatcher `{ pattern, flags }`.
+ * SkillWeaver-inspired boundary-scoped dynamic number generalization:
+ * Converts dynamic counts inside labels (e.g. "Web3 Comments (42)", "草稿箱 (12)", "3 unread")
+ * into a schema-compliant regexMatcher `{ pattern, flags }`, without corrupting non-counter
+ * digits such as "Web3" or "%item1%".
  */
 export function generalizeDynamicNumbers(text) {
   const raw = String(text || '').trim();
   if (!raw) return raw;
-  // Detect standalone numbers, bracketed counts "(12)", badge counts "9+", or spaced counters
-  const hasDynamicCount =
-    /(?:^|[\s([（【:：/])(\d+)(?:\+)?(?:$|[\s)\]）】+条个项件篇评论消息未读])/.test(raw) ||
-    /\(\s*\d+\+?\s*\)/.test(raw);
-  if (!hasDynamicCount) return raw;
 
-  const escaped = escapeRegexLiteral(raw);
-  // Replace escaped digits (and optional escaped plus) with \d+\+?
-  const pattern = escaped.replace(/\d+(?:\\\+)?/g, '\\d+\\+?');
-  return { pattern: `^${pattern}$`, flags: 'i' };
+  const counterRe =
+    /(^|[\s([（【:：/])(\d+\+?)(?=$|[\s)\]）】条个项件篇评论消息未读])/g;
+
+  let matchedAny = false;
+  let lastIdx = 0;
+  let pattern = '^';
+  let m;
+  while ((m = counterRe.exec(raw)) !== null) {
+    const prefix = m[1];
+    const numPart = m[2];
+    const startOfNum = m.index + prefix.length;
+    // Skip digits inside %var% placeholders
+    const beforeAll = raw.slice(0, startOfNum);
+    const pctCount = (beforeAll.match(/%/g) || []).length;
+    if (pctCount % 2 === 1) continue;
+
+    matchedAny = true;
+    pattern += escapeRegexLiteral(raw.slice(lastIdx, startOfNum));
+    pattern += '\\d+\\+?';
+    lastIdx = startOfNum + numPart.length;
+  }
+
+  if (!matchedAny) return raw;
+  pattern += escapeRegexLiteral(raw.slice(lastIdx)) + '$';
+  return { pattern, flags: 'i' };
 }
 
 function inferParamName(prevSegment, fallbackName, usedNames) {
   const hint = prevSegment ? SINGULAR_PARAM_HINTS[prevSegment.toLowerCase()] : null;
-  let candidate = hint || fallbackName;
+  const candidate = sanitizeParamName(hint || fallbackName, 'param');
   if (!usedNames.has(candidate)) {
     usedNames.add(candidate);
     return candidate;
@@ -152,8 +203,8 @@ function inferParamName(prevSegment, fallbackName, usedNames) {
 
 /**
  * Two-pass URL path templatizer (grounded in browserbase/skills browser-to-api):
- *  Pass 1: single-URL semantic segment generalization (UUID, numeric ID, long hex, base62 token, query params)
- *  Pass 2: cross-sample generalization for segments that vary across URLs sharing the same prefix shape
+ *  Pass 1: single-URL semantic segment generalization (%var%, UUID, numeric ID, long hex, base62, query params)
+ *  Pass 2: cross-sample generalization for segments that vary across URLs sharing matching prefix & suffix
  */
 export function templatizeUrls(rawUrls) {
   const parsed = [];
@@ -166,6 +217,19 @@ export function templatizeUrls(rawUrls) {
       const usedParams = new Set();
       const pass1Segments = segments.map((seg, idx) => {
         const prev = idx > 0 ? segments[idx - 1] : '';
+        const decoded = (() => {
+          try {
+            return decodeURIComponent(seg);
+          } catch {
+            return seg;
+          }
+        })();
+        const ph = decoded.match(PLACEHOLDER_SEG_RE);
+        if (ph) {
+          const pName = sanitizeParamName(ph[1], 'param');
+          usedParams.add(pName);
+          return `:${pName}`;
+        }
         if (UUID_RE.test(seg)) {
           return `:${inferParamName(prev, 'uuid', usedParams)}`;
         }
@@ -178,10 +242,19 @@ export function templatizeUrls(rawUrls) {
         return seg;
       });
 
+      const seenQ = new Set();
       const queryKeys = [];
       for (const [k, v] of u.searchParams.entries()) {
-        if (DYNAMIC_QUERY_KEYS.has(k.toLowerCase()) || NUMERIC_ID_RE.test(v) || UUID_RE.test(v) || BASE62_TOKEN_RE.test(v)) {
-          queryKeys.push({ key: k, value: v });
+        if (seenQ.has(k)) continue;
+        if (
+          DYNAMIC_QUERY_KEYS.has(k.toLowerCase()) ||
+          NUMERIC_ID_RE.test(v) ||
+          UUID_RE.test(v) ||
+          BASE62_TOKEN_RE.test(v) ||
+          PLACEHOLDER_SEG_RE.test(v)
+        ) {
+          seenQ.add(k);
+          queryKeys.push({ key: k, paramName: sanitizeParamName(k, 'param') });
         }
       }
 
@@ -212,21 +285,34 @@ export function templatizeUrls(rawUrls) {
     if (items.length < 2) continue;
     const segLen = items[0].pass1Segments.length;
     for (let pos = 0; pos < segLen; pos++) {
-      // Only compare concrete (non-parameterized) candidate segments, never merging reserved static route actions like /new
       const concreteItems = items.filter((it) => !it.pass1Segments[pos].startsWith(':'));
       if (concreteItems.length < 2) continue;
-      // Only generalize a position if ALL preceding positions match across concrete candidates
+      // Require BOTH matching prefixes AND matching suffixes so interior segments don't cascade
       const prefixesMatch = concreteItems.every(
         (it) => it.pass1Segments.slice(0, pos).join('/') === concreteItems[0].pass1Segments.slice(0, pos).join('/')
       );
-      if (!prefixesMatch) continue;
+      const suffixesMatch = concreteItems.every(
+        (it) => it.pass1Segments.slice(pos + 1).join('/') === concreteItems[0].pass1Segments.slice(pos + 1).join('/')
+      );
+      if (!prefixesMatch || !suffixesMatch) continue;
+      // For terminal segments without a static suffix anchor, require an explicit entity hint or slug shape
+      if (pos === segLen - 1 && pos > 0) {
+        const prevWord = concreteItems[0].pass1Segments[pos - 1].toLowerCase();
+        const hasEntityHint = Boolean(SINGULAR_PARAM_HINTS[prevWord]);
+        const looksSluggy = concreteItems.every((it) => /[-_\d]/.test(it.pass1Segments[pos]));
+        if (!hasEntityHint && !looksSluggy) continue;
+      }
+
       const distinct = new Set(concreteItems.map((it) => it.pass1Segments[pos]));
       const hasReservedStatic = Array.from(distinct).some((seg) => STATIC_ROUTE_WORDS.has(seg.toLowerCase()));
       if (distinct.size >= 2 && !hasReservedStatic) {
         const prev = pos > 0 ? concreteItems[0].pass1Segments[pos - 1] : '';
-        const used = new Set(
-          concreteItems[0].pass1Segments.filter((s) => s.startsWith(':')).map((s) => s.slice(1))
-        );
+        const used = new Set();
+        for (const it of concreteItems) {
+          for (const s of it.pass1Segments) {
+            if (s.startsWith(':')) used.add(s.slice(1));
+          }
+        }
         const paramName = inferParamName(prev, 'slug', used);
         for (const it of concreteItems) {
           it.pass1Segments[pos] = `:${paramName}`;
@@ -237,11 +323,10 @@ export function templatizeUrls(rawUrls) {
 
   // Build final deduplicated page template records
   const byTemplate = new Map();
+  const itemTemplates = [];
   for (const item of parsed) {
     const pathTemplate = '/' + item.pass1Segments.join('/');
-    const qParts = item.queryKeys
-      .map((q) => `${q.key}=:${sanitizeIdentifier(q.key, 'param')}`)
-      .sort();
+    const qParts = item.queryKeys.map((q) => `${q.key}=:${q.paramName}`).sort();
     const fullPattern = qParts.length
       ? `${item.origin}${pathTemplate}?${qParts.join('&')}`
       : `${item.origin}${pathTemplate}`;
@@ -262,6 +347,7 @@ export function templatizeUrls(rawUrls) {
         pathTemplate,
         kind,
         pageId,
+        resolvedPageId: pageId,
         sampleUrls: [],
         locales: new Set(),
       });
@@ -269,15 +355,24 @@ export function templatizeUrls(rawUrls) {
     const rec = byTemplate.get(fullPattern);
     rec.sampleUrls.push(item.raw);
     if (item.locale) rec.locales.add(item.locale);
+    itemTemplates.push({ raw: item.raw, rec });
   }
 
-  // Group patterns by pageId (disambiguating canonical vs parameterized collisions)
+  // Group patterns by pageId, looping to guarantee canonical vs parameterized never collide
   const pageMap = new Map();
   for (const rec of byTemplate.values()) {
     let key = rec.pageId;
     if (pageMap.has(key) && pageMap.get(key).kind !== rec.kind) {
-      key = `${rec.pageId}_${rec.kind === 'parameterized' ? 'detail' : 'index'}`;
+      const suffix = rec.kind === 'parameterized' ? 'detail' : 'index';
+      key = sanitizeIdentifier(`${rec.pageId}_${suffix}`, suffix);
+      let n = 2;
+      while (pageMap.has(key) && pageMap.get(key).kind !== rec.kind) {
+        key = sanitizeIdentifier(`${rec.pageId}_${suffix}_${n}`, `${suffix}_${n}`);
+        n++;
+      }
     }
+    rec.resolvedPageId = key;
+
     if (!pageMap.has(key)) {
       pageMap.set(key, {
         id: key,
@@ -299,23 +394,7 @@ export function templatizeUrls(rawUrls) {
       ...p,
       locales: Array.from(p.locales),
     })),
-    urlToPageId: new Map(
-      parsed.map((item) => {
-        const pathTemplate = '/' + item.pass1Segments.join('/');
-        const qParts = item.queryKeys
-          .map((q) => `${q.key}=:${sanitizeIdentifier(q.key, 'param')}`)
-          .sort();
-        const fullPattern = qParts.length
-          ? `${item.origin}${pathTemplate}?${qParts.join('&')}`
-          : `${item.origin}${pathTemplate}`;
-        const rec = byTemplate.get(fullPattern);
-        let pageId = rec.pageId;
-        if (pageMap.has(`${rec.pageId}_${rec.kind === 'parameterized' ? 'detail' : 'index'}`) && pageMap.get(rec.pageId)?.kind !== rec.kind) {
-          pageId = `${rec.pageId}_${rec.kind === 'parameterized' ? 'detail' : 'index'}`;
-        }
-        return [item.raw, pageId];
-      })
-    ),
+    urlToPageId: new Map(itemTemplates.map(({ raw, rec }) => [raw, rec.resolvedPageId])),
   };
 }
 
@@ -323,12 +402,23 @@ function selectorHasHashClass(selector) {
   return extractClassTokensFromCss(String(selector || '')).some((cls) => isLikelyHashClass(cls));
 }
 
+function primitiveHasHashClass(prim) {
+  if (!prim || typeof prim !== 'object') return false;
+  if (prim.type === 'css') return selectorHasHashClass(prim.selector);
+  if (prim.type === 'anchored') {
+    if (prim.anchor && prim.anchor.css && selectorHasHashClass(prim.anchor.css)) return true;
+    if (prim.container && prim.container.selector && selectorHasHashClass(prim.container.selector)) return true;
+    if (prim.target && primitiveHasHashClass(prim.target)) return true;
+  }
+  return false;
+}
+
 function sanitizeFingerprint(fp, runtimeVars) {
   if (!fp || typeof fp !== 'object' || !fp.tag) return undefined;
   const clean = stripRuntimeVars(fp, runtimeVars);
   const out = { tag: String(clean.tag).toLowerCase() };
   if (clean.role) out.role = String(clean.role);
-  if (clean.id && !isLikelyHashClass(clean.id)) out.id = String(clean.id);
+  if (clean.id && SAFE_CSS_ID_RE.test(clean.id) && !isLikelyHashClass(clean.id)) out.id = String(clean.id);
   if (clean.stableAttrs && typeof clean.stableAttrs === 'object') {
     const attrs = {};
     for (const [k, v] of Object.entries(clean.stableAttrs)) {
@@ -356,7 +446,7 @@ function sanitizeFingerprint(fp, runtimeVars) {
     out.ancestorSig = clean.ancestorSig.slice(0, 12).map((a) => {
       const item = { tag: String(a.tag || 'div').toLowerCase() };
       if (a.role) item.role = String(a.role);
-      if (a.id && !isLikelyHashClass(a.id)) item.id = String(a.id);
+      if (a.id && SAFE_CSS_ID_RE.test(a.id) && !isLikelyHashClass(a.id)) item.id = String(a.id);
       if (Array.isArray(a.semanticClasses)) {
         const sc = a.semanticClasses.filter((c) => typeof c === 'string' && c && !isLikelyHashClass(c));
         if (sc.length) item.semanticClasses = sc;
@@ -371,50 +461,56 @@ function sanitizeFingerprint(fp, runtimeVars) {
 function synthesizeLocatorPrimitive(ev, runtimeVars) {
   const cleanEv = stripRuntimeVars(ev, runtimeVars);
 
-  // 1. Respect already-structured locator if hash-class-free
+  // 1. Respect already-structured locator if hash-class-free (including anchored sub-selectors)
   if (cleanEv.locator && typeof cleanEv.locator === 'object' && cleanEv.locator.type) {
     const loc = structuredClone(cleanEv.locator);
-    if (loc.type === 'css' && selectorHasHashClass(loc.selector)) {
-      // Fall through to safer synthesis
-    } else {
+    if (!primitiveHasHashClass(loc)) {
       if (loc.type === 'role_name' && typeof loc.name === 'string') {
-        loc.name = generalizeDynamicNumbers(loc.name);
+        const trimmed = loc.name.trim();
+        if (trimmed) loc.name = generalizeDynamicNumbers(trimmed);
+        else delete loc.name;
       } else if (loc.type === 'text_bounds' && typeof loc.text === 'string') {
-        const gen = generalizeDynamicNumbers(loc.text);
-        loc.text = gen;
-        if (typeof gen === 'object' && gen.pattern) loc.match = 'regex';
+        const trimmed = loc.text.trim();
+        if (trimmed) {
+          const gen = generalizeDynamicNumbers(trimmed);
+          loc.text = gen;
+          if (typeof gen === 'object' && gen.pattern) loc.match = 'regex';
+        }
       }
       return loc;
     }
   }
 
-  // 2. Stable attribute selector (data-testid, name, non-hash id)
+  // 2. Stable attribute selector (data-testid, name, safe non-hash id)
   const fp = cleanEv.fingerprint || {};
   const attrs = fp.stableAttrs || {};
-  if (attrs['data-testid']) {
-    return { type: 'css', selector: `[data-testid="${attrs['data-testid']}"]` };
+  if (typeof attrs['data-testid'] === 'string' && attrs['data-testid'].trim()) {
+    return { type: 'css', selector: `[data-testid="${escapeCssAttrValue(attrs['data-testid'].trim())}"]` };
   }
-  if (attrs.name && fp.tag) {
-    return { type: 'css', selector: `${String(fp.tag).toLowerCase()}[name="${attrs.name}"]` };
+  if (typeof attrs.name === 'string' && attrs.name.trim() && fp.tag) {
+    return {
+      type: 'css',
+      selector: `${String(fp.tag).toLowerCase()}[name="${escapeCssAttrValue(attrs.name.trim())}"]`,
+    };
   }
-  if (fp.id && !isLikelyHashClass(fp.id)) {
+  if (typeof fp.id === 'string' && SAFE_CSS_ID_RE.test(fp.id) && !isLikelyHashClass(fp.id)) {
     return { type: 'css', selector: `#${fp.id}` };
   }
 
-  // 3. Role + accessible name (with dynamic number generalization)
-  const role = cleanEv.role || fp.role;
-  const name = cleanEv.aria_name || cleanEv.target_text || fp.ariaName || fp.text;
-  if (role && name) {
+  // 3. Role + accessible name (trimmed, with boundary-scoped dynamic number generalization)
+  const role = String(cleanEv.role || fp.role || '').trim();
+  const rawName = String(cleanEv.aria_name || cleanEv.target_text || fp.ariaName || fp.text || '').trim();
+  if (role && rawName) {
     return {
       type: 'role_name',
-      role: String(role),
-      name: generalizeDynamicNumbers(String(name)),
+      role,
+      name: generalizeDynamicNumbers(rawName),
     };
   }
 
-  // 4. Text bounds (with dynamic number generalization)
-  if (name) {
-    const gen = generalizeDynamicNumbers(String(name));
+  // 4. Text bounds (trimmed, with dynamic number generalization)
+  if (rawName) {
+    const gen = generalizeDynamicNumbers(rawName);
     return {
       type: 'text_bounds',
       text: gen,
@@ -425,7 +521,7 @@ function synthesizeLocatorPrimitive(ev, runtimeVars) {
 
   // 5. Semantic CSS selector (rejecting hashed classes)
   if (cleanEv.selector && !selectorHasHashClass(cleanEv.selector)) {
-    return { type: 'css', selector: String(cleanEv.selector) };
+    return { type: 'css', selector: String(cleanEv.selector).trim() };
   }
   if (fp.tag && Array.isArray(fp.semanticClasses)) {
     const safeCls = fp.semanticClasses.find((c) => !isLikelyHashClass(c));
@@ -434,7 +530,7 @@ function synthesizeLocatorPrimitive(ev, runtimeVars) {
     }
   }
   if (role) {
-    return { type: 'role_name', role: String(role) };
+    return { type: 'role_name', role };
   }
   return { type: 'css', selector: String(fp.tag || 'button').toLowerCase() };
 }
@@ -442,8 +538,10 @@ function synthesizeLocatorPrimitive(ev, runtimeVars) {
 /**
  * Frozen-snapshot atomic filesystem transaction:
  * Writes `fileOps` ({ path, content }), runs `verifyFn()`, and rolls back 100% on failure.
+ * Honors optional `privateMode: true` (0700 dirs / 0600 files).
  */
-export function applyAtomicPatchWithRollback(fileOps, verifyFn) {
+export function applyAtomicPatchWithRollback(fileOps, verifyFn, opts = {}) {
+  const privateMode = Boolean(opts.privateMode);
   const snapshots = [];
   const createdDirs = [];
 
@@ -468,12 +566,18 @@ export function applyAtomicPatchWithRollback(fileOps, verifyFn) {
     }
     missing.reverse();
     for (const d of missing) {
-      fs.mkdirSync(d, { recursive: true });
+      fs.mkdirSync(d, { recursive: true, ...(privateMode ? { mode: 0o700 } : {}) });
+      if (privateMode) {
+        try {
+          fs.chmodSync(d, 0o700);
+        } catch {}
+      }
       createdDirs.push(d);
     }
   }
 
   function rollback() {
+    let allRestored = true;
     for (const snap of snapshots) {
       try {
         if (snap.exists) {
@@ -482,34 +586,48 @@ export function applyAtomicPatchWithRollback(fileOps, verifyFn) {
           fs.unlinkSync(snap.path);
         }
       } catch {
-        // Continue restoring remaining files
+        allRestored = false;
       }
     }
-    // Remove newly created empty directories deepest-first
     for (const d of createdDirs.slice().reverse()) {
       try {
         if (fs.existsSync(d) && fs.readdirSync(d).length === 0) {
           fs.rmdirSync(d);
         }
       } catch {
-        // Ignore non-empty dirs
+        allRestored = false;
       }
     }
+    return allRestored;
   }
 
   try {
     for (const op of fileOps) {
       const abs = path.resolve(op.path);
       ensureDirTracked(path.dirname(abs));
-      fs.writeFileSync(abs, op.content, 'utf8');
+      fs.writeFileSync(abs, op.content, { encoding: 'utf8', ...(privateMode ? { mode: 0o600 } : {}) });
+      if (privateMode) {
+        try {
+          fs.chmodSync(abs, 0o600);
+        } catch {}
+      }
     }
     const verifyResult = verifyFn();
     return { ok: true, verifyResult, rolledBack: false };
   } catch (err) {
-    rollback();
-    err.rolledBack = true;
+    const restoredCleanly = rollback();
+    err.rolledBack = restoredCleanly;
     throw err;
   }
+}
+
+function normalizeUrlPatternStrings(patterns) {
+  const out = [];
+  for (const p of patterns || []) {
+    const s = typeof p === 'string' ? p : p && typeof p.pattern === 'string' ? p.pattern : null;
+    if (s && !out.includes(s)) out.push(s);
+  }
+  return out;
 }
 
 /**
@@ -538,17 +656,37 @@ export function compileTrajectory(input, opts = {}) {
     throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Trajectory must contain at least one valid http(s) URL');
   }
 
-  const firstUrl = new URL(urls[0]);
-  const rootDomain = opts.rootDomain || extractRootDomain(firstUrl.hostname);
-  const subapp = opts.subapp || null;
-  const siteId = subapp ? `${rootDomain}/${subapp}` : rootDomain;
-  const capId = sanitizeIdentifier(opts.capabilityId || 'compiled_workflow', 'compiled_workflow');
-  const capTitle = opts.title || `Compiled ${capId.replace(/[_-]+/g, ' ')}`;
-  const capDesc =
-    opts.description || `Distilled workflow capability on ${siteId} compiled from a verified exploration trajectory.`;
+  let firstUrl;
+  try {
+    firstUrl = new URL(urls[0]);
+  } catch (err) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid trajectory URL "${urls[0]}": ${err.message}`);
+  }
 
-  // Resolve target sites directory with read-only skill dir protection
+  const rootDomain = String(opts.rootDomain || extractRootDomain(firstUrl.hostname)).toLowerCase();
+  if (!ROOT_DOMAIN_RE.test(rootDomain)) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid rootDomain "${rootDomain}"`);
+  }
+  const subapp = opts.subapp ? String(opts.subapp).toLowerCase() : null;
+  if (subapp !== null && !SUBAPP_RE.test(subapp)) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid subapp "${subapp}"`);
+  }
+  const siteId = subapp ? `${rootDomain}/${subapp}` : rootDomain;
+  if (!SITE_ID_RE.test(siteId)) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid siteId "${siteId}"`);
+  }
+
+  const capId = sanitizeIdentifier(opts.capabilityId || 'compiled_workflow', 'compiled_workflow');
+  const capTitle = String(opts.title || `Compiled ${capId.replace(/[_-]+/g, ' ')}`).trim().slice(0, 160);
+  const capDesc = String(
+    opts.description || `Distilled workflow capability on ${siteId} compiled from a verified exploration trajectory.`
+  )
+    .trim()
+    .slice(0, 512);
+
+  // Resolve target sites directory with read-only skill dir & traversal protection
   const workspaceDir = opts.workspaceDir || getDefaultWorkspaceDir();
+  const isWorkspaceCompile = !opts.outDir;
   const targetSitesDir = opts.outDir
     ? path.resolve(opts.outDir)
     : path.join(workspaceDir, 'compiled-sites');
@@ -560,26 +698,87 @@ export function compileTrajectory(input, opts = {}) {
       { hint: 'Omit --out-dir to compile into user workspace (~/.websitegps/compiled-sites/).' }
     );
   }
-  if (!opts.outDir) {
+
+  const rootDir = assertInsideDir(targetSitesDir, path.join(targetSitesDir, rootDomain), 'rootDomain');
+  const siteDir = assertInsideDir(targetSitesDir, path.join(targetSitesDir, ...siteId.split('/')), 'siteId');
+  if (isProtectedSkillPath(siteDir)) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.SECURITY_BLOCK,
+      `Refusing to compile site map into protected read-only skill path: ${siteDir}`
+    );
+  }
+
+  // Reject flat vs multi-app shadowing conflict under the same rootDomain
+  const flatRootSiteJson = path.join(rootDir, 'site.json');
+  if (subapp && fs.existsSync(flatRootSiteJson)) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.ARGUMENT_ERROR,
+      `Cannot compile multi-app "${siteId}" alongside existing flat site "${rootDomain}/site.json"`
+    );
+  }
+  if (!subapp && fs.existsSync(rootDir) && !fs.existsSync(flatRootSiteJson)) {
+    const existingSubapps = fs
+      .readdirSync(rootDir, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && fs.existsSync(path.join(rootDir, e.name, 'site.json')));
+    if (existingSubapps.length > 0) {
+      throw new WebsiteGPSError(
+        ERROR_CODES.ARGUMENT_ERROR,
+        `Cannot compile flat site "${rootDomain}" alongside existing subapp(s): ${existingSubapps.map((e) => e.name).join(', ')}`
+      );
+    }
+  }
+
+  if (isWorkspaceCompile) {
     ensurePrivateDir(targetSitesDir);
   }
 
   // Two-pass URL templatization
   const templated = templatizeUrls(urls);
-  const siteDir = path.join(targetSitesDir, ...siteId.split('/'));
   const now = opts.now || new Date().toISOString();
 
-  // Group interactive events by pageId
+  // Load existing site.json early so we can disambiguate canonical/parameterized ID collisions against existing pages
+  const siteJsonPath = path.join(siteDir, 'site.json');
+  const existingSite = fs.existsSync(siteJsonPath) ? JSON.parse(fs.readFileSync(siteJsonPath, 'utf8')) : null;
+  const existingPageKindById = new Map(
+    ((existingSite && existingSite.pages) || []).map((p) => [p.id, p.kind])
+  );
+
+  // Remap any compiled page ID that collides with an existing page of the opposite kind
+  const pageIdRemap = new Map();
+  for (const p of templated.pages) {
+    let finalId = p.id;
+    if (existingPageKindById.has(finalId) && existingPageKindById.get(finalId) !== p.kind) {
+      const suffix = p.kind === 'parameterized' ? 'detail' : 'index';
+      finalId = sanitizeIdentifier(`${p.id}_${suffix}`, suffix);
+      let n = 2;
+      while (
+        (existingPageKindById.has(finalId) && existingPageKindById.get(finalId) !== p.kind) ||
+        templated.pages.some((other) => other !== p && other.id === finalId)
+      ) {
+        finalId = sanitizeIdentifier(`${p.id}_${suffix}_${n}`, `${suffix}_${n}`);
+        n++;
+      }
+    }
+    pageIdRemap.set(p.id, finalId);
+    p.id = finalId;
+  }
+
+  // Group interactive events by pageId (tracking lastPageId for URL-less events)
   const locatorsByPage = new Map();
   const slotOrder = [];
   const inferredInputs = new Map();
   let isMutating = false;
+  let lastPageId = templated.pages[0].id;
 
   for (const ev of leanEvents) {
     const action = String(ev.action || ev.type || '').toLowerCase();
+    if (ev.url && templated.urlToPageId.has(ev.url)) {
+      const mapped = templated.urlToPageId.get(ev.url);
+      lastPageId = pageIdRemap.get(mapped) || mapped;
+    }
     if (action === 'navigate' || action === 'verify') continue;
 
-    const pageId = templated.urlToPageId.get(ev.url) || templated.pages[0].id;
+    const pageId = lastPageId;
     if (!locatorsByPage.has(pageId)) locatorsByPage.set(pageId, {});
     const pageLocs = locatorsByPage.get(pageId);
 
@@ -590,17 +789,37 @@ export function compileTrajectory(input, opts = {}) {
       ev.target_text ||
       (ev.fingerprint && (ev.fingerprint.stableAttrs?.['data-testid'] || ev.fingerprint.ariaName || ev.fingerprint.text)) ||
       `${action}_target`;
-    const locName = sanitizeIdentifier(locBase, `${action}_target`);
+    const baseName = sanitizeIdentifier(locBase, `${action}_target`);
 
     const method = ACTION_TO_METHOD[action] || 'click';
-    if (['fill', 'type', 'rich_fill', 'upload', 'check', 'uncheck', 'select'].includes(method)) {
+    if (!GUARANTEED_READONLY_METHODS.has(method)) {
       isMutating = true;
     }
 
     const prim = synthesizeLocatorPrimitive(ev, runtimeVars);
+    const primJson = JSON.stringify(prim);
     const fp = sanitizeFingerprint(ev.fingerprint, runtimeVars);
-    const existing = pageLocs[locName];
 
+    // Avoid CJK / sanitized-key collisions: only reuse key when primary primitive matches
+    let locName = baseName;
+    if (pageLocs[locName] && JSON.stringify(pageLocs[locName].primary) !== primJson) {
+      let existingSame = null;
+      for (const [k, spec] of Object.entries(pageLocs)) {
+        if (JSON.stringify(spec.primary) === primJson) {
+          existingSame = k;
+          break;
+        }
+      }
+      if (existingSame) {
+        locName = existingSame;
+      } else {
+        let idx = 2;
+        while (pageLocs[`${baseName}_${idx}`]) idx++;
+        locName = `${baseName}_${idx}`;
+      }
+    }
+
+    const existing = pageLocs[locName];
     if (!existing) {
       pageLocs[locName] = {
         description: String(ev.description || `Compiled ${method} locator for ${locName}.`).slice(0, 512),
@@ -624,19 +843,20 @@ export function compileTrajectory(input, opts = {}) {
       if (!inferredInputs.has(pName)) {
         inferredInputs.set(pName, {
           type: 'string',
-          description: `Input parameter "${pName}" filled into ${locName}.`,
+          description: `Input parameter "${pName}" filled into ${locName}.`.slice(0, 512),
         });
       }
     }
     if (ev.param_name && !inferredInputs.has(ev.param_name)) {
-      inferredInputs.set(ev.param_name, {
+      const pName = sanitizeParamName(ev.param_name, 'param');
+      inferredInputs.set(pName, {
         type: 'string',
-        description: `Input parameter "${ev.param_name}" for ${locName}.`,
+        description: `Input parameter "${pName}" for ${locName}.`.slice(0, 512),
       });
     }
   }
 
-  // Also add URL template params to inputSchema
+  // Add URL template params to inputSchema
   for (const p of templated.pages) {
     for (const pat of p.url_patterns) {
       const matches = pat.match(/:([A-Za-z0-9_]+)/g) || [];
@@ -645,16 +865,13 @@ export function compileTrajectory(input, opts = {}) {
         if (!inferredInputs.has(pName)) {
           inferredInputs.set(pName, {
             type: 'string',
-            description: `Route parameter "${pName}" extracted from ${p.id} URL pattern.`,
+            description: `Route parameter "${pName}" extracted from ${p.id} URL pattern.`.slice(0, 512),
           });
         }
       }
     }
   }
 
-  // Load existing site.json for incremental frozen-snapshot merge (NEVER wholesale-overwrite)
-  const siteJsonPath = path.join(siteDir, 'site.json');
-  const existingSite = fs.existsSync(siteJsonPath) ? JSON.parse(fs.readFileSync(siteJsonPath, 'utf8')) : null;
   const hostnames = Array.from(
     new Set([
       ...(existingSite ? existingSite.domains : []),
@@ -675,29 +892,49 @@ export function compileTrajectory(input, opts = {}) {
   for (const p of templated.pages) {
     involvedPageIds.push(p.id);
     const relPagePath = `pages/${p.kind}/${p.id}.json`;
-    const absPagePath = path.join(siteDir, relPagePath);
+    const absPagePath = assertInsideDir(siteDir, path.join(siteDir, relPagePath), 'pagePath');
     const existingPage = fs.existsSync(absPagePath) ? JSON.parse(fs.readFileSync(absPagePath, 'utf8')) : null;
 
-    const mergedPatterns = Array.from(
-      new Set([...(existingPage ? existingPage.url_patterns : []), ...p.url_patterns])
-    );
-    const mergedLocators = {
-      ...(existingPage ? existingPage.locators : {}),
-      ...(locatorsByPage.get(p.id) || {}),
-    };
+    // Preserve object-form url_patterns in pageDoc while keeping deduplicated string patterns in site.json index
+    const existingPagePatterns = existingPage ? existingPage.url_patterns || [] : [];
+    const existingPatternStrs = new Set(normalizeUrlPatternStrings(existingPagePatterns));
+    const mergedPagePatterns = [...existingPagePatterns];
+    for (const np of p.url_patterns) {
+      if (!existingPatternStrs.has(np)) {
+        mergedPagePatterns.push(np);
+        existingPatternStrs.add(np);
+      }
+    }
+    const indexPatternStrings = normalizeUrlPatternStrings(mergedPagePatterns);
+
+    // Preserve existing verified locators (never downgrade verified -> draft)
+    const mergedLocators = existingPage ? structuredClone(existingPage.locators || {}) : {};
+    for (const [locName, compiledLoc] of Object.entries(locatorsByPage.get(p.id) || {})) {
+      const prev = mergedLocators[locName];
+      if (prev && prev.status === 'verified') {
+        const methods = Array.from(new Set([...(prev.allow_methods || []), ...(compiledLoc.allow_methods || [])]));
+        mergedLocators[locName] = { ...prev, allow_methods: methods };
+      } else {
+        mergedLocators[locName] = compiledLoc;
+      }
+    }
+
+    const pageTitle = String((existingPage && existingPage.title) || `${siteId} ${p.id}`).slice(0, 160);
+    const pageDesc = String(
+      (existingPage && existingPage.description) ||
+        `Compiled ${p.kind} page map for ${p.url_patterns[0]}.`
+    ).slice(0, 512);
 
     const pageDoc = {
+      ...(existingPage || {}),
       v: 1,
       id: p.id,
       kind: p.kind,
-      title: (existingPage && existingPage.title) || `${siteId} ${p.id}`,
-      description:
-        (existingPage && existingPage.description) ||
-        `Compiled ${p.kind} page map for ${p.url_patterns[0]}.`,
+      title: pageTitle,
+      description: pageDesc,
       status: (existingPage && existingPage.status) || 'draft',
       verify_count: (existingPage && existingPage.verify_count) || 0,
-      url_patterns: mergedPatterns,
-      ...(existingPage && existingPage.root_hint ? { root_hint: existingPage.root_hint } : {}),
+      url_patterns: mergedPagePatterns,
       locators: mergedLocators,
       updated_at: now,
     };
@@ -709,8 +946,8 @@ export function compileTrajectory(input, opts = {}) {
       id: p.id,
       kind: p.kind,
       path: relPagePath,
-      url_patterns: mergedPatterns,
-      description: pageDoc.description,
+      url_patterns: indexPatternStrings,
+      description: pageDesc,
       status: pageDoc.status,
     };
     if (idxPos >= 0) mergedPagesIndex[idxPos] = indexEntry;
@@ -719,16 +956,16 @@ export function compileTrajectory(input, opts = {}) {
 
   // Build capability.json (always emitted as status: "draft", verify_count: 0)
   const capRelPath = `capabilities/${capId}/capability.json`;
-  const capAbsPath = path.join(siteDir, capRelPath);
-  const guideAbsPath = path.join(siteDir, `capabilities/${capId}/GUIDE.md`);
+  const capAbsPath = assertInsideDir(siteDir, path.join(siteDir, capRelPath), 'capabilityPath');
+  const guideAbsPath = assertInsideDir(siteDir, path.join(siteDir, `capabilities/${capId}/GUIDE.md`), 'guidePath');
 
   const readOnly = opts.readOnly !== undefined ? Boolean(opts.readOnly) : !isMutating;
   const inputProps = Object.fromEntries(inferredInputs.entries());
   const capDoc = {
     v: 1,
     id: capId,
-    title: capTitle.slice(0, 160),
-    description: capDesc.slice(0, 512),
+    title: capTitle,
+    description: capDesc,
     status: 'draft',
     verify_count: 0,
     guide: 'GUIDE.md',
@@ -758,9 +995,10 @@ export function compileTrajectory(input, opts = {}) {
     default_mode: readOnly ? 'read' : 'draft',
     retry_policy: readOnly ? 'as_is' : 'check_first',
     verify: {
-      description:
+      description: String(
         opts.verifyDescription ||
-        'Confirm post-action DOM state or floating feedback confirms goal completion without errors.',
+          'Confirm post-action DOM state or floating feedback confirms goal completion without errors.'
+      ).slice(0, 512),
       strategy: readOnly ? 'output_schema' : 'dom_state',
       exclude_editable: true,
     },
@@ -780,7 +1018,7 @@ export function compileTrajectory(input, opts = {}) {
     '',
     '## Verification & Promotion',
     '- Re-run with `window.__gps.audit(page.locators, { selfHeal: false })`.',
-    '- Promote to `verified` only after a clean zero-recovery run (`healed: false`, `verify_passed: true`).',
+    '- Promote to `verified` only after a clean zero-recovery replay report: `{"verify_passed":true,"outcome":"ok","self_heal_disabled":true,"healed":false,"healed_count":0}`.',
     '',
   ].join('\n');
 
@@ -805,11 +1043,14 @@ export function compileTrajectory(input, opts = {}) {
     id: siteId,
     root_domain: rootDomain,
     ...(subapp ? { subapp } : {}),
-    title: (existingSite && existingSite.title) || opts.siteTitle || `${rootDomain}${subapp ? ` (${subapp})` : ''}`,
-    description:
+    title: String(
+      (existingSite && existingSite.title) || opts.siteTitle || `${rootDomain}${subapp ? ` (${subapp})` : ''}`
+    ).slice(0, 160),
+    description: String(
       (existingSite && existingSite.description) ||
-      opts.siteDescription ||
-      `Compiled WebsiteGPS site map for ${siteId}.`,
+        opts.siteDescription ||
+        `Compiled WebsiteGPS site map for ${siteId}.`
+    ).slice(0, 512),
     domains: hostnames,
     ...(existingSite && existingSite.path_prefixes ? { path_prefixes: existingSite.path_prefixes } : {}),
     ...(existingSite && existingSite.auth_redirect_hosts ? { auth_redirect_hosts: existingSite.auth_redirect_hosts } : {}),
@@ -827,29 +1068,33 @@ export function compileTrajectory(input, opts = {}) {
   fileOps.push({ path: siteJsonPath, content: JSON.stringify(siteDoc, null, 2) + '\n' });
 
   // Apply frozen-snapshot atomic write + fail-closed validation (rollback 100% on any violation)
-  const tx = applyAtomicPatchWithRollback(fileOps, () => {
-    const valRes = validateSites({
-      repoRoot: opts.repoRoot || REPO_ROOT,
-      sitesDir: targetSitesDir,
-      allowRemovals: 0,
-      writeRegistry: Boolean(opts.writeRegistry),
-    });
-    if (valRes.securityViolations.length > 0) {
-      throw new WebsiteGPSError(
-        ERROR_CODES.SECURITY_BLOCK,
-        `Compiled output blocked by security scanner (${valRes.securityViolations.length} violation(s)); rolled back.`,
-        { details: valRes.securityViolations }
-      );
-    }
-    if (!valRes.ok) {
-      throw new WebsiteGPSError(
-        ERROR_CODES.ARGUMENT_ERROR,
-        `Compiled output failed schema/cross-file validation (${valRes.errors.length} error(s)); rolled back.`,
-        { details: valRes.errors }
-      );
-    }
-    return valRes;
-  });
+  const tx = applyAtomicPatchWithRollback(
+    fileOps,
+    () => {
+      const valRes = validateSites({
+        repoRoot: opts.repoRoot || REPO_ROOT,
+        sitesDir: targetSitesDir,
+        allowRemovals: 0,
+        writeRegistry: Boolean(opts.writeRegistry),
+      });
+      if (valRes.securityViolations.length > 0) {
+        throw new WebsiteGPSError(
+          ERROR_CODES.SECURITY_BLOCK,
+          `Compiled output blocked by security scanner (${valRes.securityViolations.length} violation(s)); rolled back.`,
+          { details: valRes.securityViolations }
+        );
+      }
+      if (!valRes.ok) {
+        throw new WebsiteGPSError(
+          ERROR_CODES.ARGUMENT_ERROR,
+          `Compiled output failed schema/cross-file validation (${valRes.errors.length} error(s)); rolled back.`,
+          { details: valRes.errors }
+        );
+      }
+      return valRes;
+    },
+    { privateMode: isWorkspaceCompile }
+  );
 
   return {
     compiled: true,
@@ -870,13 +1115,17 @@ export function compileTrajectory(input, opts = {}) {
  */
 export function promoteDraftToVerified(opts = {}) {
   const { siteId, capabilityId, replay } = opts;
-  if (!siteId || !capabilityId || !replay || typeof replay !== 'object') {
+  if (!siteId || !capabilityId || !replay || typeof replay !== 'object' || Array.isArray(replay)) {
     throw new WebsiteGPSError(
       ERROR_CODES.ARGUMENT_ERROR,
       'Promotion requires siteId, capabilityId, and replay report object'
     );
   }
+  if (!SITE_ID_RE.test(String(siteId))) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid siteId "${siteId}"`);
+  }
 
+  const isWorkspaceDefault = !opts.sitesDir;
   const sitesDir = path.resolve(opts.sitesDir || path.join(opts.workspaceDir || getDefaultWorkspaceDir(), 'compiled-sites'));
   if (isProtectedSkillPath(sitesDir)) {
     throw new WebsiteGPSError(
@@ -885,25 +1134,14 @@ export function promoteDraftToVerified(opts = {}) {
     );
   }
 
-  // Zero-recovery gate checks
-  const gateFailures = [];
-  if (replay.verify_passed !== true) gateFailures.push('verify_passed must be true');
-  if (replay.outcome !== 'ok') gateFailures.push(`outcome must be "ok" (got "${replay.outcome}")`);
-  if (replay.self_heal_disabled !== true) gateFailures.push('replay must run with selfHeal: false (self_heal_disabled: true)');
-  if (replay.healed === true || Number(replay.healed_count || 0) > 0) {
-    gateFailures.push('zero-recovery gate requires 0 self-heals during replay');
+  // Verify site & capability existence and path boundaries BEFORE checking replay gates
+  const siteDir = assertInsideDir(sitesDir, path.join(sitesDir, ...String(siteId).split('/')), 'siteId');
+  if (isProtectedSkillPath(siteDir)) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.SECURITY_BLOCK,
+      `Refusing to promote inside protected read-only skill path: ${siteDir}`
+    );
   }
-  if (gateFailures.length > 0) {
-    return {
-      promoted: false,
-      status: 'draft',
-      site_id: siteId,
-      capability_id: capabilityId,
-      reasons: gateFailures,
-    };
-  }
-
-  const siteDir = path.join(sitesDir, ...siteId.split('/'));
   const siteJsonPath = path.join(siteDir, 'site.json');
   if (!fs.existsSync(siteJsonPath)) {
     throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Site not found for promotion: ${siteId}`);
@@ -914,33 +1152,80 @@ export function promoteDraftToVerified(opts = {}) {
   if (!capMeta) {
     throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Capability "${capabilityId}" not found under ${siteId}`);
   }
-  const capAbsPath = path.join(siteDir, capMeta.path);
+  const capAbsPath = assertInsideDir(siteDir, path.join(siteDir, capMeta.path), 'capabilityPath');
   if (!fs.existsSync(capAbsPath)) {
     throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Capability file missing: ${capAbsPath}`);
   }
 
-  const now = opts.now || new Date().toISOString();
   const capDoc = JSON.parse(fs.readFileSync(capAbsPath, 'utf8'));
+  if (capDoc.status === 'deprecated' || siteDoc.status === 'deprecated') {
+    throw new WebsiteGPSError(
+      ERROR_CODES.ARGUMENT_ERROR,
+      `Refusing to promote deprecated capability "${siteId}/${capabilityId}"`
+    );
+  }
+
+  // Zero-recovery gate checks (strict type checks)
+  const gateFailures = [];
+  if (replay.verify_passed !== true) gateFailures.push('verify_passed must be true');
+  if (replay.outcome !== 'ok') gateFailures.push(`outcome must be "ok" (got "${replay.outcome}")`);
+  if (replay.self_heal_disabled !== true) {
+    gateFailures.push('replay must run with selfHeal: false (self_heal_disabled: true)');
+  }
+  if (replay.healed !== false) {
+    gateFailures.push('zero-recovery gate requires replay.healed === false');
+  }
+  const healedCount = replay.healed_count === undefined ? 0 : replay.healed_count;
+  if (typeof healedCount !== 'number' || !Number.isInteger(healedCount) || healedCount !== 0) {
+    gateFailures.push('zero-recovery gate requires replay.healed_count === 0');
+  }
+  if (gateFailures.length > 0) {
+    return {
+      promoted: false,
+      status: capDoc.status,
+      site_id: siteId,
+      capability_id: capabilityId,
+      reasons: gateFailures,
+    };
+  }
+
+  const now = opts.now || new Date().toISOString();
   capDoc.status = 'verified';
   capDoc.verify_count = (capDoc.verify_count || 0) + 1;
   capDoc.updated_at = now;
 
   const fileOps = [{ path: capAbsPath, content: JSON.stringify(capDoc, null, 2) + '\n' }];
 
-  // Promote referenced local pages & their locators
+  // Collect explicit locator scope from replay.verified_locators or capability strategy slots
+  const scopedLocators = new Set();
+  if (Array.isArray(replay.verified_locators)) {
+    for (const l of replay.verified_locators) scopedLocators.add(String(l));
+  } else {
+    for (const s of capDoc.strategies || []) {
+      if (s && s.slots) {
+        for (const l of s.slots.required || []) scopedLocators.add(String(l));
+        for (const l of s.slots.optional || []) scopedLocators.add(String(l));
+      }
+    }
+  }
+
+  // Promote referenced local pages & their scoped locators
   const localPages = (capDoc.pages || []).filter((p) => typeof p === 'string');
   for (const pageId of localPages) {
     const pMeta = (siteDoc.pages || []).find((p) => p.id === pageId);
     if (!pMeta) continue;
-    const pAbs = path.join(siteDir, pMeta.path);
+    const pAbs = assertInsideDir(siteDir, path.join(siteDir, pMeta.path), 'pagePath');
     if (!fs.existsSync(pAbs)) continue;
     const pDoc = JSON.parse(fs.readFileSync(pAbs, 'utf8'));
+    if (pDoc.status === 'deprecated') continue;
     pDoc.status = 'verified';
     pDoc.verify_count = (pDoc.verify_count || 0) + 1;
     pDoc.updated_at = now;
-    for (const loc of Object.values(pDoc.locators || {})) {
-      loc.status = 'verified';
-      loc.verify_count = (loc.verify_count || 0) + 1;
+    for (const [locName, loc] of Object.entries(pDoc.locators || {})) {
+      if (scopedLocators.size === 0 || scopedLocators.has(locName)) {
+        loc.status = 'verified';
+        loc.verify_count = (loc.verify_count || 0) + 1;
+      }
     }
     pMeta.status = 'verified';
     fileOps.push({ path: pAbs, content: JSON.stringify(pDoc, null, 2) + '\n' });
@@ -957,25 +1242,29 @@ export function promoteDraftToVerified(opts = {}) {
 
   fileOps.push({ path: siteJsonPath, content: JSON.stringify(siteDoc, null, 2) + '\n' });
 
-  const tx = applyAtomicPatchWithRollback(fileOps, () => {
-    const valRes = validateSites({
-      repoRoot: opts.repoRoot || REPO_ROOT,
-      sitesDir,
-      allowRemovals: 0,
-      writeRegistry: Boolean(opts.writeRegistry),
-    });
-    if (valRes.securityViolations.length > 0) {
-      throw new WebsiteGPSError(ERROR_CODES.SECURITY_BLOCK, 'Promotion blocked by security check; rolled back.', {
-        details: valRes.securityViolations,
+  const tx = applyAtomicPatchWithRollback(
+    fileOps,
+    () => {
+      const valRes = validateSites({
+        repoRoot: opts.repoRoot || REPO_ROOT,
+        sitesDir,
+        allowRemovals: 0,
+        writeRegistry: Boolean(opts.writeRegistry),
       });
-    }
-    if (!valRes.ok) {
-      throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Promotion failed validation; rolled back.', {
-        details: valRes.errors,
-      });
-    }
-    return valRes;
-  });
+      if (valRes.securityViolations.length > 0) {
+        throw new WebsiteGPSError(ERROR_CODES.SECURITY_BLOCK, 'Promotion blocked by security check; rolled back.', {
+          details: valRes.securityViolations,
+        });
+      }
+      if (!valRes.ok) {
+        throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Promotion failed validation; rolled back.', {
+          details: valRes.errors,
+        });
+      }
+      return valRes;
+    },
+    { privateMode: isWorkspaceDefault }
+  );
 
   return {
     promoted: true,

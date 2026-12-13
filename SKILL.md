@@ -106,8 +106,11 @@ After exploring an unmapped site via `dom_radar.js` and recording a private JSON
 # Compile Lean Path trace -> validated draft site map in user workspace (~/.websitegps/compiled-sites/)
 node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id submit_item --vars '{"title":"Actual Title"}'
 
-# After 1 clean zero-recovery replay (selfHeal: false, healed: false, verify_passed: true), promote draft -> verified
-node core/cli.mjs promote --site example.org --capability submit_item --replay replay-report.json --write-registry
+# Match workspace-compiled maps explicitly during zero-recovery replay
+node core/cli.mjs match "https://example.org/submit" --sites-dir ~/.websitegps/compiled-sites
+
+# After 1 clean zero-recovery replay (replay-report.json: {"verify_passed":true,"outcome":"ok","self_heal_disabled":true,"healed":false,"healed_count":0}), promote draft -> verified
+node core/cli.mjs promote --site example.org --capability submit_item --replay replay-report.json --sites-dir ~/.websitegps/compiled-sites --write-registry
 ```
 
 ---

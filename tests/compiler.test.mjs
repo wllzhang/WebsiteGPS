@@ -359,4 +359,77 @@ test('Phase 3 · Trajectory Trace Format, Lean Path, Compiler & Draft->Verified 
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  await t.test('hardens path traversal, /home/* URL false positives, CJK collisions, Web3 numbers, click-only safety, and CLI error codes', () => {
+    const tmp = makeTempDir('websitegps-wave2-hardening-');
+    try {
+      // 1. Path traversal rejected upfront
+      const simpleEvents = [
+        { action: 'navigate', url: 'https://app.example.org/home/dashboard' },
+        { action: 'click', url: 'https://app.example.org/home/dashboard', role: 'button', aria_name: '保存草稿' },
+        { action: 'click', url: 'https://app.example.org/home/dashboard', role: 'button', aria_name: '下一步' },
+      ];
+      assert.throws(
+        () => compileTrajectory(simpleEvents, { outDir: tmp, rootDomain: '../escape' }),
+        (err) => err.code === ERROR_CODES.ARGUMENT_ERROR
+      );
+      assert.throws(
+        () => compileTrajectory(simpleEvents, { outDir: tmp, subapp: '../evil' }),
+        (err) => err.code === ERROR_CODES.ARGUMENT_ERROR
+      );
+
+      // 2. /home/dashboard URL passes security scan (no false positive on PII_LOCAL_PATH),
+      //    CJK buttons disambiguate without collision, and click-only trace defaults to mutating/consequential
+      const outDir = path.join(tmp, 'my-node_modules-out'); // must NOT false-trigger node_modules substring block
+      const compiled = compileTrajectory(simpleEvents, { outDir, capabilityId: 'cjk_click_flow' });
+      assert.equal(compiled.compiled, true);
+      const pagePath = path.join(outDir, 'example.org', 'pages', 'canonical', 'home_dashboard.json');
+      const pageDoc = JSON.parse(fs.readFileSync(pagePath, 'utf8'));
+      assert.equal(Object.keys(pageDoc.locators).length, 2, 'Both CJK buttons must be preserved without collision');
+      const capDoc = JSON.parse(
+        fs.readFileSync(path.join(outDir, 'example.org', 'capabilities', 'cjk_click_flow', 'capability.json'), 'utf8')
+      );
+      assert.equal(capDoc.annotations.readOnlyHint, false);
+      assert.equal(capDoc.annotations.consequentialHint, true);
+      assert.equal(capDoc.retry_policy, 'check_first');
+
+      // 3. Boundary-scoped dynamic number generalization preserves "Web3" and "%item1%"
+      const web3Gen = generalizeDynamicNumbers('Web3 Comments (42)');
+      assert.equal(web3Gen.pattern, '^Web3 Comments \\(\\d+\\+?\\)$');
+      assert.equal(new RegExp(web3Gen.pattern, web3Gen.flags).test('Web3 Comments (105)'), true);
+      assert.equal(new RegExp(web3Gen.pattern, web3Gen.flags).test('Web9 Comments (105)'), false);
+      const phGen = generalizeDynamicNumbers('Step %item1% (5)');
+      assert.ok(phGen.pattern.includes('%item1%'));
+
+      // 4. Lean Path never collapses distinct fills identified by param_name or lacking identity
+      const leanFills = extractLeanPath([
+        { action: 'fill', url: 'https://app.example.org/f', param_name: 'first', value: 'A' },
+        { action: 'fill', url: 'https://app.example.org/f', param_name: 'second', value: 'B' },
+        { action: 'fill', url: 'https://app.example.org/f', value: 'unidentified-1' },
+        { action: 'fill', url: 'https://app.example.org/f', value: 'unidentified-2' },
+      ]);
+      assert.equal(leanFills.events.length, 4);
+
+      // 5. CLI bare flag returns ARGUMENT_ERROR (exit 2), missing replay file returns EMPTY_RESULT (exit 66)
+      const bareFlag = runCli(['compile', '--trace', '--write-registry']);
+      assert.equal(bareFlag.exitCode, 2);
+      assert.equal(bareFlag.envelope.error.code, ERROR_CODES.ARGUMENT_ERROR);
+
+      const missingReplay = runCli([
+        'promote',
+        '--site',
+        'example.org',
+        '--capability',
+        'cjk_click_flow',
+        '--replay',
+        path.join(tmp, 'does-not-exist.json'),
+        '--sites-dir',
+        outDir,
+      ]);
+      assert.equal(missingReplay.exitCode, 66);
+      assert.equal(missingReplay.envelope.error.code, ERROR_CODES.EMPTY_RESULT);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });
