@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "id": "shell",
+  "scope": "shared",
+  "description": "Shared WeChat Channels shell locators penetrating wujie-app open shadowRoot.",
+  "root_hint": "shadow:wujie-app",
+  "locators": {
+    "channels_avatar": {
+      "description": "Creator account avatar confirming logged-in Channels session inside wujie-app.",
+      "primary": {
+        "type": "css",
+        "selector": ".finder-avatar, [data-testid='channels-avatar']",
+        "root_hint": "shadow:wujie-app"
+      },
+      "allow_methods": ["wait", "read"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "channels_toast": {
+      "description": "Floating WeUI toast inside or outside wujie-app confirming draft saved (已保存).",
+      "primary": {
+        "type": "css",
+        "selector": ".weui-desktop-toast, [role='alert']"
+      },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "id": "draft_box",
+  "kind": "canonical",
+  "title": "WeChat MP Draft Box",
+  "description": "Draft box listing saved Official Account articles.",
+  "status": "verified",
+  "verify_count": 3,
+  "url_patterns": [
+    "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_list",
+    "https://mp.weixin.qq.com/cgi-bin/home"
+  ],
+  "locators": {
+    "draft_cards": {
+      "description": "Saved draft article cards in the MP draft box.",
+      "primary": {
+        "type": "css",
+        "selector": ".weui-desktop-card, .appmsg_item"
+      },
+      "allow_methods": ["read", "click"],
+      "status": "verified",
+      "verify_count": 3
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

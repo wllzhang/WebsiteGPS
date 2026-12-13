@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "id": "weixin.qq.com/channels",
+  "root_domain": "weixin.qq.com",
+  "subapp": "channels",
+  "title": "WeChat Channels Studio (视频号助手)",
+  "description": "WeChat Channels creator workbench hosted inside wujie-app open shadowRoot for video and image-carousel drafting.",
+  "domains": ["channels.weixin.qq.com"],
+  "path_prefixes": ["/"],
+  "auth_redirect_hosts": [],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.95,
+  "shared": ["shared/shell.json"],
+  "pages": [
+    {
+      "id": "post_create",
+      "kind": "canonical",
+      "path": "pages/canonical/post_create.json",
+      "url_patterns": [
+        "https://channels.weixin.qq.com/platform/post/create",
+        "https://channels.weixin.qq.com/platform/post/finderNewLifeCreate"
+      ],
+      "description": "Video and native image-carousel (finderNewLifeCreate) editor rendered inside wujie-app shadowRoot.",
+      "status": "verified"
+    },
+    {
+      "id": "draft_list",
+      "kind": "canonical",
+      "path": "pages/canonical/draft_list.json",
+      "url_patterns": ["https://channels.weixin.qq.com/platform/post/draftListManager"],
+      "description": "Channels draft box manager for verifying saved drafts and reopening edit sessions.",
+      "status": "verified"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "save_channels_draft",
+      "path": "capabilities/save_channels_draft/capability.json",
+      "title": "Save WeChat Channels Draft",
+      "description": "Traverses wujie-app shadowRoot to upload video or 1-18 images, fill short title/body/#topics, declare originality/AI, and save draft.",
+      "status": "verified"
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}

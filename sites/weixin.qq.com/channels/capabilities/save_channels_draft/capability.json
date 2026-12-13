@@ -1,0 +1,71 @@
+{
+  "v": 1,
+  "id": "save_channels_draft",
+  "title": "Save WeChat Channels Draft",
+  "description": "Uploads video or 1-18 images inside wujie-app shadowRoot, fills short title/body/#topics, configures originality/AI disclosure, and clicks 保存草稿.",
+  "status": "verified",
+  "verify_count": 5,
+  "guide": "GUIDE.md",
+  "pages": ["post_create", "draft_list"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "video": { "type": "string", "description": "MP4 video path (mutually exclusive with images)." },
+      "images": { "type": "array", "description": "1-18 image paths for native carousel mode (mutually exclusive with video)." },
+      "title": { "type": "string", "description": "Short title (<=16 chars in video mode, <=22 chars in image_text mode)." },
+      "body": { "type": "string", "description": "Optional post caption text placed before hashtags." },
+      "topics": { "type": "array", "description": "Topic strings converted via dropdown or Space into <span class='hl topic'>." },
+      "cover": { "type": "string", "description": "Optional custom cover image path (3:4 profile or 4:3 share card)." },
+      "original": { "type": "boolean", "description": "Declare originality (default true)." },
+      "ai_generated": { "type": "boolean", "description": "When true, marks video disclosure as AI-generated content." },
+      "schedule_time": { "type": "string", "description": "Optional scheduled publish time (YYYY-MM-DD HH:mm)." }
+    },
+    "required": ["title"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Traverse shadow:wujie-app via dom_radar, fill media/title/caption/topics/declarations, and click enabled 保存草稿 button.",
+      "slots": {
+        "required": ["short_title_input", "caption_editor", "save_draft_btn"],
+        "optional": ["original_checkbox"]
+      }
+    }
+  ],
+  "modes": ["draft", "ready_handoff", "submit"],
+  "default_mode": "draft",
+  "constraints": {
+    "max_chars": 16,
+    "max_images": 18,
+    "mutually_exclusive": [["video", "images"]],
+    "rules": [
+      {
+        "field": "title",
+        "kind": "max_chars",
+        "limit": 16,
+        "description": "Video mode short title <= 16 chars; image_text mode (finderNewLifeCreate) allows <= 22 chars."
+      }
+    ]
+  },
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 1,
+    "cooldown_ms": 3000,
+    "notes": "Verify /platform/post/draftListManager before retrying so drafts are not duplicated."
+  },
+  "verify": {
+    "description": "Page shows 已保存 floating feedback or draft appears in /platform/post/draftListManager.",
+    "strategy": "floating_feedback",
+    "locator": "channels_toast",
+    "exclude_editable": true,
+    "timeout_ms": 15000
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

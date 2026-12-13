@@ -1,0 +1,29 @@
+{
+  "v": 1,
+  "id": "shell",
+  "scope": "shared",
+  "description": "Shared WeChat MP backend shell locators for session confirmation and floating toast feedback.",
+  "locators": {
+    "mp_sidebar": {
+      "description": "Official Account console navigation sidebar.",
+      "primary": {
+        "type": "role_name",
+        "role": "navigation"
+      },
+      "allow_methods": ["wait", "read"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "mp_toast": {
+      "description": "Floating WeUI toast banner showing draft save confirmation or validation alerts.",
+      "primary": {
+        "type": "css",
+        "selector": ".weui-desktop-tips, .js_tips, [role='alert']"
+      },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 4
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

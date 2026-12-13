@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "id": "article_detail",
+  "kind": "parameterized",
+  "title": "WeChat Article Detail Page",
+  "description": "Public Official Account article layout containing #activity-name, #js_name, #publish_time, and #js_content.",
+  "status": "verified",
+  "verify_count": 6,
+  "url_patterns": [
+    "https://mp.weixin.qq.com/s/:article_id",
+    "https://mp.weixin.qq.com/s?__biz=:biz&mid=:mid&idx=:idx&sn=:sn"
+  ],
+  "locators": {
+    "article_title": {
+      "description": "Primary article heading (#activity-name).",
+      "primary": { "type": "css", "selector": "#activity-name" },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 6
+    },
+    "account_name": {
+      "description": "Publishing Official Account name (#js_name).",
+      "primary": { "type": "css", "selector": "#js_name" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 6
+    },
+    "article_content": {
+      "description": "Rich article body container (#js_content).",
+      "primary": { "type": "css", "selector": "#js_content" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 6
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

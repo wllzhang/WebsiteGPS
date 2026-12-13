@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "id": "weixin.qq.com/mp",
+  "root_domain": "weixin.qq.com",
+  "subapp": "mp",
+  "title": "WeChat Official Account Console (MP)",
+  "description": "WeChat Official Account backend for rich-text article drafting, originality declaration, comment toggling, AI disclosure, and scheduled handoff.",
+  "domains": ["mp.weixin.qq.com"],
+  "path_prefixes": ["/cgi-bin"],
+  "auth_redirect_hosts": [],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.94,
+  "shared": ["shared/shell.json"],
+  "pages": [
+    {
+      "id": "article_editor",
+      "kind": "parameterized",
+      "path": "pages/parameterized/article_editor.json",
+      "url_patterns": [
+        "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&appmsgid=:appmsgid",
+        "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit&appmsgid=:appmsgid"
+      ],
+      "description": "Official Account rich-text article draft editor with originality, comment, creation-source, and publish-settings overlays.",
+      "status": "verified"
+    },
+    {
+      "id": "draft_box",
+      "kind": "canonical",
+      "path": "pages/canonical/draft_box.json",
+      "url_patterns": [
+        "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_list",
+        "https://mp.weixin.qq.com/cgi-bin/home"
+      ],
+      "description": "Official Account home and draft list manager.",
+      "status": "verified"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "save_mp_article_draft",
+      "path": "capabilities/save_mp_article_draft/capability.json",
+      "title": "Save WeChat MP Article Draft",
+      "description": "Configures title, HTML body, originality, comments, optional AI disclosure or scheduled handoff, and saves draft without triggering mass send.",
+      "status": "verified"
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}
