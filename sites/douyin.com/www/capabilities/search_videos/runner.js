@@ -22,6 +22,9 @@
     if (!items.length) {
       return {
         ok: false,
+        strategy_used: 'dom_extract',
+        fell_back_from: [],
+        match_level: 'stable',
         error: { code: 'EMPTY_RESULT', message: 'No Douyin search cards rendered in DOM' },
       };
     }
@@ -29,6 +32,7 @@
       ok: true,
       strategy_used: 'dom_extract',
       fell_back_from: [],
+      match_level: 'stable',
       data: { keyword: String(args.keyword || ''), items },
     };
   }

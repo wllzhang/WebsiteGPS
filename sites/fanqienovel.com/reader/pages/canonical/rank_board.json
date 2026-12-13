@@ -8,7 +8,9 @@
   "verify_count": 2,
   "url_patterns": [
     "https://fanqienovel.com/rank",
-    "https://fanqienovel.com/rank/:channel/:category"
+    "https://www.fanqienovel.com/rank",
+    "https://fanqienovel.com/rank/:channel/:category",
+    "https://www.fanqienovel.com/rank/:channel/:category"
   ],
   "locators": {
     "rank_items": {

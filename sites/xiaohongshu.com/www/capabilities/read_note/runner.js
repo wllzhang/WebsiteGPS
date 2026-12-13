@@ -15,18 +15,22 @@
     const noteStore = state && state.note ? state.note : null;
     const rawMap = noteStore ? unwrap(noteStore.noteDetailMap) : null;
     if (rawMap && typeof rawMap === 'object') {
-      const targetId = String(args.note_id || '');
-      const entry = (targetId && rawMap[targetId]) || Object.values(rawMap)[0];
-      const note = entry && (entry.note || entry);
+      const targetId = String(args.note_id || '').trim();
+      const rawEntry = targetId ? rawMap[targetId] : Object.values(rawMap)[0];
+      const entry = unwrap(rawEntry);
+      const note = unwrap(entry && (entry.note || entry));
       if (note && (note.title || note.desc)) {
+        const desc = String(note.desc || '').trim();
+        const title = String(note.title || '').trim() || desc.slice(0, 60);
         return {
           ok: true,
           strategy_used: 'page_state',
           fell_back_from: [],
+          match_level: 'exact',
           data: {
             note_id: String(note.noteId || targetId || ''),
-            title: String(note.title || '').trim(),
-            desc: String(note.desc || '').trim(),
+            title,
+            desc,
             author: String((note.user && note.user.nickname) || '').trim(),
             tags: Array.isArray(note.tagList)
               ? note.tagList.map((t) => String((t && t.name) || t || '').trim()).filter(Boolean)
@@ -36,9 +40,7 @@
       }
     }
     const domRes = readNoteFromDom(args);
-    if (domRes.ok) {
-      domRes.fell_back_from = ['page_state'];
-    }
+    domRes.fell_back_from = ['page_state'];
     return domRes;
   }
 
@@ -51,6 +53,9 @@
     if (!title && !desc) {
       return {
         ok: false,
+        strategy_used: 'dom_extract',
+        fell_back_from: [],
+        match_level: 'stable',
         error: { code: 'EMPTY_RESULT', message: 'Note title and description not found in DOM' },
       };
     }
@@ -58,6 +63,7 @@
       ok: true,
       strategy_used: 'dom_extract',
       fell_back_from: [],
+      match_level: 'stable',
       data: {
         note_id: String(args.note_id || ''),
         title: title || desc.slice(0, 60),

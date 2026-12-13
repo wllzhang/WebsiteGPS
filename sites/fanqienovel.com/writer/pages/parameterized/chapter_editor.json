@@ -8,7 +8,9 @@
   "verify_count": 3,
   "url_patterns": [
     "https://fanqienovel.com/main/writer/:book_id/publish/?draft_id=:draft_id",
-    "https://fanqienovel.com/main/writer/:book_id/publish"
+    "https://www.fanqienovel.com/main/writer/:book_id/publish/?draft_id=:draft_id",
+    "https://fanqienovel.com/main/writer/:book_id/publish",
+    "https://www.fanqienovel.com/main/writer/:book_id/publish"
   ],
   "locators": {
     "chapter_title_input": {

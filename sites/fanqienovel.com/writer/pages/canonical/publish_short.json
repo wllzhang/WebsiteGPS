@@ -8,7 +8,9 @@
   "verify_count": 5,
   "url_patterns": [
     "https://fanqienovel.com/main/writer/publish-short",
-    "https://fanqienovel.com/main/writer/publish-short/"
+    "https://fanqienovel.com/main/writer/publish-short/",
+    "https://www.fanqienovel.com/main/writer/publish-short",
+    "https://www.fanqienovel.com/main/writer/publish-short/"
   ],
   "wait_ready": {
     "locator": "story_title_input",

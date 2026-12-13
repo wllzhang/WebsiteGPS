@@ -17,7 +17,10 @@
       "id": "book_detail",
       "kind": "parameterized",
       "path": "pages/parameterized/book_detail.json",
-      "url_patterns": ["https://fanqienovel.com/page/:book_id"],
+      "url_patterns": [
+        "https://fanqienovel.com/page/:book_id",
+        "https://www.fanqienovel.com/page/:book_id"
+      ],
       "description": "Public book landing page containing title, author, synopsis, word count, and chapter directory.",
       "status": "verified"
     },
@@ -27,7 +30,9 @@
       "path": "pages/canonical/rank_board.json",
       "url_patterns": [
         "https://fanqienovel.com/rank",
-        "https://fanqienovel.com/rank/:channel/:category"
+        "https://www.fanqienovel.com/rank",
+        "https://fanqienovel.com/rank/:channel/:category",
+        "https://www.fanqienovel.com/rank/:channel/:category"
       ],
       "description": "Public reader ranking board for discovering trending genres and top works.",
       "status": "verified"

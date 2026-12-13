@@ -7,7 +7,7 @@
   "description": "Public note reading and keyword exploration surface on www.xiaohongshu.com using __INITIAL_STATE__ hydration extraction.",
   "domains": ["www.xiaohongshu.com", "xiaohongshu.com"],
   "path_prefixes": ["/"],
-  "auth_redirect_hosts": ["www.xiaohongshu.com"],
+  "auth_redirect_hosts": [],
   "default_locale": "zh-CN",
   "supported_locales": ["zh-CN", "en"],
   "status": "verified",
@@ -19,7 +19,9 @@
       "path": "pages/parameterized/note_detail.json",
       "url_patterns": [
         "https://www.xiaohongshu.com/explore/:note_id",
-        "https://www.xiaohongshu.com/discovery/item/:note_id"
+        "https://xiaohongshu.com/explore/:note_id",
+        "https://www.xiaohongshu.com/discovery/item/:note_id",
+        "https://xiaohongshu.com/discovery/item/:note_id"
       ],
       "description": "Individual Xiaohongshu note detail page.",
       "status": "verified"
@@ -30,7 +32,9 @@
       "path": "pages/canonical/search_result.json",
       "url_patterns": [
         "https://www.xiaohongshu.com/search_result",
-        "https://www.xiaohongshu.com/search_result?keyword=:keyword"
+        "https://xiaohongshu.com/search_result",
+        "https://www.xiaohongshu.com/search_result?keyword=:keyword",
+        "https://xiaohongshu.com/search_result?keyword=:keyword"
       ],
       "description": "Keyword search results feed on Xiaohongshu web.",
       "status": "verified"

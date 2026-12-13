@@ -6,7 +6,10 @@
   "description": "Keyword search feed page on www.douyin.com.",
   "status": "verified",
   "verify_count": 3,
-  "url_patterns": ["https://www.douyin.com/search/:keyword"],
+  "url_patterns": [
+    "https://www.douyin.com/search/:keyword",
+    "https://douyin.com/search/:keyword"
+  ],
   "locators": {
     "search_input": {
       "description": "Top header search box on www.douyin.com.",

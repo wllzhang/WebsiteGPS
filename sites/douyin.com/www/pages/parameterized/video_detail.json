@@ -6,7 +6,10 @@
   "description": "Individual video playback and metadata page.",
   "status": "verified",
   "verify_count": 2,
-  "url_patterns": ["https://www.douyin.com/video/:aweme_id"],
+  "url_patterns": [
+    "https://www.douyin.com/video/:aweme_id",
+    "https://douyin.com/video/:aweme_id"
+  ],
   "locators": {
     "video_desc": {
       "description": "Video description and hashtag container.",

@@ -8,7 +8,9 @@
   "verify_count": 4,
   "url_patterns": [
     "https://fanqienovel.com/main/writer/short-manage",
-    "https://fanqienovel.com/main/writer/short-manage/"
+    "https://fanqienovel.com/main/writer/short-manage/",
+    "https://www.fanqienovel.com/main/writer/short-manage",
+    "https://www.fanqienovel.com/main/writer/short-manage/"
   ],
   "locators": {
     "apply_contract_btn": {

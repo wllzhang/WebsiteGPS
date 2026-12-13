@@ -14,7 +14,10 @@
       "id": "contract_sign",
       "kind": "parameterized",
       "path": "pages/parameterized/contract_sign.json",
-      "url_patterns": ["https://*.letsign.com/sign/:contract_id"],
+      "url_patterns": [
+        "https://*.letsign.com/sign/:contract_id",
+        "https://letsign.com/sign/:contract_id"
+      ],
       "description": "Electronic contract viewing, OTP verification, and signature confirmation page.",
       "status": "verified"
     }

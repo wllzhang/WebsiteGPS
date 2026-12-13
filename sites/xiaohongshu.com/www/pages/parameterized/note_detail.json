@@ -8,8 +8,13 @@
   "verify_count": 5,
   "url_patterns": [
     "https://www.xiaohongshu.com/explore/:note_id",
-    "https://www.xiaohongshu.com/discovery/item/:note_id"
+    "https://xiaohongshu.com/explore/:note_id",
+    "https://www.xiaohongshu.com/discovery/item/:note_id",
+    "https://xiaohongshu.com/discovery/item/:note_id"
   ],
+  "auth_check": {
+    "logged_out_locator": ".login-modal, [data-testid='login-modal']"
+  },
   "locators": {
     "note_title": {
       "description": "Visible note title heading.",

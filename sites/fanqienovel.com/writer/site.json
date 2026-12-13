@@ -20,7 +20,9 @@
       "path": "pages/canonical/publish_short.json",
       "url_patterns": [
         "https://fanqienovel.com/main/writer/publish-short",
-        "https://fanqienovel.com/main/writer/publish-short/"
+        "https://fanqienovel.com/main/writer/publish-short/",
+        "https://www.fanqienovel.com/main/writer/publish-short",
+        "https://www.fanqienovel.com/main/writer/publish-short/"
       ],
       "description": "Short-story creation and publish form with title, ProseMirror body, category, cover, and trial ratio.",
       "status": "verified"
@@ -31,7 +33,9 @@
       "path": "pages/canonical/short_manage.json",
       "url_patterns": [
         "https://fanqienovel.com/main/writer/short-manage",
-        "https://fanqienovel.com/main/writer/short-manage/"
+        "https://fanqienovel.com/main/writer/short-manage/",
+        "https://www.fanqienovel.com/main/writer/short-manage",
+        "https://www.fanqienovel.com/main/writer/short-manage/"
       ],
       "description": "Short-story management list displaying review, draft, contract-eligible, and pending-sign status.",
       "status": "verified"
@@ -42,7 +46,9 @@
       "path": "pages/parameterized/chapter_editor.json",
       "url_patterns": [
         "https://fanqienovel.com/main/writer/:book_id/publish/?draft_id=:draft_id",
-        "https://fanqienovel.com/main/writer/:book_id/publish"
+        "https://www.fanqienovel.com/main/writer/:book_id/publish/?draft_id=:draft_id",
+        "https://fanqienovel.com/main/writer/:book_id/publish",
+        "https://www.fanqienovel.com/main/writer/:book_id/publish"
       ],
       "description": "Long-form chapter drafting and publish workbench.",
       "status": "verified"

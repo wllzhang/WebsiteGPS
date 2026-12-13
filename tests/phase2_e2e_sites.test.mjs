@@ -92,11 +92,32 @@ test('Phase 2 · SKILL.md, Benchmark Production Maps, Runners & Destructive Self
     const domFallback = w2.__gpsRunners['xiaohongshu.com/www/read_note'].readNote({ note_id: 'abc123' });
     assert.equal(domFallback.ok, true);
     assert.equal(domFallback.strategy_used, 'dom_extract');
+    assert.equal(domFallback.match_level, 'stable');
     assert.deepEqual(Array.from(domFallback.fell_back_from), ['page_state']);
     assert.equal(domFallback.data.title, 'DOM Fallback Title');
     w2.close();
 
-    // 2. Fanqie reader read_book_meta: page_state hit + DOM fallback
+    // SPA stale-state guard: requesting note_id 'new999' must NOT return stale 'old111' from __INITIAL_STATE__
+    const wStale = new Window({ url: 'https://www.xiaohongshu.com/explore/new999' });
+    wStale.__INITIAL_STATE__ = {
+      note: {
+        noteDetailMap: {
+          old111: { note: { noteId: 'old111', title: 'Stale Old Note', desc: 'Old body' } },
+          descOnly: { note: { noteId: 'descOnly', title: '', desc: 'Desc-only note headline text' } },
+        },
+      },
+    };
+    wStale.document.body.innerHTML = '<main><div id="detail-title">Fresh SPA Note</div><div id="detail-desc">Fresh</div></main>';
+    wStale.eval(xhsRunnerSrc);
+    const spaGuard = wStale.__gpsRunners['xiaohongshu.com/www/read_note'].readNote({ note_id: 'new999' });
+    assert.equal(spaGuard.strategy_used, 'dom_extract');
+    assert.equal(spaGuard.data.title, 'Fresh SPA Note');
+    const descOnly = wStale.__gpsRunners['xiaohongshu.com/www/read_note'].readNote({ note_id: 'descOnly' });
+    assert.equal(descOnly.strategy_used, 'page_state');
+    assert.equal(descOnly.data.title, 'Desc-only note headline text');
+    wStale.close();
+
+    // 2. Fanqie reader read_book_meta: page_state hit + formatted Wan word_count + chapter_count
     const fqRunnerSrc = fs.readFileSync(
       path.join(SITES_DIR, 'fanqienovel.com/reader/capabilities/read_book_meta/runner.js'),
       'utf8'
@@ -104,15 +125,32 @@ test('Phase 2 · SKILL.md, Benchmark Production Maps, Runners & Destructive Self
     const w3 = new Window({ url: 'https://fanqienovel.com/page/7001' });
     w3.__INITIAL_STATE__ = {
       page: {
-        bookInfo: { bookId: '7001', bookName: 'Starlight Chronicles', author: 'Author A', abstract: 'Sci-fi novel', wordNumber: 120000 },
+        bookInfo: {
+          bookId: '7001',
+          bookName: 'Starlight Chronicles',
+          author: 'Author A',
+          abstract: 'Sci-fi novel',
+          creationStatus: '连载中',
+          wordNumber: '12.5万',
+          chapterTotal: 48,
+        },
       },
     };
     w3.eval(fqRunnerSrc);
     const fqHit = w3.__gpsRunners['fanqienovel.com/reader/read_book_meta'].readBookMeta({ book_id: '7001' });
     assert.equal(fqHit.ok, true);
     assert.equal(fqHit.strategy_used, 'page_state');
-    assert.equal(fqHit.data.word_count, 120000);
+    assert.equal(fqHit.match_level, 'exact');
+    assert.equal(fqHit.data.word_count, 125000);
+    assert.equal(fqHit.data.chapter_count, 48);
+    assert.equal(fqHit.data.status, '连载中');
     w3.close();
+
+    // Apex vs www domain routing + no false AUTH_REQUIRED on /author/* paths
+    assert.equal(matchUrl('https://douyin.com/search/test', { sitesDir: SITES_DIR }).page?.id, 'search_results');
+    assert.equal(matchUrl('https://www.fanqienovel.com/main/writer/publish-short', { sitesDir: SITES_DIR }).page?.id, 'publish_short');
+    const xhsAuthor = matchUrl('https://www.xiaohongshu.com/author/profile123', { sitesDir: SITES_DIR });
+    assert.equal(xhsAuthor.authRedirect, false);
 
     // 3. Douyin www search_videos DOM extract
     const dyRunnerSrc = fs.readFileSync(

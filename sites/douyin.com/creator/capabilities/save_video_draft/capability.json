@@ -16,6 +16,18 @@
   "inputSchema": {
     "type": "object",
     "properties": {
+      "video": {
+        "type": "string",
+        "description": "Video file path to upload (mutually exclusive with images)."
+      },
+      "images": {
+        "type": "array",
+        "description": "Up to 18 static image file paths for native carousel mode (mutually exclusive with video; no .gif)."
+      },
+      "cover": {
+        "type": "string",
+        "description": "Optional custom cover image path."
+      },
       "title": {
         "type": "string",
         "description": "Work title (max 30 weighted chars for video, 20 for image_text; emoji counts as 2)."
@@ -31,6 +43,10 @@
       "media_mode": {
         "type": "string",
         "description": "Either 'video' or 'image_text'."
+      },
+      "visibility": {
+        "type": "string",
+        "description": "Optional visibility setting ('public', 'friends', or 'private')."
       },
       "ai_generated": {
         "type": "boolean",

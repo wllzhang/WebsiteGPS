@@ -17,7 +17,7 @@ description: Browser-agnostic, model-agnostic GPS navigation and self-healing ca
 
 1. **Read-Only Skill Directory**: NEVER write overlays, trajectories, caches, or logs inside an installed skill directory (`~/.skills-manager/skills/`, `~/.gemini/config/skills/`, or `node_modules`). Runtime writes go exclusively to the user workspace (`~/.websitegps/` or `--workspace <dir>`, `0700`/`0600`).
 2. **User-Driven Termination Policies**: Maps declare available endpoints (`read`, `draft`, `ready_handoff`, `submit`, `checkpoint`) and W3C WebMCP annotations (`consequentialHint`, `readOnlyHint`, `untrustedContentHint`, `debugging`). **Stop at the mode the caller or host policy requests** (defaulting to `draft` / `ready_handoff` when `consequentialHint: true`).
-3. **Post-Verify Gate Before Healing**: Never persist a self-healed locator until post-action goal verification succeeds (`verify.passed === true && outcome === "ok"`) AND live DOM identity holds (`matches.length === 1 && matches[0] === targetEl`).
+3. **Post-Verify Gate Before Healing**: Never persist a self-healed locator until post-action goal verification succeeds (`verify.passed === true && verify.outcome === "ok"`) AND live DOM identity holds (`matches.length === 1 && matches[0] === targetEl`).
 4. **Never Mask Failures**: Surface all 5 typed error codes (`ARGUMENT_ERROR`, `EMPTY_RESULT`, `AUTH_REQUIRED`, `SECURITY_BLOCK`, `EVAL_ERROR` with `body_head`). If write outcome is indeterminate, emit `outcome: "unknown"` and forbid automatic retries.
 5. **WebMCP Security Contract**: Probe `document.modelContext` strictly (never `navigator.modelContext`). Fetch tools freshly per call (`await document.modelContext.getTools()`), filter `debugging: true`, verify `tool.origin === location.origin`, and isolate outputs marked `untrustedContentHint: true`.
 
@@ -51,7 +51,10 @@ Evaluate the contents of `core/dom_radar.js` in the active browser tab (via your
 // 1. Check native W3C WebMCP tools + declarative <form toolname>
 await window.__gps.probeWebMCP();
 
-// 2. Audit mapped page locators (runs with primary replay isolation + 0-token fingerprint healing)
+// 2. Audit mapped page locators:
+//    - Pass { selfHeal: false } for strict primary replay isolation
+//    - Omit selfHeal (default true) when explicitly auditing/healing stale primaries
+window.__gps.audit(page.locators, { selfHeal: false });
 window.__gps.audit(page.locators);
 
 // 3. Zero-prior compressed observation (multi-root Shadow/<slot>/iframe, tiered maxTokens, modal scoping, password masking)
@@ -79,7 +82,7 @@ Follow the capability's ordered `strategies[]` and record `strategy_used`, `fell
 ### Step 4 — Verify, Apply Verified Self-Heal, and Record Telemetry
 
 1. Run the capability's `verify` check (`floating_feedback` with `exclude_editable: true`, `dom_state`, `url_change`, `page_fetch`, or `output_schema`).
-2. Only after `verify.passed === true && outcome === "ok"`, feed any `status: "healed"` item from `__gps.audit()` into `core/cli.mjs heal-apply`:
+2. Only after `verify.passed === true && verify.outcome === "ok"`, wrap any `status: "healed"` item from `__gps.audit()` into `{ site_id, page_id, locator_name, heal, verify, vars? }` and feed it into `core/cli.mjs heal-apply`:
 
 ```bash
 node core/cli.mjs heal-apply --input heal-event.json

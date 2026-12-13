@@ -31,7 +31,9 @@
       "title": { "type": "string", "description": "Book title text." },
       "author": { "type": "string", "description": "Author pen name." },
       "abstract": { "type": "string", "description": "Book synopsis text." },
-      "word_count": { "type": "number", "description": "Reported total word count if available." }
+      "status": { "type": "string", "description": "Publication status label (e.g. ongoing or completed)." },
+      "word_count": { "type": "number", "description": "Reported total word count if available." },
+      "chapter_count": { "type": "number", "description": "Reported chapter count if available." }
     },
     "required": ["title"],
     "additionalProperties": true

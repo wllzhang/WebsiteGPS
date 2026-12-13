@@ -569,11 +569,12 @@ export function matchUrl(rawUrl, opts = {}) {
     !resolvedPage &&
     Array.isArray(site.auth_redirect_hosts) &&
     site.auth_redirect_hosts.some((h) => hostMatchesRule(hostname, h)) &&
-    /(login|signin|passport|sso|oauth|auth)/i.test(pathname);
+    /(?:^|\/|-|_)(login|signin|passport|sso|oauth|auth)(?:$|\/|-|_)/i.test(pathname);
 
   return {
     matched: true,
     authRedirect: isAuthHost,
+    ...(isAuthHost ? { redirectHost: hostname } : {}),
     site: {
       id: site.id,
       root_domain: site.root_domain,

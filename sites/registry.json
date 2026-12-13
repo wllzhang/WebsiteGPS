@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-13T19:46:24.475Z",
+  "generated_at": "2026-12-13T19:53:19.026Z",
   "summary": {
     "sites": 4,
     "subapps": 6,
@@ -175,9 +175,7 @@
         "path_prefixes": [
           "/"
         ],
-        "auth_redirect_hosts": [
-          "www.xiaohongshu.com"
-        ],
+        "auth_redirect_hosts": [],
         "status": "verified",
         "health_score": 0.94,
         "page_count": 2,

@@ -28,6 +28,21 @@
     "required": ["keyword"],
     "additionalProperties": false
   },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "keyword": {
+        "type": "string",
+        "description": "Normalized search keyword query."
+      },
+      "items": {
+        "type": "array",
+        "description": "Extracted video card records containing title, author, and href."
+      }
+    },
+    "required": ["items"],
+    "additionalProperties": true
+  },
   "strategies": [
     {
       "type": "page_fetch",

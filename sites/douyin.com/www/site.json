@@ -17,7 +17,10 @@
       "id": "search_results",
       "kind": "parameterized",
       "path": "pages/parameterized/search_results.json",
-      "url_patterns": ["https://www.douyin.com/search/:keyword"],
+      "url_patterns": [
+        "https://www.douyin.com/search/:keyword",
+        "https://douyin.com/search/:keyword"
+      ],
       "description": "Search results feed for a keyword query on Douyin web.",
       "status": "verified"
     },
@@ -25,7 +28,10 @@
       "id": "video_detail",
       "kind": "parameterized",
       "path": "pages/parameterized/video_detail.json",
-      "url_patterns": ["https://www.douyin.com/video/:aweme_id"],
+      "url_patterns": [
+        "https://www.douyin.com/video/:aweme_id",
+        "https://douyin.com/video/:aweme_id"
+      ],
       "description": "Single video detail page displaying caption, author, and engagement counts.",
       "status": "verified"
     }

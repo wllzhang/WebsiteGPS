@@ -8,7 +8,9 @@
   "verify_count": 3,
   "url_patterns": [
     "https://www.xiaohongshu.com/search_result",
-    "https://www.xiaohongshu.com/search_result?keyword=:keyword"
+    "https://xiaohongshu.com/search_result",
+    "https://www.xiaohongshu.com/search_result?keyword=:keyword",
+    "https://xiaohongshu.com/search_result?keyword=:keyword"
   ],
   "locators": {
     "note_cards": {
