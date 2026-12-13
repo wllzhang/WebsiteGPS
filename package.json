@@ -1,0 +1,26 @@
+{
+  "name": "websitegps",
+  "version": "0.1.0-alpha.0",
+  "description": "GPS for Browser Agents: self-healing web capability priors and zero-dependency in-page DOM radar.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "websitegps": "./core/cli.mjs"
+  },
+  "scripts": {
+    "validate": "node ./core/cli.mjs validate",
+    "test": "node --test ./tests/**/*.test.mjs"
+  },
+  "keywords": [
+    "browser-agent",
+    "ai-agent",
+    "agent-skills",
+    "self-healing",
+    "webmcp",
+    "dom",
+    "automation"
+  ]
+}

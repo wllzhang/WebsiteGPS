@@ -1,0 +1,19 @@
+# Third-party reference repositories cloned for local study (never commit)
+references/repos/
+
+# Dependencies & build caches
+node_modules/
+.cache/
+*.log
+
+# Local runtime state & private telemetry
+.websitegps/
+*.local.json
+.env
+.env.*
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
