@@ -91,7 +91,7 @@ node core/cli.mjs heal-apply --input heal-event.json
 3. Log token telemetry and inspect savings receipt:
 
 ```bash
-node core/cli.mjs stats --record '{"site_id":"douyin.com/creator","capability_id":"save_video_draft","strategy_used":"slot_workflow","match_level":"exact","baseline_tokens":6400,"actual_tokens":420,"healed_count":0}'
+node core/cli.mjs stats --record '{"site":"douyin.com","subapp":"creator","capability":"save_video_draft","strategy_used":"slot_workflow","match_level":"exact","baseline_tokens":6400,"actual_tokens":420,"healed":false}'
 node core/cli.mjs stats --receipt
 ```
 
