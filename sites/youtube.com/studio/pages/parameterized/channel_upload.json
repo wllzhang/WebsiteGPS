@@ -7,9 +7,8 @@
   "status": "verified",
   "verify_count": 5,
   "url_patterns": [
-    "https://studio.youtube.com/channel/:channel_id/videos/upload",
-    "https://studio.youtube.com/channel/:channel_id",
-    "https://studio.youtube.com/"
+    "https://studio.youtube.com/channel/:channel_id/videos/:tab?",
+    "https://studio.youtube.com/channel/:channel_id"
   ],
   "locators": {
     "create_btn": {
@@ -23,9 +22,18 @@
       "status": "verified",
       "verify_count": 5
     },
+    "upload_videos_menu_item": {
+      "description": "Upload videos item inside the Create dropdown menu (#text-item-0).",
+      "primary": { "type": "css", "selector": "#text-item-0, ytcp-text-menu tp-yt-paper-item" },
+      "depends_on": ["create_btn"],
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    },
     "upload_file_input": {
       "description": "File input inside ytcp-uploads-dialog accepting MP4 video files.",
       "primary": { "type": "css", "selector": "ytcp-uploads-dialog input[type='file'][name='Filedata']" },
+      "depends_on": ["upload_videos_menu_item"],
       "allow_methods": ["upload"],
       "status": "verified",
       "verify_count": 5
@@ -34,6 +42,13 @@
       "description": "Details step title textbox (max 100 chars; clear auto-filled filename first).",
       "primary": { "type": "css", "selector": "#title-textarea #textbox" },
       "allow_methods": ["fill", "focus", "read"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "description_textbox": {
+      "description": "Details step video description textbox (#description-textarea #textbox).",
+      "primary": { "type": "css", "selector": "#description-textarea #textbox" },
+      "allow_methods": ["fill", "rich_fill", "focus"],
       "status": "verified",
       "verify_count": 5
     },

@@ -29,7 +29,7 @@
       "id": "save_audio_draft",
       "path": "capabilities/save_audio_draft/capability.json",
       "title": "Upload Ximalaya Audio Track",
-      "description": "Uploads MP3 track, fills album assignment, title, intro, and optional cover/LRC, stopping at draft or verified submit with AntD toast guards.",
+      "description": "Uploads MP3 track, fills album assignment, title, intro, and optional cover/LRC, stopping at draft or ready_handoff with AntD toast guards.",
       "status": "verified"
     }
   ],

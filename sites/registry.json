@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-13T20:18:59.079Z",
+  "generated_at": "2026-12-13T20:26:52.988Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -159,7 +159,7 @@
           "/"
         ],
         "auth_redirect_hosts": [
-          "signin.amazon.com"
+          "kdp.amazon.com"
         ],
         "status": "verified",
         "health_score": 0.92,
@@ -312,7 +312,7 @@
         "root_domain": "github.com",
         "subapp": null,
         "title": "GitHub",
-        "description": "Single-app map for reading GitHub repository overview metadata and issue threads via structured DOM or page_fetch.",
+        "description": "Single-app map for reading GitHub repository overview metadata and issue threads via structured DOM selectors.",
         "domains": [
           "github.com",
           "www.github.com"
@@ -400,7 +400,7 @@
         "root_domain": "reddit.com",
         "subapp": null,
         "title": "Reddit",
-        "description": "Single-app map for reading Reddit subreddit listings and comment threads via .json page_fetch or shreddit DOM extraction.",
+        "description": "Single-app map for reading Reddit comment threads via .json page_fetch or shreddit DOM extraction.",
         "domains": [
           "www.reddit.com",
           "reddit.com",
@@ -422,7 +422,7 @@
         "root_domain": "v2ex.com",
         "subapp": null,
         "title": "V2EX Developer Community",
-        "description": "Single-app map for reading V2EX topic threads and replies cleanly from HTML or public API.",
+        "description": "Single-app map for reading V2EX topic threads and replies cleanly from HTML.",
         "domains": [
           "www.v2ex.com",
           "v2ex.com"
@@ -506,13 +506,15 @@
         "description": "Single-app flat map for X composer modal drafting (<=4 images or 1 video) and unsent drafts verification.",
         "domains": [
           "x.com",
-          "www.x.com",
-          "studio.x.com"
+          "www.x.com"
         ],
         "path_prefixes": [
           "/"
         ],
-        "auth_redirect_hosts": [],
+        "auth_redirect_hosts": [
+          "x.com",
+          "www.x.com"
+        ],
         "status": "verified",
         "health_score": 0.95,
         "page_count": 2,
@@ -590,7 +592,7 @@
         "root_domain": "xueqiu.com",
         "subapp": null,
         "title": "Xueqiu Financial Community",
-        "description": "Single-app map for reading Xueqiu stock quote pages and investor discussions via same-origin API or DOM.",
+        "description": "Single-app map for reading Xueqiu stock quote pages via structured DOM selectors.",
         "domains": [
           "xueqiu.com",
           "www.xueqiu.com"
@@ -623,7 +625,7 @@
         ],
         "status": "verified",
         "health_score": 0.95,
-        "page_count": 1,
+        "page_count": 2,
         "capability_ids": [
           "save_video_draft"
         ]
@@ -633,7 +635,7 @@
         "root_domain": "youtube.com",
         "subapp": "www",
         "title": "YouTube Main Web",
-        "description": "Public YouTube watch and search surface for extracting structured video metadata from ytInitialPlayerResponse or DOM.",
+        "description": "Public YouTube watch surface for extracting structured video metadata from ytInitialPlayerResponse or DOM.",
         "domains": [
           "www.youtube.com",
           "youtube.com"
@@ -656,7 +658,7 @@
         "root_domain": "zhihu.com",
         "subapp": null,
         "title": "Zhihu Q&A and Zhuanlan",
-        "description": "Single-app map for reading Zhihu questions, answers, and Zhuanlan articles from hydration state or clean DOM.",
+        "description": "Single-app map for reading Zhihu questions, answers, and Zhuanlan articles via structured DOM selectors.",
         "domains": [
           "www.zhihu.com",
           "zhihu.com",
@@ -665,7 +667,10 @@
         "path_prefixes": [
           "/"
         ],
-        "auth_redirect_hosts": [],
+        "auth_redirect_hosts": [
+          "passport.zhihu.com",
+          "www.zhihu.com"
+        ],
         "status": "verified",
         "health_score": 0.95,
         "page_count": 2,
@@ -1162,10 +1167,9 @@
         "site_id": "xueqiu.com",
         "id": "read_stock_quote",
         "title": "Read Xueqiu Stock Quote",
-        "description": "Extracts stock name, symbol, and current price via same-origin page_fetch or DOM extraction.",
+        "description": "Extracts stock name, symbol, and current price from the rendered /S/:symbol quote page via DOM extraction.",
         "status": "verified",
         "strategies": [
-          "page_fetch",
           "dom_extract"
         ],
         "annotations": {
@@ -1230,7 +1234,7 @@
         "site_id": "zhihu.com",
         "id": "read_question_or_article",
         "title": "Read Zhihu Question or Article",
-        "description": "Extracts clean question title and answers (or Zhuanlan article body) via DOM/initialData extraction.",
+        "description": "Extracts clean question title and answers (or Zhuanlan article body) via structured DOM extraction.",
         "status": "verified",
         "strategies": [
           "dom_extract"

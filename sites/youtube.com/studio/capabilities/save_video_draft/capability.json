@@ -6,7 +6,7 @@
   "status": "verified",
   "verify_count": 5,
   "guide": "GUIDE.md",
-  "pages": ["channel_upload"],
+  "pages": ["studio_home", "channel_upload"],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -31,8 +31,8 @@
       "type": "slot_workflow",
       "description": "Open Create upload dialog, upload MP4, fill title/audience/optional metadata, wait for Saved as draft, and close dialog without clicking Publish.",
       "slots": {
-        "required": ["create_btn", "upload_file_input", "title_textbox", "not_made_for_kids_radio", "close_dialog_btn"],
-        "optional": ["thumbnail_file_input", "show_more_toggle", "altered_content_yes_radio", "tags_input"]
+        "required": ["create_btn", "upload_videos_menu_item", "upload_file_input", "title_textbox", "not_made_for_kids_radio", "close_dialog_btn"],
+        "optional": ["description_textbox", "thumbnail_file_input", "show_more_toggle", "altered_content_yes_radio", "tags_input"]
       }
     }
   ],

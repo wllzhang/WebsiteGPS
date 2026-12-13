@@ -77,8 +77,9 @@ test('Phase 4B · Complete 16-Domain / 24-Subapp Cold-Start Atlas Verification',
       ['https://flow.google.com/project/p-123', 'google.com/flow', 'project_canvas', { project_id: 'p-123' }],
       ['https://mail.google.com/mail/u/0/', 'google.com/mail', 'inbox_compose', { account_index: '0' }],
       ['https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'youtube.com/www', 'watch_video', { video_id: 'dQw4w9WgXcQ' }],
-      ['https://studio.youtube.com/channel/UC123/videos/upload', 'youtube.com/studio', 'channel_upload', { channel_id: 'UC123' }],
-      ['https://kdp.amazon.com/title-setup/kindle/D9981/content', 'amazon.com/kdp', 'title_setup', { draft_id: 'D9981' }],
+      ['https://studio.youtube.com/channel/UC123/videos/upload', 'youtube.com/studio', 'channel_upload', { channel_id: 'UC123', tab: 'upload' }],
+      ['https://studio.youtube.com/', 'youtube.com/studio', 'studio_home', {}],
+      ['https://kdp.amazon.com/en_US/title-setup/kindle/D9981/content', 'amazon.com/kdp', 'title_setup', { draft_id: 'D9981' }],
       ['https://x.com/compose/post', 'x.com', 'compose_post', {}],
       ['https://studio.ximalaya.com/webCenter/upload', 'ximalaya.com', 'audio_upload', {}],
       ['https://www.zhihu.com/question/42001/answer/88002', 'zhihu.com', 'question_detail', { question_id: '42001', answer_id: '88002' }],
@@ -95,10 +96,22 @@ test('Phase 4B · Complete 16-Domain / 24-Subapp Cold-Start Atlas Verification',
       assert.equal(m.page?.id, expectedPage, `Wrong page for ${url}`);
       assert.deepEqual(m.page.params, expectedParams, `Wrong params for ${url}`);
     }
+
+    // Negative routing & auth_redirect_hosts checks
+    const ghSettings = matchUrl('https://github.com/settings/profile', { sitesDir: SITES_DIR });
+    assert.equal(ghSettings.page, null, '/settings/profile must NOT match :owner/:repo');
+    const ghOrgs = matchUrl('https://github.com/orgs/openai', { sitesDir: SITES_DIR });
+    assert.equal(ghOrgs.page, null, '/orgs/openai must NOT match :owner/:repo');
+    const ghRealRepo = matchUrl('https://github.com/octocat/hello-world', { sitesDir: SITES_DIR });
+    assert.equal(ghRealRepo.page?.id, 'repo_overview');
+
+    assert.equal(matchUrl('https://kdp.amazon.com/en_US/signin', { sitesDir: SITES_DIR }).authRedirect, true);
+    assert.equal(matchUrl('https://x.com/i/flow/login', { sitesDir: SITES_DIR }).authRedirect, true);
+    assert.equal(matchUrl('https://www.zhihu.com/signin', { sitesDir: SITES_DIR }).authRedirect, true);
   });
 
   await t.test('executes YouTube, Zhihu, Reddit, GitHub, and V2EX browser-native runners cleanly', () => {
-    // 1. YouTube watch runner (page_state + stale SPA protection)
+    // 1. YouTube watch runner (page_state + stale SPA fallback + mismatch guard)
     const ytRunner = fs.readFileSync(path.join(SITES_DIR, 'youtube.com/www/capabilities/read_video_meta/runner.js'), 'utf8');
     const wy = new Window({ url: 'https://www.youtube.com/watch?v=vidNEW12345' });
     wy.ytInitialPlayerResponse = {
@@ -112,16 +125,40 @@ test('Phase 4B · Complete 16-Domain / 24-Subapp Cold-Start Atlas Verification',
     assert.equal(ytOk.data.views, 15000);
     wy.close();
 
-    // 2. Zhihu question + zhuanlan runner
+    const wyStale = new Window({ url: 'https://www.youtube.com/watch?v=vidNEW12345' });
+    wyStale.ytInitialPlayerResponse = { videoDetails: { videoId: 'vidOLD00000', title: 'Stale Video' } };
+    wyStale.document.body.innerHTML = '<ytd-watch-metadata><h1><yt-formatted-string>Fresh SPA Title</yt-formatted-string></h1><ytd-channel-name><a>FreshChan</a></ytd-channel-name></ytd-watch-metadata>';
+    wyStale.eval(ytRunner);
+    const ytFallback = wyStale.__gpsRunners['youtube.com/www/read_video_meta'].readVideoMeta();
+    assert.equal(ytFallback.ok, true);
+    assert.equal(ytFallback.strategy_used, 'dom_extract');
+    assert.deepEqual(Array.from(ytFallback.fell_back_from), ['page_state']);
+    assert.equal(ytFallback.data.title, 'Fresh SPA Title');
+    wyStale.close();
+
+    // 2. Zhihu question + zhuanlan runner (excludes QuestionHeader-detail)
     const zhRunner = fs.readFileSync(path.join(SITES_DIR, 'zhihu.com/capabilities/read_question_or_article/runner.js'), 'utf8');
     const wz = new Window({ url: 'https://www.zhihu.com/question/101' });
-    wz.document.body.innerHTML = '<h1 class="QuestionHeader-title">How does DOM Radar work?</h1><div class="RichContent-inner"><p>Para 1</p><p>Para 2</p></div>';
+    wz.document.body.innerHTML = `
+      <h1 class="QuestionHeader-title">How does DOM Radar work?</h1>
+      <div class="QuestionHeader-detail"><div class="RichContent-inner"><p>Question prompt text</p></div></div>
+      <div class="AnswerItem"><div class="RichContent-inner"><p>Para 1</p><p>Para 2</p></div></div>`;
     wz.eval(zhRunner);
     const zhRes = wz.__gpsRunners['zhihu.com/read_question_or_article'].readZhihuContent();
     assert.equal(zhRes.ok, true);
     assert.equal(zhRes.data.kind, 'question');
+    assert.equal(zhRes.data.items.length, 1);
     assert.equal(zhRes.data.items[0], 'Para 1\nPara 2');
     wz.close();
+
+    const wzArt = new Window({ url: 'https://zhuanlan.zhihu.com/p/778899' });
+    wzArt.document.body.innerHTML = '<h1 class="Post-Title">Zhuanlan Deep Dive</h1><div class="Post-RichTextContainer"><p>Intro</p><pre>code()</pre></div>';
+    wzArt.eval(zhRunner);
+    const zhArtRes = wzArt.__gpsRunners['zhihu.com/read_question_or_article'].readZhihuContent();
+    assert.equal(zhArtRes.ok, true);
+    assert.equal(zhArtRes.data.kind, 'article');
+    assert.equal(zhArtRes.data.items[0], 'Intro\ncode()');
+    wzArt.close();
 
     // 3. Reddit thread DOM runner
     const rdRunner = fs.readFileSync(path.join(SITES_DIR, 'reddit.com/capabilities/read_thread/runner.js'), 'utf8');
@@ -134,7 +171,7 @@ test('Phase 4B · Complete 16-Domain / 24-Subapp Cold-Start Atlas Verification',
     assert.deepEqual(Array.from(rdRes.data.comments), ['Great architecture!']);
     wr.close();
 
-    // 4. GitHub repo runner
+    // 4. GitHub repo runner (happy path + empty 404 DOM must return EMPTY_RESULT)
     const ghRunner = fs.readFileSync(path.join(SITES_DIR, 'github.com/capabilities/read_repo_meta/runner.js'), 'utf8');
     const wg = new Window({ url: 'https://github.com/octocat/hello-world' });
     wg.document.body.innerHTML = '<span id="repo-stars-counter-star" title="12,345">12.3k</span><span id="repo-network-counter" title="1,200">1.2k</span><div class="BorderGrid-cell"><p class="f4">Sample repo</p></div><a class="topic-tag">agents</a>';
@@ -144,6 +181,14 @@ test('Phase 4B · Complete 16-Domain / 24-Subapp Cold-Start Atlas Verification',
     assert.equal(ghRes.data.stars, '12,345');
     assert.deepEqual(Array.from(ghRes.data.topics), ['agents']);
     wg.close();
+
+    const wg404 = new Window({ url: 'https://github.com/octocat/missing' });
+    wg404.document.body.innerHTML = '<main><h1>404 Not Found</h1></main>';
+    wg404.eval(ghRunner);
+    const ghEmpty = wg404.__gpsRunners['github.com/read_repo_meta'].readRepoMeta({ owner: 'octocat', repo: 'missing' });
+    assert.equal(ghEmpty.ok, false);
+    assert.equal(ghEmpty.error.code, 'EMPTY_RESULT');
+    wg404.close();
 
     // 5. V2EX topic runner
     const v2Runner = fs.readFileSync(path.join(SITES_DIR, 'v2ex.com/capabilities/read_topic/runner.js'), 'utf8');

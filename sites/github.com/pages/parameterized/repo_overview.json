@@ -7,8 +7,8 @@
   "status": "verified",
   "verify_count": 5,
   "url_patterns": [
-    "https://github.com/:owner/:repo",
-    "https://www.github.com/:owner/:repo"
+    "https://github.com/:owner((?!(?:settings|orgs|users|login|signup|sessions|notifications|explore|marketplace|topics|features|sponsors|apps|issues|pulls|search|codespaces|pricing|enterprise|security|about|site|account|stars|watching|collections|events|trending|solutions|resources|contact|join|password_reset|new|gist)$)[^/]+)/:repo",
+    "https://www.github.com/:owner((?!(?:settings|orgs|users|login|signup|sessions|notifications|explore|marketplace|topics|features|sponsors|apps|issues|pulls|search|codespaces|pricing|enterprise|security|about|site|account|stars|watching|collections|events|trending|solutions|resources|contact|join|password_reset|new|gist)$)[^/]+)/:repo"
   ],
   "locators": {
     "star_counter": {

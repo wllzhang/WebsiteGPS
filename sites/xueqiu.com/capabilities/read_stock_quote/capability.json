@@ -2,7 +2,7 @@
   "v": 1,
   "id": "read_stock_quote",
   "title": "Read Xueqiu Stock Quote",
-  "description": "Extracts stock name, symbol, and current price via same-origin page_fetch or DOM extraction.",
+  "description": "Extracts stock name, symbol, and current price from the rendered /S/:symbol quote page via DOM extraction.",
   "status": "verified",
   "verify_count": 3,
   "guide": "GUIDE.md",
@@ -28,20 +28,13 @@
       "name": { "type": "string", "description": "Security display name." },
       "price": { "type": "string", "description": "Current price text." }
     },
-    "required": ["symbol", "name"],
+    "required": ["symbol", "name", "price"],
     "additionalProperties": true
   },
   "strategies": [
     {
-      "type": "page_fetch",
-      "description": "Same-origin authenticated quote fetch inside an active Xueqiu browser session.",
-      "endpoint": "https://stock.xueqiu.com/v5/stock/quote.json",
-      "method": "GET",
-      "fallback_on": ["EMPTY_RESULT", "AUTH_REQUIRED", "EVAL_ERROR"]
-    },
-    {
       "type": "dom_extract",
-      "description": "Fallback to extracting .stock-name and .stock-current from the rendered quote page."
+      "description": "Extract .stock-name and .stock-current directly from the rendered /S/:symbol page."
     }
   ],
   "modes": ["read"],

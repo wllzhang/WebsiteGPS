@@ -4,7 +4,7 @@
   "root_domain": "youtube.com",
   "subapp": "www",
   "title": "YouTube Main Web",
-  "description": "Public YouTube watch and search surface for extracting structured video metadata from ytInitialPlayerResponse or DOM.",
+  "description": "Public YouTube watch surface for extracting structured video metadata from ytInitialPlayerResponse or DOM.",
   "domains": ["www.youtube.com", "youtube.com"],
   "path_prefixes": ["/"],
   "auth_redirect_hosts": ["accounts.google.com"],

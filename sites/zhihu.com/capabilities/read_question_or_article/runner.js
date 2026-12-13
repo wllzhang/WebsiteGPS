@@ -4,10 +4,13 @@
 (function initZhihuRunner(globalScope) {
   function blockText(el) {
     if (!el) return '';
-    const ps = Array.from(el.querySelectorAll('p, li, h2, h3, blockquote'));
-    const leaf = ps.filter((n) => !ps.some((o) => o !== n && n.contains(o)));
+    const blocks = Array.from(el.querySelectorAll('p, li, h2, h3, h4, blockquote, pre'));
+    const leaf = blocks.filter((n) => !blocks.some((o) => o !== n && n.contains(o)));
     if (leaf.length) {
-      return leaf.map((n) => String(n.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n');
+      const lines = leaf
+        .map((n) => String(n.textContent || '').replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+      if (lines.length) return lines.join('\n');
     }
     return String(el.textContent || '').replace(/\s+/g, ' ').trim();
   }
@@ -32,10 +35,18 @@
     const qTitle = document.querySelector('h1.QuestionHeader-title');
     if (qTitle) {
       const title = String(qTitle.textContent || '').trim();
-      const answers = Array.from(document.querySelectorAll('.RichContent-inner'))
-        .slice(0, limit)
+      const scopedNodes = Array.from(
+        document.querySelectorAll('.AnswerItem .RichContent-inner, .List-item .RichContent-inner')
+      );
+      const answerNodes = scopedNodes.length
+        ? scopedNodes
+        : Array.from(document.querySelectorAll('.RichContent-inner')).filter(
+            (n) => !n.closest('.QuestionHeader-detail')
+          );
+      const answers = answerNodes
         .map((el) => blockText(el))
-        .filter(Boolean);
+        .filter(Boolean)
+        .slice(0, limit);
       if (title && answers.length) {
         return {
           ok: true,

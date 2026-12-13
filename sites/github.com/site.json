@@ -3,7 +3,7 @@
   "id": "github.com",
   "root_domain": "github.com",
   "title": "GitHub",
-  "description": "Single-app map for reading GitHub repository overview metadata and issue threads via structured DOM or page_fetch.",
+  "description": "Single-app map for reading GitHub repository overview metadata and issue threads via structured DOM selectors.",
   "domains": ["github.com", "www.github.com"],
   "auth_redirect_hosts": [],
   "default_locale": "en",
@@ -16,8 +16,8 @@
       "kind": "parameterized",
       "path": "pages/parameterized/repo_overview.json",
       "url_patterns": [
-        "https://github.com/:owner/:repo",
-        "https://www.github.com/:owner/:repo"
+        "https://github.com/:owner((?!(?:settings|orgs|users|login|signup|sessions|notifications|explore|marketplace|topics|features|sponsors|apps|issues|pulls|search|codespaces|pricing|enterprise|security|about|site|account|stars|watching|collections|events|trending|solutions|resources|contact|join|password_reset|new|gist)$)[^/]+)/:repo",
+        "https://www.github.com/:owner((?!(?:settings|orgs|users|login|signup|sessions|notifications|explore|marketplace|topics|features|sponsors|apps|issues|pulls|search|codespaces|pricing|enterprise|security|about|site|account|stars|watching|collections|events|trending|solutions|resources|contact|join|password_reset|new|gist)$)[^/]+)/:repo"
       ],
       "description": "GitHub repository landing page showing description, stars, forks, and README.",
       "status": "verified"

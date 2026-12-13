@@ -31,7 +31,8 @@
       "type": "slot_workflow",
       "description": "Upload MP3, select album, fill title/intro/optional cover and LRC, and save draft.",
       "slots": {
-        "required": ["audio_file_input", "track_title_input", "track_intro_editor", "save_draft_btn"]
+        "required": ["audio_file_input", "album_select", "track_title_input", "track_intro_editor", "save_draft_btn"],
+        "optional": ["cover_file_input", "lrc_file_input"]
       }
     }
   ],

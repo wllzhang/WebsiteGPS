@@ -14,13 +14,20 @@
   "health_score": 0.95,
   "pages": [
     {
+      "id": "studio_home",
+      "kind": "canonical",
+      "path": "pages/canonical/studio_home.json",
+      "url_patterns": ["https://studio.youtube.com/"],
+      "description": "YouTube Studio root landing entry.",
+      "status": "verified"
+    },
+    {
       "id": "channel_upload",
       "kind": "parameterized",
       "path": "pages/parameterized/channel_upload.json",
       "url_patterns": [
-        "https://studio.youtube.com/channel/:channel_id/videos/upload",
-        "https://studio.youtube.com/channel/:channel_id",
-        "https://studio.youtube.com/"
+        "https://studio.youtube.com/channel/:channel_id/videos/:tab?",
+        "https://studio.youtube.com/channel/:channel_id"
       ],
       "description": "YouTube Studio channel videos dashboard and ytcp-uploads-dialog modal overlay.",
       "status": "verified"

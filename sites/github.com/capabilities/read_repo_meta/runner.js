@@ -2,27 +2,61 @@
  * Pure browser-native runner for github.com/read_repo_meta.
  */
 (function initGitHubRepoRunner(globalScope) {
+  function extractRepoFromPathname() {
+    try {
+      const segs = String((globalScope.location && globalScope.location.pathname) || '')
+        .split('/')
+        .filter(Boolean);
+      if (segs.length >= 2) return `${segs[0]}/${segs[1]}`;
+      return '';
+    } catch {
+      return '';
+    }
+  }
+
   function readRepoMeta(args = {}) {
     const starsEl = document.querySelector('#repo-stars-counter-star');
     const forksEl = document.querySelector('#repo-network-counter');
     const aboutEl = document.querySelector('.BorderGrid-cell p.f4, [data-testid="repo-description"]');
+    const readmeEl = document.querySelector('article.markdown-body');
     const titleLink = document.querySelector('strong[itemprop="name"] a, #repository-container-header strong a');
-    const fullName =
-      args.owner && args.repo
-        ? `${args.owner}/${args.repo}`
-        : titleLink
-          ? String(titleLink.getAttribute('href') || '').replace(/^\/+/, '')
-          : '';
 
-    if (!fullName && !starsEl) {
+    const hasLiveRepoMarker = Boolean(starsEl || forksEl || titleLink || aboutEl || readmeEl);
+    const domRepoPath = titleLink
+      ? String(titleLink.getAttribute('href') || '').replace(/^\/+|\/+$/g, '')
+      : extractRepoFromPathname();
+    const reqRepoPath = args.owner && args.repo ? `${args.owner}/${args.repo}` : '';
+    const fullName = reqRepoPath || domRepoPath;
+
+    if (!hasLiveRepoMarker || !fullName) {
       return {
         ok: false,
         strategy_used: 'dom_extract',
         fell_back_from: [],
         match_level: 'exact',
-        error: { code: 'EMPTY_RESULT', message: 'GitHub repository header or counters not found' },
+        error: { code: 'EMPTY_RESULT', message: 'GitHub repository DOM markers or full_name not found' },
       };
     }
+
+    if (reqRepoPath && domRepoPath && domRepoPath.toLowerCase() !== reqRepoPath.toLowerCase()) {
+      return {
+        ok: false,
+        strategy_used: 'dom_extract',
+        fell_back_from: [],
+        match_level: 'exact',
+        error: {
+          code: 'EMPTY_RESULT',
+          message: `Current page repo (${domRepoPath}) does not match requested ${reqRepoPath}`,
+        },
+      };
+    }
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    const description = aboutEl
+      ? String(aboutEl.textContent || '').replace(/\s+/g, ' ').trim()
+      : metaDesc
+        ? String(metaDesc.getAttribute('content') || '').trim()
+        : '';
 
     const topics = Array.from(document.querySelectorAll('a.topic-tag'))
       .map((a) => String(a.textContent || '').trim())
@@ -35,7 +69,7 @@
       match_level: 'exact',
       data: {
         full_name: fullName,
-        description: aboutEl ? String(aboutEl.textContent || '').replace(/\s+/g, ' ').trim() : '',
+        description,
         stars: starsEl ? String(starsEl.getAttribute('title') || starsEl.textContent || '').trim() : '',
         forks: forksEl ? String(forksEl.getAttribute('title') || forksEl.textContent || '').trim() : '',
         topics,

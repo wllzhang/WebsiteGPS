@@ -25,7 +25,7 @@ const MULTI_PART_SUFFIXES = new Set([
 // So root-domain lookup checks exact host segments longest-suffix first against existing dirs
 // AND falls back to eTLD+1 extraction.
 
-const LOCALE_SEGMENT_RE = /^[a-z]{2,3}(?:-[A-Za-z]{2,4})?(?:-[A-Za-z0-9]{2,4})?$/;
+const LOCALE_SEGMENT_RE = /^[a-z]{2,3}(?:[-_][A-Za-z]{2,4})?(?:[-_][A-Za-z0-9]{2,4})?$/;
 const KNOWN_LOCALE_BASES = new Set([
   'en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'pt', 'it', 'ru', 'ar', 'hi',
   'vi', 'th', 'id', 'ms', 'nl', 'pl', 'tr', 'uk', 'sv', 'da', 'fi', 'no', 'cs', 'he',
@@ -78,7 +78,7 @@ export function stripLocaleFromUrl(urlStr) {
     const first = segments[1];
     if (LOCALE_SEGMENT_RE.test(first)) {
       const base = first.toLowerCase().split(/[-_]/)[0];
-      const hasRegionOrStrict = first.includes('-') || (KNOWN_LOCALE_BASES.has(base) && first.length === 2);
+      const hasRegionOrStrict = first.includes('-') || first.includes('_') || (KNOWN_LOCALE_BASES.has(base) && first.length === 2);
       if (KNOWN_LOCALE_BASES.has(base) && hasRegionOrStrict) {
         detectedLocale = detectedLocale || first;
         segments.splice(1, 1);
@@ -175,12 +175,22 @@ export function matchUrlPattern(patternSpec, targetUrl) {
   const parsedTarget = targetUrl instanceof URL ? targetUrl : new URL(targetUrl);
 
   // Split pattern into scheme://host, pathname, optional ?search, optional #hash.
-  // Be careful NOT to split on URLPattern optional parameter modifiers like ":tab?"!
+  // Track parenthesis depth so regex lookaheads like (?!(?:settings|...)) inside :param(...) are never mis-split on '?'.
   const hashIdx = patternStr.indexOf('#');
   const withoutHash = hashIdx >= 0 ? patternStr.slice(0, hashIdx) : patternStr;
   let qIdx = -1;
+  let parenDepth = 0;
   for (let idx = 0; idx < withoutHash.length; idx++) {
-    if (withoutHash[idx] === '?') {
+    const ch = withoutHash[idx];
+    if (ch === '(') {
+      parenDepth++;
+      continue;
+    }
+    if (ch === ')') {
+      parenDepth = Math.max(0, parenDepth - 1);
+      continue;
+    }
+    if (ch === '?' && parenDepth === 0) {
       const before = withoutHash.slice(0, idx);
       const after = withoutHash.slice(idx + 1);
       // Optional param modifier ":name?" or ":name(re)?" is preceded by param and followed by '/' or end
@@ -277,8 +287,32 @@ export function matchUrlPattern(patternSpec, targetUrl) {
     }
   }
 
-  // Specificity: literal chars count high, wildcards/params count lower, query matches boost
-  const literalChars = patPath.replace(/:[A-Za-z0-9_]+(\([^)]*\))?\??/g, '').replace(/\*/g, '').length;
+  // Specificity: count literal chars outside :param(...) expressions (handling nested parens)
+  let literalChars = 0;
+  for (let pi = 0; pi < patPath.length; ) {
+    if (patPath[pi] === '*') {
+      pi++;
+      continue;
+    }
+    if (patPath[pi] === ':') {
+      let pj = pi + 1;
+      while (pj < patPath.length && /[A-Za-z0-9_]/.test(patPath[pj])) pj++;
+      if (patPath[pj] === '(') {
+        let d = 1;
+        pj++;
+        while (pj < patPath.length && d > 0) {
+          if (patPath[pj] === '(') d++;
+          else if (patPath[pj] === ')') d--;
+          pj++;
+        }
+      }
+      if (patPath[pj] === '?') pj++;
+      pi = pj;
+      continue;
+    }
+    literalChars++;
+    pi++;
+  }
   const wildcardPenalty = (patHost.includes('*') ? 10 : 0) + (patPath.includes('*') ? 20 : 0);
   const specificity = literalChars * 2 + queryBonus - pathComp.paramNames.length * 3 - wildcardPenalty;
 

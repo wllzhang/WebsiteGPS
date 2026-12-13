@@ -26,12 +26,38 @@
       "status": "verified",
       "verify_count": 4
     },
+    "album_select": {
+      "description": "Target album selector control on /webCenter/upload.",
+      "primary": {
+        "type": "anchored",
+        "anchor": { "text": { "zh": ["所属专辑", "选择专辑"], "en": ["Album"] } },
+        "container": { "max_depth": 4, "min_width": 160 },
+        "target": { "type": "role_name", "role": "combobox" }
+      },
+      "allow_methods": ["click", "select"],
+      "status": "verified",
+      "verify_count": 4
+    },
     "track_intro_editor": {
-      "description": "Track introduction textarea or contenteditable editor.",
-      "primary": { "type": "css", "selector": "textarea[placeholder*='简介'], [contenteditable='true']" },
+      "description": "Track introduction textarea or scoped editor.",
+      "primary": { "type": "css", "selector": "textarea[placeholder*='简介'], .track-intro-editor [contenteditable='true']" },
       "allow_methods": ["fill", "rich_fill"],
       "status": "verified",
       "verify_count": 4
+    },
+    "cover_file_input": {
+      "description": "Optional track cover image upload input.",
+      "primary": { "type": "css", "selector": "input[type='file'][accept*='image']" },
+      "allow_methods": ["upload"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "lrc_file_input": {
+      "description": "Optional LRC lyrics/subtitle upload input.",
+      "primary": { "type": "css", "selector": "input[type='file'][accept*='lrc']" },
+      "allow_methods": ["upload"],
+      "status": "verified",
+      "verify_count": 3
     },
     "save_draft_btn": {
       "description": "Save track as draft button.",

@@ -13,9 +13,30 @@
   ],
   "locators": {
     "book_title_input": {
-      "description": "Book title input on Details step.",
-      "primary": { "type": "css", "selector": "#data-print-book-title, input[name='data[title]']" },
+      "description": "Kindle eBook title input on Details step (#data-title).",
+      "primary": { "type": "css", "selector": "#data-title, input[name='data[title]']" },
       "allow_methods": ["fill", "read"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "author_first_input": {
+      "description": "Primary author first name input on Details step.",
+      "primary": { "type": "css", "selector": "#data-primary-author-first-name, input[name*='first_name']" },
+      "allow_methods": ["fill", "read"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "description_editor": {
+      "description": "Book description HTML/text editor on Details step.",
+      "primary": { "type": "css", "selector": "#data-description, [data-testid='kdp-description-editor']" },
+      "allow_methods": ["fill", "rich_fill"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "keywords_inputs": {
+      "description": "Up to 7 KDP search keyword inputs on Details step.",
+      "primary": { "type": "css", "selector": "input[id^='data-keywords-']" },
+      "allow_methods": ["fill"],
       "status": "verified",
       "verify_count": 3
     },
@@ -33,12 +54,42 @@
       "status": "verified",
       "verify_count": 3
     },
+    "ai_disclosure_radio": {
+      "description": "KDP Generative AI content disclosure Yes/No radio group on Content step.",
+      "primary": {
+        "type": "anchored",
+        "anchor": { "text": { "en": ["AI-generated content", "Generative AI"], "ja": ["AI 生成"], "zh": ["AI生成"] } },
+        "container": { "max_depth": 4, "min_width": 200 },
+        "target": { "type": "role_name", "role": "radio" }
+      },
+      "allow_methods": ["check", "click"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "list_price_input": {
+      "description": "USD list price input on Pricing step.",
+      "primary": { "type": "css", "selector": "input[name*='us-price'], #data-pricing-us-price-input" },
+      "allow_methods": ["fill", "read"],
+      "status": "verified",
+      "verify_count": 3
+    },
     "save_draft_btn": {
-      "description": "Save as Draft button on KDP title setup steps.",
+      "description": "Save as Draft button (stays on draft without advancing to publish).",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "en": ["Save as Draft", "Save and Continue"], "ja": ["下書きとして保存"], "zh": ["保存为草稿"] }
+        "name": { "en": ["Save as Draft"], "ja": ["下書きとして保存"], "zh": ["保存为草稿"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "save_and_continue_btn": {
+      "description": "Save and Continue button advancing from Details -> Content -> Pricing.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "en": ["Save and Continue"], "ja": ["保存して続行"], "zh": ["保存并继续"] }
       },
       "allow_methods": ["click", "wait"],
       "status": "verified",

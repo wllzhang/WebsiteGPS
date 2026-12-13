@@ -14,7 +14,7 @@
   "locators": {
     "post_title": {
       "description": "Primary post title heading inside shreddit-post or old.reddit.",
-      "primary": { "type": "css", "selector": "shreddit-post h1, [slot='title'], a.title" },
+      "primary": { "type": "css", "selector": "shreddit-post h1, shreddit-post [slot='title'], a.title" },
       "allow_methods": ["read", "wait"],
       "status": "verified",
       "verify_count": 4

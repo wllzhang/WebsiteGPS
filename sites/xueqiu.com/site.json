@@ -3,7 +3,7 @@
   "id": "xueqiu.com",
   "root_domain": "xueqiu.com",
   "title": "Xueqiu Financial Community",
-  "description": "Single-app map for reading Xueqiu stock quote pages and investor discussions via same-origin API or DOM.",
+  "description": "Single-app map for reading Xueqiu stock quote pages via structured DOM selectors.",
   "domains": ["xueqiu.com", "www.xueqiu.com"],
   "auth_redirect_hosts": [],
   "default_locale": "zh-CN",
@@ -28,7 +28,7 @@
       "id": "read_stock_quote",
       "path": "capabilities/read_stock_quote/capability.json",
       "title": "Read Xueqiu Stock Quote",
-      "description": "Reads stock symbol, name, current price, and change percentage from /S/:symbol page.",
+      "description": "Reads stock symbol, name, and current price from /S/:symbol page.",
       "status": "verified"
     }
   ],

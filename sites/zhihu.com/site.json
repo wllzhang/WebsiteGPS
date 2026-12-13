@@ -3,9 +3,9 @@
   "id": "zhihu.com",
   "root_domain": "zhihu.com",
   "title": "Zhihu Q&A and Zhuanlan",
-  "description": "Single-app map for reading Zhihu questions, answers, and Zhuanlan articles from hydration state or clean DOM.",
+  "description": "Single-app map for reading Zhihu questions, answers, and Zhuanlan articles via structured DOM selectors.",
   "domains": ["www.zhihu.com", "zhihu.com", "zhuanlan.zhihu.com"],
-  "auth_redirect_hosts": [],
+  "auth_redirect_hosts": ["passport.zhihu.com", "www.zhihu.com"],
   "default_locale": "zh-CN",
   "supported_locales": ["zh-CN"],
   "status": "verified",
@@ -40,7 +40,7 @@
       "id": "read_question_or_article",
       "path": "capabilities/read_question_or_article/capability.json",
       "title": "Read Zhihu Question or Article",
-      "description": "Extracts Zhihu question title + top answers or Zhuanlan article text from #js-initialData with DOM fallback.",
+      "description": "Extracts Zhihu question title + top answers or Zhuanlan article text via clean DOM selectors.",
       "status": "verified"
     }
   ],

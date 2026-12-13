@@ -36,7 +36,8 @@
       "type": "slot_workflow",
       "description": "Walk Details -> Content -> Pricing steps, saving draft cleanly and pausing before final Publish Your Kindle eBook.",
       "slots": {
-        "required": ["book_title_input", "manuscript_file_input", "cover_file_input", "save_draft_btn"]
+        "required": ["book_title_input", "manuscript_file_input", "cover_file_input", "ai_disclosure_radio", "save_draft_btn"],
+        "optional": ["author_first_input", "description_editor", "keywords_inputs", "list_price_input", "save_and_continue_btn"]
       }
     }
   ],

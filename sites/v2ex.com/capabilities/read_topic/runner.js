@@ -2,6 +2,15 @@
  * Pure browser-native runner for v2ex.com/read_topic.
  */
 (function initV2exTopicRunner(globalScope) {
+  function extractTopicIdFromLocation() {
+    try {
+      const m = String((globalScope.location && globalScope.location.pathname) || '').match(/\/t\/(\d+)/);
+      return m ? m[1] : '';
+    } catch {
+      return '';
+    }
+  }
+
   function readTopic(args = {}) {
     const limit = Math.max(1, Number(args.limit) || 20);
     const titleEl = document.querySelector('.header h1');
@@ -17,9 +26,9 @@
     }
     const bodyEl = document.querySelector('.topic_content');
     const replies = Array.from(document.querySelectorAll('.reply_content'))
-      .slice(0, limit)
       .map((el) => String(el.textContent || '').replace(/\s+/g, ' ').trim())
-      .filter(Boolean);
+      .filter(Boolean)
+      .slice(0, limit);
 
     return {
       ok: true,
@@ -27,7 +36,7 @@
       fell_back_from: [],
       match_level: 'exact',
       data: {
-        topic_id: String(args.topic_id || ''),
+        topic_id: String(args.topic_id || extractTopicIdFromLocation() || ''),
         title,
         body: bodyEl ? String(bodyEl.textContent || '').replace(/\s+/g, ' ').trim() : '',
         replies,

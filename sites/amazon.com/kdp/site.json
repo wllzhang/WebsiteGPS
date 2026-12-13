@@ -7,7 +7,7 @@
   "description": "Kindle Direct Publishing workbench for Kindle eBook metadata, EPUB manuscript upload, cover upload, AI disclosure, and pricing setup.",
   "domains": ["kdp.amazon.com"],
   "path_prefixes": ["/"],
-  "auth_redirect_hosts": ["signin.amazon.com"],
+  "auth_redirect_hosts": ["kdp.amazon.com"],
   "default_locale": "en",
   "supported_locales": ["en", "ja", "zh-CN"],
   "status": "verified",
