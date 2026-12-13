@@ -1,0 +1,64 @@
+{
+  "v": 1,
+  "id": "inbox_compose",
+  "kind": "parameterized",
+  "title": "Gmail Inbox & Compose Workspace",
+  "description": "Gmail web inbox parameterized by /mail/u/:account_index/ with compose modal overlay.",
+  "status": "verified",
+  "verify_count": 4,
+  "url_patterns": [
+    "https://mail.google.com/mail/u/:account_index/",
+    "https://mail.google.com/mail/u/:account_index"
+  ],
+  "overlays": {
+    "compose_dialog": {
+      "description": "Gmail floating Compose message dialog.",
+      "kind": "modal",
+      "detect_locator": "[role='dialog']",
+      "locators": {
+        "to_input": {
+          "description": "Recipient To field inside Compose dialog.",
+          "primary": { "type": "css", "selector": "input[aria-label*='To'], input[peoplekit-id], textarea[name='to']" },
+          "allow_methods": ["fill", "press"],
+          "status": "verified"
+        },
+        "subject_input": {
+          "description": "Email subject input (input[name='subjectbox']).",
+          "primary": { "type": "css", "selector": "input[name='subjectbox']" },
+          "allow_methods": ["fill", "read"],
+          "status": "verified"
+        },
+        "body_textbox": {
+          "description": "Email body contenteditable textbox.",
+          "primary": {
+            "type": "role_name",
+            "role": "textbox",
+            "name": { "en": ["Message Body"], "zh": ["邮件正文"] }
+          },
+          "allow_methods": ["rich_fill", "focus"],
+          "status": "verified"
+        },
+        "attach_file_input": {
+          "description": "Attachment file input inside Compose dialog.",
+          "primary": { "type": "css", "selector": "input[type='file'][name='Filedata'], input[type='file']" },
+          "allow_methods": ["upload"],
+          "status": "verified"
+        }
+      }
+    }
+  },
+  "locators": {
+    "compose_btn": {
+      "description": "Top-left Compose button opening the new message dialog.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "en": ["Compose"], "zh": ["写邮件", "撰写"], "ja": ["作成"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 4
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

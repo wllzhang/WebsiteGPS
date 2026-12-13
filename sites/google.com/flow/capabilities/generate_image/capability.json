@@ -1,0 +1,82 @@
+{
+  "v": 1,
+  "id": "generate_image",
+  "title": "Generate Image via Google Flow",
+  "description": "Generates an image across 14 native ratios via same-origin page_fetch fast path with UI slot_workflow fallback and credit budget guardrails.",
+  "status": "verified",
+  "verify_count": 5,
+  "guide": "GUIDE.md",
+  "pages": ["project_canvas"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "prompt": { "type": "string", "description": "Image generation prompt text." },
+      "aspect_ratio": { "type": "string", "description": "One of 14 native aspect ratios (e.g. 16:9, 9:16, 1:1, 4:3, 3:4, 21:9)." },
+      "resolution": { "type": "string", "description": "Output resolution tier ('1k' or '2k')." },
+      "refs": { "type": "array", "description": "Optional list of up to 10 reference image paths (forces UI upload fallback)." },
+      "max_credits": { "type": "number", "description": "Hard credit budget ceiling checked before submitting paid generation." }
+    },
+    "required": ["prompt"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "page_fetch",
+      "description": "In-page same-origin direct fast path using active browser session credentials (text-only prompts).",
+      "endpoint": "/api/generate",
+      "method": "POST",
+      "fallback_on": ["EVAL_ERROR", "UNAVAILABLE", "EMPTY_RESULT"]
+    },
+    {
+      "type": "slot_workflow",
+      "description": "Fallback to UI prompt fill, optional reference uploads, credit preview check, and Generate click.",
+      "slots": {
+        "required": ["prompt_input", "generate_btn"],
+        "optional": ["reference_file_input"]
+      }
+    }
+  ],
+  "modes": ["ready_handoff", "submit", "checkpoint"],
+  "default_mode": "ready_handoff",
+  "checkpoints": [
+    {
+      "id": "credit_budget_guard",
+      "kind": "payment_confirm",
+      "description": "Abort or request user approval if live UI credit preview exceeds max_credits."
+    },
+    {
+      "id": "unusual_activity_gate",
+      "kind": "captcha_gate",
+      "description": "Stop immediately with SECURITY_BLOCK on Sign-In, 2FA, CAPTCHA, or unusual-activity walls."
+    }
+  ],
+  "constraints": {
+    "max_images": 10,
+    "rules": [
+      {
+        "field": "refs",
+        "kind": "max_items",
+        "limit": 10,
+        "description": "Reference-guided generation supports up to 10 ingredient images and routes via slot_workflow."
+      }
+    ]
+  },
+  "retry_policy": "never",
+  "risk_control": {
+    "max_retries": 0,
+    "cooldown_ms": 10000,
+    "notes": "Trip per-profile circuit breaker immediately on auth/CAPTCHA/unusual-activity/zero-balance errors with zero automatic retries."
+  },
+  "verify": {
+    "description": "Generated image asset resolves with a valid non-empty media URL or canvas preview.",
+    "strategy": "dom_state",
+    "timeout_ms": 90000
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}
