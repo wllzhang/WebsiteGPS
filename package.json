@@ -22,5 +22,8 @@
     "webmcp",
     "dom",
     "automation"
-  ]
+  ],
+  "devDependencies": {
+    "happy-dom": "^21.0.4"
+  }
 }
