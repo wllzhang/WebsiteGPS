@@ -1,0 +1,151 @@
+# WebsiteGPS (`websitegps`)
+
+**AI 浏览器的开源高精导航仪（GPS for Browser Agents）**——浏览器中立、模型中立、零运行时依赖。
+
+[English](README.md) | [简体中文](README.zh-CN.md) | [完整技术规范](SPEC.md) | [Agent Skill 入口](SKILL.md) | [贡献指南](CONTRIBUTING.md)
+
+---
+
+## 为什么需要 WebsiteGPS？
+
+现有的浏览器 Agent 每次打开熟悉网站都要重新吞下整页 DOM 消耗数千 Token，遇到 Shadow DOM、iframe、哈希 CSS 类名极易失明，一旦网站小改版就全线崩盘。
+
+WebsiteGPS 用同一套零依赖开源底座同时解决三类场景：
+
+1. **命中已收录地图 → O(1) 路由 + 极省/0-Token 直达**：直接按地址栏真实根域名（`eTLD+1`）定位切片，自动剥离多语言路径，按 **6 级策略降级链**执行（`webmcp_native → page_state → page_fetch → page_bridge → dom_extract → slot_workflow`）。
+2. **网站改版 → 浏览器内 0-Token 自动重新规划路线（自愈回写）**：`core/dom_radar.js` 基于动态分母归一化 + `ancestorSig` LCS + Top1–Top2 Margin 护栏（常规 `≥ 0.65 / 0.08`，跨语言 `≥ 0.78 / 0.10`）原地完成 0-Token 自愈；仅在动作后 `verify` 通过且满足实时 DOM 唯一性检验后，写入你的私密用户工作区覆盖层（`~/.websitegps/overlays/`，`0700`/`0600`），**绝不污染只读 Skill 目录**。
+3. **陌生网站 → 低 Token 探索并自动沉淀新地图**：注入单文件纯 JS `core/dom_radar.js` 穿透 Shadow DOM / `<slot>` / 同源 iframe（**90%+ Token 压缩率**）并附带动作耦合增量 Diff（`{ withDiff: true }`）；跑通后由 `core/compiler.mjs` 经 Lean Path 去噪、两遍路径模板化、动态数字 `(\d+)` 泛化与原子回滚编译为 `draft` 地图，零自愈干净复跑后晋升 `verified`。
+
+---
+
+## 架构总览
+
+```mermaid
+flowchart LR
+  U["浏览器 URL"] --> M["core/matcher.mjs (O(1) eTLD+1 + URLPattern + 工作区 Overlay)"]
+  M -- "命中地图" --> S["6 级策略降级链 (WebMCP / State / Fetch / Bridge / DOM / Slots)"]
+  M -- "未收录站" --> R["core/dom_radar.js (Shadow/<slot>/iframe + 分层 maxTokens)"]
+  S --> R
+  R -- "主锚点失效" --> H["0-Token 本地指纹自愈 (动态分母 + Margin 护栏)"]
+  H -- "Verify 通过" --> W["core/healer.mjs -> ~/.websitegps/overlays/ (0700/0600)"]
+  R -- "新站轨迹" --> C["core/compiler.mjs (Lean Path -> Draft -> 零自愈晋升 Verified)"]
+  S --> T["core/stats.mjs (本地省钱小票账本)"]
+```
+
+### 三件套各司其职（拒绝 YAML 流程编排）
+- **`GUIDE.md`**：人/AI 精简避坑手册、前置条件、可选终点与验收口径。
+- **`*.json`**：严格 Draft 2020-12 版本化（`v: 1`、`additionalProperties: false`）纯数据：URL 路由、4 类高鲁棒定位原语（`role_name` / `anchored` / `text_bounds` / `css`）、W3C WebMCP 4 布尔注解、字数/Emoji/互斥约束与指纹。
+- **`runner.js`** *（可选）*：纯浏览器原生零依赖 JS，专治 `page_state`、`page_fetch` 与 `page_bridge`（Vue Pinia / React Fiber / closed shadowRoot 宿主方法）。
+
+---
+
+## 可复现离线基准评测
+
+在本地直接执行 `npm run benchmark` 即可 100% 复现以下实测指标（基于离线 Happy-DOM 实跑 `core/dom_radar.js`、`core/matcher.mjs` 与正式 `sites/` 地图）：
+
+| 基准项 | 基线 | WebsiteGPS | 实测提升 / 结果 | CI 门控 |
+| :--- | ---: | ---: | ---: | :---: |
+| 复杂 Shadow DOM 列表页（40 张噪声卡片） | 6,157 tok | 403 tok | **93.45% 压缩** | >= 85% |
+| 创作者工作台（零先验 `dom_radar` 快照） | 1,370 tok | 127 tok | **90.73% 压缩** | — |
+| 创作者工作台（命中地图先验 Audit） | 1,370 tok | 86 tok | **93.72% 压缩** | — |
+| 动作耦合增量 Diff（`{ withDiff: true }`） | 127 tok | 16 tok | **较全量快照再省 87.4%** | — |
+| 0-Token 本地 DOM 突变自愈 | 4 项突变 | 4/4 命中 | **100%**（100% 实时唯一性） | >= 85% |
+| 跨语言歧义同级按钮防护（`zh → ja`） | 1 组歧义按钮 | 0 误点（`ambiguous_margin`） | **0% 误点率** | = 0% |
+
+> `npm test` 中的 20 项完整 DOM 突变回归测试进一步验证了 **100%（20/20）** 本地 0-Token 自愈命中率与 **0%（0/4）** 跨语言歧义误点率。
+
+### 本地省钱小票样例（`websitegps stats --receipt`）
+
+```text
+========================================
+     WebsiteGPS Token Savings Receipt   
+========================================
+Runs Recorded   : 3 (ok: 3, heals: 1)
+Map Hit Rate    : 66.7%
+Baseline Tokens : 8,410
+Actual Tokens   : 727
+Tokens Saved    : 7,683 (91.36%)
+Time Saved      : 0.0s
+Est. Cost Saved : $0.0230 (@ $3/1M)
+----------------------------------------
+Top Sites (Tokens Saved):
+  - creator.example.com: 5,754
+  - douyin.com/creator: 1,284
+  - weixin.qq.com/channels: 645
+========================================
+```
+
+---
+
+## 5 分钟快速上手（Node >= 20，零运行时依赖）
+
+```bash
+# 1. 3 级渐进式浏览站点目录（省上下文）
+node core/cli.mjs list
+node core/cli.mjs list --site fanqienovel.com
+node core/cli.mjs inspect douyin.com/creator/save_video_draft
+
+# 2. 按浏览器 URL O(1) 匹配地图（自动剥离语言前缀 + 合并本地自愈覆盖层）
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
+
+# 3. 运行全套离线测试、Schema/脱敏门控校验与环境体检
+npm test
+npm run validate
+npm run doctor
+
+# 4. 将陌生网站探索 JSONL 轨迹编译为 draft 地图，零自愈复跑后晋升 verified
+node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id submit_item
+node core/cli.mjs promote --site example.org --capability submit_item --replay replay.json --sites-dir ~/.websitegps/compiled-sites --write-registry
+```
+
+### 跨浏览器通用接入（Playwright / `ego-browser` / `agent-browser` / CDP）
+在任意浏览器标签页中评估一次 `core/dom_radar.js` 即可挂载 `window.__gps`：
+
+```js
+await window.__gps.probeWebMCP();                                   // 严格探测 document.modelContext + <form toolname>
+window.__gps.audit(page.locators, { selfHeal: false });             // 隔离回放主锚点
+window.__gps.audit(page.locators);                                  // 0-Token 指纹自愈
+window.__gps.snapshot({ maxTokens: 1200 });                         // 分层 Token 压缩 + 弹窗收窄 + 密码脱敏
+window.__gps.setControlledValue("e4", "标题", { withDiff: true });   // 动作耦合增量 Diff
+```
+
+---
+
+## 冷启动站点覆盖与健康度矩阵
+
+<!-- websitegps:matrix:start -->
+| 根域名 (`eTLD+1`) | 目录形态 | 子应用切片 | 能力列表 | 策略阶梯 | 健康分 |
+| :--- | :---: | :--- | :--- | :--- | :---: |
+| `amazon.com` | 多端二级 | `kdp/` | `save_ebook_draft` | `slot_workflow` | 0.92 |
+| `bilibili.com` | 多端二级 | `member/`, `www/` | `save_video_draft`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
+| `douyin.com` | 多端二级 | `creator/`, `www/` | `save_video_draft`, `search_videos` | `slot_workflow`, `page_fetch`, `dom_extract` | 0.94 |
+| `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story` | `page_state`, `dom_extract`, `slot_workflow` | 0.95 |
+| `github.com` | 单端平铺 | *(平铺)* | `read_repo_meta` | `dom_extract` | 0.97 |
+| `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `compose_email_draft` | `page_fetch`, `slot_workflow` | 0.94 |
+| `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | 0.92 |
+| `reddit.com` | 单端平铺 | *(平铺)* | `read_thread` | `page_fetch`, `dom_extract` | 0.96 |
+| `v2ex.com` | 单端平铺 | *(平铺)* | `read_topic` | `dom_extract` | 0.97 |
+| `weixin.qq.com` | 多端二级 | `article/`, `channels/`, `mp/` | `read_article`, `save_channels_draft`, `save_mp_article_draft` | `dom_extract`, `slot_workflow` | 0.95 |
+| `x.com` | 单端平铺 | *(平铺)* | `save_post_draft` | `slot_workflow` | 0.95 |
+| `xiaohongshu.com` | 多端二级 | `creator/`, `www/` | `save_note_draft`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | 0.94 |
+| `ximalaya.com` | 单端平铺 | *(平铺)* | `save_audio_draft` | `slot_workflow` | 0.93 |
+| `xueqiu.com` | 单端平铺 | *(平铺)* | `read_stock_quote` | `dom_extract` | 0.93 |
+| `youtube.com` | 多端二级 | `studio/`, `www/` | `save_video_draft`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
+| `zhihu.com` | 单端平铺 | *(平铺)* | `read_question_or_article` | `dom_extract` | 0.95 |
+
+> 自动编译自 `sites/registry.json`：共 **16** 个根域名 / **24** 个子应用切片 / **25** 项能力（全部通过 Schema + 脱敏校验）。
+<!-- websitegps:matrix:end -->
+
+---
+
+## 安全、隐私与使用者主导策略
+
+- **只读技能目录铁律**：`core/healer.mjs`、`core/trace.mjs` 与 `core/compiler.mjs` 拒绝修改受保护的技能安装目录（`.skills-manager`、`.gemini/config/skills`、`node_modules`），所有运行时数据以 `0700`/`0600` 权限写入用户工作区 `~/.websitegps/`。
+- **Fail-Closed 静态脱敏扫描（`core/validator.mjs`）**：100% 阻断 JWT、Cookie、Bearer/Basic 头、Session 凭据、API Key、私钥、手机号、个人邮箱、本机用户路径以及 CAPTCHA/反爬绕过黑产模式（`SECURITY_BLOCK`，退出码 `78`）。
+- **使用者主导终点策略**：地图如实声明站点支持的 `modes`（`read` / `draft` / `ready_handoff` / `submit` / `checkpoint`）与 W3C WebMCP 4 注解；写操作默认停留在安全的 `draft` / `ready_handoff`，最终是否提交由使用者或宿主策略决定。
+
+---
+
+## 开源协议
+
+MIT License — 详见 [LICENSE](LICENSE)。

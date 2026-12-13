@@ -1,0 +1,151 @@
+# WebsiteGPS (`websitegps`)
+
+**Open-source high-precision GPS for AI Browser Agents** — browser-agnostic, model-agnostic, zero runtime dependencies.
+
+[English](README.md) | [简体中文](README.zh-CN.md) | [Specification](SPEC.md) | [Agent Skill](SKILL.md) | [Contributing](CONTRIBUTING.md)
+
+---
+
+## Why WebsiteGPS?
+
+Browser agents waste thousands of tokens re-discovering the same buttons, struggle with Shadow DOM / iframes / hashed CSS classes, and break silently whenever a website ships a minor UI redesign.
+
+WebsiteGPS solves both sides of web automation:
+
+1. **Mapped Sites → O(1) Routing & Minimal-Token Execution**: Look up any URL by its real root domain (`eTLD+1`), strip locale prefixes, and follow a deterministic **6-strategy fallback chain** (`webmcp_native → page_state → page_fetch → page_bridge → dom_extract → slot_workflow`).
+2. **Redesigned Pages → 0-Token In-Page Self-Healing**: `core/dom_radar.js` heals broken selectors locally inside the browser via Dynamic Denominator Normalization + `ancestorSig` LCS + Top1–Top2 margin guards (normal `≥ 0.65 / 0.08`, cross-locale `≥ 0.78 / 0.10`), persisting verified heals only after post-action `verify` into your private `~/.websitegps/` overlay (`0700`/`0600`) while keeping installed skill folders strictly read-only.
+3. **Unmapped Sites → Low-Token Exploration & Trajectory Distillation**: Inject `core/dom_radar.js` for multi-root Shadow DOM / `<slot>` / iframe compression (**90%+ token reduction**), action-coupled delta diffs (`{ withDiff: true }`), and compile clean Lean Path trajectories into validated `draft → verified` site maps (`core/compiler.mjs`).
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+  U["Browser URL"] --> M["core/matcher.mjs (O(1) eTLD+1 + URLPattern + Overlay)"]
+  M -- "Site Hit" --> S["6-Strategy Ladder (WebMCP / State / Fetch / Bridge / DOM / Slots)"]
+  M -- "Unmapped" --> R["core/dom_radar.js (Shadow/<slot>/iframe + Tiered maxTokens)"]
+  S --> R
+  R -- "Stale Locator" --> H["0-Token Local Fingerprint Self-Heal (Dynamic Denominator + Margin Guard)"]
+  H -- "Post-Verify Passed" --> W["core/healer.mjs -> ~/.websitegps/overlays/ (0700/0600)"]
+  R -- "New Site Trace" --> C["core/compiler.mjs (Lean Path -> Draft -> Zero-Recovery Promote)"]
+  S --> T["core/stats.mjs (Local Token Savings Receipt)"]
+```
+
+### Three-Artifact Separation (No YAML Workflow DSL)
+- **`GUIDE.md`**: concise human/agent operational caveats, quirks, endpoints, and verification rules.
+- **`*.json`**: strict Draft 2020-12 versioned (`v: 1`, `additionalProperties: false`) declarative data — routes, 4 robust locator primitives (`role_name`, `anchored`, `text_bounds`, `css`), W3C WebMCP 4 annotations (`readOnlyHint`, `untrustedContentHint`, `consequentialHint`, `debugging`), constraints, and fingerprints.
+- **`runner.js`** *(optional)*: pure zero-dependency browser-native JS for `page_state`, `page_fetch`, and `page_bridge` (Vue Pinia / React Fiber / closed shadowRoot host methods).
+
+---
+
+## Reproducible Benchmarks
+
+Run `npm run benchmark` locally to reproduce every number below (offline Happy-DOM against real `core/dom_radar.js`, `core/matcher.mjs`, and `sites/`):
+
+| Benchmark | Baseline | WebsiteGPS | Improvement / Result | CI Gate |
+| :--- | ---: | ---: | ---: | :---: |
+| Complex Shadow DOM Feed (40 noisy cards) | 6,157 tok | 403 tok | **93.45% reduction** | >= 85% |
+| Creator Workbench (Zero-Prior Radar) | 1,370 tok | 127 tok | **90.73% reduction** | — |
+| Creator Workbench (Mapped Prior Audit) | 1,370 tok | 86 tok | **93.72% reduction** | — |
+| Action-Coupled Delta Diff (`{ withDiff: true }`) | 127 tok | 16 tok | **87.4% vs full snapshot** | — |
+| 0-Token DOM Mutation Self-Healing | 4 mutations | 4/4 healed | **100%** (100% live identity) | >= 85% |
+| Cross-Locale Ambiguous Sibling Guard (`zh → ja`) | 1 ambiguous pair | 0 mis-clicks (`ambiguous_margin`) | **0% mis-click** | = 0% |
+
+> Full 20-mutation regression suite (`npm test`) additionally verifies **100% (20/20)** local self-healing hit rate and **0% (0/4)** cross-locale sibling mis-clicks.
+
+### Sample Token Savings Receipt (`websitegps stats --receipt`)
+
+```text
+========================================
+     WebsiteGPS Token Savings Receipt   
+========================================
+Runs Recorded   : 3 (ok: 3, heals: 1)
+Map Hit Rate    : 66.7%
+Baseline Tokens : 8,410
+Actual Tokens   : 727
+Tokens Saved    : 7,683 (91.36%)
+Time Saved      : 0.0s
+Est. Cost Saved : $0.0230 (@ $3/1M)
+----------------------------------------
+Top Sites (Tokens Saved):
+  - creator.example.com: 5,754
+  - douyin.com/creator: 1,284
+  - weixin.qq.com/channels: 645
+========================================
+```
+
+---
+
+## Quick Start (Node >= 20, Zero Runtime Dependencies)
+
+```bash
+# 1. Inspect progressive 3-tier site registry
+node core/cli.mjs list
+node core/cli.mjs list --site fanqienovel.com
+node core/cli.mjs inspect douyin.com/creator/save_video_draft
+
+# 2. Match a live browser URL (O(1) eTLD+1 + locale strip + workspace overlay merge)
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
+
+# 3. Validate all schemas, security rules, hash-class lint, and health checks
+npm test
+npm run validate
+npm run doctor
+
+# 4. Distill a new site exploration JSONL trace into a validated draft -> verified map
+node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id submit_item
+node core/cli.mjs promote --site example.org --capability submit_item --replay replay.json --sites-dir ~/.websitegps/compiled-sites --write-registry
+```
+
+### Browser Integration (Playwright / `ego-browser` / `agent-browser` / CDP)
+Evaluate `core/dom_radar.js` once in any browser tab to attach `window.__gps`:
+
+```js
+await window.__gps.probeWebMCP();                              // Strict document.modelContext + <form toolname>
+window.__gps.audit(page.locators, { selfHeal: false });        // Isolated primary replay
+window.__gps.audit(page.locators);                             // 0-token fingerprint self-healing
+window.__gps.snapshot({ maxTokens: 1200 });                    // Tiered compression + modal scoping + password masking
+window.__gps.setControlledValue("e4", "Title", { withDiff: true }); // Action-coupled delta diff
+```
+
+---
+
+## Cold-Start Site Coverage Matrix
+
+<!-- websitegps:matrix:start -->
+| Root Domain (`eTLD+1`) | Layout | Subapps | Capabilities | Strategies | Health |
+| :--- | :---: | :--- | :--- | :--- | :---: |
+| `amazon.com` | multi-app | `kdp/` | `save_ebook_draft` | `slot_workflow` | 0.92 |
+| `bilibili.com` | multi-app | `member/`, `www/` | `save_video_draft`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
+| `douyin.com` | multi-app | `creator/`, `www/` | `save_video_draft`, `search_videos` | `slot_workflow`, `page_fetch`, `dom_extract` | 0.94 |
+| `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story` | `page_state`, `dom_extract`, `slot_workflow` | 0.95 |
+| `github.com` | flat | *(flat)* | `read_repo_meta` | `dom_extract` | 0.97 |
+| `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `compose_email_draft` | `page_fetch`, `slot_workflow` | 0.94 |
+| `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | 0.92 |
+| `reddit.com` | flat | *(flat)* | `read_thread` | `page_fetch`, `dom_extract` | 0.96 |
+| `v2ex.com` | flat | *(flat)* | `read_topic` | `dom_extract` | 0.97 |
+| `weixin.qq.com` | multi-app | `article/`, `channels/`, `mp/` | `read_article`, `save_channels_draft`, `save_mp_article_draft` | `dom_extract`, `slot_workflow` | 0.95 |
+| `x.com` | flat | *(flat)* | `save_post_draft` | `slot_workflow` | 0.95 |
+| `xiaohongshu.com` | multi-app | `creator/`, `www/` | `save_note_draft`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | 0.94 |
+| `ximalaya.com` | flat | *(flat)* | `save_audio_draft` | `slot_workflow` | 0.93 |
+| `xueqiu.com` | flat | *(flat)* | `read_stock_quote` | `dom_extract` | 0.93 |
+| `youtube.com` | multi-app | `studio/`, `www/` | `save_video_draft`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
+| `zhihu.com` | flat | *(flat)* | `read_question_or_article` | `dom_extract` | 0.95 |
+
+> Auto-generated from `sites/registry.json`: **16** root domains / **24** site slices / **25** capabilities (100% schema & security validated).
+<!-- websitegps:matrix:end -->
+
+---
+
+## Security & Privacy Guarantees
+
+- **Read-Only Installed Skill Protection**: `core/healer.mjs`, `core/trace.mjs`, and `core/compiler.mjs` refuse to mutate protected skill trees (`.skills-manager`, `.gemini/config/skills`, `node_modules`) and lock user workspace files (`~/.websitegps/`) to `0700`/`0600`.
+- **Fail-Closed Static Security Scanner (`core/validator.mjs`)**: 100% blocks embedded JWTs, cookies, Bearer/Basic auth headers, session tokens, API keys, private keys, mobile numbers, personal emails, personal filesystem paths, and CAPTCHA/anti-bot bypass patterns (`SECURITY_BLOCK`, exit `78`).
+- **User-Driven Endpoints**: Maps expose `modes` (`read`, `draft`, `ready_handoff`, `submit`, `checkpoint`) and W3C WebMCP annotations (`consequentialHint`, `readOnlyHint`, `untrustedContentHint`, `debugging`). Mutating capabilities default to safe `draft` / `ready_handoff` endpoints unless the caller explicitly chooses otherwise.
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).
