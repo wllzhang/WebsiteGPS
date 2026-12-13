@@ -18,8 +18,7 @@
       "kind": "parameterized",
       "path": "pages/parameterized/inbox_compose.json",
       "url_patterns": [
-        "https://mail.google.com/mail/u/:account_index/",
-        "https://mail.google.com/mail/u/:account_index"
+        "https://mail.google.com/mail/u/:account_index/"
       ],
       "description": "Account-indexed Gmail workspace hosting the Compose modal overlay.",
       "status": "verified"

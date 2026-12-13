@@ -35,7 +35,7 @@
       }
     }
   ],
-  "modes": ["draft", "ready_handoff", "submit"],
+  "modes": ["draft", "ready_handoff"],
   "default_mode": "draft",
   "retry_policy": "check_first",
   "risk_control": {

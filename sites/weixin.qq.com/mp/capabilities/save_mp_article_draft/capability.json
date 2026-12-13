@@ -33,7 +33,7 @@
       "type": "slot_workflow",
       "description": "Fill editor fields, declare originality/AI source, save draft, and optionally open publish settings modal without clicking final send.",
       "slots": {
-        "required": ["article_title_input", "save_draft_btn"],
+        "required": ["article_title_input", "article_body_editor", "save_draft_btn"],
         "optional": ["author_input", "original_declare_btn", "claim_source_area"]
       }
     }

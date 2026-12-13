@@ -18,12 +18,13 @@
       } catch (err) {
         return {
           ok: false,
+          outcome: 'unknown',
           strategy_used: 'page_bridge',
           fell_back_from: [],
           match_level: 'exact',
           error: {
             code: 'EVAL_ERROR',
-            message: `xhs-publish-btn._onSaveDraft failed: ${err && err.message ? err.message : String(err)}`,
+            message: `xhs-publish-btn._onSaveDraft failed after dispatch: ${err && err.message ? err.message : String(err)}`,
             body_head: String(err && err.message ? err.message : err).slice(0, 240),
           },
         };
@@ -53,12 +54,13 @@
           } catch (err) {
             return {
               ok: false,
+              outcome: 'unknown',
               strategy_used: 'page_bridge',
               fell_back_from: [],
               match_level: 'stable',
               error: {
                 code: 'EVAL_ERROR',
-                message: `Pinia saveDraft failed: ${err && err.message ? err.message : String(err)}`,
+                message: `Pinia saveDraft failed after dispatch: ${err && err.message ? err.message : String(err)}`,
                 body_head: String(err && err.message ? err.message : err).slice(0, 240),
               },
             };

@@ -2955,7 +2955,7 @@
     const items = [];
     const seenText = new Set();
 
-    const FEEDBACK_CLASS_RE = /(toast|message|notice|notify|snackbar|alert|popup|modal|weui-toast|arco-message|ant-message|el-message)/i;
+    const FEEDBACK_CLASS_RE = /(toast|message|notice|notify|snackbar|alert|popup|modal|weui-toast|weui-desktop-tips|js_tips|arco-message|ant-message|el-message)/i;
 
     for (let r = 0; r < roots.length; r++) {
       const entries = collectComposedElements(roots[r], { includeFrames: true });

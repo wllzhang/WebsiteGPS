@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-13T20:08:23.563Z",
+  "generated_at": "2026-12-13T20:15:58.037Z",
   "summary": {
     "sites": 7,
     "subapps": 14,
@@ -404,8 +404,7 @@
         },
         "modes": [
           "draft",
-          "ready_handoff",
-          "submit"
+          "ready_handoff"
         ],
         "default_mode": "draft",
         "retry_policy": "check_first",
@@ -592,8 +591,7 @@
         },
         "modes": [
           "draft",
-          "ready_handoff",
-          "submit"
+          "ready_handoff"
         ],
         "default_mode": "draft",
         "retry_policy": "check_first",
@@ -661,8 +659,7 @@
         },
         "modes": [
           "draft",
-          "ready_handoff",
-          "submit"
+          "ready_handoff"
         ],
         "default_mode": "draft",
         "retry_policy": "check_first",
@@ -709,8 +706,7 @@
         },
         "modes": [
           "draft",
-          "ready_handoff",
-          "submit"
+          "ready_handoff"
         ],
         "default_mode": "draft",
         "retry_policy": "check_first",

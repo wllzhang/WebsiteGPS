@@ -22,6 +22,7 @@
       "title": { "type": "string", "description": "Note headline title respecting platform weighted length counter." },
       "body": { "type": "string", "description": "Optional caption text preserving paragraphs." },
       "topics": { "type": "array", "description": "Topic strings matched via .tippy-content suggestions into <a class='tiptap-topic'>." },
+      "original": { "type": "boolean", "description": "Declare originality (default true)." },
       "ai_generated": { "type": "boolean", "description": "When true, marks AI-synthesized disclosure under content type declaration." }
     },
     "required": ["title"],
@@ -38,17 +39,17 @@
       },
       "runner": "runner.js",
       "entry": "triggerSaveDraftBridge",
-      "fallback_on": ["EMPTY_RESULT", "EVAL_ERROR", "UNAVAILABLE"]
+      "fallback_on": ["EMPTY_RESULT", "UNAVAILABLE"]
     },
     {
       "type": "slot_workflow",
-      "description": "Fallback to ARIA role button click (暂存离开) via dom_radar.",
+      "description": "Fallback to ARIA role button click (暂存离开) via dom_radar after filling required title and body slots.",
       "slots": {
         "required": ["note_title_input", "note_body_editor", "save_draft_role_btn"]
       }
     }
   ],
-  "modes": ["draft", "ready_handoff", "submit"],
+  "modes": ["draft", "ready_handoff"],
   "default_mode": "draft",
   "constraints": {
     "max_chars": 20,

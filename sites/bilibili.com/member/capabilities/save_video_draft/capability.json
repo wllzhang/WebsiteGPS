@@ -37,7 +37,7 @@
       }
     }
   ],
-  "modes": ["draft", "ready_handoff", "submit"],
+  "modes": ["draft", "ready_handoff"],
   "default_mode": "draft",
   "constraints": {
     "max_chars": 80,

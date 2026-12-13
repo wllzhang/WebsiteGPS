@@ -46,6 +46,7 @@
   "locators": {
     "short_title_input": {
       "description": "Short title input inside wujie-app shadowRoot (<=16 chars video, <=22 chars image_text).",
+      "root_hint": "shadow:wujie-app",
       "primary": {
         "type": "css",
         "selector": "input[placeholder*='短标题'], input[placeholder*='标题']",
@@ -57,6 +58,7 @@
     },
     "caption_editor": {
       "description": "Description and #topic editor inside wujie-app shadowRoot (Space converts #tag into <span class='hl topic'>).",
+      "root_hint": "shadow:wujie-app",
       "primary": {
         "type": "css",
         "selector": "[contenteditable='true'], .input-editor",
@@ -68,6 +70,7 @@
     },
     "original_checkbox": {
       "description": "Original content declaration checkbox inside wujie-app shadowRoot.",
+      "root_hint": "shadow:wujie-app",
       "primary": {
         "type": "anchored",
         "anchor": { "text": { "zh": ["声明原创"], "en": ["Declare Original"] } },
@@ -81,6 +84,7 @@
     },
     "save_draft_btn": {
       "description": "Enabled Save Draft button inside wujie-app shadowRoot.",
+      "root_hint": "shadow:wujie-app",
       "primary": {
         "type": "role_name",
         "role": "button",

@@ -8,7 +8,8 @@
   "verify_count": 5,
   "url_patterns": [
     "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&appmsgid=:appmsgid",
-    "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit&appmsgid=:appmsgid"
+    "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit&appmsgid=:appmsgid",
+    "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit"
   ],
   "auth_check": {
     "logged_out_locator": ".login_frame, [data-testid='mp-qr-login']"
@@ -41,6 +42,16 @@
         "selector": "#title, input[placeholder*='请在这里输入标题']"
       },
       "allow_methods": ["fill", "read", "focus"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "article_body_editor": {
+      "description": "Rich-text article body editor (ProseMirror / UEditor contenteditable surface).",
+      "primary": {
+        "type": "css",
+        "selector": ".ProseMirror[contenteditable='true'], #edui1_iframeholder [contenteditable='true'], [role='textbox'][contenteditable='true']"
+      },
+      "allow_methods": ["rich_fill", "focus", "read"],
       "status": "verified",
       "verify_count": 5
     },

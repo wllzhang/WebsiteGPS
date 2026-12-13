@@ -9,7 +9,10 @@
   "url_patterns": [
     "https://flow.google.com/project/:project_id",
     "https://flow.google.com/project/:project_id/edit/:edit_id",
-    "https://labs.google/fx/tools/flow/project/:project_id"
+    "https://labs.google/fx/tools/flow/project/:project_id",
+    "https://labs.google/fx/tools/flow/project/:project_id/edit/:edit_id",
+    "https://labs.google/fx/:locale/tools/flow/project/:project_id",
+    "https://labs.google/fx/:locale/tools/flow/project/:project_id/edit/:edit_id"
   ],
   "locators": {
     "prompt_input": {
@@ -17,7 +20,7 @@
       "primary": {
         "type": "role_name",
         "role": "textbox",
-        "name": { "en": ["Prompt", "Describe", "What do you want to create"], "zh": ["提示词", "描述"] }
+        "name": { "en": ["Prompt", "Describe", "What do you want to create"], "zh": ["提示词", "描述"], "ja": ["プロンプト", "説明"] }
       },
       "allow_methods": ["fill", "focus", "read"],
       "status": "verified",
@@ -38,7 +41,7 @@
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "en": ["Generate", "Create", "Start generation"], "zh": ["生成", "开始生成"] }
+        "name": { "en": ["Generate", "Create", "Start generation"], "zh": ["生成", "开始生成"], "ja": ["生成", "作成"] }
       },
       "allow_methods": ["click", "wait"],
       "status": "verified",

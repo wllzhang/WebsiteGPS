@@ -31,7 +31,7 @@
       "description": "In-page same-origin direct fast path using active browser session credentials (text-only prompts).",
       "endpoint": "/api/generate",
       "method": "POST",
-      "fallback_on": ["EVAL_ERROR", "UNAVAILABLE", "EMPTY_RESULT"]
+      "fallback_on": ["UNAVAILABLE", "EMPTY_RESULT"]
     },
     {
       "type": "slot_workflow",

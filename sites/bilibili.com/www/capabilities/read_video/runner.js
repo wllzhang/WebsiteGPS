@@ -7,12 +7,22 @@
     return Number.isFinite(n) ? n : 0;
   }
 
+  function extractBvFromLocation() {
+    try {
+      const p = String((globalScope.location && globalScope.location.pathname) || '');
+      const m = p.match(/\/video\/(BV[A-Za-z0-9]+)/i);
+      return m ? m[1] : '';
+    } catch {
+      return '';
+    }
+  }
+
   function readVideo(args = {}) {
     const state = globalScope.__INITIAL_STATE__;
     const vd = state && state.videoData ? state.videoData : null;
-    const reqBv = String(args.bvid || '').trim();
+    const reqBv = String(args.bvid || extractBvFromLocation() || '').trim();
     const stateBv = vd ? String(vd.bvid || '').trim() : '';
-    const bvMatches = !reqBv || !stateBv || stateBv.toLowerCase() === reqBv.toLowerCase();
+    const bvMatches = !reqBv || (Boolean(stateBv) && stateBv.toLowerCase() === reqBv.toLowerCase());
 
     if (vd && bvMatches && vd.title) {
       return {
@@ -25,19 +35,20 @@
           title: String(vd.title).trim(),
           author: String((vd.owner && vd.owner.name) || '').trim(),
           desc: String(vd.desc || '').trim(),
+          duration: toFiniteNum(vd.duration),
           views: toFiniteNum(vd.stat && vd.stat.view),
           likes: toFiniteNum(vd.stat && vd.stat.like),
         },
       };
     }
 
-    const domRes = readVideoFromDom(args);
+    const domRes = readVideoFromDom({ ...args, bvid: reqBv });
     domRes.fell_back_from = ['page_state'];
     return domRes;
   }
 
   function readVideoFromDom(args = {}) {
-    const titleEl = document.querySelector('h1.video-title, [data-testid="video-title"], h1');
+    const titleEl = document.querySelector('h1.video-title, [data-testid="video-title"]');
     const upEl = document.querySelector('.up-name, [data-testid="up-name"]');
     const descEl = document.querySelector('.basic-desc-info, .video-desc-container');
     const title = titleEl ? String(titleEl.textContent || '').trim() : '';
@@ -60,6 +71,7 @@
         title,
         author: upEl ? String(upEl.textContent || '').trim() : '',
         desc: descEl ? String(descEl.textContent || '').trim() : '',
+        duration: 0,
         views: 0,
         likes: 0,
       },

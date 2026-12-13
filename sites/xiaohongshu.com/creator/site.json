@@ -18,8 +18,7 @@
       "kind": "canonical",
       "path": "pages/canonical/publish_note.json",
       "url_patterns": [
-        "https://creator.xiaohongshu.com/publish/publish",
-        "https://creator.xiaohongshu.com/publish/publish?target=:target"
+        "https://creator.xiaohongshu.com/publish/publish"
       ],
       "description": "Dual-mode image-carousel and video note publish editor hosting closed-shadowRoot <xhs-publish-btn>.",
       "status": "verified"

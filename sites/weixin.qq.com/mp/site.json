@@ -20,7 +20,8 @@
       "path": "pages/parameterized/article_editor.json",
       "url_patterns": [
         "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&appmsgid=:appmsgid",
-        "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit&appmsgid=:appmsgid"
+        "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit&appmsgid=:appmsgid",
+        "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit"
       ],
       "description": "Official Account rich-text article draft editor with originality, comment, creation-source, and publish-settings overlays.",
       "status": "verified"

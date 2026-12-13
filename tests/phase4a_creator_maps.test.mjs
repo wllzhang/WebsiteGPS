@@ -18,6 +18,10 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
     assert.equal(mpEdit.page.id, 'article_editor');
     assert.equal(mpEdit.page.params.appmsgid, '500123');
 
+    const mpNewDraft = matchUrl('https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit&isNew=1', { sitesDir: SITES_DIR });
+    assert.equal(mpNewDraft.site.id, 'weixin.qq.com/mp');
+    assert.equal(mpNewDraft.page.id, 'article_editor');
+
     const wxArticle = matchUrl('https://mp.weixin.qq.com/s/AbCdEf12345', { sitesDir: SITES_DIR });
     assert.equal(wxArticle.site.id, 'weixin.qq.com/article');
     assert.equal(wxArticle.page.id, 'article_detail');
@@ -28,10 +32,11 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
     assert.equal(wxChannels.page.id, 'post_create');
     assert.equal(wxChannels.page.root_hint, 'shadow:wujie-app');
 
-    const flowLabs = matchUrl('https://labs.google/fx/tools/flow/project/proj-998', { sitesDir: SITES_DIR });
+    const flowLabs = matchUrl('https://labs.google/fx/zh/tools/flow/project/proj-998/edit/ed-7', { sitesDir: SITES_DIR });
     assert.equal(flowLabs.site.id, 'google.com/flow');
     assert.equal(flowLabs.page.id, 'project_canvas');
     assert.equal(flowLabs.page.params.project_id, 'proj-998');
+    assert.equal(flowLabs.page.params.edit_id, 'ed-7');
 
     const gmail = matchUrl('https://mail.google.com/mail/u/2/', { sitesDir: SITES_DIR });
     assert.equal(gmail.site.id, 'google.com/mail');
@@ -129,6 +134,19 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
     assert.equal(res3.ok, false);
     assert.equal(res3.error.code, 'EMPTY_RESULT');
     w3.close();
+
+    // 4. Post-dispatch error MUST emit outcome: 'unknown' (forbidding blind retry/fallback)
+    const w4 = new Window({ url: 'https://creator.xiaohongshu.com/publish/publish' });
+    w4.document.body.innerHTML = '<xhs-publish-btn></xhs-publish-btn>';
+    w4.document.querySelector('xhs-publish-btn')._onSaveDraft = async () => {
+      throw new Error('network dropped mid-save');
+    };
+    w4.eval(runnerSrc);
+    const res4 = await w4.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].triggerSaveDraftBridge();
+    assert.equal(res4.ok, false);
+    assert.equal(res4.outcome, 'unknown');
+    assert.equal(res4.error.code, 'EVAL_ERROR');
+    w4.close();
   });
 
   await t.test('executes weixin article and bilibili read_video runners with SPA stale-state protection', () => {
@@ -147,8 +165,25 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
     assert.equal(art.ok, true);
     assert.equal(art.data.title, 'Zero-Token Web Maps');
     assert.equal(art.data.account, 'Tech Digest');
-    assert.ok(art.data.content.includes('Line one.'));
+    assert.equal(art.data.content, 'Line one.\nLine two.');
     w1.close();
+
+    // WeChat verification wall returns SECURITY_BLOCK
+    const wVerify = new Window({ url: 'https://mp.weixin.qq.com/s/blocked' });
+    wVerify.document.body.innerHTML = '<div id="js_verify"><h2 class="weui-msg__title">环境异常，请完成验证</h2></div>';
+    wVerify.eval(wxRunner);
+    const blockedArt = wVerify.__gpsRunners['weixin.qq.com/article/read_article'].readArticle();
+    assert.equal(blockedArt.ok, false);
+    assert.equal(blockedArt.error.code, 'SECURITY_BLOCK');
+    wVerify.close();
+
+    // WeChat MP .weui-desktop-tips detected by probeFloatingFeedback()
+    const wMp = new Window({ url: 'https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit' });
+    wMp.document.body.innerHTML = '<div class="weui-desktop-tips">已保存为草稿</div>';
+    wMp.eval(RADAR_SRC);
+    const fb = wMp.__gps.probeFloatingFeedback();
+    assert.ok(fb.items.some((it) => it.text.includes('已保存为草稿')));
+    wMp.close();
 
     const biliRunner = fs.readFileSync(
       path.join(SITES_DIR, 'bilibili.com/www/capabilities/read_video/runner.js'),
@@ -160,7 +195,8 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
     };
     w2.document.body.innerHTML = '<h1 class="video-title">Fresh DOM Video</h1><a class="up-name">FreshUP</a>';
     w2.eval(biliRunner);
-    const biliRes = w2.__gpsRunners['bilibili.com/www/read_video'].readVideo({ bvid: 'BV1NEW' });
+    // Even without explicit args.bvid, runner derives BV1NEW from location.pathname and refuses stale BV1OLD
+    const biliRes = w2.__gpsRunners['bilibili.com/www/read_video'].readVideo();
     assert.equal(biliRes.ok, true);
     assert.equal(biliRes.strategy_used, 'dom_extract');
     assert.deepEqual(Array.from(biliRes.fell_back_from), ['page_state']);

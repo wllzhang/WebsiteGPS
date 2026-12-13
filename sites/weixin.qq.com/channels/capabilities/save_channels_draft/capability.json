@@ -39,18 +39,18 @@
       }
     }
   ],
-  "modes": ["draft", "ready_handoff", "submit"],
+  "modes": ["draft", "ready_handoff"],
   "default_mode": "draft",
   "constraints": {
-    "max_chars": 16,
+    "max_chars": 22,
     "max_images": 18,
     "mutually_exclusive": [["video", "images"]],
     "rules": [
       {
         "field": "title",
         "kind": "max_chars",
-        "limit": 16,
-        "description": "Video mode short title <= 16 chars; image_text mode (finderNewLifeCreate) allows <= 22 chars."
+        "limit": 22,
+        "description": "Upper ceiling is 22 chars in image_text mode (finderNewLifeCreate); video mode short title is capped at 16 chars."
       }
     ]
   },

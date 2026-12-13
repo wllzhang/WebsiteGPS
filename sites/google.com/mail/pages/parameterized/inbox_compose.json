@@ -7,8 +7,7 @@
   "status": "verified",
   "verify_count": 4,
   "url_patterns": [
-    "https://mail.google.com/mail/u/:account_index/",
-    "https://mail.google.com/mail/u/:account_index"
+    "https://mail.google.com/mail/u/:account_index/"
   ],
   "overlays": {
     "compose_dialog": {
@@ -33,7 +32,7 @@
           "primary": {
             "type": "role_name",
             "role": "textbox",
-            "name": { "en": ["Message Body"], "zh": ["邮件正文"] }
+            "name": { "en": ["Message Body"], "zh": ["邮件正文"], "ja": ["メッセージ本文"] }
           },
           "allow_methods": ["rich_fill", "focus"],
           "status": "verified"

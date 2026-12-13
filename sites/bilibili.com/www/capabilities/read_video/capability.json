@@ -31,6 +31,7 @@
       "title": { "type": "string", "description": "Video title." },
       "author": { "type": "string", "description": "Uploader display name." },
       "desc": { "type": "string", "description": "Video description." },
+      "duration": { "type": "number", "description": "Video duration in seconds if available." },
       "views": { "type": "number", "description": "View count if available." },
       "likes": { "type": "number", "description": "Like count if available." }
     },

@@ -7,8 +7,7 @@
   "status": "verified",
   "verify_count": 5,
   "url_patterns": [
-    "https://creator.xiaohongshu.com/publish/publish",
-    "https://creator.xiaohongshu.com/publish/publish?target=:target"
+    "https://creator.xiaohongshu.com/publish/publish"
   ],
   "modes": {
     "image_text": {
