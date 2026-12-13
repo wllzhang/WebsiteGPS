@@ -1,0 +1,74 @@
+{
+  "v": 1,
+  "id": "fanqienovel.com/writer",
+  "root_domain": "fanqienovel.com",
+  "subapp": "writer",
+  "title": "Fanqie Novel Writer Console",
+  "description": "Author workbench for short-story publishing, chapter drafting, and cross-domain contract signing handoff.",
+  "domains": ["fanqienovel.com", "www.fanqienovel.com"],
+  "path_prefixes": ["/main/writer"],
+  "auth_redirect_hosts": ["sso.toutiao.com", "passport.fanqienovel.com"],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.95,
+  "shared": ["shared/shell.json"],
+  "pages": [
+    {
+      "id": "publish_short",
+      "kind": "canonical",
+      "path": "pages/canonical/publish_short.json",
+      "url_patterns": [
+        "https://fanqienovel.com/main/writer/publish-short",
+        "https://fanqienovel.com/main/writer/publish-short/"
+      ],
+      "description": "Short-story creation and publish form with title, ProseMirror body, category, cover, and trial ratio.",
+      "status": "verified"
+    },
+    {
+      "id": "short_manage",
+      "kind": "canonical",
+      "path": "pages/canonical/short_manage.json",
+      "url_patterns": [
+        "https://fanqienovel.com/main/writer/short-manage",
+        "https://fanqienovel.com/main/writer/short-manage/"
+      ],
+      "description": "Short-story management list displaying review, draft, contract-eligible, and pending-sign status.",
+      "status": "verified"
+    },
+    {
+      "id": "chapter_editor",
+      "kind": "parameterized",
+      "path": "pages/parameterized/chapter_editor.json",
+      "url_patterns": [
+        "https://fanqienovel.com/main/writer/:book_id/publish/?draft_id=:draft_id",
+        "https://fanqienovel.com/main/writer/:book_id/publish"
+      ],
+      "description": "Long-form chapter drafting and publish workbench.",
+      "status": "verified"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "publish_short_story",
+      "path": "capabilities/publish_short_story/capability.json",
+      "title": "Publish or Save Short Story Draft",
+      "description": "Authors a short story in the writer console with Arco floating-feedback verification and rate-limit guards.",
+      "status": "verified"
+    },
+    {
+      "id": "initiate_contract_sign",
+      "path": "capabilities/initiate_contract_sign/capability.json",
+      "title": "Initiate Electronic Contract Signing",
+      "description": "Submits contract application from short-manage and hands off signing to letsign.com.",
+      "status": "verified"
+    }
+  ],
+  "cross_site_refs": [
+    {
+      "$ref": "letsign.com#/capabilities/sign_contract",
+      "description": "Third-party electronic contract signing domain opened after initiating a pending contract."
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}

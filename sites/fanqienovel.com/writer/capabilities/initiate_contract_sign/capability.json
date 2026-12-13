@@ -1,0 +1,70 @@
+{
+  "v": 1,
+  "id": "initiate_contract_sign",
+  "title": "Initiate Electronic Contract Signing",
+  "description": "Starts electronic book contract application from short-manage and hands off signing to letsign.com.",
+  "status": "verified",
+  "verify_count": 3,
+  "guide": "GUIDE.md",
+  "pages": [
+    "short_manage",
+    {
+      "$ref": "letsign.com#/pages/contract_sign",
+      "description": "Third-party letsign.com electronic contract page."
+    }
+  ],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "book_title": {
+        "type": "string",
+        "description": "Target work title visible in the short-manage list."
+      }
+    },
+    "required": ["book_title"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Locate eligible or pending-sign work row in short-manage and trigger contract drawer or letsign.com redirect.",
+      "slots": {
+        "required": ["apply_contract_btn"],
+        "optional": ["pending_sign_btn"]
+      }
+    }
+  ],
+  "modes": ["ready_handoff", "checkpoint"],
+  "default_mode": "checkpoint",
+  "checkpoints": [
+    {
+      "id": "contract_otp",
+      "kind": "otp_required",
+      "description": "SMS verification code required during third-party contract signing on letsign.com."
+    }
+  ],
+  "handoffs": [
+    {
+      "$ref": "letsign.com#/capabilities/sign_contract",
+      "trigger": "redirect_to_letsign",
+      "description": "Continue legally binding electronic contract signing on letsign.com."
+    }
+  ],
+  "retry_policy": "never",
+  "risk_control": {
+    "max_retries": 0,
+    "cooldown_ms": 10000,
+    "notes": "Legally binding contract flow; never auto-retry without re-checking status in short-manage."
+  },
+  "verify": {
+    "description": "Browser redirects to letsign.com signing flow or short-manage reflects updated contract status.",
+    "strategy": "url_change"
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

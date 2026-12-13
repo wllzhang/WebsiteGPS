@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "id": "short_manage",
+  "kind": "canonical",
+  "title": "Fanqie Short Story Management List",
+  "description": "Management dashboard displaying published short stories, draft items, and contract signing triggers.",
+  "status": "verified",
+  "verify_count": 4,
+  "url_patterns": [
+    "https://fanqienovel.com/main/writer/short-manage",
+    "https://fanqienovel.com/main/writer/short-manage/"
+  ],
+  "locators": {
+    "apply_contract_btn": {
+      "description": "Contract application trigger for an eligible short story row.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["申请签约", "去签约"], "en": ["Apply Contract"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "pending_sign_btn": {
+      "description": "Action button opening the letsign.com electronic signing flow for a pending-sign work.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["立即签约", "签署合同", "去签署"], "en": ["Sign Contract"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 4
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

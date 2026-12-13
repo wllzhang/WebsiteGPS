@@ -1,0 +1,120 @@
+{
+  "v": 1,
+  "id": "publish_short",
+  "kind": "canonical",
+  "title": "Fanqie Short Story Publish Form",
+  "description": "Short-story editor with controlled title input, ProseMirror body, category picker, trial ratio, and save/submit controls.",
+  "status": "verified",
+  "verify_count": 5,
+  "url_patterns": [
+    "https://fanqienovel.com/main/writer/publish-short",
+    "https://fanqienovel.com/main/writer/publish-short/"
+  ],
+  "wait_ready": {
+    "locator": "story_title_input",
+    "timeout_ms": 12000
+  },
+  "locators": {
+    "story_title_input": {
+      "description": "Controlled input for short-story title.",
+      "primary": {
+        "type": "css",
+        "selector": "input[placeholder*='标题'], input[name='title']"
+      },
+      "allow_methods": ["fill", "focus", "read"],
+      "status": "verified",
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": { "name": "title", "placeholder": "请输入标题" },
+        "semanticClasses": ["story-title-input"],
+        "ancestorSig": [
+          { "tag": "div", "semanticClasses": ["editor-header"] },
+          { "tag": "main" }
+        ],
+        "lang": "zh-CN"
+      }
+    },
+    "story_body_editor": {
+      "description": "ProseMirror contenteditable body editor for short-story paragraphs.",
+      "primary": {
+        "type": "css",
+        "selector": ".ProseMirror[contenteditable='true'], [role='textbox'][contenteditable='true']"
+      },
+      "allow_methods": ["rich_fill", "focus", "read"],
+      "status": "verified",
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "div",
+        "role": "textbox",
+        "stableAttrs": { "contenteditable": "true" },
+        "semanticClasses": ["ProseMirror"],
+        "ancestorSig": [
+          { "tag": "div", "semanticClasses": ["editor-body"] },
+          { "tag": "main" }
+        ],
+        "lang": "zh-CN"
+      }
+    },
+    "cover_file_input": {
+      "description": "Optional cover image upload input.",
+      "primary": {
+        "type": "css",
+        "selector": "input[type='file'][accept*='image']"
+      },
+      "allow_methods": ["upload"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "save_draft_btn": {
+      "description": "Save short story as draft button.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["存草稿", "保存草稿"], "en": ["Save Draft"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": { "data-testid": "save-short-draft" },
+        "semanticClasses": ["arco-btn", "draft-action-btn"],
+        "text": "存草稿",
+        "ariaName": "存草稿",
+        "ancestorSig": [
+          { "tag": "div", "semanticClasses": ["publish-footer-actions"] },
+          { "tag": "footer" }
+        ],
+        "lang": "zh-CN"
+      }
+    },
+    "submit_publish_btn": {
+      "description": "Publish short story button opening confirmation modal.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["发布", "立即发布"], "en": ["Publish"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": { "data-testid": "submit-short-publish" },
+        "semanticClasses": ["arco-btn-primary", "publish-action-btn"],
+        "text": "发布",
+        "ariaName": "发布",
+        "ancestorSig": [
+          { "tag": "div", "semanticClasses": ["publish-footer-actions"] },
+          { "tag": "footer" }
+        ],
+        "lang": "zh-CN"
+      }
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

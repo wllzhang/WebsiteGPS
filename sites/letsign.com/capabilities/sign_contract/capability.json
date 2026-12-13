@@ -1,0 +1,56 @@
+{
+  "v": 1,
+  "id": "sign_contract",
+  "title": "Sign Electronic Contract",
+  "description": "Prepares electronic contract review on letsign.com and pauses at OTP / legal signature checkpoints.",
+  "status": "verified",
+  "verify_count": 3,
+  "guide": "GUIDE.md",
+  "pages": ["contract_sign"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "contract_id": {
+        "type": "string",
+        "description": "LetSign contract identifier from URL."
+      }
+    },
+    "required": ["contract_id"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Load contract document and pause at OTP and manual legal signature checkpoints.",
+      "slots": {
+        "required": ["otp_input", "confirm_sign_btn"]
+      }
+    }
+  ],
+  "modes": ["checkpoint", "ready_handoff"],
+  "default_mode": "checkpoint",
+  "checkpoints": [
+    {
+      "id": "sms_otp",
+      "kind": "otp_required",
+      "description": "SMS verification code required to unlock signing."
+    },
+    {
+      "id": "final_legal_sign",
+      "kind": "manual_sign",
+      "description": "Explicit user authorization required before committing legal signature."
+    }
+  ],
+  "retry_policy": "never",
+  "verify": {
+    "description": "Contract page displays signed confirmation status.",
+    "strategy": "dom_state"
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

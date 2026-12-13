@@ -1,0 +1,63 @@
+{
+  "v": 1,
+  "id": "read_book_meta",
+  "title": "Read Book Metadata",
+  "description": "Extracts book title, author, synopsis, word count, and chapter count from hydration state or DOM.",
+  "status": "verified",
+  "verify_count": 4,
+  "guide": "GUIDE.md",
+  "pages": ["book_detail"],
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true,
+    "consequentialHint": false,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "book_id": {
+        "type": "string",
+        "description": "Numeric Fanqie book identifier from /page/:book_id."
+      }
+    },
+    "required": ["book_id"],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "book_id": { "type": "string", "description": "Matched book identifier." },
+      "title": { "type": "string", "description": "Book title text." },
+      "author": { "type": "string", "description": "Author pen name." },
+      "abstract": { "type": "string", "description": "Book synopsis text." },
+      "word_count": { "type": "number", "description": "Reported total word count if available." }
+    },
+    "required": ["title"],
+    "additionalProperties": true
+  },
+  "strategies": [
+    {
+      "type": "page_state",
+      "description": "Extract structured metadata from window.__INITIAL_STATE__.page.bookInfo when hydrated.",
+      "state_path": "window.__INITIAL_STATE__.page",
+      "runner": "runner.js",
+      "entry": "readBookMeta",
+      "fallback_on": ["EMPTY_RESULT", "EVAL_ERROR"]
+    },
+    {
+      "type": "dom_extract",
+      "description": "Fallback to reading visible title, author, and synopsis via dom_radar locators.",
+      "runner": "runner.js",
+      "entry": "readBookMetaFromDom"
+    }
+  ],
+  "modes": ["read"],
+  "default_mode": "read",
+  "retry_policy": "as_is",
+  "verify": {
+    "description": "Extracted payload contains a non-empty book title.",
+    "strategy": "output_schema"
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

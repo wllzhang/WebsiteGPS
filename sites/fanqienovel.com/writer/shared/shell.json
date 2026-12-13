@@ -1,0 +1,58 @@
+{
+  "v": 1,
+  "id": "shell",
+  "scope": "shared",
+  "description": "Shared Arco/Byte writer console shell locators for auth check and floating toast feedback.",
+  "locators": {
+    "writer_nav_brand": {
+      "description": "Writer console navigation landmark confirming authenticated session.",
+      "primary": {
+        "type": "role_name",
+        "role": "navigation"
+      },
+      "allow_methods": ["wait", "read"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "arco_toast": {
+      "description": "Arco/Byte floating toast notification used to detect rate limits, validation errors, or save receipts.",
+      "primary": {
+        "type": "css",
+        "selector": ".arco-message, .byte-message, [role='alert']"
+      },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    }
+  },
+  "overlays": {
+    "confirm_modal": {
+      "description": "Standard Arco confirmation dialog shown before irreversible submission.",
+      "kind": "modal",
+      "detect_locator": ".arco-modal, [role='dialog'][aria-modal='true']",
+      "locators": {
+        "modal_confirm_btn": {
+          "description": "Primary confirm button inside the active Arco modal.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": { "zh": ["确认发布", "确定", "确认"], "en": ["Confirm"] }
+          },
+          "allow_methods": ["click", "wait"],
+          "status": "verified"
+        },
+        "modal_cancel_btn": {
+          "description": "Cancel button inside the active Arco modal.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": { "zh": ["取消"], "en": ["Cancel"] }
+          },
+          "allow_methods": ["click"],
+          "status": "verified"
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

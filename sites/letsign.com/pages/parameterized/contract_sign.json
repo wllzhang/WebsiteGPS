@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "id": "contract_sign",
+  "kind": "parameterized",
+  "title": "LetSign Contract Signing Page",
+  "description": "Contract review and OTP-gated electronic signature page.",
+  "status": "verified",
+  "verify_count": 3,
+  "url_patterns": [
+    "https://*.letsign.com/sign/:contract_id",
+    "https://letsign.com/sign/:contract_id"
+  ],
+  "locators": {
+    "otp_input": {
+      "description": "SMS verification code input field inside contract signing dialog.",
+      "primary": {
+        "type": "css",
+        "selector": "input[autocomplete='one-time-code'], input[placeholder*='验证码']"
+      },
+      "allow_methods": ["fill", "wait"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "confirm_sign_btn": {
+      "description": "Final contract signing confirmation button.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["确认签署", "立即签署", "提交签署"], "en": ["Confirm Signature"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 3
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

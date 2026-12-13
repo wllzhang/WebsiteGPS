@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "id": "rank_board",
+  "kind": "canonical",
+  "title": "Fanqie Reader Rank Board",
+  "description": "Category ranking board listing popular books and category filters.",
+  "status": "verified",
+  "verify_count": 2,
+  "url_patterns": [
+    "https://fanqienovel.com/rank",
+    "https://fanqienovel.com/rank/:channel/:category"
+  ],
+  "locators": {
+    "rank_items": {
+      "description": "List of ranked book cards on the board.",
+      "primary": {
+        "type": "css",
+        "selector": ".rank-book-item, [data-testid='rank-book-item']"
+      },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 2
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

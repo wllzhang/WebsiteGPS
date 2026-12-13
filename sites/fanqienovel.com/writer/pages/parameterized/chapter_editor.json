@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "id": "chapter_editor",
+  "kind": "parameterized",
+  "title": "Fanqie Writer Chapter Editor",
+  "description": "Long-form chapter drafting page parameterized by book_id and draft_id.",
+  "status": "verified",
+  "verify_count": 3,
+  "url_patterns": [
+    "https://fanqienovel.com/main/writer/:book_id/publish/?draft_id=:draft_id",
+    "https://fanqienovel.com/main/writer/:book_id/publish"
+  ],
+  "locators": {
+    "chapter_title_input": {
+      "description": "Controlled input for chapter title.",
+      "primary": {
+        "type": "css",
+        "selector": "input[placeholder*='章节名'], input[name='chapterTitle']"
+      },
+      "allow_methods": ["fill", "read"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "chapter_body_editor": {
+      "description": "ProseMirror rich-text chapter body editor.",
+      "primary": {
+        "type": "css",
+        "selector": ".ProseMirror[contenteditable='true']"
+      },
+      "allow_methods": ["rich_fill", "focus"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "save_draft_btn": {
+      "description": "Save chapter draft button.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["存草稿", "保存草稿"], "en": ["Save Draft"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 3
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}
