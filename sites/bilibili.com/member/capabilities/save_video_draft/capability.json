@@ -1,0 +1,67 @@
+{
+  "v": 1,
+  "id": "save_video_draft",
+  "title": "Save Bilibili Video Draft",
+  "description": "Pre-checks nav auth, uploads MP4, configures title, <=10 tags, dual 4:3/16:9 covers without cross-overwrite, originality/AI declarations, and saves draft.",
+  "status": "verified",
+  "verify_count": 5,
+  "guide": "GUIDE.md",
+  "pages": ["video_upload"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "video": { "type": "string", "description": "MP4 video file path to upload." },
+      "title": { "type": "string", "description": "Video title (max 80 chars)." },
+      "topics": { "type": "array", "description": "Up to 10 tag strings entered via Enter." },
+      "cover": { "type": "string", "description": "Optional 4:3 homepage cover image path." },
+      "cover_horizontal": { "type": "string", "description": "Optional 16:9 space cover image path." },
+      "partition": { "type": "string", "description": "Optional Bilibili category/partition label." },
+      "ai_generated": { "type": "boolean", "description": "When true, selects AI-generated disclosure under creation declaration." }
+    },
+    "required": ["video", "title"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Verify live session via api.bilibili.com/x/web-interface/nav, then execute slot upload/form fill and click 存草稿.",
+      "slots": {
+        "required": ["video_file_input", "title_input", "original_radio", "save_draft_btn"],
+        "optional": ["cover_4_3_tab", "cover_16_9_tab", "draft_edit_link"]
+      }
+    }
+  ],
+  "modes": ["draft", "ready_handoff", "submit"],
+  "default_mode": "draft",
+  "constraints": {
+    "max_chars": 80,
+    "max_tags": 10,
+    "rules": [
+      {
+        "field": "topics",
+        "kind": "max_items",
+        "limit": 10,
+        "description": "Bilibili allows at most 10 tags per submission; clear stale .label-item-v2-container chips first."
+      }
+    ]
+  },
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 1,
+    "cooldown_ms": 5000,
+    "notes": "Verify ?group=draft before retrying so duplicate uploads are avoided."
+  },
+  "verify": {
+    "description": "Draft save confirmation toast appears and saved row is visible under ?group=draft.",
+    "strategy": "floating_feedback",
+    "exclude_editable": true,
+    "timeout_ms": 20000
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

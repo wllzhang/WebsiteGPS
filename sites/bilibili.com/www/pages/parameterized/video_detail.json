@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "id": "video_detail",
+  "kind": "parameterized",
+  "title": "Bilibili Video Watch Page",
+  "description": "Video watch page exposing SSR window.__INITIAL_STATE__.videoData and visible DOM metadata.",
+  "status": "verified",
+  "verify_count": 5,
+  "url_patterns": [
+    "https://www.bilibili.com/video/:bvid",
+    "https://bilibili.com/video/:bvid"
+  ],
+  "locators": {
+    "video_title": {
+      "description": "Primary H1 video title heading.",
+      "primary": { "type": "css", "selector": "h1.video-title, [data-testid='video-title']" },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "up_name": {
+      "description": "Uploader display name link.",
+      "primary": { "type": "css", "selector": ".up-name, [data-testid='up-name']" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 5
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

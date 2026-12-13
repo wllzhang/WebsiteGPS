@@ -1,13 +1,23 @@
 {
   "v": 1,
-  "generated_at": "2026-12-13T20:06:30.255Z",
+  "generated_at": "2026-12-13T20:07:41.072Z",
   "summary": {
-    "sites": 5,
-    "subapps": 9,
-    "capabilities": 10
+    "sites": 6,
+    "subapps": 12,
+    "capabilities": 13
   },
   "tiers": {
     "sites": [
+      {
+        "root_domain": "bilibili.com",
+        "layout": "multi_app",
+        "subapps": [
+          "member",
+          "www"
+        ],
+        "capability_count": 2,
+        "health_score": 0.95
+      },
       {
         "root_domain": "douyin.com",
         "layout": "multi_app",
@@ -50,13 +60,59 @@
         "root_domain": "xiaohongshu.com",
         "layout": "multi_app",
         "subapps": [
+          "creator",
           "www"
         ],
-        "capability_count": 1,
+        "capability_count": 2,
         "health_score": 0.94
       }
     ],
     "subapps": [
+      {
+        "id": "bilibili.com/member",
+        "root_domain": "bilibili.com",
+        "subapp": "member",
+        "title": "Bilibili Creator Center (Member)",
+        "description": "Bilibili Member studio for video uploading, dual 4:3/16:9 cover editing, <=10 tag management, originality/AI declarations, and draft verification.",
+        "domains": [
+          "member.bilibili.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "passport.bilibili.com"
+        ],
+        "status": "verified",
+        "health_score": 0.94,
+        "page_count": 1,
+        "capability_ids": [
+          "save_video_draft"
+        ]
+      },
+      {
+        "id": "bilibili.com/www",
+        "root_domain": "bilibili.com",
+        "subapp": "www",
+        "title": "Bilibili Main Web",
+        "description": "Public Bilibili web surface for reading video metadata, tags, stats, and search results.",
+        "domains": [
+          "www.bilibili.com",
+          "bilibili.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "passport.bilibili.com"
+        ],
+        "status": "verified",
+        "health_score": 0.96,
+        "page_count": 1,
+        "capability_ids": [
+          "read_video"
+        ]
+      },
       {
         "id": "douyin.com/creator",
         "root_domain": "douyin.com",
@@ -234,6 +290,26 @@
         ]
       },
       {
+        "id": "xiaohongshu.com/creator",
+        "root_domain": "xiaohongshu.com",
+        "subapp": "creator",
+        "title": "Xiaohongshu Creator Platform",
+        "description": "Creator workbench supporting image-carousel and video drafting with closed-shadowRoot page_bridge and 1-retry risk-control discipline.",
+        "domains": [
+          "creator.xiaohongshu.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [],
+        "status": "verified",
+        "health_score": 0.94,
+        "page_count": 1,
+        "capability_ids": [
+          "save_note_draft"
+        ]
+      },
+      {
         "id": "xiaohongshu.com/www",
         "root_domain": "xiaohongshu.com",
         "subapp": "www",
@@ -256,6 +332,53 @@
       }
     ],
     "capabilities": [
+      {
+        "site_id": "bilibili.com/member",
+        "id": "save_video_draft",
+        "title": "Save Bilibili Video Draft",
+        "description": "Pre-checks nav auth, uploads MP4, configures title, <=10 tags, dual 4:3/16:9 covers without cross-overwrite, originality/AI declarations, and saves draft.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "draft",
+          "ready_handoff",
+          "submit"
+        ],
+        "default_mode": "draft",
+        "retry_policy": "check_first",
+        "path": "bilibili.com/member/capabilities/save_video_draft/capability.json"
+      },
+      {
+        "site_id": "bilibili.com/www",
+        "id": "read_video",
+        "title": "Read Bilibili Video Metadata",
+        "description": "Reads structured video title, UP author, description, view/like stats, and bvid from window.__INITIAL_STATE__ with DOM fallback.",
+        "status": "verified",
+        "strategies": [
+          "page_state",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": "read",
+        "retry_policy": "as_is",
+        "path": "bilibili.com/www/capabilities/read_video/capability.json"
+      },
       {
         "site_id": "douyin.com/creator",
         "id": "save_video_draft",
@@ -463,6 +586,31 @@
         "default_mode": "draft",
         "retry_policy": "check_first",
         "path": "weixin.qq.com/mp/capabilities/save_mp_article_draft/capability.json"
+      },
+      {
+        "site_id": "xiaohongshu.com/creator",
+        "id": "save_note_draft",
+        "title": "Save Xiaohongshu Note Draft",
+        "description": "Uploads images or video, fills title/body/topics and declarations, then persists draft via closed-shadowRoot page_bridge or slot fallback.",
+        "status": "verified",
+        "strategies": [
+          "page_bridge",
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "draft",
+          "ready_handoff",
+          "submit"
+        ],
+        "default_mode": "draft",
+        "retry_policy": "check_first",
+        "path": "xiaohongshu.com/creator/capabilities/save_note_draft/capability.json"
       },
       {
         "site_id": "xiaohongshu.com/www",

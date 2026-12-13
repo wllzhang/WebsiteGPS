@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "id": "xiaohongshu.com/creator",
+  "root_domain": "xiaohongshu.com",
+  "subapp": "creator",
+  "title": "Xiaohongshu Creator Platform",
+  "description": "Creator workbench supporting image-carousel and video drafting with closed-shadowRoot page_bridge and 1-retry risk-control discipline.",
+  "domains": ["creator.xiaohongshu.com"],
+  "path_prefixes": ["/"],
+  "auth_redirect_hosts": [],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.94,
+  "pages": [
+    {
+      "id": "publish_note",
+      "kind": "canonical",
+      "path": "pages/canonical/publish_note.json",
+      "url_patterns": [
+        "https://creator.xiaohongshu.com/publish/publish",
+        "https://creator.xiaohongshu.com/publish/publish?target=:target"
+      ],
+      "description": "Dual-mode image-carousel and video note publish editor hosting closed-shadowRoot <xhs-publish-btn>.",
+      "status": "verified"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "save_note_draft",
+      "path": "capabilities/save_note_draft/capability.json",
+      "title": "Save Xiaohongshu Note Draft",
+      "description": "Uploads images or video, fills title/body/.tippy-content topics, sets originality/AI disclosure, and triggers save draft via page_bridge or slot fallback.",
+      "status": "verified"
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}

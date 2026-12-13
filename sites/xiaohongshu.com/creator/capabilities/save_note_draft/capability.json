@@ -1,0 +1,79 @@
+{
+  "v": 1,
+  "id": "save_note_draft",
+  "title": "Save Xiaohongshu Note Draft",
+  "description": "Uploads images or video, fills title/body/topics and declarations, then persists draft via closed-shadowRoot page_bridge or slot fallback.",
+  "status": "verified",
+  "verify_count": 5,
+  "guide": "GUIDE.md",
+  "pages": ["publish_note"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "images": { "type": "array", "description": "Image file paths for carousel mode (mutually exclusive with video)." },
+      "video": { "type": "string", "description": "MP4 video file path for video mode (mutually exclusive with images)." },
+      "cover": { "type": "string", "description": "Optional custom cover image path." },
+      "title": { "type": "string", "description": "Note headline title respecting platform weighted length counter." },
+      "body": { "type": "string", "description": "Optional caption text preserving paragraphs." },
+      "topics": { "type": "array", "description": "Topic strings matched via .tippy-content suggestions into <a class='tiptap-topic'>." },
+      "ai_generated": { "type": "boolean", "description": "When true, marks AI-synthesized disclosure under content type declaration." }
+    },
+    "required": ["title"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "page_bridge",
+      "description": "Invoke host method _onSaveDraft on closed-shadowRoot <xhs-publish-btn> or Vue Pinia draft store action.",
+      "bridge_target": {
+        "framework": "closed_shadow_host",
+        "selector": "xhs-publish-btn",
+        "method": "_onSaveDraft"
+      },
+      "runner": "runner.js",
+      "entry": "triggerSaveDraftBridge",
+      "fallback_on": ["EMPTY_RESULT", "EVAL_ERROR", "UNAVAILABLE"]
+    },
+    {
+      "type": "slot_workflow",
+      "description": "Fallback to ARIA role button click (暂存离开) via dom_radar.",
+      "slots": {
+        "required": ["note_title_input", "note_body_editor", "save_draft_role_btn"]
+      }
+    }
+  ],
+  "modes": ["draft", "ready_handoff", "submit"],
+  "default_mode": "draft",
+  "constraints": {
+    "max_chars": 20,
+    "max_images": 18,
+    "mutually_exclusive": [["video", "images"]],
+    "rules": [
+      {
+        "field": "title",
+        "kind": "max_chars",
+        "limit": 20,
+        "description": "Xiaohongshu note titles follow weighted Chinese/English 20-unit platform counter."
+      }
+    ]
+  },
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 1,
+    "cooldown_ms": 5000,
+    "notes": "Enforce strict 1-retry cap and check the 100-item local draft quota before re-attempting."
+  },
+  "verify": {
+    "description": "Floating feedback confirms draft persisted (暂存成功 / 草稿已保存) without hitting the 100-draft quota limit.",
+    "strategy": "floating_feedback",
+    "exclude_editable": true,
+    "timeout_ms": 15000
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

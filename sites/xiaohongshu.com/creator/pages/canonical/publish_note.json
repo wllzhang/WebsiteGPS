@@ -1,0 +1,87 @@
+{
+  "v": 1,
+  "id": "publish_note",
+  "kind": "canonical",
+  "title": "Xiaohongshu Creator Note Publish",
+  "description": "Image-carousel and video publishing form with closed shadowRoot <xhs-publish-btn> and TipTap #topic editor.",
+  "status": "verified",
+  "verify_count": 5,
+  "url_patterns": [
+    "https://creator.xiaohongshu.com/publish/publish",
+    "https://creator.xiaohongshu.com/publish/publish?target=:target"
+  ],
+  "modes": {
+    "image_text": {
+      "description": "Multi-image carousel publishing mode (上传图文).",
+      "locators": {
+        "image_file_input": {
+          "description": "File input accepting image carousel files.",
+          "primary": { "type": "css", "selector": "input[type='file'][accept*='image']" },
+          "allow_methods": ["upload"],
+          "status": "verified"
+        }
+      }
+    },
+    "video": {
+      "description": "MP4 video publishing mode (上传视频) with custom cover editor modal.",
+      "locators": {
+        "video_file_input": {
+          "description": "File input accepting MP4 video uploads.",
+          "primary": { "type": "css", "selector": "input[type='file'][accept*='video']" },
+          "allow_methods": ["upload"],
+          "status": "verified"
+        },
+        "cover_edit_entry": {
+          "description": "Entry button opening .main-cover-editor-modal in video mode.",
+          "primary": { "type": "css", "selector": ".cover-edit-entry" },
+          "allow_methods": ["click"],
+          "status": "verified"
+        }
+      }
+    }
+  },
+  "locators": {
+    "note_title_input": {
+      "description": "Note title input (weighted Chinese/English counter protection).",
+      "primary": {
+        "type": "css",
+        "selector": "input[placeholder*='填写标题'], input[placeholder*='标题']"
+      },
+      "allow_methods": ["fill", "read", "focus"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "note_body_editor": {
+      "description": "TipTap contenteditable caption editor supporting clickable <a class='tiptap-topic'> tags.",
+      "primary": {
+        "type": "css",
+        "selector": ".tiptap.ProseMirror[contenteditable='true'], [role='textbox'][contenteditable='true']"
+      },
+      "allow_methods": ["rich_fill", "focus", "read"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "publish_btn_host": {
+      "description": "Closed-shadowRoot host custom element exposing _onSaveDraft / _onPublish hooks.",
+      "primary": {
+        "type": "css",
+        "selector": "xhs-publish-btn"
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "save_draft_role_btn": {
+      "description": "Fallback ARIA button locator for Save Draft (暂存离开) when shadow host bridge is unavailable.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["暂存离开", "存草稿"], "en": ["Save Draft"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

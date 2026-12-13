@@ -1,0 +1,74 @@
+{
+  "v": 1,
+  "id": "video_upload",
+  "kind": "canonical",
+  "title": "Bilibili Video Upload Frame",
+  "description": "Creator Center video upload editor supporting dual 4:3 (#editor_4_3) and 16:9 (#editor_16_9) covers and tag chips.",
+  "status": "verified",
+  "verify_count": 5,
+  "url_patterns": [
+    "https://member.bilibili.com/platform/upload/video/frame",
+    "https://member.bilibili.com/platform/upload/video/frame?group=draft"
+  ],
+  "locators": {
+    "video_file_input": {
+      "description": "Hidden file input accepting MP4/FLV/MOV video uploads.",
+      "primary": { "type": "css", "selector": "input[type='file'][accept*='video']" },
+      "allow_methods": ["upload"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "title_input": {
+      "description": "Video title input (max 80 chars).",
+      "primary": { "type": "css", "selector": "input[placeholder*='请输入稿件标题'], input[maxlength='80']" },
+      "allow_methods": ["fill", "read", "focus"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "cover_4_3_tab": {
+      "description": "4:3 homepage recommendation cover editor tab (#editor_4_3).",
+      "primary": { "type": "css", "selector": "#editor_4_3" },
+      "allow_methods": ["click", "read"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "cover_16_9_tab": {
+      "description": "16:9 space cover editor tab (#editor_16_9).",
+      "primary": { "type": "css", "selector": "#editor_16_9" },
+      "allow_methods": ["click", "read"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "original_radio": {
+      "description": "Self-made originality declaration radio option (自制).",
+      "primary": {
+        "type": "anchored",
+        "anchor": { "text": { "zh": ["类型", "自制"], "en": ["Type"] } },
+        "container": { "max_depth": 4, "min_width": 160 },
+        "target": { "type": "role_name", "role": "radio", "name": { "zh": ["自制"], "en": ["Original"] } }
+      },
+      "allow_methods": ["check", "click"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "save_draft_btn": {
+      "description": "Save draft button (存草稿).",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["存草稿", "保存草稿"], "en": ["Save Draft"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "draft_edit_link": {
+      "description": "Edit button revealed on hovering a saved draft row under ?group=draft.",
+      "primary": { "type": "css", "selector": "a.bcc-cmadc-btn.edit" },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 4
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}
