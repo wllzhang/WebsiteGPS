@@ -1,0 +1,124 @@
+---
+name: websitegps
+description: Browser-agnostic, model-agnostic GPS navigation and self-healing capability priors for AI browser agents. Use when automating, reading, or authoring on websites to get O(1) route matching, 6-strategy fallback execution (WebMCP / page_state / page_fetch / page_bridge / dom_extract / slot_workflow), in-page zero-dependency DOM radar compression, 0-token local fingerprint self-healing, and token savings telemetry.
+---
+
+# WebsiteGPS (`websitegps`)
+
+**GPS for Browser Agents** — works with any browser tool (`ego-browser`, Playwright, `agent-browser`, Chrome DevTools) and any LLM.
+
+- **Hit a mapped site** → O(1) root-domain match, minimal/0-token direct execution via verified priors.
+- **Hit a redesigned page** → 0-token local DOM fingerprint self-healing inside the page, verified write-back to your private user workspace overlay (`~/.websitegps/`).
+- **Hit an unmapped site** → inject `core/dom_radar.js` for multi-root Shadow DOM / `<slot>` / iframe compression (85%+ token reduction), action-coupled delta diffs, and trajectory distillation into new verified maps.
+
+---
+
+## Non-Negotiable Operational Rules
+
+1. **Read-Only Skill Directory**: NEVER write overlays, trajectories, caches, or logs inside an installed skill directory (`~/.skills-manager/skills/`, `~/.gemini/config/skills/`, or `node_modules`). Runtime writes go exclusively to the user workspace (`~/.websitegps/` or `--workspace <dir>`, `0700`/`0600`).
+2. **User-Driven Termination Policies**: Maps declare available endpoints (`read`, `draft`, `ready_handoff`, `submit`, `checkpoint`) and W3C WebMCP annotations (`consequentialHint`, `readOnlyHint`, `untrustedContentHint`, `debugging`). **Stop at the mode the caller or host policy requests** (defaulting to `draft` / `ready_handoff` when `consequentialHint: true`).
+3. **Post-Verify Gate Before Healing**: Never persist a self-healed locator until post-action goal verification succeeds (`verify.passed === true && outcome === "ok"`) AND live DOM identity holds (`matches.length === 1 && matches[0] === targetEl`).
+4. **Never Mask Failures**: Surface all 5 typed error codes (`ARGUMENT_ERROR`, `EMPTY_RESULT`, `AUTH_REQUIRED`, `SECURITY_BLOCK`, `EVAL_ERROR` with `body_head`). If write outcome is indeterminate, emit `outcome: "unknown"` and forbid automatic retries.
+5. **WebMCP Security Contract**: Probe `document.modelContext` strictly (never `navigator.modelContext`). Fetch tools freshly per call (`await document.modelContext.getTools()`), filter `debugging: true`, verify `tool.origin === location.origin`, and isolate outputs marked `untrustedContentHint: true`.
+
+---
+
+## Standard Navigation Workflow (Progressive Disclosure)
+
+### Step 1 — Match URL or Discover Capabilities (Low-Context 3-Tier)
+
+```bash
+# Match a live browser URL directly (O(1) eTLD+1 routing + locale stripping + overlay merge)
+node core/cli.mjs match "<current-url>"
+
+# Progressive 3-tier browsing without loading full maps into context
+node core/cli.mjs list                              # Tier 1: root domains & health scores
+node core/cli.mjs list --site fanqienovel.com       # Tier 2: subapps (or flat capabilities)
+node core/cli.mjs list --site douyin.com --subapp creator  # Tier 3: capabilities
+
+# Inspect a single capability + its operational GUIDE.md
+node core/cli.mjs inspect douyin.com/creator/save_video_draft
+```
+
+- If `match` exits `77` (`AUTH_REQUIRED`): URL landed on `auth_redirect_hosts`; pause and ask the user to log in.
+- If `match` exits `66` (`EMPTY_RESULT`): unmapped site — skip straight to **Step 2 (Zero-Prior Exploration)**.
+
+### Step 2 — Inject Browser-Neutral `core/dom_radar.js`
+
+Evaluate the contents of `core/dom_radar.js` in the active browser tab (via your browser tool's `eval` / `addInitScript` / CDP `Runtime.evaluate`). It is idempotent, zero-dependency, DOM-clobbering-safe, and exposes `window.__gps`:
+
+```js
+// 1. Check native W3C WebMCP tools + declarative <form toolname>
+await window.__gps.probeWebMCP();
+
+// 2. Audit mapped page locators (runs with primary replay isolation + 0-token fingerprint healing)
+window.__gps.audit(page.locators);
+
+// 3. Zero-prior compressed observation (multi-root Shadow/<slot>/iframe, tiered maxTokens, modal scoping, password masking)
+window.__gps.snapshot({ maxTokens: 1200, interactiveOnly: false });
+
+// 4. Targeted element search & action-coupled incremental diffs (70% delta fallback gate)
+window.__gps.find({ role: "button", text: "暂存离开" });
+window.__gps.setControlledValue("e4", "Draft Title", { withDiff: true });
+window.__gps.fillRichParagraphs("e7", ["Paragraph 1", "Paragraph 2"], { withDiff: true });
+window.__gps.dispatchMouseSequence("e12", { withDiff: true });
+window.__gps.probeFloatingFeedback(); // excludes contenteditable/textarea editor bodies
+```
+
+### Step 3 — Execute the 6-Strategy Fallback Ladder
+
+Follow the capability's ordered `strategies[]` and record `strategy_used`, `fell_back_from`, and `match_level`:
+
+1. `webmcp_native` — `await window.__gps.executeWebMCP(toolName, args)`
+2. `page_state` — read hydration payload (`__INITIAL_STATE__`, `__NEXT_DATA__`) via `runner.js`
+3. `page_fetch` — same-origin authenticated `fetch` inside the page context via `runner.js`
+4. `page_bridge` — Vue Pinia / React Fiber / closed Shadow DOM host hooks via `runner.js`
+5. `dom_extract` — structured read via `window.__gps.resolveLocator(...)`
+6. `slot_workflow` — fill required spine + optional slots via `window.__gps` atoms; respect `constraints` and `checkpoints`
+
+### Step 4 — Verify, Apply Verified Self-Heal, and Record Telemetry
+
+1. Run the capability's `verify` check (`floating_feedback` with `exclude_editable: true`, `dom_state`, `url_change`, `page_fetch`, or `output_schema`).
+2. Only after `verify.passed === true && outcome === "ok"`, feed any `status: "healed"` item from `__gps.audit()` into `core/cli.mjs heal-apply`:
+
+```bash
+node core/cli.mjs heal-apply --input heal-event.json
+```
+
+   - Strips concrete runtime `vars` into `%var%` placeholders.
+   - Writes to `~/.websitegps/overlays/<site>/<page>.overlay.json` (`0700`/`0600`) in `probation` first, promoting to `primary` after 2 clean verified hits (`cross_locale` also appends to `i18n[lang]`).
+   - Failed verifications append candidates to capped `rejected[]` (max 20) to prevent repeat misfires.
+3. Log token telemetry and inspect savings receipt:
+
+```bash
+node core/cli.mjs stats --record '{"site_id":"douyin.com/creator","capability_id":"save_video_draft","strategy_used":"slot_workflow","match_level":"exact","baseline_tokens":6400,"actual_tokens":420,"healed_count":0}'
+node core/cli.mjs stats --receipt
+```
+
+---
+
+## Error Codes & Retry Discipline
+
+| Code | Exit | Action |
+| :--- | :---: | :--- |
+| `ARGUMENT_ERROR` | `2` | Fix CLI flags, input schema params, or `--allow-removals=N` |
+| `EMPTY_RESULT` | `66` | Unmapped site/element; switch to `dom_radar.js` exploration |
+| `AUTH_REQUIRED` | `77` | Session expired / SSO redirect; hand off to user login |
+| `SECURITY_BLOCK` | `78` | Privacy/secret/abuse/origin/risk-control block; stop immediately |
+| `EVAL_ERROR` | `1` | Inspect `body_head` and fall back to next strategy if permitted |
+
+- `retry_policy: "as_is"` — safe to retry idempotently.
+- `retry_policy: "check_first"` — check remote state (e.g. draft list) before retrying.
+- `retry_policy: "never"` — irreversible write; never auto-retry (`outcome: "unknown"` always forbids retry).
+
+---
+
+## Maintenance & Validation Commands
+
+```bash
+npm test                                               # Run full offline test suite
+npm run validate                                       # Fail-closed schema, security, hash-class & removal gate
+node core/cli.mjs validate --write-registry            # Recompile 3-tier sites/registry.json
+```
+
+See [SPEC.md](SPEC.md) for the complete technical specification (scoring formulas, schemas, and protocol contracts).
