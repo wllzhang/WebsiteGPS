@@ -47,6 +47,13 @@ const DYNAMIC_QUERY_KEYS = new Set([
   'tab',
 ]);
 
+const STATIC_ROUTE_WORDS = new Set([
+  'new', 'create', 'edit', 'settings', 'list', 'upload', 'publish', 'draft', 'drafts',
+  'manage', 'search', 'login', 'signin', 'signup', 'rank', 'feed', 'home', 'admin',
+  'profile', 'account', 'dashboard', 'explore', 'discover', 'trending', 'help', 'about',
+  'submit', 'review', 'inbox', 'messages', 'notifications', 'analytics', 'studio',
+]);
+
 const SINGULAR_PARAM_HINTS = {
   books: 'book_id',
   book: 'book_id',
@@ -205,20 +212,23 @@ export function templatizeUrls(rawUrls) {
     if (items.length < 2) continue;
     const segLen = items[0].pass1Segments.length;
     for (let pos = 0; pos < segLen; pos++) {
-      if (items.every((it) => it.pass1Segments[pos].startsWith(':'))) continue;
-      // Only generalize a position if ALL preceding positions match across the group
-      const prefixesMatch = items.every(
-        (it) => it.pass1Segments.slice(0, pos).join('/') === items[0].pass1Segments.slice(0, pos).join('/')
+      // Only compare concrete (non-parameterized) candidate segments, never merging reserved static route actions like /new
+      const concreteItems = items.filter((it) => !it.pass1Segments[pos].startsWith(':'));
+      if (concreteItems.length < 2) continue;
+      // Only generalize a position if ALL preceding positions match across concrete candidates
+      const prefixesMatch = concreteItems.every(
+        (it) => it.pass1Segments.slice(0, pos).join('/') === concreteItems[0].pass1Segments.slice(0, pos).join('/')
       );
       if (!prefixesMatch) continue;
-      const distinct = new Set(items.map((it) => it.pass1Segments[pos]));
-      if (distinct.size >= 2) {
-        const prev = pos > 0 ? items[0].pass1Segments[pos - 1] : '';
+      const distinct = new Set(concreteItems.map((it) => it.pass1Segments[pos]));
+      const hasReservedStatic = Array.from(distinct).some((seg) => STATIC_ROUTE_WORDS.has(seg.toLowerCase()));
+      if (distinct.size >= 2 && !hasReservedStatic) {
+        const prev = pos > 0 ? concreteItems[0].pass1Segments[pos - 1] : '';
         const used = new Set(
-          items[0].pass1Segments.filter((s) => s.startsWith(':')).map((s) => s.slice(1))
+          concreteItems[0].pass1Segments.filter((s) => s.startsWith(':')).map((s) => s.slice(1))
         );
         const paramName = inferParamName(prev, 'slug', used);
-        for (const it of items) {
+        for (const it of concreteItems) {
           it.pass1Segments[pos] = `:${paramName}`;
         }
       }

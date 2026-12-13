@@ -98,6 +98,18 @@ node core/cli.mjs stats --record '{"site":"douyin.com","subapp":"creator","capab
 node core/cli.mjs stats --receipt
 ```
 
+### Step 5 — Distill an Unmapped Site into a Verified Map
+
+After exploring an unmapped site via `dom_radar.js` and recording a private JSONL trace (`~/.websitegps/traces/`):
+
+```bash
+# Compile Lean Path trace -> validated draft site map in user workspace (~/.websitegps/compiled-sites/)
+node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id submit_item --vars '{"title":"Actual Title"}'
+
+# After 1 clean zero-recovery replay (selfHeal: false, healed: false, verify_passed: true), promote draft -> verified
+node core/cli.mjs promote --site example.org --capability submit_item --replay replay-report.json --write-registry
+```
+
 ---
 
 ## Error Codes & Retry Discipline

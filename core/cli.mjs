@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { ERROR_CODES, EXIT_CODES, WebsiteGPSError, createSuccessEnvelope, normalizeError } from './errors.mjs';
 import { discoverAllSites, matchUrl } from './matcher.mjs';
 import { applyHealEvent, getDefaultWorkspaceDir } from './healer.mjs';
+import { compileTrajectory, promoteDraftToVerified } from './compiler.mjs';
 import { compileRegistry, validateSites } from './validator.mjs';
 import { formatReceipt, readLedger, recordRun, summarizeStats } from './stats.mjs';
 
@@ -307,6 +308,78 @@ function cmdStats(flags) {
   });
 }
 
+function cmdCompile(flags) {
+  const tracePath = flags.trace;
+  if (!tracePath) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.ARGUMENT_ERROR,
+      'Usage: websitegps compile --trace <file.jsonl> [--out-dir <dir>] [--workspace <dir>] [--cap-id <id>]'
+    );
+  }
+  const workspaceDir = flags.workspace ? path.resolve(flags.workspace) : getDefaultWorkspaceDir();
+  let vars = {};
+  if (flags.vars) {
+    try {
+      vars = JSON.parse(flags.vars);
+    } catch (err) {
+      throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid --vars JSON: ${err.message}`);
+    }
+  }
+  const result = compileTrajectory(path.resolve(tracePath), {
+    repoRoot: REPO_ROOT,
+    workspaceDir,
+    outDir: flags['out-dir'] ? path.resolve(flags['out-dir']) : undefined,
+    rootDomain: flags['root-domain'] || undefined,
+    subapp: flags.subapp || undefined,
+    capabilityId: flags['cap-id'] || flags.capability || undefined,
+    title: flags.title || undefined,
+    description: flags.description || undefined,
+    readOnly: flags['read-only'] !== undefined ? flags['read-only'] === true || flags['read-only'] === 'true' : undefined,
+    writeRegistry: flags['write-registry'] === true || flags['write-registry'] === 'true',
+    vars,
+  });
+  return createSuccessEnvelope(result);
+}
+
+function cmdPromote(flags) {
+  const siteId = flags.site;
+  const capabilityId = flags.capability || flags['cap-id'];
+  const replayPath = flags.replay;
+  if (!siteId || !capabilityId || !replayPath) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.ARGUMENT_ERROR,
+      'Usage: websitegps promote --site <site_id> --capability <cap_id> --replay <replay.json|-> [--sites-dir <dir>] [--write-registry]'
+    );
+  }
+  let raw;
+  try {
+    raw = replayPath === '-' ? fs.readFileSync(0, 'utf8') : fs.readFileSync(path.resolve(replayPath), 'utf8');
+  } catch (err) {
+    throw new WebsiteGPSError(ERROR_CODES.EVAL_ERROR, `Failed to read replay report: ${err.message}`, {
+      body_head: String(err.message).slice(0, 240),
+    });
+  }
+  let replay;
+  try {
+    replay = JSON.parse(raw);
+  } catch (err) {
+    throw new WebsiteGPSError(ERROR_CODES.EVAL_ERROR, `Invalid JSON in replay report: ${err.message}`, {
+      body_head: raw.slice(0, 240),
+    });
+  }
+  const workspaceDir = flags.workspace ? path.resolve(flags.workspace) : getDefaultWorkspaceDir();
+  const result = promoteDraftToVerified({
+    repoRoot: REPO_ROOT,
+    sitesDir: flags['sites-dir'] ? path.resolve(flags['sites-dir']) : undefined,
+    workspaceDir,
+    siteId,
+    capabilityId,
+    replay,
+    writeRegistry: flags['write-registry'] === true || flags['write-registry'] === 'true',
+  });
+  return createSuccessEnvelope(result);
+}
+
 export function runCli(argv) {
   const { command, args, flags } = parseArgs(argv);
   try {
@@ -330,20 +403,26 @@ export function runCli(argv) {
       case 'stats':
         envelope = cmdStats(flags);
         break;
+      case 'compile':
+        envelope = cmdCompile(flags);
+        break;
+      case 'promote':
+        envelope = cmdPromote(flags);
+        break;
       case '':
       case 'help':
       case '--help':
       case '-h':
         envelope = createSuccessEnvelope({
           name: 'websitegps',
-          commands: ['list', 'match', 'inspect', 'heal-apply', 'validate', 'stats'],
+          commands: ['list', 'match', 'inspect', 'heal-apply', 'compile', 'promote', 'validate', 'stats'],
         });
         break;
       default:
         throw new WebsiteGPSError(
           ERROR_CODES.ARGUMENT_ERROR,
           `Unknown command: "${command}"`,
-          { hint: 'Valid commands: list, match, inspect, heal-apply, validate, stats' }
+          { hint: 'Valid commands: list, match, inspect, heal-apply, compile, promote, validate, stats' }
         );
     }
 

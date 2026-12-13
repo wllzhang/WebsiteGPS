@@ -59,7 +59,7 @@ const SECURITY_RULES = [
   },
   {
     id: 'PII_LOCAL_PATH',
-    re: /(?:[A-Za-z]:\\Users\\[^\\/"'\s]+|\/Users\/[^/"'\s]+|\/home\/[^/"'\s]+)/,
+    re: /(?:[A-Za-z]:\\{1,2}Users\\{1,2}[^\\/"'\s]+|\/Users\/[^/"'\s]+|\/home\/[^/"'\s]+)/,
     msg: 'Personal local filesystem path detected',
   },
   {
