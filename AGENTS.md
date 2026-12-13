@@ -15,7 +15,7 @@ Browser-agnostic, model-agnostic GPS navigation and self-healing capability prio
   - `validator.mjs` & `schema_engine.mjs` — Zero-dependency Draft 2020-12 validator, hash-class linter, fail-closed PII/secret/abuse scanner, `--allow-removals=N` gate, 3-tier `sites/registry.json` compiler.
   - `stats.mjs`, `errors.mjs`, `cli.mjs` — Local `0700`/`0600` Token Savings Ledger & receipt, 5 typed error codes (`ARGUMENT_ERROR`, `EMPTY_RESULT`, `AUTH_REQUIRED`, `SECURITY_BLOCK`, `EVAL_ERROR`), CLI (`list | match | inspect | heal-apply | compile | promote | validate | doctor | stats`).
 - `sites/` — Production site maps organized by real `eTLD+1` root domain (multi-app split vs flat) + auto-compiled `sites/registry.json`.
-- `scripts/` — `benchmark.mjs` (reproducible offline benchmark & CI gates) and `generate-matrix.mjs` (`README.md` / `README.zh-CN.md` matrix sync & drift check).
+- `scripts/` — `benchmark.mjs` (reproducible offline benchmark & CI gates), `generate-matrix.mjs` (`README.md` / `README.zh-CN.md` matrix sync & drift check), and `run-tests.mjs` (cross-platform Node 20/22 test discovery runner).
 - `tests/` — Offline test suites (`node --test`, `happy-dom` devDependency only) + `tests/fixtures/`.
 - `references/repos/` — Local shallow-cloned reference repos (gitignored; never commit).
 

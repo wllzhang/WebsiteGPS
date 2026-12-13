@@ -24,7 +24,7 @@ WebsiteGPS 用同一套零依赖开源底座同时解决三类场景：
 flowchart LR
   U["浏览器 URL"] --> M["core/matcher.mjs (O(1) eTLD+1 + URLPattern + 工作区 Overlay)"]
   M -- "命中地图" --> S["6 级策略降级链 (WebMCP / State / Fetch / Bridge / DOM / Slots)"]
-  M -- "未收录站" --> R["core/dom_radar.js (Shadow/<slot>/iframe + 分层 maxTokens)"]
+  M -- "未收录站" --> R["core/dom_radar.js (Shadow / slot / iframe + 分层 maxTokens)"]
   S --> R
   R -- "主锚点失效" --> H["0-Token 本地指纹自愈 (动态分母 + Margin 护栏)"]
   H -- "Verify 通过" --> W["core/healer.mjs -> ~/.websitegps/overlays/ (0700/0600)"]
@@ -41,7 +41,7 @@ flowchart LR
 
 ## 可复现离线基准评测
 
-在本地直接执行 `npm run benchmark` 即可 100% 复现以下实测指标（基于离线 Happy-DOM 实跑 `core/dom_radar.js`、`core/matcher.mjs` 与正式 `sites/` 地图）：
+在本地直接执行 `npm ci && npm run benchmark` 即可 100% 复现以下实测指标（基于离线 Happy-DOM 实跑 `core/dom_radar.js`、`core/matcher.mjs` 与正式 `sites/` 地图）：
 
 | 基准项 | 基线 | WebsiteGPS | 实测提升 / 结果 | CI 门控 |
 | :--- | ---: | ---: | ---: | :---: |
@@ -54,7 +54,9 @@ flowchart LR
 
 > `npm test` 中的 20 项完整 DOM 突变回归测试进一步验证了 **100%（20/20）** 本地 0-Token 自愈命中率与 **0%（0/4）** 跨语言歧义误点率。
 
-### 本地省钱小票样例（`websitegps stats --receipt`）
+### 离线实测省钱小票样例（`npm run benchmark` / `node core/cli.mjs stats --receipt`）
+
+_离线基准小票仅统计实测 Token 节省（因未模拟线上网络与 LLM 往返耗时，`Time Saved` 为 `0.0s`）；线上真实运行可通过 `node core/cli.mjs stats --record ...` 记录实际耗时。_
 
 ```text
 ========================================
@@ -88,14 +90,15 @@ node core/cli.mjs inspect douyin.com/creator/save_video_draft
 # 2. 按浏览器 URL O(1) 匹配地图（自动剥离语言前缀 + 合并本地自愈覆盖层）
 node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
 
-# 3. 运行全套离线测试、Schema/脱敏门控校验与环境体检
+# 3. 安装仅开发依赖（happy-dom）并运行全套离线测试、Schema/脱敏门控校验与环境体检
+npm ci
 npm test
 npm run validate
 npm run doctor
 
 # 4. 将陌生网站探索 JSONL 轨迹编译为 draft 地图，零自愈复跑后晋升 verified
 node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id submit_item
-node core/cli.mjs promote --site example.org --capability submit_item --replay replay.json --sites-dir ~/.websitegps/compiled-sites --write-registry
+node core/cli.mjs promote --site example.org --capability submit_item --replay replay.json --write-registry
 ```
 
 ### 跨浏览器通用接入（Playwright / `ego-browser` / `agent-browser` / CDP）
@@ -142,7 +145,7 @@ window.__gps.setControlledValue("e4", "标题", { withDiff: true });   // 动作
 
 - **只读技能目录铁律**：`core/healer.mjs`、`core/trace.mjs` 与 `core/compiler.mjs` 拒绝修改受保护的技能安装目录（`.skills-manager`、`.gemini/config/skills`、`node_modules`），所有运行时数据以 `0700`/`0600` 权限写入用户工作区 `~/.websitegps/`。
 - **Fail-Closed 静态脱敏扫描（`core/validator.mjs`）**：100% 阻断 JWT、Cookie、Bearer/Basic 头、Session 凭据、API Key、私钥、手机号、个人邮箱、本机用户路径以及 CAPTCHA/反爬绕过黑产模式（`SECURITY_BLOCK`，退出码 `78`）。
-- **使用者主导终点策略**：地图如实声明站点支持的 `modes`（`read` / `draft` / `ready_handoff` / `submit` / `checkpoint`）与 W3C WebMCP 4 注解；写操作默认停留在安全的 `draft` / `ready_handoff`，最终是否提交由使用者或宿主策略决定。
+- **使用者主导终点策略**：地图如实声明站点支持的 `modes`（`read` / `draft` / `ready_handoff` / `submit` / `checkpoint`）与 W3C WebMCP 4 注解；写操作默认停留在安全的 `draft` / `ready_handoff` / `checkpoint`，最终是否提交由使用者或宿主策略决定。
 
 ---
 

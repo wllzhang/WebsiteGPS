@@ -5,7 +5,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { ensurePrivateDir, getDefaultWorkspaceDir } from './healer.mjs';
+import { ensurePrivateDir, getDefaultWorkspaceDir, isProtectedSkillPath } from './healer.mjs';
+import { ERROR_CODES, WebsiteGPSError } from './errors.mjs';
 
 export function getLedgerPath(workspaceDir) {
   const ws = workspaceDir || getDefaultWorkspaceDir();
@@ -17,6 +18,13 @@ export function getLedgerPath(workspaceDir) {
  */
 export function recordRun(entry, opts = {}) {
   const ledgerPath = getLedgerPath(opts.workspaceDir);
+  if (isProtectedSkillPath(ledgerPath)) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.SECURITY_BLOCK,
+      `Refusing to write stats ledger inside protected read-only skill path: ${ledgerPath}`,
+      { hint: 'Use a non-protected user workspace directory such as ~/.websitegps/.' }
+    );
+  }
   ensurePrivateDir(path.dirname(ledgerPath));
 
   const baselineTokens = Math.max(0, Number(entry.baseline_tokens || 0));

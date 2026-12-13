@@ -19,7 +19,7 @@
     "matrix": "node ./scripts/generate-matrix.mjs",
     "matrix:sync": "node ./scripts/generate-matrix.mjs --sync README.md,README.zh-CN.md",
     "matrix:check": "node ./scripts/generate-matrix.mjs --check README.md,README.zh-CN.md",
-    "test": "node --test ./tests/**/*.test.mjs"
+    "test": "node ./scripts/run-tests.mjs"
   },
   "keywords": [
     "browser-agent",

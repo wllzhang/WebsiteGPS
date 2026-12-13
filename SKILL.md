@@ -110,7 +110,7 @@ node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id s
 node core/cli.mjs match "https://example.org/submit" --sites-dir ~/.websitegps/compiled-sites
 
 # After 1 clean zero-recovery replay (replay-report.json: {"verify_passed":true,"outcome":"ok","self_heal_disabled":true,"healed":false,"healed_count":0}), promote draft -> verified
-node core/cli.mjs promote --site example.org --capability submit_item --replay replay-report.json --sites-dir ~/.websitegps/compiled-sites --write-registry
+node core/cli.mjs promote --site example.org --capability submit_item --replay replay-report.json --write-registry
 ```
 
 ---

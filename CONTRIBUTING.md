@@ -23,7 +23,7 @@ Every PR is checked by `core/validator.mjs` (fail-closed):
 1. **Zero secrets or PII**: NEVER include cookies, JWTs, Bearer/Basic headers, session tokens, API keys, private keys, phone numbers, personal emails, account names, or local filesystem paths (`C:\Users\...`, `/Users/...`, `/home/...`). Use `%var%` placeholders for runtime inputs.
 2. **Zero CAPTCHA / anti-bot bypass**: NEVER add automated CAPTCHA solvers or credential-abuse helpers. Represent verification walls cleanly as `checkpoint` (`captcha_gate`) or `SECURITY_BLOCK`.
 3. **Zero bundler hash CSS classes**: Prefer `role_name`, `anchored`, `text_bounds`, or stable attributes (`data-testid`, `name`, semantic `id`). Suspected CSS-module/emotion hash classes emit `HASH_CLASS_WARNING`.
-4. **Honest write-safety & WebMCP annotations**: Every capability MUST declare all 4 boolean `annotations` (`readOnlyHint`, `untrustedContentHint`, `consequentialHint`, `debugging`), non-empty parameter descriptions, `retry_policy` (`as_is` / `check_first` / `never`), and post-action `verify`. Mutating capabilities SHOULD default to safe `draft` or `ready_handoff`.
+4. **Honest write-safety & WebMCP annotations**: Every capability MUST declare all 4 boolean `annotations` (`readOnlyHint`, `untrustedContentHint`, `consequentialHint`, `debugging`), non-empty parameter descriptions, `retry_policy` (`as_is` / `check_first` / `never`), and post-action `verify`. Mutating capabilities SHOULD default to safe `draft`, `ready_handoff`, or `checkpoint`.
 5. **Accidental removal gate**: Removing existing capabilities requires explicit justification and passing `--allow-removals=N` during validation.
 
 ---
@@ -37,7 +37,7 @@ Every PR is checked by `core/validator.mjs` (fail-closed):
    ```
 3. Perform at least one clean zero-recovery replay (`selfHeal: false`, `healed: false`, `verify_passed: true`) and promote:
    ```bash
-   node core/cli.mjs promote --site example.org --capability my_capability --replay replay.json --sites-dir ~/.websitegps/compiled-sites --write-registry
+   node core/cli.mjs promote --site example.org --capability my_capability --replay replay.json --write-registry
    ```
 4. Copy the verified slice into `sites/<root_domain>/`, recompile the registry, and sync the README matrix.
 
@@ -45,13 +45,19 @@ Every PR is checked by `core/validator.mjs` (fail-closed):
 
 ## 4. Required Pre-PR Verification Checklist
 
-All checks below run in GitHub Actions CI and must pass with **0 errors and 0 warnings**:
+First, run the local sync commands whenever you add or update site maps:
 
 ```bash
 npm run validate:registry   # Recompile sites/registry.json + fail-closed schema & security checks
 npm run matrix:sync         # Update README.md & README.zh-CN.md site tables from sites/registry.json
-npm run matrix:check        # Confirm zero matrix drift
-npm run doctor              # Confirm full environment, registry sync, and zero security/hash issues
-npm test                    # Run full offline test suite
+```
+
+Then verify all read-only GitHub Actions CI gates pass cleanly (0 errors; `npm test` enforces 0 hash-class warnings):
+
+```bash
+npm test                    # Run full offline test suite (enforces 0 hash-class warnings)
+npm run validate            # Fail-closed schema, security, and removal-gate check
+npm run doctor              # Confirm environment, schema, registry sync, and workspace checks
+npm run matrix:check        # Confirm zero README matrix drift
 npm run benchmark:ci        # Enforce >=85% compression, >=85% healing, and 0% cross-locale mis-click gates
 ```

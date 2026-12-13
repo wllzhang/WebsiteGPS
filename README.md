@@ -24,7 +24,7 @@ WebsiteGPS solves both sides of web automation:
 flowchart LR
   U["Browser URL"] --> M["core/matcher.mjs (O(1) eTLD+1 + URLPattern + Overlay)"]
   M -- "Site Hit" --> S["6-Strategy Ladder (WebMCP / State / Fetch / Bridge / DOM / Slots)"]
-  M -- "Unmapped" --> R["core/dom_radar.js (Shadow/<slot>/iframe + Tiered maxTokens)"]
+  M -- "Unmapped" --> R["core/dom_radar.js (Shadow / slot / iframe + Tiered maxTokens)"]
   S --> R
   R -- "Stale Locator" --> H["0-Token Local Fingerprint Self-Heal (Dynamic Denominator + Margin Guard)"]
   H -- "Post-Verify Passed" --> W["core/healer.mjs -> ~/.websitegps/overlays/ (0700/0600)"]
@@ -41,7 +41,7 @@ flowchart LR
 
 ## Reproducible Benchmarks
 
-Run `npm run benchmark` locally to reproduce every number below (offline Happy-DOM against real `core/dom_radar.js`, `core/matcher.mjs`, and `sites/`):
+Run `npm ci && npm run benchmark` locally to reproduce every number below (offline Happy-DOM against real `core/dom_radar.js`, `core/matcher.mjs`, and `sites/`):
 
 | Benchmark | Baseline | WebsiteGPS | Improvement / Result | CI Gate |
 | :--- | ---: | ---: | ---: | :---: |
@@ -54,7 +54,9 @@ Run `npm run benchmark` locally to reproduce every number below (offline Happy-D
 
 > Full 20-mutation regression suite (`npm test`) additionally verifies **100% (20/20)** local self-healing hit rate and **0% (0/4)** cross-locale sibling mis-clicks.
 
-### Sample Token Savings Receipt (`websitegps stats --receipt`)
+### Sample Offline Token Savings Receipt (`npm run benchmark` / `node core/cli.mjs stats --receipt`)
+
+_Offline benchmark receipt reports measured token savings (`Time Saved: 0.0s` since live network/LLM latency is not simulated); live runs record wall-clock latency via `node core/cli.mjs stats --record ...`._
 
 ```text
 ========================================
@@ -88,14 +90,15 @@ node core/cli.mjs inspect douyin.com/creator/save_video_draft
 # 2. Match a live browser URL (O(1) eTLD+1 + locale strip + workspace overlay merge)
 node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
 
-# 3. Validate all schemas, security rules, hash-class lint, and health checks
+# 3. Install devDependencies (happy-dom only) and run tests, validator, and doctor
+npm ci
 npm test
 npm run validate
 npm run doctor
 
 # 4. Distill a new site exploration JSONL trace into a validated draft -> verified map
 node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id submit_item
-node core/cli.mjs promote --site example.org --capability submit_item --replay replay.json --sites-dir ~/.websitegps/compiled-sites --write-registry
+node core/cli.mjs promote --site example.org --capability submit_item --replay replay.json --write-registry
 ```
 
 ### Browser Integration (Playwright / `ego-browser` / `agent-browser` / CDP)
@@ -142,7 +145,7 @@ window.__gps.setControlledValue("e4", "Title", { withDiff: true }); // Action-co
 
 - **Read-Only Installed Skill Protection**: `core/healer.mjs`, `core/trace.mjs`, and `core/compiler.mjs` refuse to mutate protected skill trees (`.skills-manager`, `.gemini/config/skills`, `node_modules`) and lock user workspace files (`~/.websitegps/`) to `0700`/`0600`.
 - **Fail-Closed Static Security Scanner (`core/validator.mjs`)**: 100% blocks embedded JWTs, cookies, Bearer/Basic auth headers, session tokens, API keys, private keys, mobile numbers, personal emails, personal filesystem paths, and CAPTCHA/anti-bot bypass patterns (`SECURITY_BLOCK`, exit `78`).
-- **User-Driven Endpoints**: Maps expose `modes` (`read`, `draft`, `ready_handoff`, `submit`, `checkpoint`) and W3C WebMCP annotations (`consequentialHint`, `readOnlyHint`, `untrustedContentHint`, `debugging`). Mutating capabilities default to safe `draft` / `ready_handoff` endpoints unless the caller explicitly chooses otherwise.
+- **User-Driven Endpoints**: Maps expose `modes` (`read`, `draft`, `ready_handoff`, `submit`, `checkpoint`) and W3C WebMCP annotations (`consequentialHint`, `readOnlyHint`, `untrustedContentHint`, `debugging`). Mutating capabilities default to safe `draft` / `ready_handoff` / `checkpoint` endpoints unless the caller explicitly chooses otherwise.
 
 ---
 

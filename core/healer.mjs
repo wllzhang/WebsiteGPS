@@ -406,6 +406,14 @@ export function applyHealEvent(event, opts = {}) {
     `${event.page_id}.overlay.json`
   );
 
+  if (!inPlace && isProtectedSkillPath(overlayPath)) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.SECURITY_BLOCK,
+      `Refusing to write workspace overlay inside protected read-only skill path: ${overlayPath}`,
+      { hint: 'Use a non-protected user workspace directory such as ~/.websitegps/.' }
+    );
+  }
+
   let baselineLocator = event.current_locator || null;
   let existingOverlay = null;
   if (fs.existsSync(overlayPath)) {

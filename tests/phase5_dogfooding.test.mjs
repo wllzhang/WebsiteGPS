@@ -70,129 +70,171 @@ test('Phase 5B · Read-Only Installed Skill Dogfooding (Zero Skill-Tree Pollutio
       const origLoc = matchBefore.envelope.data.page.locators.save_draft_btn;
       const sabotaged = { ...structuredClone(origLoc), primary: { type: 'css', selector: '#broken-old-save-btn' }, fallbacks: [] };
       const w = new Window({ url: 'https://creator.douyin.com/creator-micro/content/upload', width: 1280, height: 800 });
-      w.document.documentElement.lang = 'zh-CN';
-      w.document.body.innerHTML =
-        '<footer><div class="content-publish-footer"><button class="semi-button draft-save-btn" data-testid="douyin-save-draft">暂存离开</button><button class="semi-button">发布</button></div></footer>';
-      w.eval(RADAR_SRC);
-      const healed = w.__gps.audit({ save_draft_btn: sabotaged }).results.save_draft_btn;
-      assert.equal(healed.status, 'healed');
-      assert.equal(healed.verified_unique, true);
+      try {
+        w.document.documentElement.lang = 'zh-CN';
+        w.document.body.innerHTML =
+          '<footer><div class="content-publish-footer"><button class="semi-button draft-save-btn" data-testid="douyin-save-draft">暂存离开</button><button class="semi-button">发布</button></div></footer>';
+        w.eval(RADAR_SRC);
+        const healed = w.__gps.audit({ save_draft_btn: sabotaged }).results.save_draft_btn;
+        assert.equal(healed.status, 'healed');
+        assert.equal(healed.verified_unique, true);
 
-      const healPayload = {
-        site_id: 'douyin.com/creator',
-        page_id: 'upload_publish',
-        locator_name: 'save_draft_btn',
-        current_locator: sabotaged,
-        heal: {
-          candidate_locator: healed.candidate_locator,
-          candidate_fingerprint: healed.candidate_fingerprint,
-          score: healed.score,
-          margin: healed.margin,
-          heal_mode: healed.heal_mode,
-          verified_unique: healed.verified_unique,
-        },
-        verify: { passed: true, outcome: 'ok' },
-      };
-      fs.writeFileSync(healEvtPath, JSON.stringify(healPayload), 'utf8');
+        const healPayload = {
+          site_id: 'douyin.com/creator',
+          page_id: 'upload_publish',
+          locator_name: 'save_draft_btn',
+          current_locator: sabotaged,
+          heal: {
+            candidate_locator: healed.candidate_locator,
+            candidate_fingerprint: healed.candidate_fingerprint,
+            score: healed.score,
+            margin: healed.margin,
+            heal_mode: healed.heal_mode,
+            verified_unique: healed.verified_unique,
+          },
+          verify: { passed: true, outcome: 'ok' },
+        };
+        fs.writeFileSync(healEvtPath, JSON.stringify(healPayload), 'utf8');
 
-      // Blocked: --in-place targeting installed skill dir
-      const blockedInPlace = runCli([
-        'heal-apply',
-        '--input',
-        healEvtPath,
-        '--sites-dir',
-        installedSitesDir,
-        '--workspace',
-        userWorkspaceDir,
-        '--in-place',
-      ]);
-      assert.equal(blockedInPlace.exitCode, 78);
-      assert.equal(blockedInPlace.envelope.error.code, ERROR_CODES.SECURITY_BLOCK);
+        // Blocked: --in-place targeting installed skill dir
+        const blockedInPlace = runCli([
+          'heal-apply',
+          '--input',
+          healEvtPath,
+          '--sites-dir',
+          installedSitesDir,
+          '--workspace',
+          userWorkspaceDir,
+          '--in-place',
+        ]);
+        assert.equal(blockedInPlace.exitCode, 78);
+        assert.equal(blockedInPlace.envelope.error.code, ERROR_CODES.SECURITY_BLOCK);
 
-      // Blocked: writing trace inside skill install dir
-      assert.throws(
-        () => writeTraceFile(path.join(skillInstallDir, 'stray.jsonl'), [{ action: 'navigate', url: 'https://example.org/' }]),
-        (err) => err.code === ERROR_CODES.SECURITY_BLOCK
-      );
+        // Blocked: default overlay mode with --workspace pointed inside installed skill dir
+        const blockedOverlayWs = runCli([
+          'heal-apply',
+          '--input',
+          healEvtPath,
+          '--sites-dir',
+          installedSitesDir,
+          '--workspace',
+          skillInstallDir,
+        ]);
+        assert.equal(blockedOverlayWs.exitCode, 78);
+        assert.equal(blockedOverlayWs.envelope.error.code, ERROR_CODES.SECURITY_BLOCK);
 
-      // Blocked: compiling directly into installed skill dir
-      const userTracePath = path.join(userWorkspaceDir, 'traces', 'unknown-site.jsonl');
-      writeTraceFile(userTracePath, [
-        { action: 'navigate', url: 'https://docs.example.org/guides/start' },
-        { action: 'click', url: 'https://docs.example.org/guides/start', locator_name: 'copy_btn', role: 'button', aria_name: 'Copy Command' },
-      ]);
-      const blockedCompile = runCli([
-        'compile',
-        '--trace',
-        userTracePath,
-        '--out-dir',
-        installedSitesDir,
-        '--cap-id',
-        'copy_command',
-      ]);
-      assert.equal(blockedCompile.exitCode, 78);
-      assert.equal(blockedCompile.envelope.error.code, ERROR_CODES.SECURITY_BLOCK);
+        // Blocked: stats --record with --workspace pointed inside installed skill dir
+        const blockedStatsWs = runCli([
+          'stats',
+          '--workspace',
+          skillInstallDir,
+          '--record',
+          JSON.stringify({ site: 'douyin.com', baseline_tokens: 1000, actual_tokens: 100 }),
+        ]);
+        assert.equal(blockedStatsWs.exitCode, 78);
+        assert.equal(blockedStatsWs.envelope.error.code, ERROR_CODES.SECURITY_BLOCK);
 
-      // 3. Allowed: apply 2 verified heals strictly into user workspace overlay -> promoted to primary
-      const h1 = runCli(['heal-apply', '--input', healEvtPath, '--sites-dir', installedSitesDir, '--workspace', userWorkspaceDir]);
-      assert.equal(h1.exitCode, 0);
-      assert.equal(h1.envelope.data.action, 'probation');
-      const h2 = runCli(['heal-apply', '--input', healEvtPath, '--sites-dir', installedSitesDir, '--workspace', userWorkspaceDir]);
-      assert.equal(h2.exitCode, 0);
-      assert.equal(h2.envelope.data.action, 'promoted');
+        // Blocked: writing trace inside skill install dir
+        assert.throws(
+          () => writeTraceFile(path.join(skillInstallDir, 'stray.jsonl'), [{ action: 'navigate', url: 'https://example.org/' }]),
+          (err) => err.code === ERROR_CODES.SECURITY_BLOCK
+        );
 
-      // Re-match merges workspace overlay -> exact 0-token replay with selfHeal: false
-      const matchAfter = runCli([
-        'match',
-        'https://creator.douyin.com/creator-micro/content/upload',
-        '--sites-dir',
-        installedSitesDir,
-        '--workspace',
-        userWorkspaceDir,
-      ]);
-      assert.equal(matchAfter.exitCode, 0);
-      assert.equal(matchAfter.envelope.data.page.overlayApplied, true);
-      const replayCheck = w.__gps.audit(
-        { save_draft_btn: matchAfter.envelope.data.page.locators.save_draft_btn },
-        { selfHeal: false }
-      );
-      assert.equal(replayCheck.results.save_draft_btn.status, 'ok');
-      assert.equal(replayCheck.results.save_draft_btn.match_level, 'exact');
-      w.close();
+        // Blocked: compiling directly into installed skill dir
+        const userTracePath = path.join(userWorkspaceDir, 'traces', 'unknown-site.jsonl');
+        writeTraceFile(userTracePath, [
+          { action: 'navigate', url: 'https://docs.example.org/guides/start' },
+          { action: 'click', url: 'https://docs.example.org/guides/start', locator_name: 'copy_btn', role: 'button', aria_name: 'Copy Command' },
+        ]);
+        const blockedCompile = runCli([
+          'compile',
+          '--trace',
+          userTracePath,
+          '--out-dir',
+          installedSitesDir,
+          '--cap-id',
+          'copy_command',
+        ]);
+        assert.equal(blockedCompile.exitCode, 78);
+        assert.equal(blockedCompile.envelope.error.code, ERROR_CODES.SECURITY_BLOCK);
 
-      // 4. Allowed: compile & promote unknown site strictly inside userWorkspaceDir/compiled-sites
-      const compOk = runCli([
-        'compile',
-        '--trace',
-        userTracePath,
-        '--workspace',
-        userWorkspaceDir,
-        '--cap-id',
-        'copy_command',
-        '--write-registry',
-      ]);
-      assert.equal(compOk.exitCode, 0, compOk.output);
-      const replayPath = path.join(tmp, 'clean-replay.json');
-      fs.writeFileSync(
-        replayPath,
-        JSON.stringify({ verify_passed: true, outcome: 'ok', self_heal_disabled: true, healed: false, healed_count: 0 }),
-        'utf8'
-      );
-      const promOk = runCli([
-        'promote',
-        '--site',
-        'example.org',
-        '--capability',
-        'copy_command',
-        '--replay',
-        replayPath,
-        '--workspace',
-        userWorkspaceDir,
-        '--write-registry',
-      ]);
-      assert.equal(promOk.exitCode, 0, promOk.output);
-      assert.equal(promOk.envelope.data.promoted, true);
-      assert.equal(promOk.envelope.data.status, 'verified');
+        // Blocked: promoting directly inside installed skill dir
+        const replayPath = path.join(tmp, 'clean-replay.json');
+        fs.writeFileSync(
+          replayPath,
+          JSON.stringify({ verify_passed: true, outcome: 'ok', self_heal_disabled: true, healed: false, healed_count: 0 }),
+          'utf8'
+        );
+        const blockedPromote = runCli([
+          'promote',
+          '--site',
+          'douyin.com/creator',
+          '--capability',
+          'save_video_draft',
+          '--replay',
+          replayPath,
+          '--sites-dir',
+          installedSitesDir,
+        ]);
+        assert.equal(blockedPromote.exitCode, 78);
+        assert.equal(blockedPromote.envelope.error.code, ERROR_CODES.SECURITY_BLOCK);
+
+        // 3. Allowed: apply 2 verified heals strictly into user workspace overlay -> promoted to primary
+        const h1 = runCli(['heal-apply', '--input', healEvtPath, '--sites-dir', installedSitesDir, '--workspace', userWorkspaceDir]);
+        assert.equal(h1.exitCode, 0);
+        assert.equal(h1.envelope.data.action, 'probation');
+        const h2 = runCli(['heal-apply', '--input', healEvtPath, '--sites-dir', installedSitesDir, '--workspace', userWorkspaceDir]);
+        assert.equal(h2.exitCode, 0);
+        assert.equal(h2.envelope.data.action, 'promoted');
+
+        // Re-match merges workspace overlay -> exact 0-token replay with selfHeal: false
+        const matchAfter = runCli([
+          'match',
+          'https://creator.douyin.com/creator-micro/content/upload',
+          '--sites-dir',
+          installedSitesDir,
+          '--workspace',
+          userWorkspaceDir,
+        ]);
+        assert.equal(matchAfter.exitCode, 0);
+        assert.equal(matchAfter.envelope.data.page.overlayApplied, true);
+        const replayCheck = w.__gps.audit(
+          { save_draft_btn: matchAfter.envelope.data.page.locators.save_draft_btn },
+          { selfHeal: false }
+        );
+        assert.equal(replayCheck.results.save_draft_btn.status, 'ok');
+        assert.equal(replayCheck.results.save_draft_btn.match_level, 'exact');
+
+        // 4. Allowed: compile & promote unknown site strictly inside userWorkspaceDir/compiled-sites
+        const compOk = runCli([
+          'compile',
+          '--trace',
+          userTracePath,
+          '--workspace',
+          userWorkspaceDir,
+          '--cap-id',
+          'copy_command',
+          '--write-registry',
+        ]);
+        assert.equal(compOk.exitCode, 0, compOk.output);
+        const promOk = runCli([
+          'promote',
+          '--site',
+          'example.org',
+          '--capability',
+          'copy_command',
+          '--replay',
+          replayPath,
+          '--workspace',
+          userWorkspaceDir,
+          '--write-registry',
+        ]);
+        assert.equal(promOk.exitCode, 0, promOk.output);
+        assert.equal(promOk.envelope.data.promoted, true);
+        assert.equal(promOk.envelope.data.status, 'verified');
+      } finally {
+        w.close();
+      }
 
       // 5. Record telemetry and render receipt strictly inside user workspace
       const rec = runCli([
