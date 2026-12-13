@@ -2,14 +2,14 @@
 /**
  * WebsiteGPS core/cli.mjs
  * Zero-dependency CLI supporting 5 typed error codes and subcommands:
- *   list | match | inspect | heal-apply | compile | promote | validate | stats
+ *   list | match | inspect | heal-apply | compile | promote | validate | doctor | stats
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ERROR_CODES, EXIT_CODES, WebsiteGPSError, createSuccessEnvelope, normalizeError } from './errors.mjs';
 import { discoverAllSites, matchUrl } from './matcher.mjs';
-import { applyHealEvent, getDefaultWorkspaceDir } from './healer.mjs';
+import { applyHealEvent, getDefaultWorkspaceDir, isProtectedSkillPath } from './healer.mjs';
 import { compileTrajectory, promoteDraftToVerified } from './compiler.mjs';
 import { compileRegistry, validateSites } from './validator.mjs';
 import { formatReceipt, readLedger, recordRun, summarizeStats } from './stats.mjs';
@@ -219,14 +219,22 @@ function cmdInspect(args, flags) {
 
   const capPath = path.join(foundSite.dir, capMeta.path);
   const capObj = JSON.parse(fs.readFileSync(capPath, 'utf8'));
-  const guidePath = path.join(path.dirname(capPath), capObj.guide || 'GUIDE.md');
+  const capDir = path.dirname(capPath);
+  const guidePath = path.join(capDir, capObj.guide || 'GUIDE.md');
   const guide = fs.existsSync(guidePath) ? fs.readFileSync(guidePath, 'utf8') : null;
+  const runners = Array.from(
+    new Set((capObj.strategies || []).map((s) => s && s.runner).filter(Boolean))
+  ).map((rel) => ({
+    file: rel,
+    exists: fs.existsSync(path.join(capDir, rel)),
+  }));
 
   return createSuccessEnvelope({
     kind: 'capability',
     site_id: foundSite.site.id,
     capability: capObj,
     guide,
+    runners,
   });
 }
 
@@ -406,6 +414,66 @@ function cmdPromote(flags) {
   return createSuccessEnvelope(result);
 }
 
+function cmdDoctor(flags) {
+  const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
+  const wsFlag = optionalStringFlag(flags, 'workspace');
+  const workspaceDir = wsFlag ? path.resolve(wsFlag) : getDefaultWorkspaceDir();
+
+  const nodeMajor = parseInt(process.versions.node.split('.')[0], 10);
+  const radarPath = path.join(REPO_ROOT, 'core', 'dom_radar.js');
+  const radarExists = fs.existsSync(radarPath);
+  const radarBytes = radarExists ? fs.statSync(radarPath).size : 0;
+
+  const val = validateSites({ repoRoot: REPO_ROOT, sitesDir });
+  const regPath = path.join(sitesDir, 'registry.json');
+  let registryInSync = false;
+  if (fs.existsSync(regPath) && val.registry) {
+    try {
+      const diskReg = JSON.parse(fs.readFileSync(regPath, 'utf8'));
+      registryInSync =
+        JSON.stringify(diskReg.summary) === JSON.stringify(val.registry.summary) &&
+        JSON.stringify(diskReg.tiers) === JSON.stringify(val.registry.tiers);
+    } catch {
+      registryInSync = false;
+    }
+  } else if (val.sitesCount === 0) {
+    registryInSync = true;
+  }
+
+  const workspaceProtected = isProtectedSkillPath(workspaceDir);
+  const checks = {
+    node_version_ok: nodeMajor >= 20,
+    node_version: process.versions.node,
+    dom_radar_ready: radarExists && radarBytes > 0,
+    dom_radar_bytes: radarBytes,
+    schemas_and_sites_valid: val.ok,
+    security_violations: val.securityViolations.length,
+    hash_class_warnings: val.warnings.length,
+    registry_in_sync: registryInSync,
+    workspace_dir: workspaceDir,
+    workspace_writable_ok: !workspaceProtected,
+    summary: val.registry ? val.registry.summary : null,
+  };
+
+  const healthy =
+    checks.node_version_ok &&
+    checks.dom_radar_ready &&
+    checks.schemas_and_sites_valid &&
+    checks.security_violations === 0 &&
+    checks.registry_in_sync &&
+    checks.workspace_writable_ok;
+
+  if (!healthy) {
+    throw new WebsiteGPSError(
+      checks.security_violations > 0 ? ERROR_CODES.SECURITY_BLOCK : ERROR_CODES.EVAL_ERROR,
+      'WebsiteGPS doctor detected one or more health issues',
+      { details: { checks, errors: val.errors, securityViolations: val.securityViolations } }
+    );
+  }
+
+  return createSuccessEnvelope({ healthy: true, checks });
+}
+
 export function runCli(argv) {
   const { command, args, flags } = parseArgs(argv);
   try {
@@ -426,6 +494,9 @@ export function runCli(argv) {
       case 'validate':
         envelope = cmdValidate(flags);
         break;
+      case 'doctor':
+        envelope = cmdDoctor(flags);
+        break;
       case 'stats':
         envelope = cmdStats(flags);
         break;
@@ -441,14 +512,14 @@ export function runCli(argv) {
       case '-h':
         envelope = createSuccessEnvelope({
           name: 'websitegps',
-          commands: ['list', 'match', 'inspect', 'heal-apply', 'compile', 'promote', 'validate', 'stats'],
+          commands: ['list', 'match', 'inspect', 'heal-apply', 'compile', 'promote', 'validate', 'doctor', 'stats'],
         });
         break;
       default:
         throw new WebsiteGPSError(
           ERROR_CODES.ARGUMENT_ERROR,
           `Unknown command: "${command}"`,
-          { hint: 'Valid commands: list, match, inspect, heal-apply, compile, promote, validate, stats' }
+          { hint: 'Valid commands: list, match, inspect, heal-apply, compile, promote, validate, doctor, stats' }
         );
     }
 

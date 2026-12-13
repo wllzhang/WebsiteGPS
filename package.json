@@ -12,6 +12,13 @@
   },
   "scripts": {
     "validate": "node ./core/cli.mjs validate",
+    "validate:registry": "node ./core/cli.mjs validate --write-registry",
+    "doctor": "node ./core/cli.mjs doctor",
+    "benchmark": "node ./scripts/benchmark.mjs",
+    "benchmark:ci": "node ./scripts/benchmark.mjs --assert --json",
+    "matrix": "node ./scripts/generate-matrix.mjs",
+    "matrix:sync": "node ./scripts/generate-matrix.mjs --sync README.md,README.zh-CN.md",
+    "matrix:check": "node ./scripts/generate-matrix.mjs --check README.md,README.zh-CN.md",
     "test": "node --test ./tests/**/*.test.mjs"
   },
   "keywords": [
