@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "id": "save_channels_draft",
+  "title": "Save WeChat Channels Draft",
+  "description": "Uploads video and fills caption inside wujie-app shadowRoot, stopping at draft save.",
+  "status": "verified",
+  "pages": ["post_create"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "description": {
+        "type": "string",
+        "description": "Channels video description text."
+      }
+    },
+    "required": ["description"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Fill media and description via wujie-app shadowRoot locators and save draft.",
+      "slots": {
+        "required": ["save_draft_btn"]
+      }
+    }
+  ],
+  "modes": ["draft", "ready_handoff"],
+  "default_mode": "draft",
+  "retry_policy": "check_first",
+  "verify": {
+    "description": "Floating WeUI toast confirms draft saved.",
+    "strategy": "floating_feedback",
+    "expected_text": { "zh": ["已保存草稿", "保存成功"] },
+    "exclude_editable": true
+  }
+}

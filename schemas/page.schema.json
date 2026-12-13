@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://websitegps.dev/schemas/v1/page.schema.json",
+  "title": "WebsiteGPS Page Schema (v1)",
+  "description": "Strict Draft 2020-12 schema for canonical and parameterized page maps including URLPattern routes, multi-root hints, in-page modes, overlays, and robust locators.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "id", "kind", "title", "description", "status", "url_patterns", "locators"],
+  "properties": {
+    "v": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema major version."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["canonical", "parameterized"],
+      "description": "Distinguishes fixed entry/list pages from parameterized template pages."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "verified", "deprecated"]
+    },
+    "verify_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "url_patterns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pattern"],
+            "properties": {
+              "pattern": { "type": "string", "minLength": 1 },
+              "locale_strip": { "type": "boolean" },
+              "query_params": {
+                "type": "object",
+                "additionalProperties": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        ]
+      },
+      "description": "WHATWG URLPattern-compatible route templates matching this page (supports multi-entry variants and :param extraction)."
+    },
+    "root_hint": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Default Shadow DOM / iframe root hint for locators on this page (e.g. 'shadow:wujie-app')."
+    },
+    "wait_ready": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "locator": { "type": "string", "minLength": 1 },
+        "text": { "$ref": "locators.schema.json#/$defs/textMatcher" },
+        "url_includes": { "type": "string", "minLength": 1 },
+        "timeout_ms": { "type": "integer", "minimum": 100, "maximum": 120000 }
+      }
+    },
+    "auth_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logged_in_locator": { "type": "string", "minLength": 1 },
+        "logged_out_locator": { "type": "string", "minLength": 1 },
+        "redirect_hosts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "modes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description"],
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "trigger_locator": { "type": "string", "minLength": 1 },
+          "active_indicator": { "type": "string", "minLength": 1 },
+          "locators": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "locators.schema.json#/$defs/locatorSpec"
+            }
+          }
+        }
+      },
+      "description": "In-page stateful modes sharing the same URL (e.g. video vs image-text publishing mode)."
+    },
+    "overlays": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "locators.schema.json#/$defs/overlaySpec"
+      },
+      "description": "Modals, drawers, popovers, and countdown confirmations reachable on this page."
+    },
+    "locators": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "locators.schema.json#/$defs/locatorSpec"
+      },
+      "description": "Named map of page-level locators."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "id": "search_videos",
+  "title": "Search Douyin Videos",
+  "description": "Reads video search listings on www.douyin.com.",
+  "status": "verified",
+  "pages": ["search_results"],
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true,
+    "consequentialHint": false,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "keyword": {
+        "type": "string",
+        "description": "Search query string."
+      }
+    },
+    "required": ["keyword"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "dom_extract",
+      "description": "Read search result cards from the rendered feed."
+    }
+  ],
+  "modes": ["read"],
+  "default_mode": "read",
+  "retry_policy": "as_is",
+  "verify": {
+    "description": "At least one search result item or empty-state indicator rendered.",
+    "strategy": "dom_state",
+    "locator": "result_cards"
+  }
+}

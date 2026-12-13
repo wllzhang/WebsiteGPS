@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "id": "xiaohongshu.com/creator",
+  "root_domain": "xiaohongshu.com",
+  "subapp": "creator",
+  "title": "Xiaohongshu Creator Platform",
+  "description": "Creator workbench using Vue Pinia and closed shadowRoot <xhs-publish-btn> bridge with strict 1-retry risk control.",
+  "domains": ["creator.xiaohongshu.com"],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.92,
+  "pages": [
+    {
+      "id": "publish_note",
+      "kind": "canonical",
+      "path": "pages/canonical/publish_note.json",
+      "url_patterns": ["https://creator.xiaohongshu.com/publish/publish"],
+      "description": "Note upload and publishing page."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "save_note_draft",
+      "path": "capabilities/save_note_draft/capability.json",
+      "title": "Save Xiaohongshu Note Draft",
+      "description": "Populates note draft via Vue Pinia / closed shadow-host bridge with 1-retry risk control.",
+      "status": "verified"
+    }
+  ]
+}

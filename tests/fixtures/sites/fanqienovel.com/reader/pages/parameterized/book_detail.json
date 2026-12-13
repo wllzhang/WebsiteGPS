@@ -1,0 +1,26 @@
+{
+  "v": 1,
+  "id": "book_detail",
+  "kind": "parameterized",
+  "title": "Fanqie Book Detail Page",
+  "description": "Parameterized book detail page keyed by :book_id.",
+  "status": "verified",
+  "verify_count": 3,
+  "url_patterns": [
+    "https://fanqienovel.com/page/:book_id",
+    "https://www.fanqienovel.com/page/:book_id"
+  ],
+  "locators": {
+    "book_title": {
+      "description": "Primary H1 book title heading.",
+      "primary": {
+        "type": "role_name",
+        "role": "heading"
+      },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 3
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

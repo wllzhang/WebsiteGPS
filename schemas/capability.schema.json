@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://websitegps.dev/schemas/v1/capability.schema.json",
+  "title": "WebsiteGPS Capability Schema (v1)",
+  "description": "Strict Draft 2020-12 schema for capability.json aligned with W3C WebMCP (id, inputSchema/outputSchema, 4 annotations), 6-strategy fallback chain, constraints, retry_policy, risk_control, and post-action verify.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "v",
+    "id",
+    "title",
+    "description",
+    "status",
+    "annotations",
+    "inputSchema",
+    "strategies",
+    "retry_policy",
+    "verify"
+  ],
+  "properties": {
+    "v": {
+      "type": "integer",
+      "const": 1,
+      "description": "Schema major version."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]{1,128}$",
+      "description": "WebMCP-compatible capability identifier."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "description": "Concise capability description (bounded to 512 chars per WebMCP prompt-injection guard)."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "verified", "deprecated"]
+    },
+    "verify_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "guide": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_./-]+\\.md$",
+      "description": "Optional relative path to operational GUIDE.md (defaults to 'GUIDE.md')."
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "type": "string", "minLength": 1 },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["$ref"],
+            "properties": {
+              "$ref": {
+                "type": "string",
+                "pattern": "^[a-z0-9.-]+(/[a-z0-9_-]+)?#/pages/[A-Za-z0-9_.-]+$"
+              },
+              "description": { "type": "string", "minLength": 1, "maxLength": 512 }
+            }
+          }
+        ]
+      },
+      "description": "Local page IDs or cross-site page $refs involved in this capability."
+    },
+    "annotations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "readOnlyHint",
+        "untrustedContentHint",
+        "consequentialHint",
+        "debugging"
+      ],
+      "properties": {
+        "readOnlyHint": { "type": "boolean" },
+        "untrustedContentHint": { "type": "boolean" },
+        "consequentialHint": { "type": "boolean" },
+        "debugging": { "type": "boolean" }
+      },
+      "description": "Exact W3C WebMCP 4 boolean safety/semantic annotations."
+    },
+    "inputSchema": {
+      "$ref": "#/$defs/jsonSchemaObject",
+      "description": "JSON Schema Draft 2020-12 input parameter contract."
+    },
+    "outputSchema": {
+      "$ref": "#/$defs/jsonSchemaObject",
+      "description": "Optional JSON Schema Draft 2020-12 output contract."
+    },
+    "strategies": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/strategySpec" },
+      "description": "Ordered 6-tier strategy fallback chain."
+    },
+    "modes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["read", "draft", "ready_handoff", "submit", "checkpoint"]
+      },
+      "description": "Supported user-driven termination/handoff endpoints."
+    },
+    "default_mode": {
+      "type": "string",
+      "enum": ["read", "draft", "ready_handoff", "submit", "checkpoint"],
+      "description": "Recommended safe default termination mode (caller remains in control)."
+    },
+    "checkpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "description"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$" },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "otp_required",
+              "captcha_gate",
+              "manual_sign",
+              "countdown_confirm",
+              "payment_confirm",
+              "custom"
+            ]
+          },
+          "description": { "type": "string", "minLength": 1, "maxLength": 512 },
+          "page_ref": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["$ref", "description"],
+        "properties": {
+          "$ref": {
+            "type": "string",
+            "pattern": "^[a-z0-9.-]+(/[a-z0-9_-]+)?#/(capabilities|pages)/[A-Za-z0-9_.-]+$"
+          },
+          "trigger": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1, "maxLength": 512 }
+        }
+      },
+      "description": "Cross-site capability/page $ref handoffs (e.g. fanqienovel.com/writer -> letsign.com)."
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_chars": { "type": "integer", "minimum": 1 },
+        "min_chars": { "type": "integer", "minimum": 0 },
+        "emoji_weight": { "type": "number", "minimum": 1 },
+        "max_tags": { "type": "integer", "minimum": 0 },
+        "max_images": { "type": "integer", "minimum": 0 },
+        "max_videos": { "type": "integer", "minimum": 0 },
+        "max_file_size_mb": { "type": "number", "minimum": 0 },
+        "allowed_formats": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "mutually_exclusive": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field", "kind", "description"],
+            "properties": {
+              "field": { "type": "string", "minLength": 1 },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "max_chars",
+                  "min_chars",
+                  "max_items",
+                  "min_items",
+                  "emoji_weight",
+                  "format",
+                  "mutex",
+                  "custom"
+                ]
+              },
+              "limit": { "type": "number" },
+              "weight": { "type": "number" },
+              "description": { "type": "string", "minLength": 1, "maxLength": 512 }
+            }
+          }
+        }
+      },
+      "description": "Pre-flight content and form validation constraints."
+    },
+    "retry_policy": {
+      "type": "string",
+      "enum": ["as_is", "check_first", "never"],
+      "description": "Write-safety retry contract. Outcome 'unknown' always forbids blind retry."
+    },
+    "risk_control": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_retries": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "cooldown_ms": { "type": "integer", "minimum": 0 },
+        "rate_limit_per_hour": { "type": "integer", "minimum": 1 },
+        "notes": { "type": "string", "minLength": 1, "maxLength": 512 }
+      }
+    },
+    "verify": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "strategy": {
+          "type": "string",
+          "enum": ["dom_state", "floating_feedback", "url_change", "page_fetch", "output_schema", "custom"]
+        },
+        "locator": { "type": "string", "minLength": 1 },
+        "expected_text": { "$ref": "locators.schema.json#/$defs/textMatcher" },
+        "exclude_editable": { "type": "boolean" },
+        "timeout_ms": { "type": "integer", "minimum": 100, "maximum": 120000 }
+      },
+      "description": "Post-action goal verification contract (required before healer write-back)."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "jsonSchemaObject": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "object" },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["type", "description"],
+            "properties": {
+              "type": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "enum": ["string", "number", "integer", "boolean", "array", "object", "null"]
+                  },
+                  {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "enum": ["string", "number", "integer", "boolean", "array", "object", "null"]
+                    }
+                  }
+                ]
+              },
+              "description": { "type": "string", "minLength": 1, "maxLength": 512 }
+            }
+          }
+        },
+        "required": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": { "type": "boolean" }
+      }
+    },
+    "strategySpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "description"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "webmcp_native",
+            "page_state",
+            "page_fetch",
+            "page_bridge",
+            "dom_extract",
+            "slot_workflow"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "runner": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_./-]+\\.js$"
+        },
+        "entry": {
+          "type": "string",
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$"
+        },
+        "webmcp_tool": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,128}$"
+        },
+        "state_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "endpoint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "method": {
+          "type": "string",
+          "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"]
+        },
+        "bridge_target": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["framework"],
+          "properties": {
+            "framework": {
+              "type": "string",
+              "enum": ["vue_pinia", "react_fiber", "closed_shadow_host", "custom"]
+            },
+            "selector": { "type": "string", "minLength": 1 },
+            "store": { "type": "string", "minLength": 1 },
+            "method": { "type": "string", "minLength": 1 }
+          }
+        },
+        "slots": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required"],
+          "properties": {
+            "required": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "optional": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "fallback_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ARGUMENT_ERROR",
+              "EMPTY_RESULT",
+              "AUTH_REQUIRED",
+              "SECURITY_BLOCK",
+              "EVAL_ERROR",
+              "UNAVAILABLE"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "v": 1,
+  "id": "upload_publish",
+  "kind": "canonical",
+  "title": "Douyin Creator Upload & Publish",
+  "description": "Dual-mode publishing page supporting video and image-text modes with anchored radio controls.",
+  "status": "verified",
+  "verify_count": 5,
+  "url_patterns": [
+    "https://creator.douyin.com/creator-micro/content/upload",
+    "https://creator.douyin.com/creator-micro/content/post/video"
+  ],
+  "modes": {
+    "video": {
+      "description": "Short/long video publishing mode.",
+      "locators": {
+        "video_file_input": {
+          "description": "Hidden file input accepting MP4/MOV video uploads.",
+          "primary": {
+            "type": "css",
+            "selector": "input[type='file'][accept*='video']"
+          },
+          "allow_methods": ["upload"],
+          "status": "verified"
+        }
+      }
+    },
+    "image_text": {
+      "description": "Multi-image graphic note publishing mode.",
+      "locators": {
+        "image_file_input": {
+          "description": "File input accepting image uploads.",
+          "primary": {
+            "type": "css",
+            "selector": "input[type='file'][accept*='image']"
+          },
+          "allow_methods": ["upload"],
+          "status": "verified"
+        }
+      }
+    }
+  },
+  "locators": {
+    "visibility_private_radio": {
+      "description": "Private visibility radio option anchored to the visibility settings row.",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": { "zh": ["谁可以看", "可见范围"], "en": ["Who can watch"] }
+        },
+        "container": {
+          "max_depth": 4,
+          "min_width": 200
+        },
+        "target": {
+          "type": "role_name",
+          "role": "radio",
+          "name": { "zh": ["私密", "仅自己可见"], "en": ["Private"] }
+        }
+      },
+      "allow_methods": ["check", "click"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "save_draft_btn": {
+      "description": "Save draft button at the bottom action bar.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["暂存离开", "存草稿"], "en": ["Save Draft"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    }
+  }
+}

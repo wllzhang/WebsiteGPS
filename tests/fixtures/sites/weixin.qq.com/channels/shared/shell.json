@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "id": "shell",
+  "scope": "shared",
+  "description": "Shared shell locators and toast overlays for WeChat Channels inside wujie-app.",
+  "root_hint": "shadow:wujie-app",
+  "locators": {
+    "user_avatar": {
+      "description": "Logged-in creator avatar in the top navigation bar.",
+      "primary": {
+        "type": "css",
+        "selector": ".finder-avatar"
+      },
+      "allow_methods": ["read", "wait"],
+      "status": "verified"
+    }
+  },
+  "overlays": {
+    "toast_notice": {
+      "description": "WeUI floating toast notification.",
+      "kind": "toast",
+      "root_hint": "shadow:wujie-app"
+    }
+  }
+}

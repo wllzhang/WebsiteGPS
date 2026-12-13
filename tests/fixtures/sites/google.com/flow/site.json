@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "id": "google.com/flow",
+  "root_domain": "google.com",
+  "subapp": "flow",
+  "title": "Google Flow Studio",
+  "description": "Google Flow creative generation studio supporting Direct Fast Path page_fetch with UI slot fallback.",
+  "domains": ["flow.google.com", "labs.google"],
+  "auth_redirect_hosts": ["accounts.google.com"],
+  "default_locale": "en-US",
+  "supported_locales": ["en-US", "zh-CN", "ja"],
+  "status": "verified",
+  "health_score": 0.97,
+  "pages": [
+    {
+      "id": "project_canvas",
+      "kind": "parameterized",
+      "path": "pages/parameterized/project_canvas.json",
+      "url_patterns": ["https://flow.google.com/fx/tools/flow/project/:project_id"],
+      "description": "Flow project generation canvas."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "generate_image",
+      "path": "capabilities/generate_image/capability.json",
+      "title": "Generate Image via Google Flow",
+      "description": "Generates an image via same-origin page_fetch Direct Fast Path with UI slot fallback.",
+      "status": "verified"
+    }
+  ]
+}

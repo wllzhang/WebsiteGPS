@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "id": "chapter_editor",
+  "kind": "parameterized",
+  "title": "Fanqie Chapter Editor",
+  "description": "Chapter composition editor with title input, rich paragraph body, and draft save action.",
+  "status": "verified",
+  "verify_count": 4,
+  "url_patterns": [
+    "https://fanqienovel.com/main/writer/:book_id/publish/",
+    "https://fanqienovel.com/main/writer/:book_id/publish/?draft_id=:draft_id"
+  ],
+  "locators": {
+    "save_draft_btn": {
+      "description": "Save chapter as draft button.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["存草稿", "保存草稿"], "en": ["Save Draft"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 4
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

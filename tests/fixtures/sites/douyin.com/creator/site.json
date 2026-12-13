@@ -1,0 +1,36 @@
+{
+  "v": 1,
+  "id": "douyin.com/creator",
+  "root_domain": "douyin.com",
+  "subapp": "creator",
+  "title": "Douyin Creator Center",
+  "description": "Douyin creator publishing workbench for video and image-text drafts.",
+  "domains": ["creator.douyin.com"],
+  "auth_redirect_hosts": ["sso.douyin.com"],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.95,
+  "pages": [
+    {
+      "id": "upload_publish",
+      "kind": "canonical",
+      "path": "pages/canonical/upload_publish.json",
+      "url_patterns": [
+        "https://creator.douyin.com/creator-micro/content/upload",
+        "https://creator.douyin.com/creator-micro/content/post/video"
+      ],
+      "description": "Video and image-text creator publishing page."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "save_video_draft",
+      "path": "capabilities/save_video_draft/capability.json",
+      "title": "Save Douyin Video Draft",
+      "description": "Uploads video, fills caption/tags within platform constraints, and saves to draft box.",
+      "status": "verified"
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}

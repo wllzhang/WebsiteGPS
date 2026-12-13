@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "id": "fanqienovel.com/writer",
+  "root_domain": "fanqienovel.com",
+  "subapp": "writer",
+  "title": "Fanqie Novel Writer Console",
+  "description": "Author workbench for book creation, chapter publishing, and cross-domain contract signing handoff.",
+  "domains": ["fanqienovel.com", "www.fanqienovel.com"],
+  "path_prefixes": ["/main/writer"],
+  "auth_redirect_hosts": ["sso.toutiao.com", "passport.fanqienovel.com"],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.94,
+  "pages": [
+    {
+      "id": "chapter_editor",
+      "kind": "parameterized",
+      "path": "pages/parameterized/chapter_editor.json",
+      "url_patterns": ["https://fanqienovel.com/main/writer/:book_id/publish/?draft_id=:draft_id"],
+      "description": "Chapter drafting and publish workbench."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "initiate_contract_sign",
+      "path": "capabilities/initiate_contract_sign/capability.json",
+      "title": "Initiate Electronic Contract Signing",
+      "description": "Initiates book signing from writer console and hands off to letsign.com.",
+      "status": "verified"
+    }
+  ],
+  "cross_site_refs": [
+    {
+      "$ref": "letsign.com#/capabilities/sign_contract",
+      "description": "Third-party electronic contract signing domain opened after submitting contract application."
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}

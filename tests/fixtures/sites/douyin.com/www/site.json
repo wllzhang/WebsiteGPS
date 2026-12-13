@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "id": "douyin.com/www",
+  "root_domain": "douyin.com",
+  "subapp": "www",
+  "title": "Douyin Main Web",
+  "description": "Public Douyin web surface for search, trending feeds, and video inspection.",
+  "domains": ["www.douyin.com", "douyin.com"],
+  "auth_redirect_hosts": ["sso.douyin.com"],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.91,
+  "pages": [
+    {
+      "id": "search_results",
+      "kind": "parameterized",
+      "path": "pages/parameterized/search_results.json",
+      "url_patterns": ["https://www.douyin.com/search/:keyword"],
+      "description": "Search results page for a keyword."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "search_videos",
+      "path": "capabilities/search_videos/capability.json",
+      "title": "Search Douyin Videos",
+      "description": "Extracts public video search results from Douyin web.",
+      "status": "verified"
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}

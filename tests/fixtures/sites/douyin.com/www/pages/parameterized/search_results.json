@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "id": "search_results",
+  "kind": "parameterized",
+  "title": "Douyin Search Results",
+  "description": "Search listing page keyed by :keyword.",
+  "status": "verified",
+  "url_patterns": ["https://www.douyin.com/search/:keyword"],
+  "locators": {
+    "result_cards": {
+      "description": "Video result items in the search feed.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-e2e='scroll-list'] > li"
+      },
+      "allow_methods": ["read", "click"],
+      "status": "verified"
+    }
+  }
+}

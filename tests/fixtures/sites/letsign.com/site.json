@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "id": "letsign.com",
+  "root_domain": "letsign.com",
+  "title": "LetSign Electronic Contract",
+  "description": "Single-app third-party e-signature domain referenced via cross-site $ref from creator platforms.",
+  "domains": ["letsign.com", "www.letsign.com", "sign.letsign.com"],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.92,
+  "pages": [
+    {
+      "id": "contract_sign",
+      "kind": "parameterized",
+      "path": "pages/parameterized/contract_sign.json",
+      "url_patterns": ["https://*.letsign.com/sign/:contract_id"],
+      "description": "Contract review and signature page."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "sign_contract",
+      "path": "capabilities/sign_contract/capability.json",
+      "title": "Prepare Electronic Contract Signature",
+      "description": "Scrolls contract clauses and pauses at OTP/manual signature checkpoint.",
+      "status": "verified"
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}

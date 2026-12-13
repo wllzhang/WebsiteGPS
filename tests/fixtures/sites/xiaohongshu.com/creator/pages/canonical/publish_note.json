@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "id": "publish_note",
+  "kind": "canonical",
+  "title": "Xiaohongshu Creator Publish Page",
+  "description": "Creator publishing form hosting closed shadow-root <xhs-publish-btn>.",
+  "status": "verified",
+  "url_patterns": ["https://creator.xiaohongshu.com/publish/publish"],
+  "locators": {
+    "publish_host_btn": {
+      "description": "Custom element host wrapping closed shadowRoot save/publish buttons.",
+      "primary": {
+        "type": "css",
+        "selector": "xhs-publish-btn"
+      },
+      "allow_methods": ["wait", "read"],
+      "status": "verified"
+    }
+  }
+}

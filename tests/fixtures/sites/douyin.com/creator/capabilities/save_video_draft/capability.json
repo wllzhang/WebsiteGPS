@@ -1,0 +1,78 @@
+{
+  "v": 1,
+  "id": "save_video_draft",
+  "title": "Save Douyin Video Draft",
+  "description": "Uploads a video and metadata to Douyin Creator Center and stores it safely in drafts.",
+  "status": "verified",
+  "verify_count": 5,
+  "pages": ["upload_publish"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "Video headline (max 30 chars)."
+      },
+      "caption": {
+        "type": "string",
+        "description": "Video caption body with hashtags (max 1000 chars, emoji weight 2)."
+      },
+      "tags": {
+        "type": "array",
+        "description": "Topic hashtags (max 5 tags)."
+      }
+    },
+    "required": ["title", "caption"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "page_bridge",
+      "description": "Inspect React fiber upload progress before invoking draft action.",
+      "bridge_target": {
+        "framework": "react_fiber",
+        "selector": "[data-e2e='publish-form']"
+      },
+      "fallback_on": ["EVAL_ERROR"]
+    },
+    {
+      "type": "slot_workflow",
+      "description": "Fill video file, title, caption, visibility radio, and click save draft.",
+      "slots": {
+        "required": ["video_file_input", "save_draft_btn"],
+        "optional": ["visibility_private_radio"]
+      }
+    }
+  ],
+  "modes": ["draft", "ready_handoff"],
+  "default_mode": "draft",
+  "constraints": {
+    "max_chars": 1000,
+    "emoji_weight": 2,
+    "max_tags": 5,
+    "max_videos": 1,
+    "mutually_exclusive": [["schedule_at", "save_draft"]],
+    "rules": [
+      {
+        "field": "title",
+        "kind": "max_chars",
+        "limit": 30,
+        "description": "Douyin video title cannot exceed 30 characters."
+      }
+    ]
+  },
+  "retry_policy": "check_first",
+  "verify": {
+    "description": "Confirm floating toast reports draft saved while ignoring editable caption text.",
+    "strategy": "floating_feedback",
+    "expected_text": { "zh": ["暂存成功", "已保存草稿"], "en": ["Draft saved"] },
+    "exclude_editable": true,
+    "timeout_ms": 10000
+  }
+}

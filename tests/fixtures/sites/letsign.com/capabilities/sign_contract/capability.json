@@ -1,0 +1,51 @@
+{
+  "v": 1,
+  "id": "sign_contract",
+  "title": "Prepare Electronic Contract Signature",
+  "description": "Reviews contract clauses and halts at manual e-signature and SMS OTP checkpoint.",
+  "status": "verified",
+  "verify_count": 2,
+  "pages": ["contract_sign"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "contract_id": {
+        "type": "string",
+        "description": "Contract identifier from LetSign URL."
+      }
+    },
+    "required": ["contract_id"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Scroll terms and pause at manual signature checkpoint.",
+      "slots": {
+        "required": ["agree_checkbox"]
+      }
+    }
+  ],
+  "modes": ["checkpoint", "ready_handoff"],
+  "default_mode": "checkpoint",
+  "checkpoints": [
+    {
+      "id": "manual_sign",
+      "kind": "manual_sign",
+      "description": "Requires human signature confirmation."
+    }
+  ],
+  "retry_policy": "never",
+  "verify": {
+    "description": "Confirm contract page reached ready-to-sign state.",
+    "strategy": "dom_state",
+    "locator": "agree_checkbox"
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}
