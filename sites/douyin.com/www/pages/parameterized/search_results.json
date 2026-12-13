@@ -1,0 +1,33 @@
+{
+  "v": 1,
+  "id": "search_results",
+  "kind": "parameterized",
+  "title": "Douyin Video Search Results",
+  "description": "Keyword search feed page on www.douyin.com.",
+  "status": "verified",
+  "verify_count": 3,
+  "url_patterns": ["https://www.douyin.com/search/:keyword"],
+  "locators": {
+    "search_input": {
+      "description": "Top header search box on www.douyin.com.",
+      "primary": {
+        "type": "css",
+        "selector": "input[data-e2e='searchbar-input'], input[type='search']"
+      },
+      "allow_methods": ["fill", "press", "read"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "result_cards": {
+      "description": "Rendered video search result cards.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-e2e='scroll-list'] li, [data-testid='search-video-card']"
+      },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 3
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

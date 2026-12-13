@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "id": "douyin.com/www",
+  "root_domain": "douyin.com",
+  "subapp": "www",
+  "title": "Douyin Main Web",
+  "description": "Consumer web surface for video search, trending topics, and video detail inspection on www.douyin.com.",
+  "domains": ["www.douyin.com", "douyin.com"],
+  "path_prefixes": ["/"],
+  "auth_redirect_hosts": ["sso.douyin.com"],
+  "default_locale": "zh-CN",
+  "supported_locales": ["zh-CN"],
+  "status": "verified",
+  "health_score": 0.93,
+  "pages": [
+    {
+      "id": "search_results",
+      "kind": "parameterized",
+      "path": "pages/parameterized/search_results.json",
+      "url_patterns": ["https://www.douyin.com/search/:keyword"],
+      "description": "Search results feed for a keyword query on Douyin web.",
+      "status": "verified"
+    },
+    {
+      "id": "video_detail",
+      "kind": "parameterized",
+      "path": "pages/parameterized/video_detail.json",
+      "url_patterns": ["https://www.douyin.com/video/:aweme_id"],
+      "description": "Single video detail page displaying caption, author, and engagement counts.",
+      "status": "verified"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "search_videos",
+      "path": "capabilities/search_videos/capability.json",
+      "title": "Search Douyin Videos",
+      "description": "Extracts video cards and metadata for a keyword search via page_fetch or DOM fallback.",
+      "status": "verified"
+    }
+  ],
+  "updated_at": "2026-12-14T00:00:00Z"
+}

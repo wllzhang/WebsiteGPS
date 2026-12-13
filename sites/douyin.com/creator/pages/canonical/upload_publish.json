@@ -1,0 +1,146 @@
+{
+  "v": 1,
+  "id": "upload_publish",
+  "kind": "canonical",
+  "title": "Douyin Creator Upload & Publish",
+  "description": "Dual-mode publishing page supporting video and native image-carousel (?default-tab=3) modes with anchored radio controls.",
+  "status": "verified",
+  "verify_count": 6,
+  "url_patterns": [
+    "https://creator.douyin.com/creator-micro/content/upload",
+    "https://creator.douyin.com/creator-micro/content/post/video",
+    "https://creator.douyin.com/creator-micro/content/publish"
+  ],
+  "modes": {
+    "video": {
+      "description": "Short/long MP4/MOV video publishing mode.",
+      "locators": {
+        "video_file_input": {
+          "description": "File input accepting MP4/MOV video uploads.",
+          "primary": {
+            "type": "css",
+            "selector": "input[type='file'][accept*='video']"
+          },
+          "allow_methods": ["upload"],
+          "status": "verified",
+          "verify_count": 6
+        }
+      }
+    },
+    "image_text": {
+      "description": "Native multi-image carousel mode (?default-tab=3, up to 18 images, no .gif).",
+      "locators": {
+        "image_file_input": {
+          "description": "File input accepting static image uploads.",
+          "primary": {
+            "type": "css",
+            "selector": "input[type='file'][accept*='image']"
+          },
+          "allow_methods": ["upload"],
+          "status": "verified",
+          "verify_count": 4
+        }
+      }
+    }
+  },
+  "locators": {
+    "title_input": {
+      "description": "Work title input (video <=30 chars, image_text <=20 chars, emoji weight 2).",
+      "primary": {
+        "type": "css",
+        "selector": "input[placeholder*='作品标题'], input[placeholder*='标题']"
+      },
+      "allow_methods": ["fill", "read", "focus"],
+      "status": "verified",
+      "verify_count": 6,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": { "placeholder": "填写作品标题，为作品获得更多流量" },
+        "semanticClasses": ["semi-input", "publish-title-input"],
+        "ancestorSig": [
+          { "tag": "div", "semanticClasses": ["title-field-row"] },
+          { "tag": "main" }
+        ],
+        "lang": "zh-CN"
+      }
+    },
+    "caption_editor": {
+      "description": "Caption and #hashtag rich-text editor (max 5 hashtags).",
+      "primary": {
+        "type": "css",
+        "selector": ".zone-container[contenteditable='true'], [role='textbox'][contenteditable='true']"
+      },
+      "allow_methods": ["rich_fill", "focus", "read"],
+      "status": "verified",
+      "verify_count": 6
+    },
+    "visibility_private_radio": {
+      "description": "Private visibility radio option anchored to the visibility settings row.",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": { "zh": ["谁可以看", "可见范围"], "en": ["Who can watch"] }
+        },
+        "container": {
+          "max_depth": 4,
+          "min_width": 200
+        },
+        "target": {
+          "type": "role_name",
+          "role": "radio",
+          "name": { "zh": ["私密", "仅自己可见"], "en": ["Private"] }
+        }
+      },
+      "allow_methods": ["check", "click"],
+      "status": "verified",
+      "verify_count": 6
+    },
+    "ai_disclosure_trigger": {
+      "description": "Self-declaration trigger for AI-generated content disclosure.",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": { "zh": ["自主声明"], "en": ["Content Declaration"] }
+        },
+        "container": {
+          "max_depth": 4,
+          "min_width": 180
+        },
+        "target": {
+          "type": "role_name",
+          "role": "button",
+          "name": { "zh": ["添加声明", "内容由AI生成", "选择"], "en": ["Declare"] }
+        }
+      },
+      "allow_methods": ["click"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "save_draft_btn": {
+      "description": "Save draft button (暂存离开) that persists the suspended draft to /content/upload.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["暂存离开", "存草稿"], "en": ["Save Draft"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 6,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": { "data-testid": "douyin-save-draft" },
+        "semanticClasses": ["semi-button", "draft-save-btn"],
+        "text": "暂存离开",
+        "ariaName": "暂存离开",
+        "ancestorSig": [
+          { "tag": "div", "semanticClasses": ["content-publish-footer"] },
+          { "tag": "footer" }
+        ],
+        "lang": "zh-CN"
+      }
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

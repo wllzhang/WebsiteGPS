@@ -1,0 +1,54 @@
+{
+  "v": 1,
+  "id": "search_videos",
+  "title": "Search Douyin Videos",
+  "description": "Searches public Douyin video cards by keyword using same-origin API or DOM extraction fallback.",
+  "status": "verified",
+  "verify_count": 3,
+  "guide": "GUIDE.md",
+  "pages": ["search_results"],
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true,
+    "consequentialHint": false,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "keyword": {
+        "type": "string",
+        "description": "Search keyword query string."
+      },
+      "limit": {
+        "type": "integer",
+        "description": "Maximum number of video cards to extract (default 10)."
+      }
+    },
+    "required": ["keyword"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "page_fetch",
+      "description": "Same-origin search feed fetch inside browser context when session is active.",
+      "endpoint": "/aweme/v1/web/general/search/single/",
+      "method": "GET",
+      "fallback_on": ["EMPTY_RESULT", "AUTH_REQUIRED", "SECURITY_BLOCK", "EVAL_ERROR"]
+    },
+    {
+      "type": "dom_extract",
+      "description": "Fallback to extracting visible search result cards via dom_radar locators.",
+      "runner": "runner.js",
+      "entry": "extractSearchCards"
+    }
+  ],
+  "modes": ["read"],
+  "default_mode": "read",
+  "retry_policy": "as_is",
+  "verify": {
+    "description": "At least one search card item extracted without login or captcha gate.",
+    "strategy": "output_schema"
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

@@ -1,0 +1,92 @@
+{
+  "v": 1,
+  "id": "save_video_draft",
+  "title": "Save Douyin Video or Carousel Draft",
+  "description": "Uploads video or image carousel, applies emoji-weighted title and <=5 hashtag limits, optionally sets cover/visibility/AI disclosure, and clicks 暂存离开.",
+  "status": "verified",
+  "verify_count": 6,
+  "guide": "GUIDE.md",
+  "pages": ["upload_publish"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "Work title (max 30 weighted chars for video, 20 for image_text; emoji counts as 2)."
+      },
+      "caption": {
+        "type": "string",
+        "description": "Optional body description placed before hashtags."
+      },
+      "topics": {
+        "type": "array",
+        "description": "Up to 5 hashtag strings (without leading #)."
+      },
+      "media_mode": {
+        "type": "string",
+        "description": "Either 'video' or 'image_text'."
+      },
+      "ai_generated": {
+        "type": "boolean",
+        "description": "When true, marks self-declaration as AI-generated content."
+      }
+    },
+    "required": ["title"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Fill media upload, title, caption/hashtags, optional anchored settings, and click Save Draft (暂存离开).",
+      "slots": {
+        "required": ["title_input", "caption_editor", "save_draft_btn"],
+        "optional": ["visibility_private_radio", "ai_disclosure_trigger"]
+      }
+    }
+  ],
+  "modes": ["draft", "ready_handoff"],
+  "default_mode": "draft",
+  "constraints": {
+    "max_chars": 30,
+    "emoji_weight": 2,
+    "max_tags": 5,
+    "max_images": 18,
+    "allowed_formats": ["mp4", "mov", "jpg", "jpeg", "png", "webp"],
+    "mutually_exclusive": [["video", "images"]],
+    "rules": [
+      {
+        "field": "title",
+        "kind": "emoji_weight",
+        "limit": 30,
+        "weight": 2,
+        "description": "Video title max 30 weighted chars (20 in image_text mode); each emoji counts as 2 characters."
+      },
+      {
+        "field": "topics",
+        "kind": "max_items",
+        "limit": 5,
+        "description": "Douyin supports at most 5 hashtags per post; truncate extras to avoid editor token merging."
+      }
+    ]
+  },
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 1,
+    "cooldown_ms": 3000,
+    "notes": "Check /content/upload top resume-stash banner before re-uploading so an existing stashed draft is not overwritten unintentionally."
+  },
+  "verify": {
+    "description": "After clicking 暂存离开 and confirming any leave modal, /content/upload displays the resume-stash banner (继续编辑).",
+    "strategy": "dom_state",
+    "locator": "resume_stash_banner",
+    "exclude_editable": true,
+    "timeout_ms": 15000
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

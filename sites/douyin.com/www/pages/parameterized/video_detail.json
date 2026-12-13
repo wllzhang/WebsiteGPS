@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "id": "video_detail",
+  "kind": "parameterized",
+  "title": "Douyin Video Detail Page",
+  "description": "Individual video playback and metadata page.",
+  "status": "verified",
+  "verify_count": 2,
+  "url_patterns": ["https://www.douyin.com/video/:aweme_id"],
+  "locators": {
+    "video_desc": {
+      "description": "Video description and hashtag container.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-e2e='detail-video-info'] h1, [data-e2e='video-desc']"
+      },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 2
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

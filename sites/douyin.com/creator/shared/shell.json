@@ -1,0 +1,50 @@
+{
+  "v": 1,
+  "id": "shell",
+  "scope": "shared",
+  "description": "Shared Douyin Creator Center shell locators for session verification, resume-stash banner, and semi-design toasts.",
+  "locators": {
+    "creator_sidebar": {
+      "description": "Creator Center left navigation landmark.",
+      "primary": {
+        "type": "role_name",
+        "role": "navigation"
+      },
+      "allow_methods": ["wait", "read"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "resume_stash_banner": {
+      "description": "Top banner on /content/upload indicating a suspended draft is persisted and resumable.",
+      "primary": {
+        "type": "text_bounds",
+        "text": { "zh": ["继续编辑", "上次未发布的视频"], "en": ["Continue editing"] },
+        "match": "contains",
+        "leaf_only": true
+      },
+      "allow_methods": ["read", "click", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    }
+  },
+  "overlays": {
+    "leave_save_confirm": {
+      "description": "Leave-page confirmation modal appearing after clicking Save Draft (暂存离开).",
+      "kind": "modal",
+      "detect_locator": ".semi-modal, [role='dialog'][aria-modal='true']",
+      "locators": {
+        "confirm_leave_btn": {
+          "description": "Confirm save-and-leave button inside modal.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": { "zh": ["确定", "确认", "暂存离开"], "en": ["Confirm"] }
+          },
+          "allow_methods": ["click", "wait"],
+          "status": "verified"
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

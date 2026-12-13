@@ -1,0 +1,354 @@
+{
+  "v": 1,
+  "generated_at": "2026-12-13T19:46:24.475Z",
+  "summary": {
+    "sites": 4,
+    "subapps": 6,
+    "capabilities": 7
+  },
+  "tiers": {
+    "sites": [
+      {
+        "root_domain": "douyin.com",
+        "layout": "multi_app",
+        "subapps": [
+          "creator",
+          "www"
+        ],
+        "capability_count": 2,
+        "health_score": 0.94
+      },
+      {
+        "root_domain": "fanqienovel.com",
+        "layout": "multi_app",
+        "subapps": [
+          "reader",
+          "writer"
+        ],
+        "capability_count": 3,
+        "health_score": 0.955
+      },
+      {
+        "root_domain": "letsign.com",
+        "layout": "flat",
+        "subapps": [],
+        "capability_count": 1,
+        "health_score": 0.92
+      },
+      {
+        "root_domain": "xiaohongshu.com",
+        "layout": "multi_app",
+        "subapps": [
+          "www"
+        ],
+        "capability_count": 1,
+        "health_score": 0.94
+      }
+    ],
+    "subapps": [
+      {
+        "id": "douyin.com/creator",
+        "root_domain": "douyin.com",
+        "subapp": "creator",
+        "title": "Douyin Creator Studio",
+        "description": "Douyin Creator Center for video and native image-carousel drafting with anchored radio rows and strict title/hashtag constraints.",
+        "domains": [
+          "creator.douyin.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "sso.douyin.com"
+        ],
+        "status": "verified",
+        "health_score": 0.95,
+        "page_count": 1,
+        "capability_ids": [
+          "save_video_draft"
+        ]
+      },
+      {
+        "id": "douyin.com/www",
+        "root_domain": "douyin.com",
+        "subapp": "www",
+        "title": "Douyin Main Web",
+        "description": "Consumer web surface for video search, trending topics, and video detail inspection on www.douyin.com.",
+        "domains": [
+          "www.douyin.com",
+          "douyin.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "sso.douyin.com"
+        ],
+        "status": "verified",
+        "health_score": 0.93,
+        "page_count": 2,
+        "capability_ids": [
+          "search_videos"
+        ]
+      },
+      {
+        "id": "fanqienovel.com/reader",
+        "root_domain": "fanqienovel.com",
+        "subapp": "reader",
+        "title": "Fanqie Novel Reader",
+        "description": "Public reader surface for book metadata, chapter catalog, and ranking discovery on fanqienovel.com.",
+        "domains": [
+          "fanqienovel.com",
+          "www.fanqienovel.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "sso.toutiao.com",
+          "passport.fanqienovel.com"
+        ],
+        "status": "verified",
+        "health_score": 0.96,
+        "page_count": 2,
+        "capability_ids": [
+          "read_book_meta"
+        ]
+      },
+      {
+        "id": "fanqienovel.com/writer",
+        "root_domain": "fanqienovel.com",
+        "subapp": "writer",
+        "title": "Fanqie Novel Writer Console",
+        "description": "Author workbench for short-story publishing, chapter drafting, and cross-domain contract signing handoff.",
+        "domains": [
+          "fanqienovel.com",
+          "www.fanqienovel.com"
+        ],
+        "path_prefixes": [
+          "/main/writer"
+        ],
+        "auth_redirect_hosts": [
+          "sso.toutiao.com",
+          "passport.fanqienovel.com"
+        ],
+        "status": "verified",
+        "health_score": 0.95,
+        "page_count": 3,
+        "capability_ids": [
+          "publish_short_story",
+          "initiate_contract_sign"
+        ]
+      },
+      {
+        "id": "letsign.com",
+        "root_domain": "letsign.com",
+        "subapp": null,
+        "title": "LetSign Electronic Contract Platform",
+        "description": "Third-party electronic contract signing service referenced via cross-site $ref handoffs.",
+        "domains": [
+          "letsign.com",
+          "www.letsign.com",
+          "*.letsign.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [],
+        "status": "verified",
+        "health_score": 0.92,
+        "page_count": 1,
+        "capability_ids": [
+          "sign_contract"
+        ]
+      },
+      {
+        "id": "xiaohongshu.com/www",
+        "root_domain": "xiaohongshu.com",
+        "subapp": "www",
+        "title": "Xiaohongshu Main Web",
+        "description": "Public note reading and keyword exploration surface on www.xiaohongshu.com using __INITIAL_STATE__ hydration extraction.",
+        "domains": [
+          "www.xiaohongshu.com",
+          "xiaohongshu.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "www.xiaohongshu.com"
+        ],
+        "status": "verified",
+        "health_score": 0.94,
+        "page_count": 2,
+        "capability_ids": [
+          "read_note"
+        ]
+      }
+    ],
+    "capabilities": [
+      {
+        "site_id": "douyin.com/creator",
+        "id": "save_video_draft",
+        "title": "Save Douyin Video or Carousel Draft",
+        "description": "Uploads video or image carousel, applies emoji-weighted title and <=5 hashtag limits, optionally sets cover/visibility/AI disclosure, and clicks 暂存离开.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "draft",
+          "ready_handoff"
+        ],
+        "default_mode": "draft",
+        "retry_policy": "check_first",
+        "path": "douyin.com/creator/capabilities/save_video_draft/capability.json"
+      },
+      {
+        "site_id": "douyin.com/www",
+        "id": "search_videos",
+        "title": "Search Douyin Videos",
+        "description": "Searches public Douyin video cards by keyword using same-origin API or DOM extraction fallback.",
+        "status": "verified",
+        "strategies": [
+          "page_fetch",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": "read",
+        "retry_policy": "as_is",
+        "path": "douyin.com/www/capabilities/search_videos/capability.json"
+      },
+      {
+        "site_id": "fanqienovel.com/reader",
+        "id": "read_book_meta",
+        "title": "Read Book Metadata",
+        "description": "Extracts book title, author, synopsis, word count, and chapter count from hydration state or DOM.",
+        "status": "verified",
+        "strategies": [
+          "page_state",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": "read",
+        "retry_policy": "as_is",
+        "path": "fanqienovel.com/reader/capabilities/read_book_meta/capability.json"
+      },
+      {
+        "site_id": "fanqienovel.com/writer",
+        "id": "initiate_contract_sign",
+        "title": "Initiate Electronic Contract Signing",
+        "description": "Starts electronic book contract application from short-manage and hands off signing to letsign.com.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "ready_handoff",
+          "checkpoint"
+        ],
+        "default_mode": "checkpoint",
+        "retry_policy": "never",
+        "path": "fanqienovel.com/writer/capabilities/initiate_contract_sign/capability.json"
+      },
+      {
+        "site_id": "fanqienovel.com/writer",
+        "id": "publish_short_story",
+        "title": "Publish or Save Short Story Draft",
+        "description": "Fills title, ProseMirror paragraphs, optional cover/category/trial ratio in Fanqie writer console, saving draft or submitting with Arco toast & redirect verification.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "draft",
+          "ready_handoff",
+          "submit"
+        ],
+        "default_mode": "draft",
+        "retry_policy": "check_first",
+        "path": "fanqienovel.com/writer/capabilities/publish_short_story/capability.json"
+      },
+      {
+        "site_id": "letsign.com",
+        "id": "sign_contract",
+        "title": "Sign Electronic Contract",
+        "description": "Prepares electronic contract review on letsign.com and pauses at OTP / legal signature checkpoints.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "checkpoint",
+          "ready_handoff"
+        ],
+        "default_mode": "checkpoint",
+        "retry_policy": "never",
+        "path": "letsign.com/capabilities/sign_contract/capability.json"
+      },
+      {
+        "site_id": "xiaohongshu.com/www",
+        "id": "read_note",
+        "title": "Read Xiaohongshu Note",
+        "description": "Reads structured note title, body, tags, and author from window.__INITIAL_STATE__.note.noteDetailMap with DOM fallback.",
+        "status": "verified",
+        "strategies": [
+          "page_state",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": "read",
+        "retry_policy": "as_is",
+        "path": "xiaohongshu.com/www/capabilities/read_note/capability.json"
+      }
+    ]
+  }
+}

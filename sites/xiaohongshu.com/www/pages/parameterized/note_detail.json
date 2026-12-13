@@ -1,0 +1,56 @@
+{
+  "v": 1,
+  "id": "note_detail",
+  "kind": "parameterized",
+  "title": "Xiaohongshu Note Detail",
+  "description": "Note view page carrying SSR window.__INITIAL_STATE__ hydration data and visible DOM detail fields.",
+  "status": "verified",
+  "verify_count": 5,
+  "url_patterns": [
+    "https://www.xiaohongshu.com/explore/:note_id",
+    "https://www.xiaohongshu.com/discovery/item/:note_id"
+  ],
+  "locators": {
+    "note_title": {
+      "description": "Visible note title heading.",
+      "primary": {
+        "type": "css",
+        "selector": "#detail-title"
+      },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "div",
+        "id": "detail-title",
+        "semanticClasses": ["title", "note-detail-title"],
+        "ancestorSig": [
+          { "tag": "div", "semanticClasses": ["note-content"] },
+          { "tag": "main" }
+        ],
+        "lang": "zh-CN"
+      }
+    },
+    "note_desc": {
+      "description": "Visible note body text container.",
+      "primary": {
+        "type": "css",
+        "selector": "#detail-desc, .desc"
+      },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "author_link": {
+      "description": "Author profile link in the note header.",
+      "primary": {
+        "type": "css",
+        "selector": ".author-wrapper a, [data-testid='note-author']"
+      },
+      "allow_methods": ["read", "click"],
+      "status": "verified",
+      "verify_count": 4
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}
