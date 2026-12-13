@@ -1,0 +1,69 @@
+{
+  "v": 1,
+  "id": "save_ebook_draft",
+  "title": "Save Amazon KDP eBook Draft",
+  "description": "Fills Kindle eBook title, author, description, keywords, uploads EPUB & cover, sets KDP Generative AI disclosure, and saves draft.",
+  "status": "verified",
+  "verify_count": 3,
+  "guide": "GUIDE.md",
+  "pages": ["title_setup"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "draft_id": { "type": "string", "description": "Optional KDP title-setup draft ID to resume an existing draft without creating duplicates." },
+      "epub": { "type": "string", "description": "EPUB manuscript file path." },
+      "cover": { "type": "string", "description": "Cover image file path." },
+      "title": { "type": "string", "description": "Book title string." },
+      "subtitle": { "type": "string", "description": "Optional book subtitle." },
+      "author_first": { "type": "string", "description": "Optional author first name." },
+      "author_last": { "type": "string", "description": "Optional author last name." },
+      "description_html": { "type": "string", "description": "Optional book description HTML." },
+      "keywords": { "type": "array", "description": "Up to 7 KDP search keywords." },
+      "list_price": { "type": "number", "description": "Optional USD list price." },
+      "ai_generated": { "type": "boolean", "description": "KDP Generative AI content disclosure flag." }
+    },
+    "required": ["epub", "cover", "title"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Walk Details -> Content -> Pricing steps, saving draft cleanly and pausing before final Publish Your Kindle eBook.",
+      "slots": {
+        "required": ["book_title_input", "manuscript_file_input", "cover_file_input", "save_draft_btn"]
+      }
+    }
+  ],
+  "modes": ["draft", "ready_handoff"],
+  "default_mode": "draft",
+  "constraints": {
+    "max_tags": 7,
+    "rules": [
+      {
+        "field": "keywords",
+        "kind": "max_items",
+        "limit": 7,
+        "description": "Amazon KDP allows up to 7 keyword slots per Kindle eBook."
+      }
+    ]
+  },
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 1,
+    "cooldown_ms": 5000,
+    "notes": "Pass draft_id when resuming an existing title so KDP does not create duplicate draft records."
+  },
+  "verify": {
+    "description": "KDP Bookshelf or setup page confirms draft saved with uploaded manuscript and cover intact.",
+    "strategy": "dom_state",
+    "exclude_editable": true,
+    "timeout_ms": 30000
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

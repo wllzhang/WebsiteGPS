@@ -1,0 +1,61 @@
+{
+  "v": 1,
+  "id": "read_video_meta",
+  "title": "Read YouTube Video Metadata",
+  "description": "Reads structured video title, channel name, description, view count, and duration seconds from ytInitialPlayerResponse with DOM fallback.",
+  "status": "verified",
+  "verify_count": 5,
+  "guide": "GUIDE.md",
+  "pages": ["watch_video"],
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true,
+    "consequentialHint": false,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "video_id": { "type": "string", "description": "11-character YouTube video ID from ?v=:video_id." }
+    },
+    "required": ["video_id"],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "video_id": { "type": "string", "description": "Matched YouTube video identifier." },
+      "title": { "type": "string", "description": "Video title text." },
+      "channel": { "type": "string", "description": "Channel display name." },
+      "description": { "type": "string", "description": "Video short description." },
+      "duration_seconds": { "type": "number", "description": "Video length in seconds." },
+      "views": { "type": "number", "description": "View count if reported." }
+    },
+    "required": ["title"],
+    "additionalProperties": true
+  },
+  "strategies": [
+    {
+      "type": "page_state",
+      "description": "Read videoDetails from window.ytInitialPlayerResponse when videoId matches.",
+      "state_path": "window.ytInitialPlayerResponse.videoDetails",
+      "runner": "runner.js",
+      "entry": "readVideoMeta",
+      "fallback_on": ["EMPTY_RESULT", "EVAL_ERROR"]
+    },
+    {
+      "type": "dom_extract",
+      "description": "Fallback to reading ytd-watch-metadata heading and ytd-channel-name.",
+      "runner": "runner.js",
+      "entry": "readVideoMetaFromDom"
+    }
+  ],
+  "modes": ["read"],
+  "default_mode": "read",
+  "retry_policy": "as_is",
+  "verify": {
+    "description": "Extracted payload contains a non-empty video title.",
+    "strategy": "output_schema"
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

@@ -1,0 +1,49 @@
+{
+  "v": 1,
+  "id": "title_setup",
+  "kind": "parameterized",
+  "title": "Amazon KDP Kindle Title Setup",
+  "description": "Multi-step KDP Kindle eBook setup page supporting Details, Content (EPUB + Cover + AI disclosure), and Pricing.",
+  "status": "verified",
+  "verify_count": 3,
+  "url_patterns": [
+    "https://kdp.amazon.com/title-setup/kindle/:draft_id/details",
+    "https://kdp.amazon.com/title-setup/kindle/:draft_id/content",
+    "https://kdp.amazon.com/title-setup/kindle/:draft_id/pricing"
+  ],
+  "locators": {
+    "book_title_input": {
+      "description": "Book title input on Details step.",
+      "primary": { "type": "css", "selector": "#data-print-book-title, input[name='data[title]']" },
+      "allow_methods": ["fill", "read"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "manuscript_file_input": {
+      "description": "EPUB manuscript upload file input on Content step.",
+      "primary": { "type": "css", "selector": "#data-assets-interior-file-upload-AjaxInput, input[type='file'][accept*='epub']" },
+      "allow_methods": ["upload"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "cover_file_input": {
+      "description": "eBook cover image upload input on Content step.",
+      "primary": { "type": "css", "selector": "#data-assets-cover-file-upload-AjaxInput, input[type='file'][accept*='image']" },
+      "allow_methods": ["upload"],
+      "status": "verified",
+      "verify_count": 3
+    },
+    "save_draft_btn": {
+      "description": "Save as Draft button on KDP title setup steps.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "en": ["Save as Draft", "Save and Continue"], "ja": ["下書きとして保存"], "zh": ["保存为草稿"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 3
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

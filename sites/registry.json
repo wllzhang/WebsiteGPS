@@ -1,13 +1,22 @@
 {
   "v": 1,
-  "generated_at": "2026-12-13T20:15:58.037Z",
+  "generated_at": "2026-12-13T20:17:16.515Z",
   "summary": {
-    "sites": 7,
-    "subapps": 14,
-    "capabilities": 15
+    "sites": 10,
+    "subapps": 18,
+    "capabilities": 19
   },
   "tiers": {
     "sites": [
+      {
+        "root_domain": "amazon.com",
+        "layout": "multi_app",
+        "subapps": [
+          "kdp"
+        ],
+        "capability_count": 1,
+        "health_score": 0.92
+      },
       {
         "root_domain": "bilibili.com",
         "layout": "multi_app",
@@ -67,6 +76,13 @@
         "health_score": 0.9533
       },
       {
+        "root_domain": "x.com",
+        "layout": "flat",
+        "subapps": [],
+        "capability_count": 1,
+        "health_score": 0.95
+      },
+      {
         "root_domain": "xiaohongshu.com",
         "layout": "multi_app",
         "subapps": [
@@ -75,9 +91,41 @@
         ],
         "capability_count": 2,
         "health_score": 0.94
+      },
+      {
+        "root_domain": "youtube.com",
+        "layout": "multi_app",
+        "subapps": [
+          "studio",
+          "www"
+        ],
+        "capability_count": 2,
+        "health_score": 0.955
       }
     ],
     "subapps": [
+      {
+        "id": "amazon.com/kdp",
+        "root_domain": "amazon.com",
+        "subapp": "kdp",
+        "title": "Amazon KDP eBook Console",
+        "description": "Kindle Direct Publishing workbench for Kindle eBook metadata, EPUB manuscript upload, cover upload, AI disclosure, and pricing setup.",
+        "domains": [
+          "kdp.amazon.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "signin.amazon.com"
+        ],
+        "status": "verified",
+        "health_score": 0.92,
+        "page_count": 1,
+        "capability_ids": [
+          "save_ebook_draft"
+        ]
+      },
       {
         "id": "bilibili.com/member",
         "root_domain": "bilibili.com",
@@ -345,6 +393,28 @@
         ]
       },
       {
+        "id": "x.com",
+        "root_domain": "x.com",
+        "subapp": null,
+        "title": "X (Twitter)",
+        "description": "Single-app flat map for X composer modal drafting (<=4 images or 1 video) and unsent drafts verification.",
+        "domains": [
+          "x.com",
+          "www.x.com",
+          "studio.x.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [],
+        "status": "verified",
+        "health_score": 0.95,
+        "page_count": 2,
+        "capability_ids": [
+          "save_post_draft"
+        ]
+      },
+      {
         "id": "xiaohongshu.com/creator",
         "root_domain": "xiaohongshu.com",
         "subapp": "creator",
@@ -384,9 +454,77 @@
         "capability_ids": [
           "read_note"
         ]
+      },
+      {
+        "id": "youtube.com/studio",
+        "root_domain": "youtube.com",
+        "subapp": "studio",
+        "title": "YouTube Studio",
+        "description": "YouTube Studio creator dashboard for strict draft-only video upload, thumbnail, audience, altered-content disclosure, and <=10 tag configuration.",
+        "domains": [
+          "studio.youtube.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "accounts.google.com"
+        ],
+        "status": "verified",
+        "health_score": 0.95,
+        "page_count": 1,
+        "capability_ids": [
+          "save_video_draft"
+        ]
+      },
+      {
+        "id": "youtube.com/www",
+        "root_domain": "youtube.com",
+        "subapp": "www",
+        "title": "YouTube Main Web",
+        "description": "Public YouTube watch and search surface for extracting structured video metadata from ytInitialPlayerResponse or DOM.",
+        "domains": [
+          "www.youtube.com",
+          "youtube.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "accounts.google.com"
+        ],
+        "status": "verified",
+        "health_score": 0.96,
+        "page_count": 1,
+        "capability_ids": [
+          "read_video_meta"
+        ]
       }
     ],
     "capabilities": [
+      {
+        "site_id": "amazon.com/kdp",
+        "id": "save_ebook_draft",
+        "title": "Save Amazon KDP eBook Draft",
+        "description": "Fills Kindle eBook title, author, description, keywords, uploads EPUB & cover, sets KDP Generative AI disclosure, and saves draft.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "draft",
+          "ready_handoff"
+        ],
+        "default_mode": "draft",
+        "retry_policy": "check_first",
+        "path": "amazon.com/kdp/capabilities/save_ebook_draft/capability.json"
+      },
       {
         "site_id": "bilibili.com/member",
         "id": "save_video_draft",
@@ -689,6 +827,28 @@
         "path": "weixin.qq.com/mp/capabilities/save_mp_article_draft/capability.json"
       },
       {
+        "site_id": "x.com",
+        "id": "save_post_draft",
+        "title": "Save X Post Draft",
+        "description": "Strict draft-only X composer workflow filling text and optional media (<=4 images or 1 video), saving via close -> confirmationSheetConfirm, and verifying on unsent/drafts.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "draft"
+        ],
+        "default_mode": "draft",
+        "retry_policy": "check_first",
+        "path": "x.com/capabilities/save_post_draft/capability.json"
+      },
+      {
         "site_id": "xiaohongshu.com/creator",
         "id": "save_note_draft",
         "title": "Save Xiaohongshu Note Draft",
@@ -734,6 +894,51 @@
         "default_mode": "read",
         "retry_policy": "as_is",
         "path": "xiaohongshu.com/www/capabilities/read_note/capability.json"
+      },
+      {
+        "site_id": "youtube.com/studio",
+        "id": "save_video_draft",
+        "title": "Save YouTube Studio Video Draft",
+        "description": "Strict draft-only YouTube Studio upload workflow configuring <=100-char title, description, audience, optional cover/tags/altered-content, and closing cleanly after Saved as draft.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "draft"
+        ],
+        "default_mode": "draft",
+        "retry_policy": "check_first",
+        "path": "youtube.com/studio/capabilities/save_video_draft/capability.json"
+      },
+      {
+        "site_id": "youtube.com/www",
+        "id": "read_video_meta",
+        "title": "Read YouTube Video Metadata",
+        "description": "Reads structured video title, channel name, description, view count, and duration seconds from ytInitialPlayerResponse with DOM fallback.",
+        "status": "verified",
+        "strategies": [
+          "page_state",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": "read",
+        "retry_policy": "as_is",
+        "path": "youtube.com/www/capabilities/read_video_meta/capability.json"
       }
     ]
   }

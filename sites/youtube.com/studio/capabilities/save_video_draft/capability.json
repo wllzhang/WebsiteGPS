@@ -1,0 +1,72 @@
+{
+  "v": 1,
+  "id": "save_video_draft",
+  "title": "Save YouTube Studio Video Draft",
+  "description": "Strict draft-only YouTube Studio upload workflow configuring <=100-char title, description, audience, optional cover/tags/altered-content, and closing cleanly after Saved as draft.",
+  "status": "verified",
+  "verify_count": 5,
+  "guide": "GUIDE.md",
+  "pages": ["channel_upload"],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "video": { "type": "string", "description": "MP4 video file path to upload." },
+      "title": { "type": "string", "description": "Video title (max 100 chars)." },
+      "body": { "type": "string", "description": "Optional video description text." },
+      "topics": { "type": "array", "description": "Up to 10 tags entered into #tags-container and appended as hashtags." },
+      "cover": { "type": "string", "description": "Optional custom thumbnail image path." },
+      "ai_generated": { "type": "boolean", "description": "When true, selects VIDEO_ALTERED_CONTENT_YES after expanding Show more." }
+    },
+    "required": ["video", "title"],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Open Create upload dialog, upload MP4, fill title/audience/optional metadata, wait for Saved as draft, and close dialog without clicking Publish.",
+      "slots": {
+        "required": ["create_btn", "upload_file_input", "title_textbox", "not_made_for_kids_radio", "close_dialog_btn"],
+        "optional": ["thumbnail_file_input", "show_more_toggle", "altered_content_yes_radio", "tags_input"]
+      }
+    }
+  ],
+  "modes": ["draft"],
+  "default_mode": "draft",
+  "constraints": {
+    "max_chars": 100,
+    "max_tags": 10,
+    "rules": [
+      {
+        "field": "title",
+        "kind": "max_chars",
+        "limit": 100,
+        "description": "YouTube video title cannot exceed 100 characters; clear Studio's auto-filled filename before typing."
+      },
+      {
+        "field": "topics",
+        "kind": "max_items",
+        "limit": 10,
+        "description": "Enter up to 10 tags in #tags-container after expanding Show more."
+      }
+    ]
+  },
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 1,
+    "cooldown_ms": 5000,
+    "notes": "Strict draft-only; never click #next-button, #done-button, or Publish automatically. Check /videos/upload before retrying."
+  },
+  "verify": {
+    "description": "Upload dialog reports Saved as draft / 已保存为草稿 / Upload complete and reloaded /videos/upload lists the new Draft item.",
+    "strategy": "dom_state",
+    "exclude_editable": true,
+    "timeout_ms": 90000
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

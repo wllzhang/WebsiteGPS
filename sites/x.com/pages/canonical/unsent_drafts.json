@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "id": "unsent_drafts",
+  "kind": "canonical",
+  "title": "X Unsent Drafts List",
+  "description": "Saved drafts modal/page at /compose/post/unsent/drafts.",
+  "status": "verified",
+  "verify_count": 4,
+  "url_patterns": [
+    "https://x.com/compose/post/unsent/drafts",
+    "https://www.x.com/compose/post/unsent/drafts"
+  ],
+  "locators": {
+    "draft_items": {
+      "description": "Saved draft row items in the Unsent Drafts list.",
+      "primary": { "type": "css", "selector": "[data-testid='unsentTweet'], [role='dialog'] [role='listitem']" },
+      "allow_methods": ["read", "click"],
+      "status": "verified",
+      "verify_count": 4
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

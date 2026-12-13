@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "id": "watch_video",
+  "kind": "parameterized",
+  "title": "YouTube Watch Page",
+  "description": "Video watch page exposing ytInitialPlayerResponse and visible ytd-watch-metadata elements.",
+  "status": "verified",
+  "verify_count": 5,
+  "url_patterns": [
+    "https://www.youtube.com/watch?v=:video_id",
+    "https://youtube.com/watch?v=:video_id"
+  ],
+  "locators": {
+    "video_title": {
+      "description": "Primary video title heading inside ytd-watch-metadata.",
+      "primary": { "type": "css", "selector": "ytd-watch-metadata h1 yt-formatted-string, h1.ytd-watch-metadata" },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "channel_name": {
+      "description": "Channel author link inside ytd-channel-name.",
+      "primary": { "type": "css", "selector": "ytd-channel-name a, #channel-name a" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 5
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}
