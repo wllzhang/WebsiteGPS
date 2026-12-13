@@ -1,0 +1,60 @@
+{
+  "v": 1,
+  "id": "read_thread",
+  "title": "Read Reddit Thread",
+  "description": "Reads structured Reddit post title, subreddit, body, and top comments via same-origin .json fetch or shreddit DOM extraction.",
+  "status": "verified",
+  "verify_count": 4,
+  "guide": "GUIDE.md",
+  "pages": ["post_comments"],
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true,
+    "consequentialHint": false,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "subreddit": { "type": "string", "description": "Subreddit name without r/ prefix." },
+      "post_id": { "type": "string", "description": "Reddit base36 post identifier." },
+      "limit": { "type": "integer", "description": "Maximum number of top-level comments to return (default 10)." }
+    },
+    "required": ["subreddit", "post_id"],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string", "description": "Post headline." },
+      "subreddit": { "type": "string", "description": "Subreddit name." },
+      "body": { "type": "string", "description": "Self-post body text if present." },
+      "comments": { "type": "array", "description": "Extracted top-level comment texts." }
+    },
+    "required": ["title", "comments"],
+    "additionalProperties": true
+  },
+  "strategies": [
+    {
+      "type": "page_fetch",
+      "description": "Same-origin GET /r/:subreddit/comments/:post_id.json inside browser session.",
+      "endpoint": "/r/:subreddit/comments/:post_id.json",
+      "method": "GET",
+      "fallback_on": ["EMPTY_RESULT", "SECURITY_BLOCK", "EVAL_ERROR"]
+    },
+    {
+      "type": "dom_extract",
+      "description": "Fallback to shreddit-post / shreddit-comment DOM extraction.",
+      "runner": "runner.js",
+      "entry": "readThreadFromDom"
+    }
+  ],
+  "modes": ["read"],
+  "default_mode": "read",
+  "retry_policy": "as_is",
+  "verify": {
+    "description": "Non-empty post title extracted cleanly.",
+    "strategy": "output_schema"
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

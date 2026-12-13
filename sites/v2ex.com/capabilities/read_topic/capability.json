@@ -1,0 +1,52 @@
+{
+  "v": 1,
+  "id": "read_topic",
+  "title": "Read V2EX Topic",
+  "description": "Reads structured V2EX topic title, body, and top replies via clean DOM selectors.",
+  "status": "verified",
+  "verify_count": 5,
+  "guide": "GUIDE.md",
+  "pages": ["topic_detail"],
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true,
+    "consequentialHint": false,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "topic_id": { "type": "string", "description": "Numeric V2EX topic ID from /t/:topic_id." },
+      "limit": { "type": "integer", "description": "Maximum number of replies to return (default 20)." }
+    },
+    "required": ["topic_id"],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "topic_id": { "type": "string", "description": "Topic identifier." },
+      "title": { "type": "string", "description": "Topic headline." },
+      "body": { "type": "string", "description": "Topic body text." },
+      "replies": { "type": "array", "description": "Extracted reply texts." }
+    },
+    "required": ["title", "replies"],
+    "additionalProperties": true
+  },
+  "strategies": [
+    {
+      "type": "dom_extract",
+      "description": "Read .header h1, .topic_content, and .reply_content directly from DOM.",
+      "runner": "runner.js",
+      "entry": "readTopic"
+    }
+  ],
+  "modes": ["read"],
+  "default_mode": "read",
+  "retry_policy": "as_is",
+  "verify": {
+    "description": "Non-empty topic title extracted cleanly.",
+    "strategy": "output_schema"
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "generated_at": "2026-12-13T20:18:07.495Z",
+  "generated_at": "2026-12-13T20:18:59.079Z",
   "summary": {
-    "sites": 13,
-    "subapps": 21,
-    "capabilities": 22
+    "sites": 16,
+    "subapps": 24,
+    "capabilities": 25
   },
   "tiers": {
     "sites": [
@@ -48,6 +48,13 @@
         "health_score": 0.955
       },
       {
+        "root_domain": "github.com",
+        "layout": "flat",
+        "subapps": [],
+        "capability_count": 1,
+        "health_score": 0.97
+      },
+      {
         "root_domain": "google.com",
         "layout": "multi_app",
         "subapps": [
@@ -63,6 +70,20 @@
         "subapps": [],
         "capability_count": 1,
         "health_score": 0.92
+      },
+      {
+        "root_domain": "reddit.com",
+        "layout": "flat",
+        "subapps": [],
+        "capability_count": 1,
+        "health_score": 0.96
+      },
+      {
+        "root_domain": "v2ex.com",
+        "layout": "flat",
+        "subapps": [],
+        "capability_count": 1,
+        "health_score": 0.97
       },
       {
         "root_domain": "weixin.qq.com",
@@ -287,6 +308,27 @@
         ]
       },
       {
+        "id": "github.com",
+        "root_domain": "github.com",
+        "subapp": null,
+        "title": "GitHub",
+        "description": "Single-app map for reading GitHub repository overview metadata and issue threads via structured DOM or page_fetch.",
+        "domains": [
+          "github.com",
+          "www.github.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [],
+        "status": "verified",
+        "health_score": 0.97,
+        "page_count": 2,
+        "capability_ids": [
+          "read_repo_meta"
+        ]
+      },
+      {
         "id": "google.com/flow",
         "root_domain": "google.com",
         "subapp": "flow",
@@ -351,6 +393,49 @@
         "page_count": 1,
         "capability_ids": [
           "sign_contract"
+        ]
+      },
+      {
+        "id": "reddit.com",
+        "root_domain": "reddit.com",
+        "subapp": null,
+        "title": "Reddit",
+        "description": "Single-app map for reading Reddit subreddit listings and comment threads via .json page_fetch or shreddit DOM extraction.",
+        "domains": [
+          "www.reddit.com",
+          "reddit.com",
+          "old.reddit.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [],
+        "status": "verified",
+        "health_score": 0.96,
+        "page_count": 1,
+        "capability_ids": [
+          "read_thread"
+        ]
+      },
+      {
+        "id": "v2ex.com",
+        "root_domain": "v2ex.com",
+        "subapp": null,
+        "title": "V2EX Developer Community",
+        "description": "Single-app map for reading V2EX topic threads and replies cleanly from HTML or public API.",
+        "domains": [
+          "www.v2ex.com",
+          "v2ex.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [],
+        "status": "verified",
+        "health_score": 0.97,
+        "page_count": 1,
+        "capability_ids": [
+          "read_topic"
         ]
       },
       {
@@ -776,6 +861,28 @@
         "path": "fanqienovel.com/writer/capabilities/publish_short_story/capability.json"
       },
       {
+        "site_id": "github.com",
+        "id": "read_repo_meta",
+        "title": "Read GitHub Repository Metadata",
+        "description": "Extracts owner/repo, description, stars, forks, and topics from a GitHub repository overview page.",
+        "status": "verified",
+        "strategies": [
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": "read",
+        "retry_policy": "as_is",
+        "path": "github.com/capabilities/read_repo_meta/capability.json"
+      },
+      {
         "site_id": "google.com/flow",
         "id": "generate_image",
         "title": "Generate Image via Google Flow",
@@ -845,6 +952,51 @@
         "default_mode": "checkpoint",
         "retry_policy": "never",
         "path": "letsign.com/capabilities/sign_contract/capability.json"
+      },
+      {
+        "site_id": "reddit.com",
+        "id": "read_thread",
+        "title": "Read Reddit Thread",
+        "description": "Reads structured Reddit post title, subreddit, body, and top comments via same-origin .json fetch or shreddit DOM extraction.",
+        "status": "verified",
+        "strategies": [
+          "page_fetch",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": "read",
+        "retry_policy": "as_is",
+        "path": "reddit.com/capabilities/read_thread/capability.json"
+      },
+      {
+        "site_id": "v2ex.com",
+        "id": "read_topic",
+        "title": "Read V2EX Topic",
+        "description": "Reads structured V2EX topic title, body, and top replies via clean DOM selectors.",
+        "status": "verified",
+        "strategies": [
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": "read",
+        "retry_policy": "as_is",
+        "path": "v2ex.com/capabilities/read_topic/capability.json"
       },
       {
         "site_id": "weixin.qq.com/article",

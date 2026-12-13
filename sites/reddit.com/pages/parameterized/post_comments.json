@@ -1,0 +1,31 @@
+{
+  "v": 1,
+  "id": "post_comments",
+  "kind": "parameterized",
+  "title": "Reddit Thread & Comments",
+  "description": "Reddit post discussion page supporting both modern shreddit web components and old.reddit.com.",
+  "status": "verified",
+  "verify_count": 4,
+  "url_patterns": [
+    "https://www.reddit.com/r/:subreddit/comments/:post_id/:slug?",
+    "https://reddit.com/r/:subreddit/comments/:post_id/:slug?",
+    "https://old.reddit.com/r/:subreddit/comments/:post_id/:slug?"
+  ],
+  "locators": {
+    "post_title": {
+      "description": "Primary post title heading inside shreddit-post or old.reddit.",
+      "primary": { "type": "css", "selector": "shreddit-post h1, [slot='title'], a.title" },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "comment_nodes": {
+      "description": "Rendered comment items in the thread.",
+      "primary": { "type": "css", "selector": "shreddit-comment, .comment .md" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 4
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

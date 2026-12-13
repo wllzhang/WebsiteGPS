@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "id": "topic_detail",
+  "kind": "parameterized",
+  "title": "V2EX Topic Detail",
+  "description": "V2EX thread page containing .header h1, .topic_content, and .reply_content items.",
+  "status": "verified",
+  "verify_count": 5,
+  "url_patterns": [
+    "https://www.v2ex.com/t/:topic_id",
+    "https://v2ex.com/t/:topic_id"
+  ],
+  "locators": {
+    "topic_title": {
+      "description": "Primary topic heading (.header h1).",
+      "primary": { "type": "css", "selector": ".header h1" },
+      "allow_methods": ["read", "wait"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "topic_body": {
+      "description": "Topic body markdown container (.topic_content).",
+      "primary": { "type": "css", "selector": ".topic_content" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "reply_items": {
+      "description": "Reply body elements (.reply_content).",
+      "primary": { "type": "css", "selector": ".reply_content" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 5
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}

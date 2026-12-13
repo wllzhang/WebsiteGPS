@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "id": "repo_overview",
+  "kind": "parameterized",
+  "title": "GitHub Repository Overview",
+  "description": "Repository root page exposing star counter, fork counter, description, and README.",
+  "status": "verified",
+  "verify_count": 5,
+  "url_patterns": [
+    "https://github.com/:owner/:repo",
+    "https://www.github.com/:owner/:repo"
+  ],
+  "locators": {
+    "star_counter": {
+      "description": "Repository star count badge (#repo-stars-counter-star).",
+      "primary": { "type": "css", "selector": "#repo-stars-counter-star" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "fork_counter": {
+      "description": "Repository fork count badge (#repo-network-counter).",
+      "primary": { "type": "css", "selector": "#repo-network-counter" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "readme_article": {
+      "description": "Rendered repository README markdown article.",
+      "primary": { "type": "css", "selector": "article.markdown-body" },
+      "allow_methods": ["read"],
+      "status": "verified",
+      "verify_count": 5
+    }
+  },
+  "updated_at": "2026-12-14T00:00:00Z"
+}
