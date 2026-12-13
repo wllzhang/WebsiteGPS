@@ -109,8 +109,47 @@ function loadOrBuildRegistry(sitesDir) {
   return compileRegistry(records);
 }
 
+function isInsideDir(baseDir, candidatePath) {
+  const base = path.resolve(baseDir);
+  const resolved = path.resolve(candidatePath);
+  const rel = path.relative(base, resolved);
+  return !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
+function checkWorkspaceWritable(workspaceDir) {
+  const abs = path.resolve(workspaceDir);
+  try {
+    const lstat = fs.lstatSync(abs);
+    if (lstat.isSymbolicLink()) {
+      const targetStat = fs.statSync(abs); // throws if broken symlink
+      if (!targetStat.isDirectory()) return false;
+      fs.accessSync(abs, fs.constants.W_OK);
+      return true;
+    }
+    if (!lstat.isDirectory()) return false; // regular file, not a directory
+    fs.accessSync(abs, fs.constants.W_OK);
+    return true;
+  } catch (err) {
+    if (!err || err.code !== 'ENOENT') return false;
+  }
+  // Walk up to nearest existing ancestor; must exist and be a writable directory
+  let cur = path.dirname(abs);
+  while (!fs.existsSync(cur)) {
+    const parent = path.dirname(cur);
+    if (parent === cur) return false; // non-existent drive/root
+    cur = parent;
+  }
+  try {
+    if (!fs.statSync(cur).isDirectory()) return false;
+    fs.accessSync(cur, fs.constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function cmdList(flags) {
-  const sitesDir = path.resolve(flags['sites-dir'] || path.join(REPO_ROOT, 'sites'));
+  const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
   const reg = loadOrBuildRegistry(sitesDir);
 
   if (flags.site && flags.subapp) {
@@ -148,8 +187,9 @@ function cmdMatch(args, flags) {
   if (!url) {
     throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Usage: websitegps match <url>');
   }
-  const sitesDir = path.resolve(flags['sites-dir'] || path.join(REPO_ROOT, 'sites'));
-  const workspaceDir = flags.workspace ? path.resolve(flags.workspace) : getDefaultWorkspaceDir();
+  const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
+  const wsFlag = optionalStringFlag(flags, 'workspace');
+  const workspaceDir = wsFlag ? path.resolve(wsFlag) : getDefaultWorkspaceDir();
 
   const res = matchUrl(url, { sitesDir, workspaceDir });
   if (res.error === 'INVALID_URL') {
@@ -182,7 +222,7 @@ function cmdInspect(args, flags) {
   if (!target) {
     throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Usage: websitegps inspect <site[/subapp][/capability]>');
   }
-  const sitesDir = path.resolve(flags['sites-dir'] || path.join(REPO_ROOT, 'sites'));
+  const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
   const all = discoverAllSites(sitesDir);
   const parts = target.split('/').filter(Boolean);
 
@@ -220,14 +260,26 @@ function cmdInspect(args, flags) {
   const capPath = path.join(foundSite.dir, capMeta.path);
   const capObj = JSON.parse(fs.readFileSync(capPath, 'utf8'));
   const capDir = path.dirname(capPath);
-  const guidePath = path.join(capDir, capObj.guide || 'GUIDE.md');
-  const guide = fs.existsSync(guidePath) ? fs.readFileSync(guidePath, 'utf8') : null;
+  const guideRel = typeof capObj.guide === 'string' && capObj.guide.trim() ? capObj.guide : 'GUIDE.md';
+  const guidePath = path.join(capDir, guideRel);
+  const guide =
+    isInsideDir(capDir, guidePath) && fs.existsSync(guidePath) && fs.statSync(guidePath).isFile()
+      ? fs.readFileSync(guidePath, 'utf8')
+      : null;
   const runners = Array.from(
-    new Set((capObj.strategies || []).map((s) => s && s.runner).filter(Boolean))
-  ).map((rel) => ({
-    file: rel,
-    exists: fs.existsSync(path.join(capDir, rel)),
-  }));
+    new Set(
+      (capObj.strategies || [])
+        .map((s) => (s && typeof s.runner === 'string' && s.runner.trim() ? s.runner.trim() : null))
+        .filter(Boolean)
+    )
+  ).map((rel) => {
+    const resolved = path.join(capDir, rel);
+    const safe = isInsideDir(capDir, resolved);
+    return {
+      file: rel,
+      exists: safe && fs.existsSync(resolved) && fs.statSync(resolved).isFile(),
+    };
+  });
 
   return createSuccessEnvelope({
     kind: 'capability',
@@ -272,13 +324,14 @@ function cmdHealApply(flags) {
 }
 
 function cmdValidate(flags) {
-  const sitesDir = path.resolve(flags['sites-dir'] || path.join(REPO_ROOT, 'sites'));
+  const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
   const allowRemovals = flags['allow-removals'] !== undefined ? parseInt(flags['allow-removals'], 10) : 0;
   if (Number.isNaN(allowRemovals) || allowRemovals < 0) {
     throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, '--allow-removals must be a non-negative integer');
   }
   const writeRegistry = flags['write-registry'] === true || flags['write-registry'] === 'true';
-  const registryPath = flags['registry-out'] ? path.resolve(flags['registry-out']) : path.join(sitesDir, 'registry.json');
+  const regOutFlag = optionalStringFlag(flags, 'registry-out');
+  const registryPath = regOutFlag ? path.resolve(regOutFlag) : path.join(sitesDir, 'registry.json');
 
   const res = validateSites({
     repoRoot: REPO_ROOT,
@@ -313,11 +366,13 @@ function cmdValidate(flags) {
 }
 
 function cmdStats(flags) {
-  const workspaceDir = flags.workspace ? path.resolve(flags.workspace) : getDefaultWorkspaceDir();
-  if (flags.record) {
+  const wsFlag = optionalStringFlag(flags, 'workspace');
+  const workspaceDir = wsFlag ? path.resolve(wsFlag) : getDefaultWorkspaceDir();
+  if (flags.record !== undefined) {
+    const recStr = requiredStringFlag(flags, 'record', '--record requires a JSON payload');
     let payload;
     try {
-      payload = JSON.parse(flags.record);
+      payload = JSON.parse(recStr);
     } catch (err) {
       throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid --record JSON: ${err.message}`);
     }
@@ -420,54 +475,79 @@ function cmdDoctor(flags) {
   const workspaceDir = wsFlag ? path.resolve(wsFlag) : getDefaultWorkspaceDir();
 
   const nodeMajor = parseInt(process.versions.node.split('.')[0], 10);
+  const sitesDirExists = fs.existsSync(sitesDir) && fs.statSync(sitesDir).isDirectory();
   const radarPath = path.join(REPO_ROOT, 'core', 'dom_radar.js');
-  const radarExists = fs.existsSync(radarPath);
+  const radarExists = fs.existsSync(radarPath) && fs.statSync(radarPath).isFile();
   const radarBytes = radarExists ? fs.statSync(radarPath).size : 0;
 
-  const val = validateSites({ repoRoot: REPO_ROOT, sitesDir });
+  const val = sitesDirExists
+    ? validateSites({ repoRoot: REPO_ROOT, sitesDir })
+    : { ok: false, errors: [{ file: sitesDir, message: `Sites directory not found: ${sitesDir}` }], securityViolations: [], warnings: [], sitesCount: 0, registry: null };
+
   const regPath = path.join(sitesDir, 'registry.json');
   let registryInSync = false;
-  if (fs.existsSync(regPath) && val.registry) {
+  if (sitesDirExists && fs.existsSync(regPath) && val.registry) {
     try {
       const diskReg = JSON.parse(fs.readFileSync(regPath, 'utf8'));
       registryInSync =
+        diskReg.v === val.registry.v &&
         JSON.stringify(diskReg.summary) === JSON.stringify(val.registry.summary) &&
         JSON.stringify(diskReg.tiers) === JSON.stringify(val.registry.tiers);
     } catch {
       registryInSync = false;
     }
-  } else if (val.sitesCount === 0) {
+  } else if (sitesDirExists && val.sitesCount === 0) {
     registryInSync = true;
   }
 
   const workspaceProtected = isProtectedSkillPath(workspaceDir);
+  const workspaceWritableOk = !workspaceProtected && checkWorkspaceWritable(workspaceDir);
+  const hashClassWarnings = (val.warnings || []).filter((w) => w && w.code === 'HASH_CLASS_WARNING').length;
+
   const checks = {
     node_version_ok: nodeMajor >= 20,
     node_version: process.versions.node,
+    sites_dir_exists: sitesDirExists,
     dom_radar_ready: radarExists && radarBytes > 0,
     dom_radar_bytes: radarBytes,
     schemas_and_sites_valid: val.ok,
     security_violations: val.securityViolations.length,
-    hash_class_warnings: val.warnings.length,
+    hash_class_warnings: hashClassWarnings,
     registry_in_sync: registryInSync,
     workspace_dir: workspaceDir,
-    workspace_writable_ok: !workspaceProtected,
+    workspace_protected: workspaceProtected,
+    workspace_writable_ok: workspaceWritableOk,
     summary: val.registry ? val.registry.summary : null,
   };
 
-  const healthy =
-    checks.node_version_ok &&
-    checks.dom_radar_ready &&
-    checks.schemas_and_sites_valid &&
-    checks.security_violations === 0 &&
-    checks.registry_in_sync &&
-    checks.workspace_writable_ok;
+  const failedChecks = [];
+  if (!checks.node_version_ok) failedChecks.push(`node=${checks.node_version}`);
+  if (!checks.sites_dir_exists) failedChecks.push(`missing_sites_dir=${sitesDir}`);
+  if (!checks.dom_radar_ready) failedChecks.push('dom_radar_missing');
+  if (!checks.schemas_and_sites_valid) failedChecks.push(`validation_errors=${val.errors.length}`);
+  if (checks.security_violations > 0) failedChecks.push(`security_violations=${checks.security_violations}`);
+  if (!checks.registry_in_sync) failedChecks.push('registry_out_of_sync');
+  if (checks.workspace_protected) failedChecks.push('workspace_inside_protected_skill_dir');
+  else if (!checks.workspace_writable_ok) failedChecks.push('workspace_not_writable');
 
-  if (!healthy) {
+  if (failedChecks.length > 0) {
+    const firstMsg =
+      (val.securityViolations[0] && val.securityViolations[0].message) ||
+      (val.errors[0] && val.errors[0].message) ||
+      failedChecks.join(', ');
+    const isSecurity = checks.security_violations > 0 || checks.workspace_protected;
     throw new WebsiteGPSError(
-      checks.security_violations > 0 ? ERROR_CODES.SECURITY_BLOCK : ERROR_CODES.EVAL_ERROR,
-      'WebsiteGPS doctor detected one or more health issues',
-      { details: { checks, errors: val.errors, securityViolations: val.securityViolations } }
+      isSecurity ? ERROR_CODES.SECURITY_BLOCK : ERROR_CODES.EVAL_ERROR,
+      `WebsiteGPS doctor detected ${failedChecks.length} health issue(s): ${failedChecks.join(', ')}`,
+      {
+        body_head: `${failedChecks.join('; ')} | ${firstMsg}`.slice(0, 240),
+        hint: !checks.registry_in_sync
+          ? 'Run "npm run validate:registry" to recompile sites/registry.json.'
+          : isSecurity
+            ? 'Move --workspace outside protected skill directories and resolve security violations.'
+            : 'Inspect error.details.checks and run "npm run validate".',
+        details: { checks, errors: val.errors, securityViolations: val.securityViolations },
+      }
     );
   }
 
