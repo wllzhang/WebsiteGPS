@@ -24,6 +24,7 @@ const BOOLEAN_FLAGS = new Set([
   'full',
   'include-fingerprints',
   'selectors',
+  'guide-only',
   'pretty',
   'write-registry',
   'in-place',
@@ -604,7 +605,15 @@ function cmdInspect(args, flags) {
     throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Site not found: ${target}`);
   }
 
+  const guideOnly = isTrueFlag(flags, 'guide-only');
+  const raw = isTrueFlag(flags, 'raw');
   if (!capId) {
+    if (guideOnly) {
+      throw new WebsiteGPSError(
+        ERROR_CODES.ARGUMENT_ERROR,
+        '--guide-only requires a capability target: websitegps inspect <site[/subapp]/capability> --guide-only [--raw]'
+      );
+    }
     return createSuccessEnvelope({ kind: 'site', site: foundSite.site });
   }
 
@@ -622,6 +631,27 @@ function cmdInspect(args, flags) {
     isInsideDir(capDir, guidePath) && fs.existsSync(guidePath) && fs.statSync(guidePath).isFile()
       ? fs.readFileSync(guidePath, 'utf8')
       : null;
+
+  if (guideOnly) {
+    if (guide === null) {
+      throw new WebsiteGPSError(
+        ERROR_CODES.EMPTY_RESULT,
+        `GUIDE.md not found for ${foundSite.site.id}/${capId}`
+      );
+    }
+    return createSuccessEnvelope({
+      kind: 'guide',
+      site_id: foundSite.site.id,
+      capability_id: capId,
+      guide,
+    });
+  }
+  if (raw) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.ARGUMENT_ERROR,
+      '--raw on inspect requires --guide-only'
+    );
+  }
   const runners = Array.from(
     new Set(
       (capObj.strategies || [])
@@ -736,9 +766,27 @@ function cmdStats(flags) {
     return createSuccessEnvelope(recorded);
   }
 
-  const rows = readLedger({ workspaceDir, sinceDays: flags.since });
+  const sinceRaw = optionalStringFlag(flags, 'since');
+  let sinceDays;
+  if (sinceRaw !== undefined) {
+    sinceDays = Number(sinceRaw);
+    if (!Number.isFinite(sinceDays) || sinceDays <= 0) {
+      throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, '--since must be a positive number of days');
+    }
+  }
+  const siteFilter = optionalStringFlag(flags, 'site');
+  let rows = readLedger({ workspaceDir, sinceDays });
+  if (siteFilter) {
+    const norm = siteFilter.trim().replace(/^\/+|\/+$/g, '');
+    rows = rows.filter((r) => {
+      const siteKey = r.subapp ? `${r.site}/${r.subapp}` : String(r.site || '');
+      return siteKey === norm || r.site === norm || siteKey.startsWith(`${norm}/`);
+    });
+  }
   const summary = summarizeStats(rows);
   return createSuccessEnvelope({
+    ...(siteFilter ? { filter_site: siteFilter } : {}),
+    ...(sinceDays !== undefined ? { filter_since_days: sinceDays } : {}),
     summary,
     receipt: formatReceipt(summary),
   });
@@ -1082,6 +1130,8 @@ export function runCli(argv) {
           ],
           usage: {
             match: MATCH_USAGE,
+            inspect: 'websitegps inspect <site[/subapp][/capability]> [--guide-only] [--raw] [--pretty]',
+            stats: 'websitegps stats [--site <domain[/subapp]>] [--since <days>] [--receipt] [--record <json>]',
             radar: 'websitegps radar [--path] [--print] [--minify] [--raw] [--pretty]',
             'heal-export': 'websitegps heal-export [--site <site_id>] [--promoted-only] [--workspace <dir>] [--pretty]',
           },
@@ -1107,7 +1157,9 @@ export function runCli(argv) {
             ? envelope.data.script
             : isTrueFlag(flags, 'path') && isTrueFlag(flags, 'raw') && envelope.data && envelope.data.path
               ? envelope.data.path
-              : serialize(envelope);
+              : isTrueFlag(flags, 'guide-only') && isTrueFlag(flags, 'raw') && envelope.data && typeof envelope.data.guide === 'string'
+                ? envelope.data.guide
+                : serialize(envelope);
     return { exitCode: EXIT_CODES.SUCCESS, envelope, output };
   } catch (rawErr) {
     const err = normalizeError(rawErr);

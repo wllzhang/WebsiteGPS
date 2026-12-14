@@ -528,6 +528,19 @@ describe('Workstream C · CLI Token Slimming (compact JSON, --pretty, --selector
       const flowSavingPct = (1 - flowSlots.output.length / flowFpPretty.output.length) * 100;
       assert.ok(lsSavingPct >= 90, `Expected >=90% reduction on letsign.com, got ${lsSavingPct.toFixed(1)}%`);
       assert.ok(flowSavingPct >= 90, `Expected >=90% reduction on google.com/flow, got ${flowSavingPct.toFixed(1)}%`);
+
+      // inspect --guide-only [--raw] cuts capability.json overhead cleanly
+      const fullInspect = runCli(['inspect', 'google.com/flow/generate_image', '--sites-dir', PROD_SITES_DIR]);
+      const guideOnly = runCli(['inspect', 'google.com/flow/generate_image', '--guide-only', '--sites-dir', PROD_SITES_DIR]);
+      const guideRaw = runCli(['inspect', 'google.com/flow/generate_image', '--guide-only', '--raw', '--sites-dir', PROD_SITES_DIR]);
+      assert.equal(fullInspect.exitCode, EXIT_CODES.SUCCESS);
+      assert.equal(guideOnly.exitCode, EXIT_CODES.SUCCESS);
+      assert.equal(guideRaw.exitCode, EXIT_CODES.SUCCESS);
+      assert.equal(guideOnly.envelope.data.capability, undefined);
+      assert.equal(guideRaw.output, guideOnly.envelope.data.guide);
+      assert.ok(guideRaw.output.length < fullInspect.output.length);
+      assert.equal(runCli(['inspect', 'google.com/flow', '--guide-only', '--sites-dir', PROD_SITES_DIR]).exitCode, EXIT_CODES.ARGUMENT_ERROR);
+      assert.equal(runCli(['inspect', 'google.com/flow/generate_image', '--raw', '--sites-dir', PROD_SITES_DIR]).exitCode, EXIT_CODES.ARGUMENT_ERROR);
     } finally {
       fs.rmSync(isoWs, { recursive: true, force: true });
     }

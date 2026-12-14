@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { formatReceipt, getLedgerPath, readLedger, recordRun, summarizeStats } from '../core/stats.mjs';
+import { runCli } from '../core/cli.mjs';
 
 function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
@@ -296,5 +297,33 @@ describe('core/stats.mjs honesty (Workstream D + Gate-1 H5, M4)', () => {
     assert.equal(summary.net_saved_ms, -49000);
     assert.equal(summary.by_site_saved_tokens['letsign.com'], -200);
     assert.equal(summary.by_site_saved_tokens['github.com'], 1800);
+  });
+
+  it('supports CLI stats --site and --since filtering with validation', () => {
+    const ws = makeTempDir('wgps-stats-filter-');
+    try {
+      recordRun(
+        { site: 'fanqienovel.com', subapp: 'writer', baseline_tokens: 10000, actual_tokens: 500 },
+        { workspaceDir: ws }
+      );
+      recordRun(
+        { site: 'google.com', subapp: 'flow', baseline_tokens: 20000, actual_tokens: 1000 },
+        { workspaceDir: ws }
+      );
+
+      const fqOnly = runCli(['stats', '--workspace', ws, '--site', 'fanqienovel.com/writer']);
+      assert.equal(fqOnly.exitCode, 0);
+      assert.equal(fqOnly.envelope.data.summary.runs, 1);
+      assert.equal(fqOnly.envelope.data.summary.saved_tokens, 9500);
+
+      const fqRoot = runCli(['stats', '--workspace', ws, '--site', 'fanqienovel.com', '--since', '7']);
+      assert.equal(fqRoot.exitCode, 0);
+      assert.equal(fqRoot.envelope.data.summary.runs, 1);
+
+      assert.equal(runCli(['stats', '--workspace', ws, '--since', '0']).exitCode, 2);
+      assert.equal(runCli(['stats', '--workspace', ws, '--since', 'abc']).exitCode, 2);
+    } finally {
+      fs.rmSync(ws, { recursive: true, force: true });
+    }
   });
 });
