@@ -241,6 +241,9 @@ export function compileRegistry(siteRecords) {
       domains: site.domains,
       path_prefixes: site.path_prefixes || ['/'],
       auth_redirect_hosts: site.auth_redirect_hosts || [],
+      ...(Array.isArray(site.auth_redirect_paths) && site.auth_redirect_paths.length
+        ? { auth_redirect_paths: site.auth_redirect_paths }
+        : {}),
       status: site.status,
       health_score: site.health_score ?? null,
       page_count: (site.pages || []).length,

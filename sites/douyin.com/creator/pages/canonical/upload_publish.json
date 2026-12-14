@@ -3,9 +3,9 @@
   "id": "upload_publish",
   "kind": "canonical",
   "title": "Douyin Creator Upload & Publish",
-  "description": "Dual-mode publishing page supporting video and native image-carousel (?default-tab=3) modes with anchored radio controls.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Verified dual-mode publishing page supporting pre-upload video dropzone, post-upload title/Slate caption editor, dual-slot 4:3/3:4 cover studio state machine, <label>/<input type=\"checkbox\"> visibility & publish timing controls, single-select AI disclosure modal, and zero-modal 暂存离开 single-slot stash.",
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://creator.douyin.com/creator-micro/content/upload",
     "https://creator.douyin.com/creator-micro/content/post/video",
@@ -47,6 +47,875 @@
           "status": "draft"
         }
       }
+    },
+    "ai_disclosure_modal": {
+      "description": "Single-select self-declaration modal (请选择声明类型（单选）) opened by clicking 请选择自主声明; requires clicking 确定 to commit.",
+      "kind": "modal",
+      "detect_locator": ".semi-modal, [role='dialog']",
+      "locators": {
+        "ai_disclosure_option_ai_generated": {
+          "description": "Single-select radio label option for AI-generated content (内容由AI生成) inside the declaration modal.",
+          "primary": {
+            "type": "text_bounds",
+            "tag": "label",
+            "text": {
+              "zh": [
+                "内容由AI生成"
+              ],
+              "en": [
+                "AI-generated content"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": false
+          },
+          "fallbacks": [
+            {
+              "locator": {
+                "type": "role_name",
+                "role": "button",
+                "name": {
+                  "zh": [
+                    "内容由AI生成"
+                  ]
+                }
+              },
+              "status": "verified",
+              "hits": 1
+            }
+          ],
+          "allow_methods": [
+            "click",
+            "check"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "label",
+            "role": "button",
+            "stableAttrs": {},
+            "semanticClasses": [
+              "semi-radio"
+            ],
+            "text": "内容由AI生成",
+            "ariaName": "内容由AI生成",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "body",
+                "semanticClasses": [
+                  "new_layout_1"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-portal"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "modalWrapper-ohuHkf"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-modal-wrap"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dialog-0",
+                "semanticClasses": [
+                  "semi-modal",
+                  "semi-modal-small"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-modal-content",
+                  "semi-modal-content-animate-show"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-modal-body"
+                ]
+              },
+              {
+                "tag": "div"
+              },
+              {
+                "tag": "section"
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-radioGroup",
+                  "semi-radioGroup-wrapper",
+                  "semi-radioGroup-vertical",
+                  "semi-radioGroup-vertical-default"
+                ]
+              },
+              {
+                "tag": "div"
+              }
+            ],
+            "lang": "zh-cn",
+            "bboxNorm": {
+              "x": 0.2934,
+              "y": 0.3838,
+              "w": 0.4131,
+              "h": 0.0361
+            }
+          }
+        },
+        "ai_disclosure_confirm_btn": {
+          "description": "Confirm button (确定) that commits the selected self-declaration and closes the modal.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "确定"
+              ],
+              "en": [
+                "Confirm"
+              ]
+            }
+          },
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "button",
+            "role": "button",
+            "stableAttrs": {
+              "type": "button"
+            },
+            "semanticClasses": [
+              "semi-button",
+              "semi-button-primary",
+              "btn-xtdEbg"
+            ],
+            "text": "确定",
+            "ariaName": "确定",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 1,
+            "siblingCount": 2,
+            "ancestorSig": [
+              {
+                "tag": "body",
+                "semanticClasses": [
+                  "new_layout_1"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-portal"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "modalWrapper-ohuHkf"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-modal-wrap"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dialog-0",
+                "semanticClasses": [
+                  "semi-modal",
+                  "semi-modal-small"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-modal-content",
+                  "semi-modal-content-animate-show"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-modal-body"
+                ]
+              },
+              {
+                "tag": "div"
+              },
+              {
+                "tag": "footer"
+              }
+            ],
+            "lang": "zh-cn",
+            "bboxNorm": {
+              "x": 0.6643,
+              "y": 0.6685,
+              "w": 0.0421,
+              "h": 0.0362
+            }
+          }
+        }
+      }
+    },
+    "cover_studio_modal": {
+      "description": "Unified dual-slot cover studio modal opened from 横封面4:3 or 竖封面3:4, exposing 设置横封面 / 设置竖封面 tabs, 上传封面, and top-level commit button 完成.",
+      "kind": "modal",
+      "detect_locator": ".semi-modal, [role='dialog']",
+      "locators": {
+        "cover_modal_horiz_tab": {
+          "description": "Horizontal 4:3 cover tab inside the unified cover studio modal (设置横封面 / 设置 横 封面).",
+          "primary": {
+            "type": "text_bounds",
+            "text": {
+              "zh": [
+                "设置横封面",
+                "设置 横 封面"
+              ],
+              "en": [
+                "Horizontal Cover"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": false
+          },
+          "allow_methods": [
+            "click"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "span",
+            "role": "generic",
+            "stableAttrs": {},
+            "semanticClasses": [],
+            "text": "设置 横 封面",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "body",
+                "semanticClasses": [
+                  "new_layout_1"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-portal"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "modal-ExKlcK"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal-wrap"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dialog-0",
+                "semanticClasses": [
+                  "dy-creator-content-modal",
+                  "dy-creator-content-modal-small"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal-content",
+                  "undefined",
+                  "dy-creator-content-modal-content-height-set"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dy-creator-content-modal-body",
+                "semanticClasses": [
+                  "dy-creator-content-modal-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-IaxQlJ"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-dTKE_6"
+                ]
+              },
+              {
+                "tag": "div"
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "step-dXVbPX"
+                ]
+              }
+            ],
+            "lang": "zh-cn",
+            "bboxNorm": {
+              "x": 0.4441,
+              "y": 0.1158,
+              "w": 0.0421,
+              "h": 0.0226
+            }
+          }
+        },
+        "cover_modal_vert_tab": {
+          "description": "Vertical 3:4 cover tab inside the unified cover studio modal (设置竖封面 / 设置 竖 封面).",
+          "primary": {
+            "type": "text_bounds",
+            "text": {
+              "zh": [
+                "设置竖封面",
+                "设置 竖 封面"
+              ],
+              "en": [
+                "Vertical Cover"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": false
+          },
+          "fallbacks": [
+            {
+              "locator": {
+                "type": "role_name",
+                "role": "button",
+                "name": {
+                  "zh": [
+                    "设置竖封面",
+                    "设置 竖 封面"
+                  ]
+                }
+              },
+              "status": "verified",
+              "hits": 1
+            }
+          ],
+          "allow_methods": [
+            "click"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "div",
+            "role": "button",
+            "stableAttrs": {},
+            "semanticClasses": [
+              "step-dXVbPX"
+            ],
+            "text": "设置 竖 封面",
+            "ariaName": "设置 竖 封面",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 1,
+            "siblingCount": 2,
+            "ancestorSig": [
+              {
+                "tag": "body",
+                "semanticClasses": [
+                  "new_layout_1"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-portal"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "modal-ExKlcK"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal-wrap"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dialog-0",
+                "semanticClasses": [
+                  "dy-creator-content-modal",
+                  "dy-creator-content-modal-small"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal-content",
+                  "undefined",
+                  "dy-creator-content-modal-content-height-set"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dy-creator-content-modal-body",
+                "semanticClasses": [
+                  "dy-creator-content-modal-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-IaxQlJ"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-dTKE_6"
+                ]
+              },
+              {
+                "tag": "div"
+              }
+            ],
+            "lang": "zh-cn",
+            "bboxNorm": {
+              "x": 0.501,
+              "y": 0.1079,
+              "w": 0.0674,
+              "h": 0.0384
+            }
+          }
+        },
+        "cover_modal_upload_tab": {
+          "description": "Upload custom cover image tab inside cover studio modal (上传封面).",
+          "primary": {
+            "type": "text_bounds",
+            "text": {
+              "zh": [
+                "上传封面"
+              ],
+              "en": [
+                "Upload Cover"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": true
+          },
+          "allow_methods": [
+            "click",
+            "upload"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "div",
+            "role": "generic",
+            "stableAttrs": {},
+            "semanticClasses": [
+              "text-zsBQsb"
+            ],
+            "text": "上传封面",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal-wrap"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dialog-0",
+                "semanticClasses": [
+                  "dy-creator-content-modal",
+                  "dy-creator-content-modal-small"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal-content",
+                  "undefined",
+                  "dy-creator-content-modal-content-height-set"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dy-creator-content-modal-body",
+                "semanticClasses": [
+                  "dy-creator-content-modal-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-IaxQlJ"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "wrap-qrLdpF"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "main-DAkOod"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "main-DAkOod"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "selectArea-BCIYQD"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-qVqwfQ"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "upload-ZOJTUA"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "upload-tips-KomyJM"
+                ]
+              }
+            ],
+            "lang": "zh-cn",
+            "bboxNorm": {
+              "x": 0.5929,
+              "y": 0.6802,
+              "w": 0.0253,
+              "h": 0.0181
+            }
+          }
+        },
+        "cover_modal_finish_btn": {
+          "description": "Main cover studio commit button (完成) clicked after nested crop sub-modal 保存 finishes.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "完成"
+              ],
+              "en": [
+                "Done"
+              ]
+            }
+          },
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "button",
+            "role": "button",
+            "stableAttrs": {
+              "type": "button"
+            },
+            "semanticClasses": [
+              "semi-button",
+              "semi-button-primary",
+              "semi-button-light"
+            ],
+            "text": "完成",
+            "ariaName": "完成",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 2,
+            "ancestorSig": [
+              {
+                "tag": "body",
+                "semanticClasses": [
+                  "new_layout_1"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-portal"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "modal-ExKlcK"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal-wrap"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dialog-0",
+                "semanticClasses": [
+                  "dy-creator-content-modal",
+                  "dy-creator-content-modal-small"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal-content",
+                  "undefined",
+                  "dy-creator-content-modal-content-height-set"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dy-creator-content-modal-body",
+                "semanticClasses": [
+                  "dy-creator-content-modal-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-IaxQlJ"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "wrap-qrLdpF"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "main-DAkOod"
+                ]
+              },
+              {
+                "tag": "div"
+              },
+              {
+                "tag": "div",
+                "id": "tooltip-container"
+              }
+            ],
+            "lang": "zh-cn",
+            "bboxNorm": {
+              "x": 0.6612,
+              "y": 0.7791,
+              "w": 0.0558,
+              "h": 0.0362
+            }
+          }
+        }
+      }
+    },
+    "cover_crop_submodal": {
+      "description": "Nested crop sub-modal (设置封面) spawned after uploading an image inside cover_studio_modal; confirm button is strictly 保存 (not 完成/确定).",
+      "kind": "modal",
+      "detect_locator": ".semi-modal, [role='dialog']",
+      "locators": {
+        "cover_crop_save_btn": {
+          "description": "Confirm button (保存) inside the nested crop sub-modal (设置封面).",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "保存"
+              ],
+              "en": [
+                "Save"
+              ]
+            }
+          },
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "button",
+            "role": "button",
+            "stableAttrs": {},
+            "semanticClasses": [
+              "button-dhlUZE",
+              "primary-cECiOJ"
+            ],
+            "text": "保存",
+            "ariaName": "保存",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 1,
+            "siblingCount": 2,
+            "ancestorSig": [
+              {
+                "tag": "body",
+                "semanticClasses": [
+                  "new_layout_1"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-portal"
+                ]
+              },
+              {
+                "tag": "div"
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-modal-wrap"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dialog-2",
+                "semanticClasses": [
+                  "semi-modal",
+                  "semi-modal-small"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-modal-content",
+                  "semi-modal-content-animate-show"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-modal-body-wrapper"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-modal-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "image-uploader"
+                ]
+              },
+              {
+                "tag": "div"
+              }
+            ],
+            "lang": "zh-cn",
+            "bboxNorm": {
+              "x": 0.5964,
+              "y": 0.6429,
+              "w": 0.0274,
+              "h": 0.0362
+            }
+          }
+        }
+      }
+    },
+    "cover_vert_upsell_modal": {
+      "description": "Optional upsell dialog (设置竖封面获更多流量) that may intercept first 完成 click when vertical 3:4 cover is still unset.",
+      "kind": "modal",
+      "detect_locator": ".semi-modal, [role='dialog']",
+      "locators": {
+        "cover_upsell_skip_btn": {
+          "description": "Dismiss upsell dialog without setting vertical cover (暂不设置).",
+          "primary": {
+            "type": "text_bounds",
+            "text": {
+              "zh": [
+                "暂不设置"
+              ],
+              "en": [
+                "Skip"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": true
+          },
+          "allow_methods": [
+            "click"
+          ],
+          "status": "draft"
+        },
+        "cover_upsell_set_vert_btn": {
+          "description": "Jump directly from upsell dialog into vertical 3:4 cover setup (设置竖封面).",
+          "primary": {
+            "type": "text_bounds",
+            "text": {
+              "zh": [
+                "设置竖封面"
+              ],
+              "en": [
+                "Set vertical cover"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": true
+          },
+          "allow_methods": [
+            "click"
+          ],
+          "status": "draft"
+        }
+      }
     }
   },
   "modes": {
@@ -54,7 +923,7 @@
       "description": "Short/long MP4/MOV video publishing mode.",
       "locators": {
         "video_file_input": {
-          "description": "File input accepting MP4/MOV video uploads.",
+          "description": "File input accepting MP4/MOV/FLV video uploads on pre-upload dropzone.",
           "primary": {
             "type": "css",
             "selector": "input[type='file'][accept*='video']"
@@ -62,8 +931,217 @@
           "allow_methods": [
             "upload"
           ],
-          "status": "draft",
-          "verify_count": 0
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "input",
+            "role": "textbox",
+            "stableAttrs": {
+              "accept": "video/x-flv,video/mp4,video/x-m4v,video/*,.flv,.avi,.wmv,.webm,.ts,.mp4,.mpeg4,.",
+              "type": "file",
+              "tabindex": "-1"
+            },
+            "semanticClasses": [],
+            "text": "",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "id": "garfish_app_for_douyin_creator_content_edfalgll"
+              },
+              {
+                "tag": "div"
+              },
+              {
+                "tag": "div"
+              },
+              {
+                "tag": "div",
+                "id": "root"
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "card-container-creator-layout",
+                  "micro-LlzqtC",
+                  "new-layout"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "full-q_Xr0F",
+                  "min-layout-xbWXzh"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-tabs",
+                  "semi-tabs-top"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-tabs-content",
+                  "semi-tabs-content-top"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-tabs-pane-active",
+                  "semi-tabs-pane"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-tabs-pane-motion-overlay"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-wxcZWs"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-drag-VAfIfu"
+                ]
+              }
+            ],
+            "lang": "zh-cn",
+            "bboxNorm": {
+              "x": 0.5527,
+              "y": 0.2474,
+              "w": 0.0005,
+              "h": 0.0011
+            }
+          }
+        },
+        "upload_video_btn": {
+          "description": "Primary upload trigger button (上传视频 / 上传 视频) on the pre-upload dropzone.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "上传 视频",
+                "上传视频"
+              ],
+              "en": [
+                "Upload video"
+              ]
+            }
+          },
+          "allow_methods": [
+            "click",
+            "upload"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "button",
+            "role": "button",
+            "stableAttrs": {
+              "type": "button"
+            },
+            "semanticClasses": [
+              "semi-button",
+              "semi-button-primary",
+              "semi-button-with-icon"
+            ],
+            "text": "上传 视频",
+            "ariaName": "上传 视频",
+            "anchorLabel": "点击上传 或直接将视频文件拖入此区域",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div"
+              },
+              {
+                "tag": "div",
+                "id": "root"
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "card-container-creator-layout",
+                  "micro-LlzqtC",
+                  "new-layout"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "full-q_Xr0F",
+                  "min-layout-xbWXzh"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-tabs",
+                  "semi-tabs-top"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-tabs-content",
+                  "semi-tabs-content-top"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-tabs-pane-active",
+                  "semi-tabs-pane"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-tabs-pane-motion-overlay"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-wxcZWs"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "container-drag-VAfIfu"
+                ]
+              },
+              {
+                "tag": "div"
+              },
+              {
+                "tag": "div"
+              }
+            ],
+            "lang": "zh-cn",
+            "bboxNorm": {
+              "x": 0.4705,
+              "y": 0.5293,
+              "w": 0.1644,
+              "h": 0.0452
+            }
+          }
         }
       }
     },
@@ -97,11 +1175,92 @@
         "read",
         "focus"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "type": "text",
+          "placeholder": "填写作品标题，为作品获得更多流量"
+        },
+        "semanticClasses": [
+          "semi-input",
+          "semi-input-default"
+        ],
+        "text": "",
+        "ariaName": "填写作品标题，为作品获得更多流量",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-container-zRPSAi"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-kit-root-container"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-input-wrapper",
+              "semiInput-EyEyPL",
+              "semi-input-wrapper__with-suffix",
+              "semi-input-wrapper-default"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.3616,
+          "y": 0.0411,
+          "w": 0.2619,
+          "h": 0.0339
+        }
+      }
     },
     "caption_editor": {
-      "description": "Caption and #hashtag rich-text editor (max 5 hashtags; multi-line text requires line-by-line insertText + Enter).",
+      "description": "Slate caption and #hashtag rich-text editor (max 5 hashtags; multi-line text requires line-by-line insertText + Enter).",
       "primary": {
         "type": "css",
         "selector": "div.zone-container.editor-kit-container, .zone-container[contenteditable='true'], [role='textbox'][contenteditable='true']"
@@ -111,11 +1270,779 @@
         "focus",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "textbox",
+        "stableAttrs": {
+          "data-zone-id": "0",
+          "data-zone-container": "*",
+          "data-slate-editor": "true",
+          "contenteditable": "true",
+          "spellcheck": "false"
+        },
+        "semanticClasses": [
+          "zone-container",
+          "editor-kit-container",
+          "editor",
+          "editor-comp-publish",
+          "notranslate",
+          "chrome",
+          "window",
+          "chrome88"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-container-zRPSAi"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-kit-root-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-kit-editor-container",
+              "old"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.3616,
+          "y": 0.0885,
+          "w": 0.2782,
+          "h": 0.104
+        }
+      }
     },
-    "visibility_private_radio": {
-      "description": "Private visibility radio option anchored to the visibility settings row.",
+    "cover_horiz_4_3_slot": {
+      "description": "Horizontal 4:3 cover slot trigger (横封面4:3) on post-upload form opening unified cover_studio_modal.",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "div",
+        "text": {
+          "zh": [
+            "横封面4:3"
+          ],
+          "en": [
+            "Horizontal Cover 4:3"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "cover-tip-YkBvmu"
+        ],
+        "text": "横封面4:3",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-upload-new"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "coverControl-CjlzqC"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "controlContainer-psV7_j"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.3553,
+          "y": 0.4885,
+          "w": 0.0325,
+          "h": 0.0237
+        }
+      }
+    },
+    "cover_vert_3_4_slot": {
+      "description": "Vertical 3:4 cover slot trigger (竖封面3:4) on post-upload form opening unified cover_studio_modal.",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "div",
+        "text": {
+          "zh": [
+            "竖封面3:4"
+          ],
+          "en": [
+            "Vertical Cover 3:4"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "cover-tip-YkBvmu"
+        ],
+        "text": "竖封面3:4",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-upload-new"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "coverControl-CjlzqC"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "controlContainer-psV7_j"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.4438,
+          "y": 0.4885,
+          "w": 0.0325,
+          "h": 0.0237
+        }
+      }
+    },
+    "collection_trigger": {
+      "description": "Collection selector trigger (请选择合集) inside semi-select control.",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "div",
+        "text": {
+          "zh": [
+            "请选择合集"
+          ],
+          "en": [
+            "Select collection"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [],
+        "text": "请选择合集",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-select",
+              "semi-select-single"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-select-selection"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-select-content-wrapper"
+            ]
+          },
+          {
+            "tag": "span",
+            "semanticClasses": [
+              "semi-select-selection-text"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.4233,
+          "y": 0.5461,
+          "w": 0.2055,
+          "h": 0.0226
+        }
+      }
+    },
+    "ai_disclosure_trigger": {
+      "description": "Self-declaration <div> trigger under 自主声明 reading 请选择自主声明 (opens single-select ai_disclosure_modal requiring 确定).",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "自主声明"
+            ],
+            "en": [
+              "Content Declaration"
+            ]
+          }
+        },
+        "container": {
+          "max_depth": 5,
+          "min_width": 180
+        },
+        "target": {
+          "type": "text_bounds",
+          "tag": "div",
+          "text": {
+            "zh": [
+              "请选择自主声明",
+              "内容由AI生成"
+            ],
+            "en": [
+              "Select declaration"
+            ]
+          },
+          "match": "exact",
+          "leaf_only": true
+        }
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "text_bounds",
+            "tag": "div",
+            "text": {
+              "zh": [
+                "请选择自主声明"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": true
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "selectText-XSrMFZ"
+        ],
+        "text": "请选择自主声明",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "id": "root"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "DCPF"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "section",
+            "semanticClasses": [
+              "wrapper-MLZdnB"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "controlWrapper-Kt_9Xm"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "selectBox-buZRzi"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.3596,
+          "y": 0.4888,
+          "w": 0.2677,
+          "h": 0.0226
+        }
+      }
+    },
+    "ai_disclosure_selected": {
+      "description": "Committed self-declaration display <div> reading 内容由AI生成 after confirming ai_disclosure_modal with 确定.",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "自主声明"
+            ],
+            "en": [
+              "Content Declaration"
+            ]
+          }
+        },
+        "container": {
+          "max_depth": 5,
+          "min_width": 180
+        },
+        "target": {
+          "type": "text_bounds",
+          "tag": "div",
+          "text": {
+            "zh": [
+              "内容由AI生成"
+            ],
+            "en": [
+              "AI-generated content"
+            ]
+          },
+          "match": "exact",
+          "leaf_only": true
+        }
+      },
+      "allow_methods": [
+        "read",
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "selectText-XSrMFZ"
+        ],
+        "text": "内容由AI生成",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "id": "root"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "DCPF"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "section",
+            "semanticClasses": [
+              "wrapper-MLZdnB"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "controlWrapper-Kt_9Xm"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "selectBox-buZRzi"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.3595,
+          "y": 0.6094,
+          "w": 0.2677,
+          "h": 0.0226
+        }
+      }
+    },
+    "location_trigger": {
+      "description": "Geographic location selector placeholder span (输入地理位置).",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "span",
+        "text": {
+          "zh": [
+            "输入地理位置"
+          ],
+          "en": [
+            "Enter location"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "semi-select-selection-text",
+          "semi-select-selection-placeholder"
+        ],
+        "text": "输入地理位置",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "anchor-part-xN_guh"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "id": "douyin_creator_pc_anchor_jump"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "anchor-item-UTleEn"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-select",
+              "select-PJBSlx",
+              "semi-select-single",
+              "semi-select-filterable",
+              "semi-select-no-arrow"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-select-selection"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-select-content-wrapper"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.4212,
+          "y": 0.9122,
+          "w": 0.2181,
+          "h": 0.0226
+        }
+      }
+    },
+    "visibility_public_radio": {
+      "description": "Public visibility <label> wrapping <input type=\"checkbox\"> (公开) anchored to 谁可以看.",
       "primary": {
         "type": "anchored",
         "anchor": {
@@ -130,71 +2057,561 @@
           }
         },
         "container": {
-          "max_depth": 4,
+          "max_depth": 5,
           "min_width": 200
         },
         "target": {
-          "type": "role_name",
-          "role": "radio",
-          "name": {
+          "type": "text_bounds",
+          "tag": "label",
+          "text": {
             "zh": [
-              "私密",
-              "仅自己可见"
+              "公开"
             ],
             "en": [
-              "Private"
+              "Public"
             ]
-          }
+          },
+          "match": "exact",
+          "leaf_only": false
         }
       },
       "allow_methods": [
         "check",
         "click"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "label",
+        "role": "generic",
+        "stableAttrs": {
+          "data-checked": "true"
+        },
+        "semanticClasses": [],
+        "text": "公开",
+        "ariaName": "公开",
+        "anchorLabel": "",
+        "iconSig": "radio-icon-WXNIAD",
+        "siblingIndex": 0,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "DCPF"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.3553,
+          "y": 1,
+          "w": 0.0695,
+          "h": 0.0362
+        }
+      }
     },
-    "ai_disclosure_trigger": {
-      "description": "Self-declaration trigger for AI-generated content disclosure.",
+    "visibility_friends_radio": {
+      "description": "Friends-only visibility <label> wrapping <input type=\"checkbox\"> (好友可见) anchored to 谁可以看.",
       "primary": {
         "type": "anchored",
         "anchor": {
           "text": {
             "zh": [
-              "自主声明"
+              "谁可以看",
+              "可见范围"
             ],
             "en": [
-              "Content Declaration"
+              "Who can watch"
             ]
           }
         },
         "container": {
-          "max_depth": 4,
-          "min_width": 180
+          "max_depth": 5,
+          "min_width": 200
         },
         "target": {
-          "type": "role_name",
-          "role": "button",
-          "name": {
+          "type": "text_bounds",
+          "tag": "label",
+          "text": {
             "zh": [
-              "添加声明",
-              "内容由AI生成",
-              "选择"
+              "好友可见"
             ],
             "en": [
-              "Declare"
+              "Friends"
             ]
-          }
+          },
+          "match": "exact",
+          "leaf_only": false
         }
       },
       "allow_methods": [
+        "check",
         "click"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "label",
+        "role": "generic",
+        "stableAttrs": {
+          "data-checked": "false"
+        },
+        "semanticClasses": [],
+        "text": "好友可见",
+        "ariaName": "好友可见",
+        "anchorLabel": "公开",
+        "iconSig": "radio-icon-WXNIAD",
+        "siblingIndex": 1,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "DCPF"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.4291,
+          "y": 1,
+          "w": 0.0695,
+          "h": 0.0362
+        }
+      }
+    },
+    "visibility_private_radio": {
+      "description": "Private visibility <label> wrapping <input type=\"checkbox\"> (仅自己可见, non-radio) anchored to 谁可以看.",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "谁可以看",
+              "可见范围"
+            ],
+            "en": [
+              "Who can watch"
+            ]
+          }
+        },
+        "container": {
+          "max_depth": 5,
+          "min_width": 200
+        },
+        "target": {
+          "type": "text_bounds",
+          "tag": "label",
+          "text": {
+            "zh": [
+              "仅自己可见",
+              "私密"
+            ],
+            "en": [
+              "Private"
+            ]
+          },
+          "match": "exact",
+          "leaf_only": false
+        }
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "text_bounds",
+            "tag": "label",
+            "text": {
+              "zh": [
+                "仅自己可见",
+                "私密"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": false
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "check",
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "label",
+        "role": "generic",
+        "stableAttrs": {
+          "data-checked": "false"
+        },
+        "semanticClasses": [],
+        "text": "仅自己可见",
+        "ariaName": "仅自己可见",
+        "anchorLabel": "好友可见",
+        "iconSig": "radio-icon-WXNIAD",
+        "siblingIndex": 2,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "DCPF"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.5028,
+          "y": 1,
+          "w": 0.0695,
+          "h": 0.0362
+        }
+      }
+    },
+    "publish_now_radio": {
+      "description": "Immediate publish timing <label> wrapping <input type=\"checkbox\"> (立即发布).",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "label",
+        "text": {
+          "zh": [
+            "立即发布"
+          ],
+          "en": [
+            "Publish now"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": false
+      },
+      "allow_methods": [
+        "check",
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "label",
+        "role": "generic",
+        "stableAttrs": {
+          "data-checked": "true"
+        },
+        "semanticClasses": [],
+        "text": "立即发布",
+        "ariaName": "立即发布",
+        "anchorLabel": "",
+        "iconSig": "radio-icon-WXNIAD",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "DCPF"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "row-suTOx_"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.3553,
+          "y": 1,
+          "w": 0.0695,
+          "h": 0.0362
+        }
+      }
+    },
+    "publish_schedule_radio": {
+      "description": "Scheduled publish timing <label> wrapping <input type=\"checkbox\"> (定时发布).",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "label",
+        "text": {
+          "zh": [
+            "定时发布"
+          ],
+          "en": [
+            "Schedule"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": false
+      },
+      "allow_methods": [
+        "check",
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "label",
+        "role": "generic",
+        "stableAttrs": {
+          "data-checked": "false"
+        },
+        "semanticClasses": [],
+        "text": "定时发布",
+        "ariaName": "定时发布",
+        "anchorLabel": "立即发布",
+        "iconSig": "radio-icon-WXNIAD",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "DCPF"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content-limit-width-zybqBW"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "row-suTOx_"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.4291,
+          "y": 1,
+          "w": 0.0695,
+          "h": 0.0362
+        }
+      }
     },
     "save_draft_btn": {
-      "description": "Single-slot stash button (暂存离开); note Douyin has no multi-slot draft box (overwrites previous stashed draft).",
+      "description": "Single-slot stash button (暂存离开); persists immediately with 0 confirmation modals and redirects to /creator-micro/content/upload?enter_from=publish.",
       "primary": {
         "type": "role_name",
         "role": "button",
@@ -212,8 +2629,83 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "button-dhlUZE",
+          "cancel-btn-zy_rHA",
+          "cancel-fwlVJc"
+        ],
+        "text": "暂存离开",
+        "ariaName": "暂存离开",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "root"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "DCPF"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.3753,
+          "y": 1,
+          "w": 0.0632,
+          "h": 0.0362
+        }
+      }
     },
     "publish_btn": {
       "description": "Final Publish button (发布) on Douyin creator publish page (caller decides whether to stop, stash, or publish).",
@@ -233,9 +2725,83 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "button-dhlUZE",
+          "primary-cECiOJ"
+        ],
+        "text": "发布",
+        "ariaName": "发布",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "DCPF"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-container-MDtobK",
+              "new-laytout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-EMGgQp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "span",
+            "id": "popover-tip-container"
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.3058,
+          "y": 1,
+          "w": 0.0632,
+          "h": 0.0362
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T10:15:00Z"
 }

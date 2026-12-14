@@ -2,7 +2,7 @@
   "v": 1,
   "id": "shell",
   "scope": "shared",
-  "description": "Shared Douyin Creator Center shell locators for session verification, resume-stash banner, and semi-design toasts.",
+  "description": "Shared Douyin Creator Center shell locators for session verification, top resume-stash banner (继续编辑/放弃), and legacy leave modal fallback.",
   "locators": {
     "creator_sidebar": {
       "description": "Creator Center left navigation landmark.",
@@ -66,12 +66,13 @@
       }
     },
     "resume_stash_banner": {
-      "description": "Top banner on /content/upload indicating a suspended draft is persisted and resumable.",
+      "description": "Top banner on /creator-micro/content/upload?enter_from=publish indicating a single-slot stashed draft is persisted and resumable.",
       "primary": {
         "type": "text_bounds",
+        "tag": "div",
         "text": {
           "zh": [
-            "继续编辑",
+            "你还有上次未发布的视频",
             "上次未发布的视频"
           ],
           "en": [
@@ -86,13 +87,227 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [],
+        "text": "你还有上次未发布的视频，是否继续编辑？ 继续编辑 放弃",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "micro",
+            "semanticClasses": [
+              "new_layout_1"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "id": "root"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "full-q_Xr0F",
+              "min-layout-xbWXzh"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-tabs",
+              "semi-tabs-top"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-tabs-content",
+              "semi-tabs-content-top"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-tabs-pane-active",
+              "semi-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-tabs-pane-motion-overlay"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-wxcZWs"
+            ]
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.1286,
+          "y": 0.1457,
+          "w": 0.8483,
+          "h": 0.0497
+        }
+      }
+    },
+    "resume_stash_edit_btn": {
+      "description": "Resume editing action inside the top stash banner on /creator-micro/content/upload (继续编辑).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "继续编辑"
+          ],
+          "en": [
+            "Continue editing"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "继续编辑"
+              ],
+              "en": [
+                "Continue editing"
+              ]
+            }
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [],
+        "text": "继续编辑",
+        "ariaName": "继续编辑",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "id": "root"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-container-creator-layout",
+              "micro-LlzqtC",
+              "new-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "full-q_Xr0F",
+              "min-layout-xbWXzh"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-tabs",
+              "semi-tabs-top"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-tabs-content",
+              "semi-tabs-content-top"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-tabs-pane-active",
+              "semi-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "semi-tabs-pane-motion-overlay"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-wxcZWs"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.9026,
+          "y": 0.1598,
+          "w": 0.0295,
+          "h": 0.0206
+        }
+      }
     }
   },
   "overlays": {
     "leave_save_confirm": {
-      "description": "Leave-page confirmation modal appearing after clicking Save Draft (暂存离开).",
+      "description": "Optional legacy leave-page confirmation modal (live UI as of Wave 2B immediately stashes with modalCount=0 and redirects directly to /creator-micro/content/upload?enter_from=publish).",
       "kind": "modal",
       "detect_locator": ".semi-modal, [role='dialog'][aria-modal='true']",
       "locators": {
@@ -121,5 +336,5 @@
       }
     }
   },
-  "updated_at": "2026-12-14T02:50:00Z"
+  "updated_at": "2026-12-14T10:15:00Z"
 }

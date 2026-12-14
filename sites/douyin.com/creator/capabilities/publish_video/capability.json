@@ -2,9 +2,9 @@
   "v": 1,
   "id": "publish_video",
   "title": "Publish or Stash Douyin Video or Carousel",
-  "description": "Maps Douyin Creator upload controls (video/image carousel, emoji-weighted title, caption/#topics, visibility, AI disclosure) and both stash/publish exits.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Verified Douyin Creator upload controls (video/image carousel, emoji-weighted title, Slate caption/#topics, dual 4:3/3:4 cover studio state machine, <label>/checkbox visibility, single-select AI disclosure modal, and zero-modal 暂存离开 or 发布 exits).",
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "upload_publish"
@@ -38,6 +38,14 @@
         "type": "array",
         "description": "Up to 5 hashtag strings (without leading #)."
       },
+      "cover_horizontal": {
+        "type": "string",
+        "description": "Optional 4:3 horizontal cover image path uploaded via cover_horiz_4_3_slot -> cover_studio_modal -> nested crop 保存 -> 完成."
+      },
+      "cover_vertical": {
+        "type": "string",
+        "description": "Optional 3:4 vertical cover image path uploaded via cover_vert_3_4_slot -> cover_studio_modal -> nested crop 保存 -> 完成."
+      },
       "media_mode": {
         "type": "string",
         "description": "Either 'video' or 'image_text'."
@@ -48,7 +56,7 @@
       },
       "ai_generated": {
         "type": "boolean",
-        "description": "When true, marks self-declaration as AI-generated content."
+        "description": "When true, opens 请选择自主声明 modal, selects 内容由AI生成, and clicks 确定."
       }
     },
     "required": [
@@ -59,18 +67,41 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Upload media and fill title, caption/hashtags, and optional settings; caller chooses whether to hold on page (ready_handoff), click save_draft_btn (single-slot stash), or click publish_btn.",
+      "description": "Upload media, fill title/Slate caption/#topics, optionally configure dual 4:3/3:4 covers, visibility checkbox labels, and AI disclosure modal; caller chooses whether to hold on page (ready_handoff), click save_draft_btn (zero-modal 暂存离开), or click publish_btn.",
       "slots": {
         "required": [
           "title_input",
           "caption_editor"
         ],
         "optional": [
+          "video_file_input",
+          "upload_video_btn",
+          "image_file_input",
+          "cover_horiz_4_3_slot",
+          "cover_vert_3_4_slot",
+          "cover_modal_horiz_tab",
+          "cover_modal_vert_tab",
+          "cover_modal_upload_tab",
+          "cover_crop_save_btn",
+          "cover_modal_finish_btn",
+          "cover_upsell_skip_btn",
+          "cover_upsell_set_vert_btn",
+          "collection_trigger",
+          "location_trigger",
+          "visibility_public_radio",
+          "visibility_friends_radio",
           "visibility_private_radio",
+          "publish_now_radio",
+          "publish_schedule_radio",
           "ai_disclosure_trigger",
+          "ai_disclosure_option_ai_generated",
+          "ai_disclosure_confirm_btn",
+          "ai_disclosure_selected",
           "dismiss_notice_btn",
-          "publish_btn",
-          "save_draft_btn"
+          "resume_stash_banner",
+          "resume_stash_edit_btn",
+          "save_draft_btn",
+          "publish_btn"
         ]
       }
     }
@@ -119,14 +150,14 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 3000,
-    "notes": "Douyin has no multi-slot draft box: 暂存离开 overwrites the single /content/upload stash slot. Caller decides whether to hold on page, stash, or publish."
+    "notes": "Douyin has no multi-slot draft box: 暂存离开 immediately overwrites the single /content/upload stash slot with 0 modals. Caller decides whether to hold on page, stash, or publish."
   },
   "verify": {
-    "description": "After clicking 暂存离开 and confirming any leave modal, /content/upload displays the resume-stash banner (继续编辑).",
+    "description": "After clicking 暂存离开 (0 modals), page redirects directly to /creator-micro/content/upload?enter_from=publish displaying top resume_stash_banner (你还有上次未发布的视频，是否继续编辑？ / 继续编辑 / 放弃).",
     "strategy": "dom_state",
     "locator": "resume_stash_banner",
     "exclude_editable": true,
     "timeout_ms": 15000
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T10:15:00Z"
 }

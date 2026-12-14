@@ -1053,6 +1053,7 @@ export function compileTrajectory(input, opts = {}) {
     domains: hostnames,
     ...(existingSite && existingSite.path_prefixes ? { path_prefixes: existingSite.path_prefixes } : {}),
     ...(existingSite && existingSite.auth_redirect_hosts ? { auth_redirect_hosts: existingSite.auth_redirect_hosts } : {}),
+    ...(existingSite && existingSite.auth_redirect_paths ? { auth_redirect_paths: existingSite.auth_redirect_paths } : {}),
     ...(existingSite && existingSite.default_locale ? { default_locale: existingSite.default_locale } : {}),
     ...(locales.length ? { supported_locales: locales } : {}),
     status: (existingSite && existingSite.status) || 'draft',

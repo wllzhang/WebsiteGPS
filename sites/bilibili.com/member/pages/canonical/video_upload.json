@@ -3,12 +3,13 @@
   "id": "video_upload",
   "kind": "canonical",
   "title": "Bilibili Video Upload Frame",
-  "description": "Creator Center video upload editor supporting dual 4:3 (#editor_4_3) and 16:9 (#editor_16_9) covers and tag chips.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Verified Creator Center video upload editor and ?group=draft verification view supporting unified 创作声明 dropdown, modal-scoped dual 4:3 (#editor_4_3) and 16:9 (#editor_16_9) cover crop with <div> 完成 confirm, visible tag input (width>40), Quill description, and a.bcc-cmadc-btn.edit draft verification.",
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://member.bilibili.com/platform/upload/video/frame",
-    "https://member.bilibili.com/platform/upload/video/frame?group=draft"
+    "https://member.bilibili.com/platform/upload/video/frame?group=draft",
+    "https://member.bilibili.com/platform/upload-manager/article?group=draft"
   ],
   "wait_ready": {
     "locator": "upload_area",
@@ -16,16 +17,593 @@
   },
   "overlays": {
     "cover_crop_modal": {
-      "description": "Bilibili 4:3 / 16:9 cover crop confirmation modal.",
+      "description": "Bilibili dual-ratio 4:3 (#editor_4_3) / 16:9 (#editor_16_9) cover crop modal mounted after clicking 添加封面 / 更改封面, including 上传封面 tab, 双比例同步改动 toggle, and <div> 完成 confirm button (not <button>).",
       "kind": "modal",
       "detect_locator": ".bcc-dialog, .cover-editor-modal",
       "locators": {
-        "cover_confirm_btn": {
-          "description": "Confirm cropped cover button (完成).",
+        "cover_modal_upload_tab": {
+          "description": "Upload custom cover image tab inside cover_crop_modal (上传封面).",
           "primary": {
-            "type": "role_name",
-            "role": "button",
-            "name": {
+            "type": "text_bounds",
+            "text": {
+              "zh": [
+                "上传封面"
+              ],
+              "en": [
+                "Upload Cover"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": true
+          },
+          "fallbacks": [
+            {
+              "locator": {
+                "type": "css",
+                "selector": "span.upload-text"
+              },
+              "status": "verified",
+              "hits": 1
+            }
+          ],
+          "allow_methods": [
+            "click",
+            "upload"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "span",
+            "role": "generic",
+            "stableAttrs": {},
+            "semanticClasses": [
+              "upload-text"
+            ],
+            "text": "上传封面",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor",
+                  "bcc-dialog__wrap",
+                  "bcc-dialog__wrap-mask"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog__body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right-top"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel-select"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-upload",
+                  "cover-upload",
+                  "cover-editor-panel-select-item"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-upload-wrapper"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "upload-area"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "main-text"
+                ]
+              }
+            ],
+            "lang": "zh-CN",
+            "bboxNorm": {
+              "x": 0.3843,
+              "y": 0.9064,
+              "w": 0.027,
+              "h": 0.0206
+            }
+          }
+        },
+        "cover_modal_file_input": {
+          "description": "Cover image file input accepting image/png and image/jpeg inside cover_crop_modal.",
+          "primary": {
+            "type": "css",
+            "selector": "input[type='file'][accept*='image']"
+          },
+          "allow_methods": [
+            "upload"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "input",
+            "role": "textbox",
+            "stableAttrs": {
+              "accept": "image/png, image/jpeg",
+              "type": "file"
+            },
+            "semanticClasses": [],
+            "text": "",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "form-item"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor",
+                  "bcc-dialog__wrap",
+                  "bcc-dialog__wrap-mask"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog__body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right-top"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel-select"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-upload",
+                  "cover-upload",
+                  "cover-editor-panel-select-item"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-upload-wrapper"
+                ]
+              }
+            ],
+            "lang": "zh-CN"
+          }
+        },
+        "cover_4_3_tab": {
+          "description": "4:3 homepage recommendation cover editor canvas/panel inside cover_crop_modal (#editor_4_3 / .editor_4_3).",
+          "primary": {
+            "type": "css",
+            "selector": "#editor_4_3, .cover-editor-panel-canvas-image.editor_4_3"
+          },
+          "allow_methods": [
+            "click",
+            "read"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "div",
+            "role": "generic",
+            "stableAttrs": {
+              "data-reporter-id": "118"
+            },
+            "semanticClasses": [
+              "cover-editor-panel-canvas-image",
+              "editor_4_3"
+            ],
+            "text": "",
+            "ariaName": "",
+            "anchorLabel": "首页推荐封面（4:3）双比例同步改动false",
+            "iconSig": "",
+            "siblingIndex": 1,
+            "siblingCount": 2,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "form"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "form-item"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor",
+                  "bcc-dialog__wrap",
+                  "bcc-dialog__wrap-mask"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog__body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right-top"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel-canvas"
+                ]
+              },
+              {
+                "tag": "div"
+              }
+            ],
+            "lang": "zh-CN",
+            "bboxNorm": {
+              "x": 0.3854,
+              "y": 0.25,
+              "w": 0.2361,
+              "h": 0.2846
+            }
+          }
+        },
+        "cover_16_9_tab": {
+          "description": "16:9 personal space cover editor canvas/panel inside cover_crop_modal (#editor_16_9 / .editor_16_9).",
+          "primary": {
+            "type": "css",
+            "selector": "#editor_16_9, .cover-editor-panel-canvas-image.editor_16_9"
+          },
+          "allow_methods": [
+            "click",
+            "read"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "div",
+            "role": "generic",
+            "stableAttrs": {
+              "data-reporter-id": "119"
+            },
+            "semanticClasses": [
+              "cover-editor-panel-canvas-image",
+              "editor_16_9"
+            ],
+            "text": "",
+            "ariaName": "",
+            "anchorLabel": "个人空间封面（16:9）双比例同步改动false",
+            "iconSig": "",
+            "siblingIndex": 1,
+            "siblingCount": 2,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "form"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "form-item"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor",
+                  "bcc-dialog__wrap",
+                  "bcc-dialog__wrap-mask"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog__body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right-top"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel-canvas"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "inactive"
+                ]
+              }
+            ],
+            "lang": "zh-CN",
+            "bboxNorm": {
+              "x": 0.3854,
+              "y": 0.5972,
+              "w": 0.2361,
+              "h": 0.2846
+            }
+          }
+        },
+        "cover_dual_sync_toggle": {
+          "description": "Dual-aspect-ratio sync toggle inside cover_crop_modal (双比例同步改动).",
+          "primary": {
+            "type": "text_bounds",
+            "text": {
+              "zh": [
+                "双比例同步改动"
+              ],
+              "en": [
+                "Sync dual ratios"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": true
+          },
+          "allow_methods": [
+            "click",
+            "check",
+            "uncheck"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "span",
+            "role": "generic",
+            "stableAttrs": {},
+            "semanticClasses": [],
+            "text": "双比例同步改动",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor",
+                  "bcc-dialog__wrap",
+                  "bcc-dialog__wrap-mask"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog__body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right-top"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel-canvas"
+                ]
+              },
+              {
+                "tag": "div"
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-panel-canvas-title"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "operation"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "sync",
+                  "ratio_4_3",
+                  "sync-checkbox-wrapper"
+                ]
+              }
+            ],
+            "lang": "zh-CN",
+            "bboxNorm": {
+              "x": 0.5563,
+              "y": 0.2144,
+              "w": 0.0472,
+              "h": 0.0205
+            }
+          }
+        },
+        "cover_confirm_btn": {
+          "description": "Confirm cropped cover <div> control (完成, <div class=\"button submit\">, NOT native <button>).",
+          "primary": {
+            "type": "text_bounds",
+            "tag": "div",
+            "text": {
               "zh": [
                 "完成",
                 "确定"
@@ -34,22 +612,154 @@
                 "Done",
                 "Confirm"
               ]
-            }
+            },
+            "match": "exact",
+            "leaf_only": true
           },
-          "allow_methods": [
-            "click"
+          "fallbacks": [
+            {
+              "locator": {
+                "type": "css",
+                "selector": ".bcc-dialog div.button.submit, .cover-editor-modal div.button.submit, div.button.submit"
+              },
+              "status": "verified",
+              "hits": 1
+            },
+            {
+              "locator": {
+                "type": "role_name",
+                "role": "button",
+                "name": {
+                  "zh": [
+                    "完成",
+                    "确定"
+                  ],
+                  "en": [
+                    "Done",
+                    "Confirm"
+                  ]
+                }
+              },
+              "status": "verified",
+              "hits": 1
+            }
           ],
-          "status": "draft"
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "div",
+            "role": "button",
+            "stableAttrs": {},
+            "semanticClasses": [
+              "button",
+              "submit"
+            ],
+            "text": "完成",
+            "ariaName": "完成",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 1,
+            "siblingCount": 2,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "id": "video-up-app",
+                "semanticClasses": [
+                  "video-up-app"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "video-basic-wrp"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "video-basic"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "form"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "form-item"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor",
+                  "bcc-dialog__wrap",
+                  "bcc-dialog__wrap-mask"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "bcc-dialog__body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-content-right"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "cover-editor-button",
+                  "cover-editor-content-right-bottom"
+                ]
+              }
+            ],
+            "lang": "zh-CN",
+            "bboxNorm": {
+              "x": 0.78,
+              "y": 0.9849,
+              "w": 0.0506,
+              "h": 0.0482
+            }
+          }
         }
       }
     }
   },
   "locators": {
     "video_file_input": {
-      "description": "Hidden file input accepting MP4/FLV/MOV video uploads (avoid blind name=buploader due to legacy 1x1 and .txt subtitle inputs).",
+      "description": "Primary hidden file input accepting MP4/FLV/MOV video uploads (filtered by accept to avoid legacy .txt subtitle inputs).",
       "primary": {
         "type": "css",
-        "selector": "input[type='file'][accept*='video'], input[type='file'][accept*='.mp4']"
+        "selector": "input[type='file'][accept*='.mp4'], input[type='file'][accept*='video']"
       },
       "allow_methods": [
         "upload"
@@ -60,6 +770,7 @@
         "tag": "input",
         "role": "textbox",
         "stableAttrs": {
+          "accept": ".mp4,.flv,.avi,.wmv,.mov,.webm,.mpeg4,.ts,.mpg,.rm,.rmvb,.mkv,.m4v,.vob,.swf,.3g",
           "multiple": "multiple",
           "type": "file"
         },
@@ -148,6 +859,116 @@
           }
         ],
         "lang": "zh-CN"
+      }
+    },
+    "video_file_input_buploader": {
+      "description": "Secondary video file input with name=\"buploader\" constrained by accept*=\".mp4\" (never query bare name=buploader without accept filter).",
+      "primary": {
+        "type": "css",
+        "selector": "input[type='file'][name='buploader'][accept*='.mp4']"
+      },
+      "allow_methods": [
+        "upload"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "type": "file",
+          "name": "buploader",
+          "multiple": "true",
+          "accept": ".mp4,.flv,.avi,.wmv,.mov,.webm,.mpeg4,.ts,.mpg,.rm,.rmvb,.mkv,.m4v,.vob,.swf,.3g"
+        },
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "risk-captcha-adapt-pc",
+              "risk-captcha-adapt"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "app_wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "root",
+            "semanticClasses": [
+              "ct-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "cc-body",
+            "semanticClasses": [
+              "cc-body",
+              "income",
+              "cc-body-microapp-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap",
+              "cc-content-body",
+              "upload-wrap-full-screen"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "york_videoup_wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-comp-container"
+            ]
+          },
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.1124,
+          "y": 0.0723,
+          "w": 0.1702,
+          "h": 0.0358
+        }
       }
     },
     "upload_area": {
@@ -254,10 +1075,10 @@
         ],
         "lang": "zh-CN",
         "bboxNorm": {
-          "x": 0.3262,
-          "y": 0.4692,
-          "w": 0.4394,
-          "h": 0.6693
+          "x": 0.2864,
+          "y": 0.3587,
+          "w": 0.5396,
+          "h": 0.512
         }
       }
     },
@@ -272,11 +1093,528 @@
         "read",
         "focus"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "type": "text",
+          "maxlength": "80",
+          "placeholder": "请输入稿件标题"
+        },
+        "semanticClasses": [
+          "input-val"
+        ],
+        "text": "",
+        "ariaName": "请输入稿件标题",
+        "anchorLabel": "*标题",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-comp-container"
+            ]
+          },
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-title"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-title-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "input",
+              "input-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "input-instance"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3409,
+          "y": 0.4867,
+          "w": 0.3809,
+          "h": 0.0265
+        }
+      }
+    },
+    "cover_add_trigger": {
+      "description": "Form trigger (添加封面 / 更改封面) that mounts overlays.cover_crop_modal.",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "div",
+        "text": {
+          "zh": [
+            "添加封面",
+            "更改封面"
+          ],
+          "en": [
+            "Add Cover",
+            "Change Cover"
+          ]
+        },
+        "match": "contains",
+        "leaf_only": false
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "div.cover-main"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "cover-main"
+        ],
+        "text": "添加封面",
+        "ariaName": "",
+        "anchorLabel": "*封面",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "york_videoup_wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-comp-container"
+            ]
+          },
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cover"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cover-content"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3337,
+          "y": 0.6103,
+          "w": 0.4193,
+          "h": 0.1283
+        }
+      }
+    },
+    "partition_select_trigger": {
+      "description": "Video partition/category dropdown trigger (.selector-container) anchored to *分区.",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "分区",
+              "*分区"
+            ],
+            "en": [
+              "Category"
+            ]
+          },
+          "exact": false
+        },
+        "container": {
+          "max_depth": 5,
+          "min_width": 160
+        },
+        "target": {
+          "type": "css",
+          "selector": "div.selector-container"
+        }
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "div.selector-container"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "select",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "selector-container"
+        ],
+        "text": "生活兴趣",
+        "ariaName": "",
+        "anchorLabel": "*分区",
+        "iconSig": "videoup-icon-pulldown",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap",
+              "cc-content-body",
+              "upload-wrap-full-screen"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "york_videoup_wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-comp-container"
+            ]
+          },
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-human-type"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3337,
+          "y": 0.6305,
+          "w": 0.1269,
+          "h": 0.0432
+        }
+      }
+    },
+    "tag_input": {
+      "description": "Tag chip input under *标签 (input.input-val[placeholder*=\"回车键Enter\"] matches 2 inputs on page; pick first visible node with width>40; clear auto-tags .label-item-v2-container via <svg>.dispatchEvent(new MouseEvent(\"click\", { bubbles: true }))).",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "标签",
+              "*标签"
+            ],
+            "en": [
+              "Tags"
+            ]
+          },
+          "exact": false
+        },
+        "container": {
+          "max_depth": 5,
+          "min_width": 200
+        },
+        "target": {
+          "type": "css",
+          "selector": "input.input-val[placeholder*='回车键Enter']"
+        }
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "input.input-val[placeholder*='回车键Enter']"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "fill",
+        "focus"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "type": "text",
+          "maxlength": "20",
+          "placeholder": "按回车键Enter创建标签"
+        },
+        "semanticClasses": [
+          "input-val"
+        ],
+        "text": "",
+        "ariaName": "按回车键Enter创建标签",
+        "anchorLabel": "*标签使用活动标签即可参与活动",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "id": "tag-container",
+            "semanticClasses": [
+              "tag-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "tag-input-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "input-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "input-instance"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3898,
+          "y": 0.4868,
+          "w": 0.2816,
+          "h": 0.0265
+        }
+      }
     },
     "desc_editor": {
-      "description": "Quill description editor (div.ql-editor; does not accept synthetic fill — focus and insertText instead).",
+      "description": "Quill description editor (div.ql-editor; focus and insertText rather than synthetic value assignment).",
       "primary": {
         "type": "css",
         "selector": "div.ql-editor"
@@ -286,93 +1624,751 @@
         "focus",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
-    },
-    "tag_input": {
-      "description": "Tag chip input (type tag and press Enter; max 10 tags; chips render as .label-item-v2-container).",
-      "primary": {
-        "type": "css",
-        "selector": "input.input-val[placeholder*='回车键Enter']"
-      },
-      "allow_methods": [
-        "fill",
-        "focus"
-      ],
-      "status": "draft",
-      "verify_count": 0
-    },
-    "cover_4_3_tab": {
-      "description": "4:3 homepage recommendation cover editor tab (#editor_4_3).",
-      "primary": {
-        "type": "css",
-        "selector": "#editor_4_3"
-      },
-      "allow_methods": [
-        "click",
-        "read"
-      ],
-      "status": "draft",
-      "verify_count": 0
-    },
-    "cover_16_9_tab": {
-      "description": "16:9 space cover editor tab (#editor_16_9).",
-      "primary": {
-        "type": "css",
-        "selector": "#editor_16_9"
-      },
-      "allow_methods": [
-        "click",
-        "read"
-      ],
-      "status": "draft",
-      "verify_count": 0
-    },
-    "original_radio": {
-      "description": "Self-made originality declaration radio option (自制).",
-      "primary": {
-        "type": "anchored",
-        "anchor": {
-          "text": {
-            "zh": [
-              "类型",
-              "自制"
-            ],
-            "en": [
-              "Type"
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "textbox",
+        "stableAttrs": {
+          "data-gramm": "false",
+          "contenteditable": "true",
+          "data-placeholder": "填写更全面的相关信息，让更多的人能找到你的视频吧",
+          "translate": "no"
+        },
+        "semanticClasses": [
+          "ql-editor",
+          "ql-blank",
+          "notranslate"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "简介",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-comp-container"
+            ]
+          },
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "desc-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "desc-text-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "archive-info-editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor",
+              "ql-container"
             ]
           }
-        },
-        "container": {
-          "max_depth": 4,
-          "min_width": 160
-        },
-        "target": {
-          "type": "role_name",
-          "role": "radio",
-          "name": {
-            "zh": [
-              "自制"
-            ],
-            "en": [
-              "Original"
-            ]
-          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3342,
+          "y": 0.406,
+          "w": 0.4183,
+          "h": 0.1905
         }
+      }
+    },
+    "creator_declaration_input": {
+      "description": "Unified 创作声明 dropdown input replacing legacy 自制/转载 radios (options: 内容无需标注, 含AI生成内容, 含虚构演绎内容, 内容为转载, 内容为自制：未经作者允许，禁止转载).",
+      "primary": {
+        "type": "css",
+        "selector": "input[placeholder=\"请选择符合您视频内容的创作声明\"], input.bcc-select-input-inner[placeholder*=\"创作声明\"]"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "anchored",
+            "anchor": {
+              "text": {
+                "zh": [
+                  "创作声明",
+                  "*创作声明"
+                ]
+              },
+              "exact": false
+            },
+            "container": {
+              "max_depth": 5,
+              "min_width": 200
+            },
+            "target": {
+              "type": "css",
+              "selector": "input.bcc-select-input-inner, input[readonly]"
+            }
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "select",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "type": "text",
+          "readonly": "readonly",
+          "placeholder": "请选择符合您视频内容的创作声明"
+        },
+        "semanticClasses": [
+          "bcc-select-input-inner"
+        ],
+        "text": "",
+        "ariaName": "请选择符合您视频内容的创作声明",
+        "anchorLabel": "*创作声明添加创作声明后该文案会在视频播放时展示，添加后不可再次编辑。如果添加的创作者声明与稿件内容不符将会被移除，请您谨慎选择。",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "creation-statement-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "statement-main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "statement-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-select"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-select-input-wrap"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3342,
+          "y": 0.4796,
+          "w": 0.2013,
+          "h": 0.0411
+        }
+      }
+    },
+    "creator_declaration_opt_ai": {
+      "description": "Unified 创作声明 dropdown option for AI-generated content (含AI生成内容).",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "article",
+        "text": {
+          "zh": [
+            "含AI生成内容"
+          ],
+          "en": [
+            "Contains AI-generated content"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": false
       },
       "allow_methods": [
-        "check",
-        "click"
+        "click",
+        "select"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "article",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "vu-hover-tips",
+          "option-hover-tips"
+        ],
+        "text": "含AI生成内容",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "bcc-iconfont",
+        "siblingIndex": 1,
+        "siblingCount": 7,
+        "ancestorSig": [
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "creation-statement-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "statement-main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "statement-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-select"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-select-list-wrap"
+            ]
+          },
+          {
+            "tag": "ul",
+            "semanticClasses": [
+              "bcc-select-option-list"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3337,
+          "y": 0.5845,
+          "w": 0.2024,
+          "h": 0.0434
+        }
+      }
+    },
+    "creator_declaration_opt_original": {
+      "description": "Unified 创作声明 dropdown option for original content (内容为自制：未经作者允许，禁止转载).",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "article",
+        "text": {
+          "zh": [
+            "内容为自制：未经作者允许，禁止转载",
+            "内容为自制"
+          ],
+          "en": [
+            "Original"
+          ]
+        },
+        "match": "contains",
+        "leaf_only": false
+      },
+      "allow_methods": [
+        "click",
+        "select"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "article",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "vu-hover-tips",
+          "option-hover-tips"
+        ],
+        "text": "内容为自制：未经作者允许，禁止转载",
+        "ariaName": "",
+        "anchorLabel": "是否添加内容授权声明（非必选）",
+        "iconSig": "",
+        "siblingIndex": 6,
+        "siblingCount": 7,
+        "ancestorSig": [
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "creation-statement-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "statement-main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "statement-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-select"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-select-list-wrap"
+            ]
+          },
+          {
+            "tag": "ul",
+            "semanticClasses": [
+              "bcc-select-option-list"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3337,
+          "y": 0.8627,
+          "w": 0.2024,
+          "h": 0.0446
+        }
+      }
+    },
+    "creator_declaration_opt_repost": {
+      "description": "Unified 创作声明 dropdown option for reposted content (内容为转载).",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "article",
+        "text": {
+          "zh": [
+            "内容为转载"
+          ],
+          "en": [
+            "Repost"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": false
+      },
+      "allow_methods": [
+        "click",
+        "select"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "article",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "vu-hover-tips",
+          "option-hover-tips"
+        ],
+        "text": "内容为转载",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "bcc-iconfont",
+        "siblingIndex": 5,
+        "siblingCount": 7,
+        "ancestorSig": [
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "creation-statement-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "statement-main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "statement-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-select"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-select-list-wrap"
+            ]
+          },
+          {
+            "tag": "ul",
+            "semanticClasses": [
+              "bcc-select-option-list"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3337,
+          "y": 0.7579,
+          "w": 0.2024,
+          "h": 0.0434
+        }
+      }
+    },
+    "more_settings_toggle": {
+      "description": "Collapsible 更多设置 section toggle (含声明与权益、视频元素、互动管理等).",
+      "primary": {
+        "type": "text_bounds",
+        "tag": "div",
+        "text": {
+          "zh": [
+            "更多设置"
+          ],
+          "en": [
+            "More settings"
+          ]
+        },
+        "match": "contains",
+        "leaf_only": false
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "title"
+        ],
+        "text": "更多设置 （含声明与权益、视频元素、互动管理等）",
+        "ariaName": "",
+        "anchorLabel": "基本设置小B帮你填一键填写",
+        "iconSig": "videoup-icon-pulldown",
+        "siblingIndex": 13,
+        "siblingCount": 17,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "root",
+            "semanticClasses": [
+              "ct-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "cc-body",
+            "semanticClasses": [
+              "cc-body",
+              "income",
+              "cc-body-microapp-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap",
+              "cc-content-body",
+              "upload-wrap-full-screen"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "york_videoup_wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-comp-container"
+            ]
+          },
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.2651,
+          "y": 0.8194,
+          "w": 0.4879,
+          "h": 0.0265
+        }
+      }
     },
     "save_draft_btn": {
-      "description": "Save draft button (存草稿).",
+      "description": "Save draft button (<span class=\"submit-draft\">存草稿</span>; redirects to /platform/upload-manager/article?group=draft).",
       "primary": {
-        "type": "role_name",
-        "role": "button",
-        "name": {
+        "type": "text_bounds",
+        "tag": "span",
+        "text": {
           "zh": [
             "存草稿",
             "保存草稿"
@@ -380,21 +2376,151 @@
           "en": [
             "Save Draft"
           ]
-        }
+        },
+        "match": "exact",
+        "leaf_only": false
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "span.submit-draft"
+          },
+          "status": "verified",
+          "hits": 1
+        },
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "存草稿",
+                "保存草稿"
+              ],
+              "en": [
+                "Save Draft"
+              ]
+            }
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
       "allow_methods": [
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "button",
+        "stableAttrs": {
+          "data-reporter-id": "81"
+        },
+        "semanticClasses": [
+          "submit-draft"
+        ],
+        "text": "存草稿",
+        "ariaName": "存草稿",
+        "anchorLabel": "更多设置 （含声明与权益、视频元素、互动管理等）",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap",
+              "cc-content-body",
+              "upload-wrap-full-screen"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "york_videoup_wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-comp-container"
+            ]
+          },
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "submit-container"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3337,
+          "y": 0.9133,
+          "w": 0.0675,
+          "h": 0.0482
+        }
+      }
     },
     "publish_btn": {
-      "description": "Final Submit / Publish video button (立即投稿; caller decides whether to save draft or submit).",
+      "description": "Final Submit / Publish video control (<div class=\"submit-actions\">立即投稿</div>; caller decides whether to save draft or submit).",
       "primary": {
-        "type": "role_name",
-        "role": "button",
-        "name": {
+        "type": "text_bounds",
+        "tag": "div",
+        "text": {
           "zh": [
             "立即投稿",
             "投稿"
@@ -402,28 +2528,254 @@
           "en": [
             "Submit"
           ]
-        }
+        },
+        "match": "exact",
+        "leaf_only": false
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "div.submit-actions"
+          },
+          "status": "verified",
+          "hits": 1
+        },
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "立即投稿",
+                "投稿"
+              ],
+              "en": [
+                "Submit"
+              ]
+            }
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
       "allow_methods": [
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "submit-actions"
+        ],
+        "text": "立即投稿",
+        "ariaName": "",
+        "anchorLabel": "更多设置 （含声明与权益、视频元素、互动管理等）",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap",
+              "cc-content-body",
+              "upload-wrap-full-screen"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "york_videoup_wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-comp-container"
+            ]
+          },
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-basic"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "submit-container"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.4011,
+          "y": 0.9133,
+          "w": 0.0764,
+          "h": 0.0482
+        }
+      }
     },
     "draft_edit_link": {
-      "description": "Edit button revealed on hovering a saved draft row under ?group=draft.",
+      "description": "Edit button revealed on saved draft rows under /platform/upload-manager/article?group=draft (a.bcc-cmadc-btn.edit).",
       "primary": {
         "type": "css",
         "selector": "a.bcc-cmadc-btn.edit"
       },
       "allow_methods": [
         "click",
-        "wait"
+        "wait",
+        "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {
+          "href": "/platform/upload/video/frame"
+        },
+        "semanticClasses": [
+          "bcc-cmadc-btn",
+          "edit"
+        ],
+        "text": "编辑",
+        "ariaName": "编辑",
+        "anchorLabel": "",
+        "iconSig": "icon",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "risk-captcha-adapt-pc",
+              "risk-captcha-adapt"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "app_wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "root",
+            "semanticClasses": [
+              "ct-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "cc-body",
+            "semanticClasses": [
+              "cc-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cc-content-body",
+              "upload-manage",
+              "pos-center"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "article-v2-wrap",
+              "content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cc-article-wrp"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "section",
+            "semanticClasses": [
+              "bcc-content-manager-article-draft"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-cmad-content-box"
+            ]
+          },
+          {
+            "tag": "section",
+            "semanticClasses": [
+              "bcc-cmad-card",
+              "card"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.7911,
+          "y": 0.2747,
+          "w": 0.0483,
+          "h": 0.0408
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T02:50:00Z"
+  "updated_at": "2026-12-14T10:15:00Z"
 }

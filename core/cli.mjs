@@ -280,9 +280,12 @@ function cmdMatch(args, flags) {
     throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, res.message);
   }
   if (res.authRedirect) {
+    const authMessage = res.redirectPath
+      ? `URL landed on auth redirect path (${res.redirectHost || ''}${res.redirectPath})`
+      : `URL landed on auth redirect host (${res.redirectHost || url})`;
     throw new WebsiteGPSError(
       ERROR_CODES.AUTH_REQUIRED,
-      `URL landed on auth redirect host (${res.redirectHost || url})`,
+      authMessage,
       {
         hint: 'Please log in through your browser session before running capabilities.',
         details: res,

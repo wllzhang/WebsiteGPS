@@ -233,7 +233,7 @@ Errors MUST NEVER be silently masked as empty lists (`[]`) or `-`. Every CLI/too
 | :--- | :---: | :--- |
 | `ARGUMENT_ERROR` | `2` | Invalid arguments, unknown subcommand, schema/flag misuse, or `--allow-removals` violation |
 | `EMPTY_RESULT` | `66` | Lookup matched no site/page/capability/element (`EX_NOINPUT`) |
-| `AUTH_REQUIRED` | `77` | Session expired or redirected to `auth_redirect_hosts` (`EX_NOPERM`) |
+| `AUTH_REQUIRED` | `77` | Session expired or redirected to `auth_redirect_hosts` / same-host `auth_redirect_paths` (`EX_NOPERM`) |
 | `SECURITY_BLOCK` | `78` | Privacy/secret/abuse violation, origin mismatch, or risk-control/anti-bot gate |
 | `EVAL_ERROR` | `1` | Runtime script, network, parse, or verification error; MUST include `body_head` (up to 240 chars of raw payload/error context) |
 
@@ -251,10 +251,10 @@ Errors MUST NEVER be silently masked as empty lists (`[]`) or `-`. Every CLI/too
 
 1. **Multi-Locale Routing (`core/matcher.mjs`)**:
    - Automatically strips leading BCP-47 locale path prefixes (`/en-US/`, `/zh-CN/`, `/zh-Hans/`, `/ja/`, `/ko-KR/`, etc.) and locale query params (`?hl=`, `?lang=`, `?locale=`) before matching `url_patterns`, returning the extracted `locale`.
-   - Recognizes `auth_redirect_hosts` across site definitions and flags `authRedirect: true` (`AUTH_REQUIRED`).
+   - Recognizes both cross-host `auth_redirect_hosts` and same-host `auth_redirect_paths` (exact or path-prefix match, e.g. `/login.html`) across site definitions and flags `authRedirect: true` (`AUTH_REQUIRED`, exit `77`).
 2. **3-Tier Progressive Disclosure (`sites/registry.json` & `cli.mjs list`)**:
    - Tier 1 (`sites`): root domains, subapp counts, `health_score`
-   - Tier 2 (`subapps`): domain/path boundaries, `auth_redirect_hosts`, page/capability counts
+   - Tier 2 (`subapps`): domain/path boundaries, `auth_redirect_hosts` / `auth_redirect_paths`, page/capability counts
    - Tier 3 (`capabilities`): compact metadata (`id`, `title`, `description`, `strategies`, `annotations`, `modes`, `status`)
    - Supports `--limit`, `--offset`, and automatic summary truncation (`> 10` entries truncated with `... N more` unless overridden).
 3. **Read-Only Skill Directory & User Workspace Overlay (`0700`/`0600`)**:

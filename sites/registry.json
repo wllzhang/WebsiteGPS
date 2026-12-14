@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T10:06:46.719Z",
+  "generated_at": "2026-12-14T10:25:13.437Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -25,7 +25,7 @@
           "www"
         ],
         "capability_count": 2,
-        "health_score": 1
+        "health_score": 0.98
       },
       {
         "root_domain": "douyin.com",
@@ -35,7 +35,7 @@
           "www"
         ],
         "capability_count": 2,
-        "health_score": null
+        "health_score": 0.96
       },
       {
         "root_domain": "fanqienovel.com",
@@ -173,7 +173,7 @@
         "root_domain": "bilibili.com",
         "subapp": "member",
         "title": "Bilibili Creator Center (Member)",
-        "description": "Bilibili Member studio for video uploading, dual 4:3/16:9 cover editing, <=10 tag management, originality/AI declarations, and draft verification.",
+        "description": "Verified Bilibili Member studio for video uploading, modal-scoped dual 4:3/16:9 cover editing, <=10 tag management, unified 创作声明 dropdown, and ?group=draft verification.",
         "domains": [
           "member.bilibili.com"
         ],
@@ -183,8 +183,8 @@
         "auth_redirect_hosts": [
           "passport.bilibili.com"
         ],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 0.96,
         "page_count": 1,
         "capability_ids": [
           "publish_video"
@@ -218,7 +218,7 @@
         "root_domain": "douyin.com",
         "subapp": "creator",
         "title": "Douyin Creator Studio",
-        "description": "Douyin Creator Center for video and native image-carousel drafting with anchored radio rows and strict title/hashtag constraints.",
+        "description": "Verified Douyin Creator Center for video and native image-carousel drafting with dual 4:3/3:4 cover studio, <label>/checkbox visibility rows, single-select AI disclosure modal, and zero-modal single-slot stash verification.",
         "domains": [
           "creator.douyin.com"
         ],
@@ -228,8 +228,8 @@
         "auth_redirect_hosts": [
           "sso.douyin.com"
         ],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 0.96,
         "page_count": 1,
         "capability_ids": [
           "publish_video"
@@ -473,6 +473,9 @@
           "/"
         ],
         "auth_redirect_hosts": [],
+        "auth_redirect_paths": [
+          "/login.html"
+        ],
         "status": "draft",
         "health_score": null,
         "page_count": 2,
@@ -711,8 +714,8 @@
         "site_id": "bilibili.com/member",
         "id": "publish_video",
         "title": "Publish or Draft Bilibili Video",
-        "description": "Maps Bilibili Creator Center video upload controls (file upload, title, Quill description, <=10 tags, 4:3/16:9 covers, originality) and both draft/submit exits.",
-        "status": "draft",
+        "description": "Verified Bilibili Creator Center video upload controls (nav credentials:include pre-check, video upload, title, Quill description, <=10 tags with visible width>40 filter and SVG close event, modal-scoped dual 4:3/16:9 covers with <div> 完成 confirm, unified 创作声明 dropdown, ?group=draft verification, and both draft/submit exits).",
+        "status": "verified",
         "strategies": [
           "slot_workflow"
         ],
@@ -758,8 +761,8 @@
         "site_id": "douyin.com/creator",
         "id": "publish_video",
         "title": "Publish or Stash Douyin Video or Carousel",
-        "description": "Maps Douyin Creator upload controls (video/image carousel, emoji-weighted title, caption/#topics, visibility, AI disclosure) and both stash/publish exits.",
-        "status": "draft",
+        "description": "Verified Douyin Creator upload controls (video/image carousel, emoji-weighted title, Slate caption/#topics, dual 4:3/3:4 cover studio state machine, <label>/checkbox visibility, single-select AI disclosure modal, and zero-modal 暂存离开 or 发布 exits).",
+        "status": "verified",
         "strategies": [
           "slot_workflow"
         ],

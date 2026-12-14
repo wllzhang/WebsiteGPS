@@ -4,7 +4,7 @@
   "root_domain": "bilibili.com",
   "subapp": "member",
   "title": "Bilibili Creator Center (Member)",
-  "description": "Bilibili Member studio for video uploading, dual 4:3/16:9 cover editing, <=10 tag management, originality/AI declarations, and draft verification.",
+  "description": "Verified Bilibili Member studio for video uploading, modal-scoped dual 4:3/16:9 cover editing, <=10 tag management, unified 创作声明 dropdown, and ?group=draft verification.",
   "domains": [
     "member.bilibili.com"
   ],
@@ -18,7 +18,7 @@
   "supported_locales": [
     "zh-CN"
   ],
-  "status": "draft",
+  "status": "verified",
   "pages": [
     {
       "id": "video_upload",
@@ -26,20 +26,22 @@
       "path": "pages/canonical/video_upload.json",
       "url_patterns": [
         "https://member.bilibili.com/platform/upload/video/frame",
-        "https://member.bilibili.com/platform/upload/video/frame?group=draft"
+        "https://member.bilibili.com/platform/upload/video/frame?group=draft",
+        "https://member.bilibili.com/platform/upload-manager/article?group=draft"
       ],
-      "description": "Bilibili video submission and draft management frame.",
-      "status": "draft"
+      "description": "Verified Bilibili video submission editor and ?group=draft draft manager frame.",
+      "status": "verified"
     }
   ],
   "capabilities": [
     {
       "id": "publish_video",
       "path": "capabilities/publish_video/capability.json",
-      "title": "Save Bilibili Video Draft",
-      "description": "Checks nav session before upload, fills title/partition/<=10 tags/dual covers/originality, saves draft, and verifies via ?group=draft.",
-      "status": "draft"
+      "title": "Publish or Draft Bilibili Video",
+      "description": "Verifies nav session with credentials:\"include\", uploads video, fills title/Quill description/<=10 tags/modal dual covers/unified 创作声明, saves draft with ?group=draft verification, and exposes optional submit exit.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T10:15:00Z",
+  "health_score": 0.96
 }

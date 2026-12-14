@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://websitegps.dev/schemas/v1/site.schema.json",
   "title": "WebsiteGPS Site / Subapp Schema (v1)",
-  "description": "Strict Draft 2020-12 schema for site.json defining root domain (eTLD+1), optional subapp slice, auth redirect hosts, and progressive page/capability indices.",
+  "description": "Strict Draft 2020-12 schema for site.json defining root domain (eTLD+1), optional subapp slice, auth redirect hosts/paths, and progressive page/capability indices.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -74,6 +74,15 @@
         "pattern": "^(\\*\\.)?[a-z0-9-]+(\\.[a-z0-9-]+)+$"
       },
       "description": "External or SSO login hostnames that indicate an unauthenticated redirect."
+    },
+    "auth_redirect_paths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^/.*"
+      },
+      "description": "Same-host URL paths or prefixes (e.g. '/login.html', '/auth') that indicate an unauthenticated redirect."
     },
     "default_locale": {
       "type": "string",

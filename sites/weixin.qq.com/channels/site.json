@@ -12,6 +12,9 @@
     "/"
   ],
   "auth_redirect_hosts": [],
+  "auth_redirect_paths": [
+    "/login.html"
+  ],
   "default_locale": "zh-CN",
   "supported_locales": [
     "zh-CN"

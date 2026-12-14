@@ -1,7 +1,7 @@
 /**
  * WebsiteGPS core/matcher.mjs
  * Zero-dependency O(1) root-domain (eTLD+1) site/subapp router,
- * auth_redirect_hosts detector, multi-locale route stripper,
+ * auth_redirect_hosts / auth_redirect_paths detector, multi-locale route stripper,
  * WHATWG URLPattern-compatible template matcher & param extractor,
  * canonical/parameterized page selector, and shared/overlay merger.
  */
@@ -334,6 +334,29 @@ function hostMatchesRule(hostname, rule) {
   return false;
 }
 
+function normalizePathForRule(p) {
+  const s = String(p || '/').toLowerCase();
+  return s.length > 1 ? s.replace(/\/+$/, '') : s;
+}
+
+function pathMatchesRule(pathname, rule) {
+  const normP = normalizePathForRule(pathname);
+  const normR = normalizePathForRule(rule);
+  if (normP === normR) return true;
+  if (normR === '/') return normP.startsWith('/');
+  return normP.startsWith(`${normR}/`);
+}
+
+function findMatchedAuthPath(site, ...paths) {
+  if (!site || !Array.isArray(site.auth_redirect_paths) || !site.auth_redirect_paths.length) {
+    return null;
+  }
+  for (const rule of site.auth_redirect_paths) {
+    if (paths.some((p) => pathMatchesRule(p, rule))) return rule;
+  }
+  return null;
+}
+
 /**
  * Discover site/subapp directories under a root domain directory.
  */
@@ -423,7 +446,7 @@ export function mergeWorkspaceOverlay(pageObj, siteId, pageId, workspaceDir) {
  * Steps:
  *   1. Parse URL + strip locale segments/params
  *   2. O(1) root domain lookup -> subapp selection by domain + longest path_prefix
- *   3. Check auth_redirect_hosts across site/all sites
+ *   3. Check auth_redirect_hosts & same-host auth_redirect_paths across site/all sites
  *   4. Match canonical & parameterized pages via URLPattern, extract params
  *   5. Merge shared/*.json locators/overlays + optional workspace heal overlay
  */
@@ -504,6 +527,25 @@ export function matchUrl(rawUrl, opts = {}) {
   }
 
   if (!scoredApps.length) {
+    // Check if this host+path hits a same-host auth_redirect_path of a domain-matching subapp
+    const authPathApps = candidateApps.filter(({ site }) => {
+      const domOk = !site.domains || site.domains.some((d) => hostMatchesRule(hostname, d));
+      return domOk && Boolean(findMatchedAuthPath(site, pathname, parsedRaw.pathname));
+    });
+    if (authPathApps.length) {
+      const matchedAuthPath = findMatchedAuthPath(authPathApps[0].site, pathname, parsedRaw.pathname);
+      return {
+        matched: true,
+        authRedirect: true,
+        redirectHost: hostname,
+        redirectPath: pathname,
+        matchedAuthPath,
+        affectedSites: authPathApps.map((a) => a.site.id),
+        locale,
+        normalizedUrl,
+      };
+    }
+
     // Check if this host is an auth_redirect_host of one of the root domain's apps
     const authApps = candidateApps.filter(({ site }) =>
       Array.isArray(site.auth_redirect_hosts) &&
@@ -530,6 +572,39 @@ export function matchUrl(rawUrl, opts = {}) {
   scoredApps.sort((a, b) => b.score - a.score);
   const chosen = scoredApps[0].app;
   const { site, dir: siteDir } = chosen;
+
+  // Step 2b: Same-host auth_redirect_paths check (prefix or exact path match -> AUTH_REQUIRED)
+  const matchedAuthPath = findMatchedAuthPath(site, pathname, parsedRaw.pathname);
+  if (matchedAuthPath) {
+    return {
+      matched: true,
+      authRedirect: true,
+      redirectHost: hostname,
+      redirectPath: pathname,
+      matchedAuthPath,
+      affectedSites: [site.id],
+      site: {
+        id: site.id,
+        root_domain: site.root_domain,
+        subapp: site.subapp || null,
+        title: site.title,
+        status: site.status,
+        health_score: site.health_score ?? null,
+        dir: siteDir,
+      },
+      locale,
+      normalizedUrl,
+      sharedLoaded: [],
+      page: null,
+      capabilities: (site.capabilities || []).map((c) => ({
+        id: c.id,
+        title: c.title,
+        description: c.description,
+        status: c.status,
+        path: c.path,
+      })),
+    };
+  }
 
   // Step 3: Load shared bundles
   const sharedLocators = {};

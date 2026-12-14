@@ -128,8 +128,8 @@ window.__gps.dispose();                                             // 卸载 wi
 | 根域名 (`eTLD+1`) | 目录形态 | 子应用切片 | 能力列表 | 策略阶梯 | 健康分 |
 | :--- | :---: | :--- | :--- | :--- | :---: |
 | `amazon.com` | 多端二级 | `kdp/` | `publish_ebook` | `slot_workflow` | — |
-| `bilibili.com` | 多端二级 | `member/`, `www/` | `publish_video`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
-| `douyin.com` | 多端二级 | `creator/`, `www/` | `publish_video`, `search_videos` | `slot_workflow`, `dom_extract` | — |
+| `bilibili.com` | 多端二级 | `member/`, `www/` | `publish_video`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 0.98 |
+| `douyin.com` | 多端二级 | `creator/`, `www/` | `publish_video`, `search_videos` | `slot_workflow`, `dom_extract` | 0.96 |
 | `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.97 |
 | `github.com` | 单端平铺 | *(平铺)* | `read_repo_meta` | `dom_extract` | 1.00 |
 | `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |

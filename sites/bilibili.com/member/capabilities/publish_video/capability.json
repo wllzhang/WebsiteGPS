@@ -2,9 +2,9 @@
   "v": 1,
   "id": "publish_video",
   "title": "Publish or Draft Bilibili Video",
-  "description": "Maps Bilibili Creator Center video upload controls (file upload, title, Quill description, <=10 tags, 4:3/16:9 covers, originality) and both draft/submit exits.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Verified Bilibili Creator Center video upload controls (nav credentials:include pre-check, video upload, title, Quill description, <=10 tags with visible width>40 filter and SVG close event, modal-scoped dual 4:3/16:9 covers with <div> 完成 confirm, unified 创作声明 dropdown, ?group=draft verification, and both draft/submit exits).",
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "video_upload"
@@ -28,19 +28,23 @@
       },
       "topics": {
         "type": "array",
-        "description": "Up to 10 tag strings entered via Enter."
+        "description": "Up to 10 tag strings entered via Enter after clearing stale .label-item-v2-container chips."
       },
       "cover": {
         "type": "string",
-        "description": "Optional 4:3 homepage cover image path."
+        "description": "Optional 4:3 homepage cover image path uploaded inside overlays.cover_crop_modal."
       },
       "cover_horizontal": {
         "type": "string",
-        "description": "Optional 16:9 space cover image path."
+        "description": "Optional 16:9 space cover image path edited via #editor_16_9 inside overlays.cover_crop_modal."
       },
       "description": {
         "type": "string",
         "description": "Optional video description entered into Quill div.ql-editor via focus + insertText."
+      },
+      "creator_declaration": {
+        "type": "string",
+        "description": "Optional unified 创作声明 choice (e.g. original, ai_generated, repost, or none) selected via creator_declaration_input."
       }
     },
     "required": [
@@ -52,23 +56,33 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Verify session via nav endpoint, upload video, fill title/description/tags/covers/originality; caller chooses whether to click save_draft_btn or publish_btn.",
+      "description": "Verify session via api.bilibili.com/x/web-interface/nav with credentials:\"include\", upload video, fill title/description/tags/modal covers/unified 创作声明 dropdown; caller chooses whether to click save_draft_btn (verifying via ?group=draft draft_edit_link) or publish_btn.",
       "slots": {
         "required": [
           "video_file_input",
           "title_input",
-          "original_radio"
+          "creator_declaration_input"
         ],
         "optional": [
+          "video_file_input_buploader",
           "upload_area",
-          "desc_editor",
-          "tag_input",
+          "cover_add_trigger",
+          "cover_modal_upload_tab",
+          "cover_modal_file_input",
           "cover_4_3_tab",
           "cover_16_9_tab",
+          "cover_dual_sync_toggle",
           "cover_confirm_btn",
+          "partition_select_trigger",
+          "desc_editor",
+          "tag_input",
+          "creator_declaration_opt_original",
+          "creator_declaration_opt_ai",
+          "creator_declaration_opt_repost",
+          "more_settings_toggle",
           "draft_edit_link",
-          "publish_btn",
-          "save_draft_btn"
+          "save_draft_btn",
+          "publish_btn"
         ]
       }
     }
@@ -86,7 +100,7 @@
         "field": "topics",
         "kind": "max_items",
         "limit": 10,
-        "description": "Bilibili allows at most 10 tags per submission; clear stale .label-item-v2-container chips first."
+        "description": "Bilibili allows at most 10 tags per submission; clear stale .label-item-v2-container chips via SVG MouseEvent before inserting new tags."
       }
     ]
   },
@@ -94,13 +108,14 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 5000,
-    "notes": "Check ?group=draft before retrying to avoid duplicate submissions; caller controls whether to save draft or submit."
+    "notes": "Check /platform/upload-manager/article?group=draft before retrying to avoid duplicate submissions; caller controls whether to save draft or submit."
   },
   "verify": {
-    "description": "Draft save confirmation toast appears and saved row is visible under ?group=draft.",
-    "strategy": "floating_feedback",
+    "description": "After clicking 存草稿, page redirects to /platform/upload-manager/article?group=draft where the saved draft renders with draft_edit_link (a.bcc-cmadc-btn.edit) without disturbing existing drafts.",
+    "strategy": "dom_state",
+    "locator": "draft_edit_link",
     "exclude_editable": true,
     "timeout_ms": 20000
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T10:15:00Z"
 }

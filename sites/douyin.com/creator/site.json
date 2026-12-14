@@ -4,7 +4,7 @@
   "root_domain": "douyin.com",
   "subapp": "creator",
   "title": "Douyin Creator Studio",
-  "description": "Douyin Creator Center for video and native image-carousel drafting with anchored radio rows and strict title/hashtag constraints.",
+  "description": "Verified Douyin Creator Center for video and native image-carousel drafting with dual 4:3/3:4 cover studio, <label>/checkbox visibility rows, single-select AI disclosure modal, and zero-modal single-slot stash verification.",
   "domains": [
     "creator.douyin.com"
   ],
@@ -18,7 +18,7 @@
   "supported_locales": [
     "zh-CN"
   ],
-  "status": "draft",
+  "status": "verified",
   "shared": [
     "shared/shell.json"
   ],
@@ -32,18 +32,19 @@
         "https://creator.douyin.com/creator-micro/content/post/video",
         "https://creator.douyin.com/creator-micro/content/publish"
       ],
-      "description": "Dual-mode upload and publish editor supporting video and image-carousel workflows.",
-      "status": "draft"
+      "description": "Verified dual-mode upload and publish editor with dual-slot cover studio, checkbox visibility labels, AI disclosure modal, and zero-modal 暂存离开 stash.",
+      "status": "verified"
     }
   ],
   "capabilities": [
     {
       "id": "publish_video",
       "path": "capabilities/publish_video/capability.json",
-      "title": "Save Douyin Video or Carousel Draft",
-      "description": "Uploads media, fills emoji-weighted title, <=5 hashtags, optional cover/visibility/AI disclosure, and persists via Save Draft.",
-      "status": "draft"
+      "title": "Publish or Stash Douyin Video or Carousel",
+      "description": "Uploads media, fills emoji-weighted title, Slate caption/<=5 hashtags, optional dual covers/visibility/AI disclosure, and exposes zero-modal 暂存离开 and 发布 exits.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T10:15:00Z",
+  "health_score": 0.96
 }
