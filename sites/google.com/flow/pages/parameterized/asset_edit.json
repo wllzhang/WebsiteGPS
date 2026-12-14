@@ -134,7 +134,7 @@
       }
     },
     "download_btn": {
-      "description": "Toolbar Download media trigger button on asset_edit header; opens a menu containing 270p GIF, 720p Original size, 1080p Upscaled, and 4K Upscaled · 50 credits (also serves as the sole entry point for video upscaling).",
+      "description": "Toolbar Download media trigger button on wide-viewport asset_edit header; opens a menu containing 270p GIF, 720p Original size, 1080p Upscaled, and 4K Upscaled · 50 credits (sole entry point for video upscaling). On narrow viewports Flow collapses this button into more_options_btn -> more_options_download_item.",
       "primary": {
         "type": "role_name",
         "role": "button",
@@ -156,9 +156,9 @@
         {
           "locator": {
             "type": "css",
-            "selector": "flow-editor-header button[aria-haspopup='menu']"
+            "selector": "flow-editor-header button[aria-label='Download media'], flow-editor-header button[aria-label='下载媒体内容'], flow-editor-header button[aria-label='下载媒体'], flow-editor-header button[aria-label='メディアをダウンロード']"
           },
-          "status": "probation"
+          "status": "verified"
         }
       ],
       "allow_methods": [
@@ -1252,7 +1252,70 @@
           "h": 0.0292
         }
       }
+    },
+    "more_options_btn": {
+      "description": "Narrow-viewport overflow menu trigger ('More options' / more_vert) in flow-editor-header when Download media collapses out of the primary toolbar.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": {
+          "en": [
+            "More options"
+          ],
+          "zh": [
+            "更多选项"
+          ],
+          "ja": [
+            "その他のオプション"
+          ]
+        }
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "flow-editor-header button[aria-label='More options'], flow-editor-header button[aria-label='更多选项'], flow-editor-header button[aria-label='その他のオプション']"
+          },
+          "status": "probation"
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "more_options_download_item": {
+      "description": "Download media submenu trigger inside the narrow-viewport More options overflow menu; hovering or clicking opens the 270p/720p/1080p/4K resolution submenu.",
+      "primary": {
+        "type": "role_name",
+        "role": "menuitem",
+        "name": {
+          "en": [
+            "Download media"
+          ],
+          "zh": [
+            "下载媒体内容",
+            "下载媒体"
+          ],
+          "ja": [
+            "メディアをダウンロード"
+          ]
+        },
+        "exact": false
+      },
+      "depends_on": [
+        "more_options_btn"
+      ],
+      "allow_methods": [
+        "click",
+        "hover",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
-  "updated_at": "2026-12-14T15:00:00Z"
+  "updated_at": "2026-12-15T04:10:00Z"
 }

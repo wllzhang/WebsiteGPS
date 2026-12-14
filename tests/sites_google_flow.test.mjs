@@ -68,28 +68,41 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     assert.equal(projectCanvas.wait_ready.locator, 'prompt_input');
     assert.equal(assetEdit.wait_ready.locator, 'video_player');
 
-    // Verify all 42 live-captured fingerprints are sanitized and free of hash classes / volatile CDK counters
+    // Verify all verified live-captured fingerprints are sanitized and free of hash classes / volatile CDK counters,
+    // while draft locators strictly omit fabricated fingerprints
     const pcLocs = Object.entries(projectCanvas.locators);
     const aeLocs = Object.entries(assetEdit.locators);
     assert.equal(pcLocs.length, 31);
-    assert.equal(aeLocs.length, 11);
+    assert.equal(aeLocs.length, 13);
+    const aeVerified = aeLocs.filter(([, spec]) => spec.status === 'verified');
+    const aeDraft = aeLocs.filter(([, spec]) => spec.status === 'draft');
+    assert.equal(aeVerified.length, 11);
+    assert.deepEqual(
+      aeDraft.map(([k]) => k).sort(),
+      ['more_options_btn', 'more_options_download_item']
+    );
 
     for (const [pageName, entries] of [
       ['project_canvas', pcLocs],
       ['asset_edit', aeLocs],
     ]) {
       for (const [locName, spec] of entries) {
-        assert.ok(spec.fingerprint && typeof spec.fingerprint === 'object', `Missing fingerprint on ${pageName}.${locName}`);
-        assert.notEqual(spec.fingerprint.bboxNorm, null, `Null bboxNorm on ${pageName}.${locName}`);
-        const stableAttrs = spec.fingerprint.stableAttrs || {};
-        assert.equal(stableAttrs['aria-describedby'], undefined, `Volatile aria-describedby left on ${pageName}.${locName}`);
-        assert.equal(stableAttrs['cdk-describedby-host'], undefined, `Volatile cdk-describedby-host left on ${pageName}.${locName}`);
+        if (spec.status === 'draft') {
+          assert.equal(spec.verify_count, 0, `Draft locator ${pageName}.${locName} must have verify_count: 0`);
+          assert.equal(spec.fingerprint, undefined, `Draft locator ${pageName}.${locName} must not fabricate a fingerprint`);
+        } else {
+          assert.ok(spec.fingerprint && typeof spec.fingerprint === 'object', `Missing fingerprint on ${pageName}.${locName}`);
+          assert.notEqual(spec.fingerprint.bboxNorm, null, `Null bboxNorm on ${pageName}.${locName}`);
+          const stableAttrs = spec.fingerprint.stableAttrs || {};
+          assert.equal(stableAttrs['aria-describedby'], undefined, `Volatile aria-describedby left on ${pageName}.${locName}`);
+          assert.equal(stableAttrs['cdk-describedby-host'], undefined, `Volatile cdk-describedby-host left on ${pageName}.${locName}`);
+        }
         if (spec.primary?.type === 'css') {
           for (const cls of extractClassTokensFromCss(spec.primary.selector)) {
             assert.equal(isLikelyHashClass(cls), false, `Hash class .${cls} in ${pageName}.${locName} primary`);
           }
         }
-        for (const cls of spec.fingerprint.semanticClasses || []) {
+        for (const cls of spec.fingerprint?.semanticClasses || []) {
           assert.equal(isLikelyHashClass(cls), false, `Hash class ${cls} in ${pageName}.${locName} fingerprint`);
         }
       }
@@ -508,7 +521,10 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     }
     wEdit.eval(RADAR_SRC);
 
-    const editAudit = wEdit.__gps.audit(assetEdit.locators, { selfHeal: false });
+    const wideVerifiedLocs = Object.fromEntries(
+      Object.entries(assetEdit.locators).filter(([, spec]) => spec.status === 'verified')
+    );
+    const editAudit = wEdit.__gps.audit(wideVerifiedLocs, { selfHeal: false });
     for (const [k, res] of Object.entries(editAudit.results)) {
       assert.equal(res.status, 'ok', `Expected strict audit ok for asset_edit.${k}, got ${JSON.stringify(res)}`);
     }
@@ -517,6 +533,101 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
 
     wEdit.__gps.dispose();
     wEdit.close();
+
+    // (C) Narrow-viewport asset_edit regression: Download media collapses into More options (more_vert).
+    //     download_btn MUST NOT silently mis-match More options (neither via fallback nor via selfHeal),
+    //     while more_options_btn -> more_options_download_item -> 720p/1080p/4K resolve cleanly.
+    for (const localeCase of [
+      { lang: 'en', moreLabel: 'More options', dlText: 'download Download media', item720: '720p Original size', item1080: '1080p Upscaled' },
+      { lang: 'zh-CN', moreLabel: '更多选项', dlText: 'download 下载媒体内容', item720: '720p 原始尺寸', item1080: '1080p 已高清重塑' },
+    ]) {
+      const wNarrow = new Window({
+        url: 'https://flow.google.com/project/demo-project-01/edit/demo-edit-narrow',
+        width: 600,
+        height: 700,
+      });
+      wNarrow.document.documentElement.lang = localeCase.lang;
+      wNarrow.document.body.className = 'dark-theme';
+      wNarrow.document.body.innerHTML = `
+        <aisandbox-root>
+          <main id="main-content" class="aisandbox-content editor-page">
+            <flow-project-shell>
+              <flow-editor-dispatcher>
+                <flow-scene-builder>
+                  <flow-editor-header>
+                    <header class="header-base">
+                      <div class="header-right-container">
+                        <div class="cta-buttons">
+                          <button id="info-btn" class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base flow-icon-button-transparent flow-button-small" aria-label="Show asset info">info</button>
+                          <button id="more-btn" class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base mat-mdc-menu-trigger mat-mdc-tooltip-trigger mat-unthemed flow-icon-button-transparent flow-button-small flow-icon-button-no-touch-target" mat-ripple-loader-class-name="mat-mdc-button-ripple" aria-label="${localeCase.moreLabel}" aria-haspopup="menu" aria-expanded="false">more_vert</button>
+                          <button id="hist-btn" class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base flow-icon-button-transparent flow-button-small" aria-label="Show/hide history">history</button>
+                          <button id="done-btn" class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base flow-icon-button-transparent flow-button-small" aria-label="Done editing">check</button>
+                        </div>
+                      </div>
+                    </header>
+                  </flow-editor-header>
+                  <flow-scene-editor-canvas>
+                    <video id="video-el" class="video-canvas video-element" src="https://flow.google.com/asb/demo-clip"></video>
+                  </flow-scene-editor-canvas>
+                </flow-scene-builder>
+              </flow-editor-dispatcher>
+            </flow-project-shell>
+          </main>
+        </aisandbox-root>
+        <div class="cdk-overlay-container">
+          <div class="cdk-overlay-pane">
+            <div role="menu" class="mat-mdc-menu-panel">
+              <button id="more-fav" role="menuitem">favorite Remove favorite</button>
+              <button id="more-dl" role="menuitem">${localeCase.dlText}</button>
+              <button id="more-trash" role="menuitem">delete Move to trash</button>
+            </div>
+          </div>
+          <div class="cdk-overlay-pane">
+            <div role="menu" class="mat-mdc-menu-panel">
+              <button id="sub-720" role="menuitem">${localeCase.item720}</button>
+              <button id="sub-1080" role="menuitem">${localeCase.item1080}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      mockRect(wNarrow.document.getElementById('info-btn'), { left: 320, top: 20, width: 32, height: 32 });
+      mockRect(wNarrow.document.getElementById('more-btn'), { left: 432, top: 20, width: 32, height: 32 });
+      mockRect(wNarrow.document.getElementById('hist-btn'), { left: 474, top: 20, width: 32, height: 32 });
+      mockRect(wNarrow.document.getElementById('done-btn'), { left: 516, top: 20, width: 32, height: 32 });
+      for (const id of ['video-el', 'more-fav', 'more-dl', 'more-trash', 'sub-720', 'sub-1080']) {
+        mockRect(wNarrow.document.getElementById(id), { left: 120, top: 100, width: 200, height: 36 });
+      }
+      wNarrow.eval(RADAR_SRC);
+
+      // download_btn MUST NOT silently match More options on narrow viewports
+      const dlNoHeal = wNarrow.__gps.audit({ download_btn: assetEdit.locators.download_btn }, { selfHeal: false });
+      assert.equal(
+        dlNoHeal.results.download_btn.status,
+        'broken',
+        `download_btn must not fallback-match More options (${localeCase.lang})`
+      );
+      const dlWithHeal = wNarrow.__gps.audit({ download_btn: assetEdit.locators.download_btn }, { selfHeal: true });
+      assert.equal(
+        dlWithHeal.results.download_btn.status,
+        'broken',
+        `download_btn must not falsely self-heal onto More options (${localeCase.lang}): ${JSON.stringify(dlWithHeal.results.download_btn)}`
+      );
+
+      // Narrow-viewport overflow chain resolves cleanly
+      const moreHit = wNarrow.__gps.resolveLocator(assetEdit.locators.more_options_btn);
+      assert.equal(moreHit.found, true, `more_options_btn must resolve (${localeCase.lang})`);
+      assert.equal(moreHit.el.id, 'more-btn');
+
+      const moreDlHit = wNarrow.__gps.resolveLocator(assetEdit.locators.more_options_download_item);
+      assert.equal(moreDlHit.found, true, `more_options_download_item must resolve (${localeCase.lang})`);
+      assert.equal(moreDlHit.el.id, 'more-dl');
+
+      assert.equal(wNarrow.__gps.resolveLocator(assetEdit.locators.download_720p_original_item).el.id, 'sub-720');
+      assert.equal(wNarrow.__gps.resolveLocator(assetEdit.locators.upscale_1080p_menu_item).el.id, 'sub-1080');
+
+      wNarrow.__gps.dispose();
+      wNarrow.close();
+    }
   });
 
   await t.test('inspect_project runner.js extracts project_canvas assets, credit preview, asset_edit metadata, and auth/risk guards', () => {

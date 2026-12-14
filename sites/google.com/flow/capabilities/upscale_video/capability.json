@@ -35,13 +35,15 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Wait for video_player on asset_edit, open download_btn ('Download media'), inspect live menu item credit text against max_credits, and click upscale_1080p_menu_item or upscale_4k_menu_item only when caller chooses submit.",
+      "description": "Wait for video_player on asset_edit, open download_btn ('Download media') — or on narrow viewports open more_options_btn -> more_options_download_item — inspect live menu item credit text against max_credits, and click upscale_1080p_menu_item or upscale_4k_menu_item only when caller chooses submit.",
       "slots": {
         "required": [
           "video_player",
           "download_btn"
         ],
         "optional": [
+          "more_options_btn",
+          "more_options_download_item",
           "upscale_1080p_menu_item",
           "upscale_4k_menu_item",
           "download_720p_original_item",
@@ -81,5 +83,5 @@
     "locator": "video_player",
     "timeout_ms": 120000
   },
-  "updated_at": "2026-12-14T15:30:00Z"
+  "updated_at": "2026-12-15T04:10:00Z"
 }
