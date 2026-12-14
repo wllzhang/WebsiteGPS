@@ -1,0 +1,56 @@
+name: Verify (Reusable)
+
+on:
+  workflow_call:
+    inputs:
+      os:
+        description: GitHub-hosted runner OS label
+        required: true
+        type: string
+      node:
+        description: Node.js major version
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: ${{ inputs.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ inputs.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node }}
+          cache: npm
+
+      - name: Install dev dependencies
+        run: npm ci
+
+      - name: Verify executable CLI shebang and LF line endings (POSIX)
+        if: runner.os != 'Windows'
+        run: ./core/cli.mjs --help > /dev/null
+
+      - name: Run offline unit, mutation, compiler, and dogfooding test suite
+        run: npm test
+
+      - name: Run fail-closed schema, security, hash-class, and removal-gate validator
+        run: npm run validate
+
+      - name: Run repository doctor (registry sync, schema, and workspace checks)
+        run: npm run doctor
+
+      - name: Verify README site coverage matrices match sites/registry.json
+        run: npm run matrix:check
+
+      - name: Enforce reproducible benchmark gates (>=85% compression, >=85% healing, 0% mis-click)
+        run: npm run benchmark:ci
+
+      - name: Verify read-only skill bundle builds cleanly
+        run: npm run skill:bundle

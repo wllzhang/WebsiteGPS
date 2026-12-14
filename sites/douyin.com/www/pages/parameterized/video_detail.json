@@ -100,10 +100,10 @@
       }
     },
     "video_author": {
-      "description": "Author profile link on video detail page.",
+      "description": "Author nickname profile link on video detail page (excludes image-only avatar anchor).",
       "primary": {
         "type": "css",
-        "selector": "[data-e2e='user-info'] a, [data-e2e='video-author-name']"
+        "selector": "[data-e2e='user-info'] a:not(:has(img)), [data-e2e='video-author-name']"
       },
       "allow_methods": [
         "read",

@@ -125,7 +125,7 @@ test('Public Content Read Sites · douyin.com/www, xiaohongshu.com/www, weixin.q
       'utf8'
     );
 
-    // 1. General tab masonry layout
+    // 1. General tab masonry layout (including live "相关搜索" non-video widget that must be skipped)
     const masonryHtml = `<!doctype html><html><body>
       <div id="waterFallScrollContainer">
         <div id="waterfall_item_7718682730216590628">
@@ -133,17 +133,33 @@ test('Public Content Read Sites · douyin.com/www, xiaohongshu.com/www, weixin.q
           <div>Demo AI workflow overview #AI</div>
           <span>@</span><span>TechCreator</span><span>· 1天前</span>
         </div>
+        <div id="waterfall_item_7577602993593783616">
+          <div><h2>相关搜索</h2><span>ai猫咪搞笑剧情合集</span><span>ai猫咪短剧</span></div>
+        </div>
       </div>
     </body></html>`;
     const r1 = runInDom(masonryHtml, 'https://www.douyin.com/search/AI', [runnerSrc]);
     const res1 = vm.runInContext(`window.__gpsRunners['douyin.com/www/search_videos'].extractSearchCards({ keyword: 'AI', limit: 5 })`, r1.ctx);
     assert.equal(res1.ok, true);
-    assert.equal(res1.data.items.length, 1);
+    assert.equal(res1.data.items.length, 1, 'must skip non-video 相关搜索 waterfall widget');
     assert.equal(res1.data.items[0].href, '/video/7718682730216590628');
     assert.equal(res1.data.items[0].author, 'TechCreator');
     assert.equal(res1.data.items[0].likes, 12000);
     assert.equal(res1.data.items[0].duration, '03:16');
     assert.match(res1.data.items[0].title, /Demo AI workflow/);
+
+    // 1b. video_detail video_author locator skips avatar anchor with <img> and selects nickname anchor
+    const videoDetailPage = readJson('douyin.com/www/pages/parameterized/video_detail.json');
+    const detailHtml = `<!doctype html><html><body>
+      <div data-e2e="user-info">
+        <a href="//www.douyin.com/user/demo" class="ALink-a"><img src="avatar.jpg" alt="" /></a>
+        <a href="//www.douyin.com/user/demo" class="ALink-a"><span>DemoCreator</span></a>
+      </div>
+    </body></html>`;
+    const rDetail = runInDom(detailHtml, 'https://www.douyin.com/video/7718682730216590628');
+    const authorSel = videoDetailPage.locators.video_author.primary.selector;
+    const authorMatch = vm.runInContext(`document.querySelector(${JSON.stringify(authorSel)})?.textContent?.trim()`, rDetail.ctx);
+    assert.equal(authorMatch, 'DemoCreator');
 
     // 2. Video tab list layout with protocol-relative href
     const listHtml = `<!doctype html><html><body>

@@ -40,6 +40,19 @@
     return href;
   }
 
+  function isNonVideoRecommendationCard(cardEl, title, author, duration, explicitVideoHref) {
+    if (explicitVideoHref) return false;
+    const normalizedTitle = String(title || '').replace(/\s+/g, ' ').trim();
+    const hasMedia = Boolean(cardEl.querySelector('img, video'));
+    if (/^(相关搜索|大家都在搜|猜你想搜)(?:\s|$)/.test(normalizedTitle) && !duration && !author) {
+      return true;
+    }
+    if (!hasMedia && !duration && !author) {
+      return true;
+    }
+    return false;
+  }
+
   function extractSearchCards(args = {}) {
     const limit = Math.max(1, Math.min(30, Number(args.limit) || 10));
     // Support both Douyin 2026 General tab masonry (`[id^='waterfall_item_']`)
@@ -52,7 +65,9 @@
 
     for (const card of cards) {
       if (items.length >= limit) break;
-      const link = card.querySelector('a[href*="/video/"], a[href]');
+      const explicitVideoLink = card.querySelector('a[href*="/video/"]');
+      const link = explicitVideoLink || card.querySelector('a[href]');
+      const explicitVideoHref = explicitVideoLink ? String(explicitVideoLink.getAttribute('href') || '').trim() : '';
       const href = normalizeHref(link ? link.getAttribute('href') : '', card);
 
       const titleEl = card.querySelector('[data-e2e="video-desc"], p, h2, h3');
@@ -98,6 +113,10 @@
         (titleEl ? String(titleEl.textContent || '').trim() : '') ||
         descCandidate ||
         String(card.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+
+      if (isNonVideoRecommendationCard(card, title, author, duration, explicitVideoHref)) {
+        continue;
+      }
 
       if (!title && !href) continue;
       items.push({
