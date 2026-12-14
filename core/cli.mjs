@@ -14,6 +14,7 @@ import { compileTrajectory, promoteDraftToVerified } from './compiler.mjs';
 import { compileRegistry, validateSites } from './validator.mjs';
 import { formatReceipt, readLedger, recordRun, summarizeStats } from './stats.mjs';
 import { ENV_PROBE_PATH, evaluateEnvSignals, formatEnvReport, getEnvProbeScript } from './env_guard.mjs';
+import { getRadarPath, getRadarSource, getRadarStats } from './radar_loader.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -28,6 +29,9 @@ const BOOLEAN_FLAGS = new Set([
   'in-place',
   'read-only',
   'print-probe',
+  'print',
+  'minify',
+  'path',
   'raw',
   'receipt',
   'report',
@@ -856,12 +860,16 @@ function cmdDoctor(flags) {
   const workspaceWritableOk = !workspaceProtected && checkWorkspaceWritable(workspaceDir);
   const hashClassWarnings = (val.warnings || []).filter((w) => w && w.code === 'HASH_CLASS_WARNING').length;
 
+  const radarStats = radarExists ? getRadarStats() : null;
+
   const checks = {
     node_version_ok: nodeMajor >= 20,
     node_version: process.versions.node,
     sites_dir_exists: sitesDirExists,
     dom_radar_ready: radarExists && radarBytes > 0,
     dom_radar_bytes: radarBytes,
+    dom_radar_minified_bytes: radarStats ? radarStats.minified_bytes : 0,
+    dom_radar_minify_savings_pct: radarStats ? radarStats.savings_pct : 0,
     schemas_and_sites_valid: val.ok,
     security_violations: val.securityViolations.length,
     hash_class_warnings: hashClassWarnings,
@@ -962,6 +970,27 @@ function cmdEnvCheck(flags) {
   return createSuccessEnvelope({ ...evaluation, report });
 }
 
+function cmdRadar(flags) {
+  const minify = flags.minify === true || flags.minify === 'true';
+  const printSource = flags.print === true || flags.print === 'true';
+  const pathOnly = flags.path === true || flags.path === 'true';
+  const stats = getRadarStats();
+  if (printSource) {
+    const script = getRadarSource({ minify });
+    return createSuccessEnvelope({
+      path: stats.path,
+      minified: minify,
+      bytes: Buffer.byteLength(script, 'utf8'),
+      sha256: minify ? stats.minified_sha256 : stats.raw_sha256,
+      script,
+    });
+  }
+  if (pathOnly) {
+    return createSuccessEnvelope({ path: getRadarPath() });
+  }
+  return createSuccessEnvelope(stats);
+}
+
 export function runCli(argv) {
   const { command, args, flags } = parseArgs(argv);
   const pretty = flags.pretty === true || flags.pretty === 'true';
@@ -999,15 +1028,31 @@ export function runCli(argv) {
       case 'env-check':
         envelope = cmdEnvCheck(flags);
         break;
+      case 'radar':
+        envelope = cmdRadar(flags);
+        break;
       case '':
       case 'help':
       case '--help':
       case '-h':
         envelope = createSuccessEnvelope({
           name: 'websitegps',
-          commands: ['list', 'match', 'inspect', 'heal-apply', 'compile', 'promote', 'validate', 'doctor', 'stats', 'env-check'],
+          commands: [
+            'list',
+            'match',
+            'inspect',
+            'heal-apply',
+            'compile',
+            'promote',
+            'validate',
+            'doctor',
+            'stats',
+            'env-check',
+            'radar',
+          ],
           usage: {
             match: MATCH_USAGE,
+            radar: 'websitegps radar [--path] [--print] [--minify] [--raw] [--pretty]',
           },
         });
         break;
@@ -1015,7 +1060,7 @@ export function runCli(argv) {
         throw new WebsiteGPSError(
           ERROR_CODES.ARGUMENT_ERROR,
           `Unknown command: "${command}"`,
-          { hint: 'Valid commands: list, match, inspect, heal-apply, compile, promote, validate, doctor, stats, env-check' }
+          { hint: 'Valid commands: list, match, inspect, heal-apply, compile, promote, validate, doctor, stats, env-check, radar' }
         );
     }
 
@@ -1024,9 +1069,11 @@ export function runCli(argv) {
         ? envelope.data.receipt
         : flags.report && envelope.data && envelope.data.report
           ? envelope.data.report
-          : flags['print-probe'] && flags.raw && envelope.data && envelope.data.script
+          : (flags['print-probe'] || flags.print) && flags.raw && envelope.data && envelope.data.script
             ? envelope.data.script
-            : serialize(envelope);
+            : flags.path && flags.raw && envelope.data && envelope.data.path
+              ? envelope.data.path
+              : serialize(envelope);
     return { exitCode: EXIT_CODES.SUCCESS, envelope, output };
   } catch (rawErr) {
     const err = normalizeError(rawErr);

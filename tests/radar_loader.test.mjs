@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { Window } from 'happy-dom';
 import { getRadarPath, getRadarSource, getRadarStats, minifyBrowserJs } from '../core/radar_loader.mjs';
+import { runCli } from '../core/cli.mjs';
 
 describe('core/radar_loader.mjs (Zero-Dependency Driver Loader & ASI-Safe Minifier)', () => {
   it('preserves strings, template literals with nested expressions, regex literals, and ASI semantics', () => {
@@ -107,5 +108,25 @@ describe('core/radar_loader.mjs (Zero-Dependency Driver Loader & ASI-Safe Minifi
     } finally {
       w.close();
     }
+  });
+
+  it('exposes CLI `radar` metadata, --path --raw, --print --minify --raw, and doctor minified stats', () => {
+    const meta = runCli(['radar']);
+    assert.equal(meta.exitCode, 0);
+    assert.equal(meta.envelope.data.script, undefined, 'Default `radar` must NOT dump JS source into LLM context');
+    assert.ok(meta.envelope.data.minified_bytes < meta.envelope.data.raw_bytes);
+
+    const pathRaw = runCli(['radar', '--path', '--raw']);
+    assert.equal(pathRaw.exitCode, 0);
+    assert.equal(pathRaw.output, getRadarPath());
+
+    const minRaw = runCli(['radar', '--print', '--minify', '--raw']);
+    assert.equal(minRaw.exitCode, 0);
+    assert.equal(minRaw.output, getRadarSource({ minify: true }));
+
+    const doc = runCli(['doctor']);
+    assert.equal(doc.exitCode, 0);
+    assert.ok(doc.envelope.data.checks.dom_radar_minified_bytes > 0);
+    assert.ok(doc.envelope.data.checks.dom_radar_minify_savings_pct >= 25);
   });
 });
