@@ -102,15 +102,21 @@ node core/cli.mjs promote --site example.org --capability submit_item --replay r
 ```
 
 ### Browser Integration (Playwright / `ego-browser` / `agent-browser` / CDP)
-Evaluate `core/dom_radar.js` once in any browser tab to attach `window.__gps`:
+Evaluate `core/dom_radar.js` once in any browser tab to attach `window.__gps` (mounted non-enumerably so `Object.keys(window)` stays clean):
 
 ```js
 await window.__gps.probeWebMCP();                              // Strict document.modelContext + <form toolname>
 window.__gps.audit(page.locators, { selfHeal: false });        // Isolated primary replay
 window.__gps.audit(page.locators);                             // 0-token fingerprint self-healing
+window.__gps.aim(page.locators);                               // Exact viewport rects for native input drivers
 window.__gps.snapshot({ maxTokens: 1200 });                    // Tiered compression + modal scoping + password masking
 window.__gps.setControlledValue("e4", "Title", { withDiff: true }); // Action-coupled delta diff
+window.__gps.dispose();                                        // Optional clean unmount on strict pages
 ```
+
+### Optional Non-Intrusive Slices (Cross-Platform & Driver-Agnostic)
+- **Read-Only Environment Risk Probe (`core/env_probe.js` + `core/env_guard.mjs`)**: Zero-DOM-mutation, zero-`window`-footprint diagnostic IIFE + evaluator (`node core/cli.mjs env-check --signals signals.json --report`) checking `webdriver`, CDP leaks, automation globals, visibility/focus, WebGL hardware acceleration, and region/locale alignment.
+- **Humanized Motion & Cadence Planner (`core/human_motion.mjs`)**: Zero-dependency Fitts' Law Bezier pointer trajectories, overshoot, natural `rect` target sampling, cross-OS whole-notch wheel physics (macOS 40px / Windows 100px / Linux 120px), and CHI 2018 keystroke / CJK IME phrase chunking via `createMotionDriver(adapter)` for any native `isTrusted: true` browser or OS driver.
 
 ---
 

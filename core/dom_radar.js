@@ -2588,7 +2588,7 @@
     const options = opts || {};
     const resolved = resolveLocator(spec, options);
     if (resolved.found) {
-      return {
+      const okRes = {
         name,
         status: 'ok',
         match_level: resolved.match_level,
@@ -2596,6 +2596,10 @@
         ref: resolved.ref,
         matches_count: resolved.matches.length,
       };
+      if (options.includeRect && resolved.el) {
+        okRes.rect = getViewportRect(resolved.el);
+      }
+      return okRes;
     }
 
     // Replay isolation: never silently heal when selfHeal === false
@@ -2722,6 +2726,9 @@
         ariaName: top1.fp.ariaName,
       },
     };
+    if (options.includeRect) {
+      res.rect = getViewportRect(top1.el);
+    }
     if (crossLocale && docLang && (top1.fp.ariaName || top1.fp.text)) {
       res.locale_hint = {
         lang: baseLang(docLang) || docLang,
@@ -2755,7 +2762,26 @@
     return { epochId, summary, results };
   }
 
+  function aim(locators, opts) {
+    return audit(locators, Object.assign({}, opts, { includeRect: true }));
+  }
+
   // ── 11. Generic Page Interaction Atoms (all support { withDiff: true }) ───
+  let readOnlyMode = false;
+
+  function setReadOnly(flag) {
+    readOnlyMode = Boolean(flag);
+    return readOnlyMode;
+  }
+
+  function isReadOnly() {
+    return readOnlyMode;
+  }
+
+  function isBlockedByReadOnly(opts) {
+    return Boolean(readOnlyMode || (opts && opts.readOnly));
+  }
+
   function resolveTargetEl(target, opts) {
     if (!target) return null;
     if (isElementNode(target)) return target;
@@ -2792,6 +2818,9 @@
   function setControlledValue(target, value, opts) {
     const el = resolveTargetEl(target, opts);
     if (!el) return maybeAttachDiff({ ok: false, error: 'TARGET_NOT_FOUND' }, opts);
+    if (isBlockedByReadOnly(opts)) {
+      return maybeAttachDiff({ ok: false, error: 'READ_ONLY_MODE', ref: assignRef(el), rect: getViewportRect(el) }, opts);
+    }
 
     const win = getOwnerWin(el);
     const tag = getTag(el);
@@ -2837,6 +2866,9 @@
   function fillRichParagraphs(target, paragraphsOrText, opts) {
     const el = resolveTargetEl(target, opts);
     if (!el) return maybeAttachDiff({ ok: false, error: 'TARGET_NOT_FOUND' }, opts);
+    if (isBlockedByReadOnly(opts)) {
+      return maybeAttachDiff({ ok: false, error: 'READ_ONLY_MODE', ref: assignRef(el), rect: getViewportRect(el) }, opts);
+    }
 
     const doc = getOwnerDoc(el);
     const win = getOwnerWin(el);
@@ -2874,6 +2906,9 @@
   function dispatchMouseSequence(target, opts) {
     const el = resolveTargetEl(target, opts);
     if (!el) return maybeAttachDiff({ ok: false, error: 'TARGET_NOT_FOUND' }, opts);
+    if (isBlockedByReadOnly(opts)) {
+      return maybeAttachDiff({ ok: false, error: 'READ_ONLY_MODE', ref: assignRef(el), rect: getViewportRect(el) }, opts);
+    }
 
     const win = getOwnerWin(el);
     const rect = getViewportRect(el);
@@ -3260,8 +3295,22 @@
     fingerprint,
     scoreCandidate,
     audit,
+    aim,
     isHashClass,
     isHashId,
+    // Read-only aiming guard & stealth lifecycle
+    setReadOnly,
+    isReadOnly,
+    dispose() {
+      resetEpoch();
+      readOnlyMode = false;
+      try {
+        if (global.__gps === api) {
+          delete global.__gps;
+        }
+      } catch (_) {}
+      return true;
+    },
     // Generic Page Interaction Atoms
     setControlledValue,
     fillRichParagraphs,
@@ -3273,6 +3322,16 @@
     executeWebMCP,
   };
 
-  global.__gps = api;
+  // Mount non-enumerably so Object.keys(window) / for..in scans do not expose __gps
+  try {
+    Object.defineProperty(global, '__gps', {
+      value: api,
+      writable: true,
+      enumerable: false,
+      configurable: true,
+    });
+  } catch (_) {
+    global.__gps = api;
+  }
   return api;
 })(typeof window !== 'undefined' ? window : globalThis);

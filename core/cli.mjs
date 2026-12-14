@@ -2,7 +2,7 @@
 /**
  * WebsiteGPS core/cli.mjs
  * Zero-dependency CLI supporting 5 typed error codes and subcommands:
- *   list | match | inspect | heal-apply | compile | promote | validate | doctor | stats
+ *   list | match | inspect | heal-apply | compile | promote | validate | doctor | stats | env-check
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,6 +13,7 @@ import { applyHealEvent, getDefaultWorkspaceDir, isProtectedSkillPath } from './
 import { compileTrajectory, promoteDraftToVerified } from './compiler.mjs';
 import { compileRegistry, validateSites } from './validator.mjs';
 import { formatReceipt, readLedger, recordRun, summarizeStats } from './stats.mjs';
+import { ENV_PROBE_PATH, evaluateEnvSignals, formatEnvReport, getEnvProbeScript } from './env_guard.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -554,6 +555,62 @@ function cmdDoctor(flags) {
   return createSuccessEnvelope({ healthy: true, checks });
 }
 
+function cmdEnvCheck(flags) {
+  if (flags['print-probe']) {
+    const script = getEnvProbeScript();
+    return createSuccessEnvelope({
+      probe_path: ENV_PROBE_PATH,
+      bytes: Buffer.byteLength(script, 'utf8'),
+      script,
+    });
+  }
+
+  let rawSignals = null;
+  if (flags.signals !== undefined) {
+    const sigPath = requiredStringFlag(flags, 'signals', 'Flag --signals requires a JSON file path');
+    if (!fs.existsSync(sigPath)) {
+      throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Signals file not found: ${sigPath}`);
+    }
+    try {
+      rawSignals = JSON.parse(fs.readFileSync(sigPath, 'utf8'));
+    } catch (err) {
+      throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid JSON in --signals file: ${err.message}`);
+    }
+  } else if (flags['signals-json'] !== undefined) {
+    const sigStr = requiredStringFlag(flags, 'signals-json', 'Flag --signals-json requires a JSON string');
+    try {
+      rawSignals = JSON.parse(sigStr);
+    } catch (err) {
+      throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid JSON in --signals-json: ${err.message}`);
+    }
+  } else {
+    throw new WebsiteGPSError(
+      ERROR_CODES.ARGUMENT_ERROR,
+      'Usage: websitegps env-check --signals <file.json> [--site <domain>] [--region auto|cn|global] [--strict] [--fail-on-block] [--report] | --print-probe'
+    );
+  }
+
+  const region = optionalStringFlag(flags, 'region') || 'auto';
+  const site = optionalStringFlag(flags, 'site') || '';
+  const strict = Boolean(flags.strict);
+  const evaluation = evaluateEnvSignals(rawSignals, { region, site, strict });
+  const report = formatEnvReport(evaluation);
+
+  if (flags['fail-on-block'] && evaluation.blocked) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.SECURITY_BLOCK,
+      `Environment risk guard blocked execution (status=${evaluation.status}, critical=${evaluation.counts.critical}, high=${evaluation.counts.high})`,
+      {
+        body_head: report.slice(0, 240),
+        hint: 'Inspect findings and resolve automation/visibility risks before running on strict sites.',
+        details: { ...evaluation, report },
+      }
+    );
+  }
+
+  return createSuccessEnvelope({ ...evaluation, report });
+}
+
 export function runCli(argv) {
   const { command, args, flags } = parseArgs(argv);
   try {
@@ -586,27 +643,34 @@ export function runCli(argv) {
       case 'promote':
         envelope = cmdPromote(flags);
         break;
+      case 'env-check':
+        envelope = cmdEnvCheck(flags);
+        break;
       case '':
       case 'help':
       case '--help':
       case '-h':
         envelope = createSuccessEnvelope({
           name: 'websitegps',
-          commands: ['list', 'match', 'inspect', 'heal-apply', 'compile', 'promote', 'validate', 'doctor', 'stats'],
+          commands: ['list', 'match', 'inspect', 'heal-apply', 'compile', 'promote', 'validate', 'doctor', 'stats', 'env-check'],
         });
         break;
       default:
         throw new WebsiteGPSError(
           ERROR_CODES.ARGUMENT_ERROR,
           `Unknown command: "${command}"`,
-          { hint: 'Valid commands: list, match, inspect, heal-apply, compile, promote, validate, doctor, stats' }
+          { hint: 'Valid commands: list, match, inspect, heal-apply, compile, promote, validate, doctor, stats, env-check' }
         );
     }
 
     const output =
       flags.receipt && envelope.data && envelope.data.receipt
         ? envelope.data.receipt
-        : JSON.stringify(envelope, null, 2);
+        : flags.report && envelope.data && envelope.data.report
+          ? envelope.data.report
+          : flags['print-probe'] && flags.raw && envelope.data && envelope.data.script
+            ? envelope.data.script
+            : JSON.stringify(envelope, null, 2);
     return { exitCode: EXIT_CODES.SUCCESS, envelope, output };
   } catch (rawErr) {
     const err = normalizeError(rawErr);

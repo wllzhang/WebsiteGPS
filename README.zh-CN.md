@@ -102,15 +102,21 @@ node core/cli.mjs promote --site example.org --capability submit_item --replay r
 ```
 
 ### 跨浏览器通用接入（Playwright / `ego-browser` / `agent-browser` / CDP）
-在任意浏览器标签页中评估一次 `core/dom_radar.js` 即可挂载 `window.__gps`：
+在任意浏览器标签页中评估一次 `core/dom_radar.js` 即可挂载 `window.__gps`（默认不可枚举挂载，不污染 `Object.keys(window)`）：
 
 ```js
 await window.__gps.probeWebMCP();                                   // 严格探测 document.modelContext + <form toolname>
 window.__gps.audit(page.locators, { selfHeal: false });             // 隔离回放主锚点
 window.__gps.audit(page.locators);                                  // 0-Token 指纹自愈
+window.__gps.aim(page.locators);                                    // 只输出精确视口坐标 rect，交由宿主原生输入
 window.__gps.snapshot({ maxTokens: 1200 });                         // 分层 Token 压缩 + 弹窗收窄 + 密码脱敏
 window.__gps.setControlledValue("e4", "标题", { withDiff: true });   // 动作耦合增量 Diff
+window.__gps.dispose();                                             // 高风控页用完即卸载，零残留
 ```
+
+### 可选无侵入切片（跨 OS / 跨浏览器驱动）
+- **只读环境自检与风险报告（`core/env_probe.js` + `core/env_guard.mjs`）**：零 DOM 变更、零 `window` 属性残留的一次性探针 + 评估器（`node core/cli.mjs env-check --signals signals.json --report`），检测 `webdriver`、CDP 泄漏、自动化全局变量、标签可见性/焦点、WebGL 软渲染与区域/代理一致性。
+- **驱动无关的拟人化轨迹与节奏切片（`core/human_motion.mjs`）**：零依赖纯数学规划器与轻量适配器 `createMotionDriver(adapter)`，提供 Fitts' Law 贝塞尔鼠标弧线、过冲微调、目标矩形自然落点采样、跨 OS 整格滚轮物理（macOS 40px / Windows 100px / Linux 120px）与 CHI 2018 按键/中文 IME 短语节奏，可喂给任意支持 `isTrusted: true` 原生输入的驱动（Ego Lite / Playwright / Puppeteer / CDP）。
 
 ---
 

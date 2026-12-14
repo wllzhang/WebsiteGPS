@@ -1,0 +1,381 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { Window } from 'happy-dom';
+import {
+  ENV_PROBE_PATH,
+  evaluateEnvSignals,
+  formatEnvReport,
+  getEnvProbeScript,
+} from '../core/env_guard.mjs';
+import {
+  HUMAN_PRESETS,
+  createMotionDriver,
+  gapFactor,
+  notchPxFor,
+  pickClickPointInRect,
+  planClickAction,
+  planMouseMove,
+  planMouseStroke,
+  planTypingSequence,
+  planWheelScroll,
+  resolveHumanConfig,
+  splitHumanPhrases,
+} from '../core/human_motion.mjs';
+import { runCli } from '../core/cli.mjs';
+
+const RADAR_SRC = fs.readFileSync(path.resolve('core/dom_radar.js'), 'utf8');
+const PROBE_SRC = getEnvProbeScript();
+
+describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Motion', () => {
+  it('env_probe.js is strictly read-only: zero DOM mutation and zero window footprint', () => {
+    const w = new Window({ url: 'https://creator.douyin.com/creator-micro/content/upload', width: 1440, height: 900 });
+    try {
+      w.document.body.innerHTML = '<main><button id="pub">保存草稿</button></main>';
+      const htmlBefore = w.document.body.innerHTML;
+      const winKeysBefore = Object.keys(w).sort();
+
+      const signals = w.eval(PROBE_SRC);
+
+      assert.equal(w.document.body.innerHTML, htmlBefore, 'env_probe must not mutate DOM');
+      assert.deepStrictEqual(Object.keys(w).sort(), winKeysBefore, 'env_probe must leave zero window keys');
+      assert.equal(signals.v, 1);
+      assert.equal(signals.gpsPresent, false);
+      assert.equal(signals.gpsEnumerableLeak, false);
+      assert.equal(typeof signals.webdriver, 'boolean');
+      // Happy-DOM sets navigator.webdriver === true by default; verify clean false when overridden
+      Object.defineProperty(w.navigator, 'webdriver', { value: false, configurable: true });
+      const cleanSignals = w.eval(PROBE_SRC);
+      assert.equal(cleanSignals.webdriver, false);
+      assert.ok(Array.isArray(signals.automationGlobals));
+      assert.equal(signals.automationGlobals.length, 0);
+      assert.equal(fs.existsSync(ENV_PROBE_PATH), true);
+    } finally {
+      w.close();
+    }
+  });
+
+  it('env_probe.js detects webdriver, automation globals, CDP console leak, and enumerable __gps leak', () => {
+    const w = new Window({ url: 'https://www.xiaohongshu.com/', width: 800, height: 600 });
+    try {
+      Object.defineProperty(w.navigator, 'webdriver', { value: true, configurable: true });
+      w.__playwright__binding__ = () => {};
+      w.cdc_adoQpoasnfa76pfcZLmcfl_Array = [];
+      w.__gps = { leaked: true }; // Deliberate enumerable leak
+
+      // Simulate CDP Runtime.enable console getter serialization
+      const origDebug = w.console.debug;
+      w.console.debug = (arg) => {
+        if (arg && typeof arg === 'object') void arg.stack;
+      };
+
+      const signals = w.eval(PROBE_SRC);
+      w.console.debug = origDebug;
+
+      assert.equal(signals.webdriver, true);
+      assert.equal(signals.cdpConsoleLeak, true);
+      assert.equal(signals.gpsPresent, true);
+      assert.equal(signals.gpsEnumerableLeak, true);
+      assert.ok(signals.automationGlobals.includes('window.__playwright__binding__'));
+      assert.ok(signals.automationGlobals.includes('window.cdc_adoQpoasnfa76pfcZLmcfl_Array'));
+
+      const report = evaluateEnvSignals(signals, { site: 'xiaohongshu.com/creator', env: {} });
+      assert.equal(report.status, 'critical');
+      assert.equal(report.blocked, true);
+      const codes = new Set(report.findings.map((f) => f.code));
+      assert.ok(codes.has('WEBDRIVER_TRUE'));
+      assert.ok(codes.has('CDP_CONSOLE_LEAK'));
+      assert.ok(codes.has('AUTOMATION_GLOBALS'));
+      assert.ok(codes.has('GPS_ENUMERABLE_LEAK'));
+      assert.ok(codes.has('ABNORMAL_WINDOW_SIZE'));
+
+      const formatted = formatEnvReport(report);
+      assert.match(formatted, /CRITICAL \[BLOCKED\]/);
+      assert.match(formatted, /WEBDRIVER_TRUE/);
+    } finally {
+      w.close();
+    }
+  });
+
+  it('env_guard.mjs is cross-browser/cross-OS aware: clean on Firefox/WebKit and flags CN locale/proxy mismatch', () => {
+    // Clean Firefox on macOS — must NOT false-positive on missing window.chrome
+    const firefoxClean = evaluateEnvSignals(
+      {
+        url: 'https://github.com/octocat/hello-world',
+        engine: 'firefox',
+        webdriver: false,
+        cdpConsoleLeak: false,
+        automationGlobals: [],
+        gpsEnumerableLeak: false,
+        userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:132.0) Gecko/20100101 Firefox/132.0',
+        headlessUa: false,
+        uaBrandMismatch: false,
+        hasChromeObject: false,
+        pluginsLength: 0,
+        visibilityState: 'visible',
+        hasFocus: true,
+        outerWidth: 1440,
+        outerHeight: 900,
+        innerWidth: 1440,
+        innerHeight: 820,
+        noTaskbar: false,
+        platform: 'MacIntel',
+        languages: ['en-US', 'en'],
+        timezone: 'America/Los_Angeles',
+        hardwareConcurrency: 10,
+        webglRenderer: 'Apple M3 Pro',
+      },
+      { env: {} }
+    );
+    assert.equal(firefoxClean.status, 'clean');
+    assert.equal(firefoxClean.blocked, false);
+    assert.equal(firefoxClean.findings.length, 0);
+
+    // CN site with non-CN locale + active proxy + software WebGL -> warn (and blocked in strict mode)
+    const cnRisk = evaluateEnvSignals(
+      {
+        url: 'https://creator.douyin.com/creator-micro/content/upload',
+        engine: 'chromium',
+        webdriver: false,
+        cdpConsoleLeak: false,
+        automationGlobals: [],
+        hasChromeObject: true,
+        pluginsLength: 5,
+        visibilityState: 'visible',
+        hasFocus: true,
+        outerWidth: 1440,
+        outerHeight: 900,
+        innerWidth: 1400,
+        innerHeight: 820,
+        noTaskbar: false,
+        languages: ['en-US'],
+        timezone: 'UTC',
+        hardwareConcurrency: 8,
+        webglRenderer: 'Google SwiftShader',
+      },
+      { env: { HTTPS_PROXY: 'http://127.0.0.1:7890' }, strict: true }
+    );
+    assert.equal(cnRisk.region, 'cn');
+    assert.equal(cnRisk.status, 'warn');
+    assert.equal(cnRisk.blocked, true);
+    const codes = new Set(cnRisk.findings.map((f) => f.code));
+    assert.ok(codes.has('SOFTWARE_WEBGL_RENDERER'));
+    assert.ok(codes.has('LOCALE_REGION_MISMATCH'));
+    assert.ok(codes.has('CN_REGION_PROXY_ENV'));
+  });
+
+  it('dom_radar.js mounts non-enumerably, supports aim() rects, read-only guard, and clean dispose()', () => {
+    const w = new Window({ url: 'https://creator.example.com/editor', width: 1280, height: 800 });
+    try {
+      w.document.body.innerHTML = `
+        <form>
+          <input id="title-input" aria-label="作品标题" placeholder="输入标题" />
+          <div id="rich-body" contenteditable="true"></div>
+          <button id="save-draft" type="button">存草稿</button>
+        </form>
+      `;
+      const btn = w.document.getElementById('save-draft');
+      btn.getBoundingClientRect = () => ({ left: 400, top: 300, width: 120, height: 40, right: 520, bottom: 340 });
+      const inp = w.document.getElementById('title-input');
+      inp.getBoundingClientRect = () => ({ left: 100, top: 120, width: 320, height: 36, right: 420, bottom: 156 });
+
+      w.eval(RADAR_SRC);
+
+      // Stealth mount: window.__gps works, yet hidden from Object.keys(window)
+      assert.ok(w.__gps && typeof w.__gps.aim === 'function');
+      assert.equal(Object.keys(w).includes('__gps'), false, '__gps must not leak in Object.keys(window)');
+
+      const probeWithRadar = w.eval(PROBE_SRC);
+      assert.equal(probeWithRadar.gpsPresent, true);
+      assert.equal(probeWithRadar.gpsEnumerableLeak, false);
+
+      // aim() returns exact viewport rect alongside ref
+      const aimed = w.__gps.aim({
+        save_btn: { primary: { type: 'css', selector: '#save-draft' } },
+        title: { primary: { type: 'css', selector: '#title-input' } },
+      });
+      assert.equal(aimed.results.save_btn.status, 'ok');
+      assert.equal(aimed.results.save_btn.rect.x, 460);
+      assert.equal(aimed.results.save_btn.rect.y, 320);
+      assert.equal(aimed.results.save_btn.rect.width, 120);
+      assert.equal(aimed.results.title.rect.left, 100);
+
+      // Read-only mode blocks synthetic DOM clicks & value setters while returning rect for native driver
+      assert.equal(w.__gps.setReadOnly(true), true);
+      assert.equal(w.__gps.isReadOnly(), true);
+
+      let clicked = false;
+      btn.addEventListener('click', () => { clicked = true; });
+      const clickBlocked = w.__gps.dispatchMouseSequence('#save-draft');
+      assert.equal(clickBlocked.ok, false);
+      assert.equal(clickBlocked.error, 'READ_ONLY_MODE');
+      assert.equal(clickBlocked.rect.x, 460);
+      assert.equal(clicked, false);
+
+      const inputBlocked = w.__gps.setControlledValue('#title-input', 'hello');
+      assert.equal(inputBlocked.ok, false);
+      assert.equal(inputBlocked.error, 'READ_ONLY_MODE');
+      assert.equal(inp.value, '');
+
+      const richBlocked = w.__gps.fillRichParagraphs('#rich-body', 'line1\nline2');
+      assert.equal(richBlocked.ok, false);
+      assert.equal(richBlocked.error, 'READ_ONLY_MODE');
+
+      // Dispose removes window.__gps completely
+      assert.equal(w.__gps.dispose(), true);
+      assert.equal('__gps' in w, false);
+      const probeAfterDispose = w.eval(PROBE_SRC);
+      assert.equal(probeAfterDispose.gpsPresent, false);
+      assert.equal(probeAfterDispose.gpsEnumerableLeak, false);
+    } finally {
+      w.close();
+    }
+  });
+
+  it('human_motion.mjs plans Bezier mouse trajectories, cross-OS wheel notches, and CHI/IME typing', () => {
+    const cfg = resolveHumanConfig('careful');
+    assert.equal(cfg.typing_delay, HUMAN_PRESETS.careful.typing_delay);
+
+    // Deterministic Bezier stroke lands on exact endpoint
+    const stroke = planMouseStroke(100, 120, 540, 380, cfg, { seed: 42 });
+    assert.ok(stroke.length >= cfg.mouse_min_steps);
+    assert.deepStrictEqual(
+      { x: stroke[stroke.length - 1].x, y: stroke[stroke.length - 1].y },
+      { x: 540, y: 380 }
+    );
+
+    // Forced overshoot produces multi-leg trajectory still landing on exact target
+    const moveOver = planMouseMove(80, 90, 620, 410, cfg, { seed: 7, overshoot: true });
+    assert.equal(moveOver.overshoot, true);
+    assert.ok(moveOver.waypoints.length >= 6);
+    assert.deepStrictEqual(
+      { x: moveOver.waypoints[moveOver.waypoints.length - 1].x, y: moveOver.waypoints[moveOver.waypoints.length - 1].y },
+      { x: 620, y: 410 }
+    );
+
+    // Target click sampling stays strictly within rect bounds and is not hardcoded dead-center
+    const rect = { left: 300, top: 200, width: 160, height: 48 };
+    const samples = new Set();
+    for (let s = 1; s <= 15; s++) {
+      const pt = pickClickPointInRect(rect, { kind: 'button', cfg, seed: s });
+      assert.ok(pt.x >= rect.left + 2 && pt.x <= rect.left + rect.width - 2);
+      assert.ok(pt.y >= rect.top + 2 && pt.y <= rect.top + rect.height - 2);
+      samples.add(`${pt.x},${pt.y}`);
+    }
+    assert.ok(samples.size > 3, 'click sampling should vary naturally across runs');
+
+    const inputPt = pickClickPointInRect(rect, { kind: 'input', cfg, seed: 99 });
+    assert.ok(inputPt.x <= rect.left + rect.width * 0.4, 'input clicks bias naturally toward left text entry area');
+
+    // Cross-OS wheel notch physics
+    assert.equal(notchPxFor('MacIntel'), 40);
+    assert.equal(notchPxFor('darwin'), 40);
+    assert.equal(notchPxFor('Win32'), 100);
+    assert.equal(notchPxFor('Linux x86_64'), 120);
+
+    const scrollWin = planWheelScroll(500, { platform: 'Win32', cfg, seed: 12 });
+    assert.equal(scrollWin.notchPx, 100);
+    assert.ok(scrollWin.steps.length >= 5);
+    assert.ok(scrollWin.steps.every((st) => Math.abs(st.deltaY) === 100 && st.delayMs > 0));
+
+    // CHI 2018 hand alternation faster than same-hand; word-start slower
+    assert.ok(gapFactor('a', 'k') < gapFactor('a', 's'));
+    assert.ok(gapFactor(' ', 'a') > gapFactor('a', 'k'));
+
+    // CJK/ASCII phrase splitting preserves exact text round-trip
+    const cnText = '今天天气真不错，我们用WebsiteGPS完成本地跨平台测试！效果很稳。';
+    const chunks = splitHumanPhrases(cnText, { seed: 3 });
+    assert.ok(chunks.length >= 3);
+    assert.equal(chunks.join(''), cnText);
+
+    const cnPlan = planTypingSequence(cnText, { cfg, seed: 3 });
+    assert.equal(cnPlan.mode, 'ime_chunks');
+    assert.equal(cnPlan.steps.map((s) => s.text).join(''), cnText);
+
+    const enPlan = planTypingSequence('hello world', { cfg, seed: 3 });
+    assert.equal(enPlan.mode, 'keystrokes');
+    assert.equal(enPlan.steps.map((s) => s.char).join(''), 'hello world');
+  });
+
+  it('createMotionDriver integrates dom_radar aim() -> native adapter replay with zero (0,0) teleport', async () => {
+    const events = [];
+    const adapter = {
+      move(x, y) { events.push({ op: 'move', x, y }); },
+      down(o) { events.push({ op: 'down', ...o }); },
+      up(o) { events.push({ op: 'up', ...o }); },
+      wheel(dx, dy) { events.push({ op: 'wheel', dx, dy }); },
+      insertText(text) { events.push({ op: 'insertText', text }); },
+      typeChar(char) { events.push({ op: 'typeChar', char }); },
+      sleep() {}, // instant in unit test
+    };
+
+    const driver = createMotionDriver(adapter, { preset: 'fast', platform: 'Win32', seed: 101 });
+    const startCursor = driver.getCursor();
+    assert.ok(startCursor.x >= 380 && startCursor.y >= 45, 'initial cursor must not start at (0,0)');
+
+    const clickPlan = await driver.clickRect({ left: 400, top: 300, width: 120, height: 40 }, { kind: 'button' });
+    assert.equal(driver.getCursor().x, clickPlan.target.x);
+    assert.equal(driver.getCursor().y, clickPlan.target.y);
+    assert.ok(events.some((e) => e.op === 'move'));
+    assert.ok(events.some((e) => e.op === 'down' && e.button === 'left'));
+    assert.ok(events.some((e) => e.op === 'up' && e.button === 'left'));
+
+    await driver.scrollBy(300);
+    assert.ok(events.some((e) => e.op === 'wheel' && e.dy === 100));
+
+    await driver.typeText('跨平台测试。');
+    const inserted = events.filter((e) => e.op === 'insertText').map((e) => e.text).join('');
+    assert.equal(inserted, '跨平台测试。');
+
+    // Verify planClickAction standalone contract
+    const standalone = planClickAction({ x: 120, y: 80 }, { x: 500, y: 400, width: 80, height: 32 }, { seed: 5 });
+    assert.ok(standalone.totalMs > 0);
+    assert.ok(standalone.aimDelayMs > 0 && standalone.holdMs > 0);
+  });
+
+  it('CLI env-check evaluates signal JSON, formats report, prints probe, and blocks on critical risks', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wgps-env-'));
+    try {
+      const sigPath = path.join(tmpDir, 'signals.json');
+      fs.writeFileSync(
+        sigPath,
+        JSON.stringify({
+          url: 'https://creator.douyin.com/creator-micro/content/upload',
+          engine: 'chromium',
+          webdriver: true,
+          cdpConsoleLeak: false,
+          automationGlobals: [],
+          hasChromeObject: true,
+          pluginsLength: 4,
+          visibilityState: 'visible',
+          hasFocus: true,
+          outerWidth: 1440,
+          outerHeight: 900,
+          innerWidth: 1440,
+          innerHeight: 820,
+          languages: ['zh-CN'],
+          timezone: 'Asia/Shanghai',
+          hardwareConcurrency: 12,
+        })
+      );
+
+      const probeRes = runCli(['env-check', '--print-probe']);
+      assert.equal(probeRes.exitCode, 0);
+      assert.ok(probeRes.envelope.data.bytes > 500);
+
+      const reportRes = runCli(['env-check', '--signals', sigPath, '--report']);
+      assert.equal(reportRes.exitCode, 0);
+      assert.equal(reportRes.envelope.data.status, 'critical');
+      assert.equal(reportRes.envelope.data.blocked, true);
+      assert.match(reportRes.output, /WebsiteGPS Environment Risk Report/);
+
+      const blockedRes = runCli(['env-check', '--signals', sigPath, '--fail-on-block']);
+      assert.equal(blockedRes.exitCode, 78); // SECURITY_BLOCK
+      assert.equal(blockedRes.envelope.error.code, 'SECURITY_BLOCK');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+});

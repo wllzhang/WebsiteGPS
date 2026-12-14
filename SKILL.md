@@ -66,7 +66,14 @@ window.__gps.setControlledValue("e4", "Draft Title", { withDiff: true });
 window.__gps.fillRichParagraphs("e7", ["Paragraph 1", "Paragraph 2"], { withDiff: true });
 window.__gps.dispatchMouseSequence("e12", { withDiff: true });
 window.__gps.probeFloatingFeedback(); // excludes contenteditable/textarea editor bodies
+
+// 5. Optional stealth aiming on strict platforms (non-enumerable mount + rect-only + cleanup):
+window.__gps.setReadOnly(true);          // block synthetic events; return exact viewport rect instead
+const aimed = window.__gps.aim(page.locators); // returns { ref, rect } for native driver / core/human_motion.mjs
+window.__gps.dispose();                  // remove window.__gps cleanly after aiming
 ```
+
+> **Optional Non-Intrusive Environment & Human Motion Slices**: On strict platforms, you may also evaluate `core/env_probe.js` (zero DOM mutation, zero `window` footprint) and pass signals to `node core/cli.mjs env-check --signals signals.json --report` (or `core/env_guard.mjs`), and feed `aim()` rects into `core/human_motion.mjs` (`createMotionDriver`) so your host browser driver (Ego Lite / Playwright / CDP) dispatches native `isTrusted: true` Bezier mouse moves, whole-notch wheel scrolling, and natural typing cadences.
 
 ### Step 3 — Execute the 6-Strategy Fallback Ladder
 
