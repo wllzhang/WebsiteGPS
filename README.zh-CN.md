@@ -11,7 +11,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/Zero_Runtime_Deps-0-brightgreen)](package.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [完整技术规范](SPEC.md) · [Agent Skill 入口](SKILL.md) · [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Agent 安装指南](INSTALL.md) · [完整技术规范](SPEC.md) · [Agent Skill 入口](SKILL.md) · [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md)
 
 </div>
 
@@ -99,6 +99,18 @@ Top Sites (Tokens Saved):
 ---
 
 ## 🚀 5 分钟快速上手（Node >= 20，零运行时依赖）
+
+### 🤖 直接让你的 AI Agent 自动安装（推荐）
+
+把下面这句话直接发给 Claude Code、Codex、Cursor、Antigravity、Gemini CLI、Windsurf、Cline 或 OpenClaw 即可自动完成安装与体检（完整机器可读步骤见 [INSTALL.md](INSTALL.md)）：
+
+```text
+请阅读 https://raw.githubusercontent.com/wllzhang/WebsiteGPS/main/INSTALL.md 并按其中的步骤帮我安装和校验 WebsiteGPS skill。
+```
+
+> 也可以直接运行 `npx skills add wllzhang/WebsiteGPS`，或按下方手动克隆使用（运行时**无需** `npm install`）。
+
+### 手动体验与开发自测
 
 ```bash
 git clone https://github.com/wllzhang/WebsiteGPS.git

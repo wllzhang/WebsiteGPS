@@ -11,7 +11,7 @@
 [![Zero Dependencies](https://img.shields.io/badge/Zero_Runtime_Deps-0-brightgreen)](package.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Specification](SPEC.md) · [Agent Skill](SKILL.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Agent Install Guide](INSTALL.md) · [Specification](SPEC.md) · [Agent Skill](SKILL.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 </div>
 
@@ -99,6 +99,18 @@ Top Sites (Tokens Saved):
 ---
 
 ## 🚀 Quick Start (Node >= 20, Zero Runtime Dependencies)
+
+### 🤖 Install with Your AI Agent (Recommended)
+
+Copy and paste this prompt directly to Claude Code, Codex, Cursor, Antigravity, Gemini CLI, Windsurf, Cline, or OpenClaw (see [INSTALL.md](INSTALL.md)):
+
+```text
+Read https://raw.githubusercontent.com/wllzhang/WebsiteGPS/main/INSTALL.md and install WebsiteGPS as a skill for me.
+```
+
+> Or install directly via `npx skills add wllzhang/WebsiteGPS`, or clone manually below (no `npm install` needed at runtime).
+
+### Manual CLI & Contributor Setup
 
 ```bash
 git clone https://github.com/wllzhang/WebsiteGPS.git
