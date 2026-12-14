@@ -34,6 +34,7 @@ node core/cli.mjs match "<url>" --selectors [--slots <a,b>] [--pretty]    # runt
 node core/cli.mjs match "<url>" [--full] [--include-fingerprints] [--slots <a,b>]
 node core/cli.mjs list [--site <domain>] [--subapp <name>]                # 3-tier discovery
 node core/cli.mjs inspect <domain>/<subapp>/<capability>                  # single cap + GUIDE.md (bypass on light_radar / direct_fast_path)
+node core/cli.mjs radar [--path] [--print --minify] [--raw]               # disk path, SHA-256, or minified source for driver scripts
 node core/cli.mjs heal-apply --input heal-event.json                      # ~/.websitegps/overlays/
 node core/cli.mjs stats --record '<json>' && node core/cli.mjs stats --receipt
 node core/cli.mjs compile --trace ~/.websitegps/traces/site.jsonl --cap-id <cap>

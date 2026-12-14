@@ -35,12 +35,13 @@ import { performance } from 'node:perf_hooks';
 import { fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
 import { runCli } from '../core/cli.mjs';
+import { getRadarSource } from '../core/radar_loader.mjs';
 import { recordRun } from '../core/stats.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const SITES_DIR = path.join(REPO_ROOT, 'sites');
-const RADAR_SRC = fs.readFileSync(path.join(REPO_ROOT, 'core', 'dom_radar.js'), 'utf8');
+const RADAR_SRC = getRadarSource({ minify: true });
 const DOUYIN_SEARCH_RUNNER = fs.readFileSync(
   path.join(SITES_DIR, 'douyin.com', 'www', 'capabilities', 'search_videos', 'runner.js'),
   'utf8'
