@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ERROR_CODES, EXIT_CODES, WebsiteGPSError, createSuccessEnvelope, normalizeError } from './errors.mjs';
 import { discoverAllSites, matchUrl } from './matcher.mjs';
-import { applyHealEvent, getDefaultWorkspaceDir, isProtectedSkillPath } from './healer.mjs';
+import { applyHealEvent, exportWorkspaceOverlays, getDefaultWorkspaceDir, isProtectedSkillPath } from './healer.mjs';
 import { compileTrajectory, promoteDraftToVerified } from './compiler.mjs';
 import { compileRegistry, validateSites } from './validator.mjs';
 import { formatReceipt, readLedger, recordRun, summarizeStats } from './stats.mjs';
@@ -27,6 +27,7 @@ const BOOLEAN_FLAGS = new Set([
   'pretty',
   'write-registry',
   'in-place',
+  'promoted-only',
   'read-only',
   'print-probe',
   'print',
@@ -973,6 +974,16 @@ function isTrueFlag(flags, key) {
   return flags[key] === true || flags[key] === 'true';
 }
 
+function cmdHealExport(flags) {
+  const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
+  const wsFlag = optionalStringFlag(flags, 'workspace');
+  const workspaceDir = wsFlag ? path.resolve(wsFlag) : getDefaultWorkspaceDir();
+  const siteId = optionalStringFlag(flags, 'site');
+  const promotedOnly = isTrueFlag(flags, 'promoted-only');
+  const result = exportWorkspaceOverlays({ workspaceDir, sitesDir, siteId, promotedOnly });
+  return createSuccessEnvelope(result);
+}
+
 function cmdRadar(flags) {
   const minify = isTrueFlag(flags, 'minify');
   const printSource = isTrueFlag(flags, 'print');
@@ -1025,6 +1036,9 @@ export function runCli(argv) {
       case 'heal-apply':
         envelope = cmdHealApply(flags);
         break;
+      case 'heal-export':
+        envelope = cmdHealExport(flags);
+        break;
       case 'validate':
         envelope = cmdValidate(flags);
         break;
@@ -1057,6 +1071,7 @@ export function runCli(argv) {
             'match',
             'inspect',
             'heal-apply',
+            'heal-export',
             'compile',
             'promote',
             'validate',
@@ -1068,6 +1083,7 @@ export function runCli(argv) {
           usage: {
             match: MATCH_USAGE,
             radar: 'websitegps radar [--path] [--print] [--minify] [--raw] [--pretty]',
+            'heal-export': 'websitegps heal-export [--site <site_id>] [--promoted-only] [--workspace <dir>] [--pretty]',
           },
         });
         break;
@@ -1075,7 +1091,7 @@ export function runCli(argv) {
         throw new WebsiteGPSError(
           ERROR_CODES.ARGUMENT_ERROR,
           `Unknown command: "${command}"`,
-          { hint: 'Valid commands: list, match, inspect, heal-apply, compile, promote, validate, doctor, stats, env-check, radar' }
+          { hint: 'Valid commands: list, match, inspect, heal-apply, heal-export, compile, promote, validate, doctor, stats, env-check, radar' }
         );
     }
 

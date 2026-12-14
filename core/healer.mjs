@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { ERROR_CODES, WebsiteGPSError } from './errors.mjs';
+import { scanContentSecurity } from './validator.mjs';
 
 const MAX_REJECTED = 20;
 const READ_ONLY_SEGMENT_SEQUENCES = [
@@ -539,5 +540,129 @@ export function applyHealEvent(event, opts = {}) {
     targetPath: overlayPath,
     storage: 'workspace_overlay',
     ...(recoveredCorruptOverlay ? { recovered_corrupt_overlay: true } : {}),
+  };
+}
+
+function walkOverlayFiles(dir) {
+  if (!fs.existsSync(dir)) return [];
+  const results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkOverlayFiles(full));
+    } else if (entry.isFile() && entry.name.endsWith('.overlay.json')) {
+      results.push(full);
+    }
+  }
+  return results.sort();
+}
+
+/**
+ * Inspect and export local workspace self-healing overlays as PR-ready patch diffs.
+ * Runs fail-closed privacy/secret scanning before returning any exportable records.
+ */
+export function exportWorkspaceOverlays(opts = {}) {
+  const workspaceDir = opts.workspaceDir || getDefaultWorkspaceDir();
+  const sitesDir = opts.sitesDir || path.resolve(process.cwd(), 'sites');
+  const filterSite = opts.siteId ? assertSafeIdentifier(opts.siteId, 'site_id') : null;
+  const promotedOnly = Boolean(opts.promotedOnly);
+
+  const overlaysRoot = path.join(workspaceDir, 'overlays');
+  const files = walkOverlayFiles(overlaysRoot);
+  const patches = [];
+  const skippedCorrupt = [];
+
+  for (const file of files) {
+    let overlay;
+    try {
+      overlay = JSON.parse(fs.readFileSync(file, 'utf8'));
+      if (!overlay || typeof overlay !== 'object' || Array.isArray(overlay)) {
+        skippedCorrupt.push(file);
+        continue;
+      }
+    } catch {
+      skippedCorrupt.push(file);
+      continue;
+    }
+
+    const siteId = String(overlay.site_id || '');
+    const pageId = String(overlay.page_id || '');
+    if (!siteId || !pageId) continue;
+    if (filterSite && siteId !== filterSite && !siteId.startsWith(`${filterSite}/`)) continue;
+
+    // Load baseline page if present in sitesDir
+    let baselinePage = null;
+    let baselineRelPath = null;
+    try {
+      const siteRoot = assertContainedPath(sitesDir, path.join(sitesDir, ...siteId.split('/')), 'site_id');
+      for (const kind of ['canonical', 'parameterized']) {
+        const cand = assertContainedPath(siteRoot, path.join(siteRoot, 'pages', kind, `${pageId}.json`), 'page_id');
+        if (fs.existsSync(cand)) {
+          baselinePage = JSON.parse(fs.readFileSync(cand, 'utf8'));
+          baselineRelPath = `sites/${siteId}/pages/${kind}/${pageId}.json`;
+          break;
+        }
+      }
+    } catch {
+      baselinePage = null;
+    }
+
+    const locatorDiffs = [];
+    for (const [locName, healedLoc] of Object.entries(overlay.locators || {})) {
+      if (!healedLoc || typeof healedLoc !== 'object') continue;
+      const baseLoc = baselinePage?.locators?.[locName] || null;
+      const primaryChanged =
+        Boolean(healedLoc.primary) &&
+        (!baseLoc || !baseLoc.primary || JSON.stringify(baseLoc.primary) !== JSON.stringify(healedLoc.primary));
+      const i18nChanged =
+        Boolean(healedLoc.i18n) &&
+        JSON.stringify(baseLoc?.i18n || {}) !== JSON.stringify(healedLoc.i18n);
+      const probationHits = (healedLoc.fallbacks || []).filter((fb) => fb && fb.status === 'probation').length;
+      const rejectedCount = Array.isArray(healedLoc.rejected) ? healedLoc.rejected.length : 0;
+
+      if (promotedOnly && !primaryChanged && !i18nChanged) continue;
+
+      locatorDiffs.push({
+        locator: locName,
+        status: healedLoc.status || null,
+        verify_count: healedLoc.verify_count || 0,
+        primary_changed: primaryChanged,
+        i18n_changed: i18nChanged,
+        probation_candidates: probationHits,
+        rejected_count: rejectedCount,
+        ...(baseLoc?.primary ? { baseline_primary: baseLoc.primary } : {}),
+        ...(healedLoc.primary ? { healed_primary: healedLoc.primary } : {}),
+        ...(i18nChanged ? { i18n: healedLoc.i18n } : {}),
+      });
+    }
+
+    if (locatorDiffs.length > 0) {
+      patches.push({
+        site_id: siteId,
+        page_id: pageId,
+        target_file: baselineRelPath,
+        updated_at: overlay.updated_at || null,
+        changes: locatorDiffs,
+      });
+    }
+  }
+
+  // Fail-closed privacy/secret/PII check before exposing exportable PR patch payload
+  const serialized = JSON.stringify(patches);
+  const violations = scanContentSecurity(serialized, overlaysRoot);
+  if (violations.length > 0) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.SECURITY_BLOCK,
+      `Blocked heal-export due to ${violations.length} privacy/secret violation(s) in workspace overlays`,
+      { details: violations }
+    );
+  }
+
+  return {
+    workspace_dir: workspaceDir,
+    overlay_files_scanned: files.length,
+    corrupt_files_skipped: skippedCorrupt.length,
+    patches_count: patches.length,
+    patches,
   };
 }
