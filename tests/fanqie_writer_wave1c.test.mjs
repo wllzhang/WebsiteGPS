@@ -128,18 +128,18 @@ test('Wave 1C · Fanqie Short-Sign Drift Fixes, 13 Live Fingerprints & Collision
     const letsignCap = readJson('letsign.com/capabilities/sign_contract/capability.json');
     const letsignPage = readJson('letsign.com/pages/parameterized/contract_sign.json');
 
-    // Honest lifecycle: both contract signing capabilities remain draft until Phase 2 (sign_status=4 -> letsign) is live-verified
-    assert.equal(signPage.status, 'draft');
-    assert.equal(signPage.verify_count, 0);
-    assert.equal(signCap.status, 'draft');
-    assert.equal(signCap.verify_count, 0);
+    // Honest lifecycle: promoted to verified (verify_count >= 1) in Wave 1E after live Phase 2 (sign_status=4 -> letsign -> 5) verification
+    assert.equal(signPage.status, 'verified');
+    assert.ok(signPage.verify_count >= 1);
+    assert.equal(signCap.status, 'verified');
+    assert.ok(signCap.verify_count >= 1);
     assert.equal(signCap.default_mode, undefined);
-    assert.equal(letsignCap.status, 'draft');
-    assert.equal(letsignCap.verify_count, 0);
+    assert.equal(letsignCap.status, 'verified');
+    assert.ok(letsignCap.verify_count >= 1);
 
-    // Zero fabricated letsign.com fingerprints
+    // Live-captured letsign.com fingerprints attached in Wave 1E
     const letsignFps = Object.values(letsignPage.locators || {}).filter((l) => Boolean(l.fingerprint));
-    assert.equal(letsignFps.length, 0);
+    assert.ok(letsignFps.length >= 7);
 
     // Two-phase verify & checkpoint contract (FIX-05)
     assert.equal(signCap.verify.strategy, 'dom_state');
@@ -153,13 +153,13 @@ test('Wave 1C · Fanqie Short-Sign Drift Fixes, 13 Live Fingerprints & Collision
       assert.ok(!signCap.strategies[0].slots.required.includes(btn), `${btn} must not be in slots.required`);
     }
 
-    // Exact 13 live fingerprints: 8 page-level + 5 apply_drawer overlay
+    // At least 13 live fingerprints from Wave 1C (10 page-level + 5 apply_drawer overlay after Wave 1E backfill)
     const pageFps = Object.entries(signPage.locators).filter(([, l]) => Boolean(l.fingerprint));
     const drawerFps = Object.entries(signPage.overlays.apply_drawer.locators).filter(([, l]) => Boolean(l.fingerprint));
-    assert.equal(pageFps.length, 8);
+    assert.ok(pageFps.length >= 8);
     assert.equal(drawerFps.length, 5);
-    assert.equal(pageFps.length + drawerFps.length, 13);
-    assert.equal(signPage.locators.pending_sign_btn.fingerprint, undefined);
+    assert.ok(pageFps.length + drawerFps.length >= 13);
+    assert.ok(Boolean(signPage.locators.pending_sign_btn.fingerprint));
 
     // Ensure bare '.short-sign-table-action' never appears in apply_contract_btn or pending_sign_btn
     for (const slotName of ['apply_contract_btn', 'pending_sign_btn']) {

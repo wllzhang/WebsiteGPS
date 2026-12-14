@@ -55,8 +55,8 @@ test('Wave 1B · Fanqie Writer Publish & Short-Sign Backfill, 26 Fingerprints & 
     assert.ok(!pubCap.strategies[0].slots.required.includes('next_step_btn'));
 
     const signCap = readJson('fanqienovel.com/writer/capabilities/initiate_contract_sign/capability.json');
-    assert.equal(signCap.status, 'draft');
-    assert.equal(signCap.verify_count, 0);
+    assert.equal(signCap.status, 'verified');
+    assert.ok(signCap.verify_count >= 1);
     assert.equal(signCap.default_mode, undefined);
     assert.ok(signCap.pages.includes('short_sign'));
     assert.ok(signCap.strategies[0].slots.optional.includes('apply_contract_btn'));
@@ -80,7 +80,7 @@ test('Wave 1B · Fanqie Writer Publish & Short-Sign Backfill, 26 Fingerprints & 
     assert.equal(manageFps.length, 4);
 
     assert.ok(signFps.length >= 2);
-    assert.equal(signPage.locators.pending_sign_btn.fingerprint, undefined);
+    assert.ok(Boolean(signPage.locators.pending_sign_btn.fingerprint));
     assert.ok(pubFps.length + manageFps.length + signFps.length >= 26);
 
     // Ensure no "<redacted>" placeholder leaked into stableAttrs

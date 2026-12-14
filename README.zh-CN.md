@@ -130,10 +130,10 @@ window.__gps.dispose();                                             // 卸载 wi
 | `amazon.com` | 多端二级 | `kdp/` | `publish_ebook` | `slot_workflow` | — |
 | `bilibili.com` | 多端二级 | `member/`, `www/` | `publish_video`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `douyin.com` | 多端二级 | `creator/`, `www/` | `publish_video`, `search_videos` | `slot_workflow`, `dom_extract` | — |
-| `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.94 |
+| `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.97 |
 | `github.com` | 单端平铺 | *(平铺)* | `read_repo_meta` | `dom_extract` | 1.00 |
 | `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
-| `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | — |
+| `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | 0.96 |
 | `reddit.com` | 单端平铺 | *(平铺)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
 | `v2ex.com` | 单端平铺 | *(平铺)* | `read_topic` | `dom_extract` | 1.00 |
 | `weixin.qq.com` | 多端二级 | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `publish_article` | `dom_extract`, `slot_workflow` | — |

@@ -3,28 +3,33 @@
   "id": "letsign.com",
   "root_domain": "letsign.com",
   "title": "LetSign Electronic Contract Platform",
-  "description": "Third-party electronic contract signing service referenced via cross-site $ref handoffs.",
+  "description": "Third-party electronic contract signing service (www.letsign.com/v2/open/sign) referenced via cross-site $ref handoffs with two-stage SMS OTP verification.",
   "domains": [
-    "letsign.com",
     "www.letsign.com",
+    "letsign.com",
     "*.letsign.com"
   ],
   "default_locale": "zh-CN",
   "supported_locales": [
     "zh-CN"
   ],
-  "status": "draft",
+  "status": "verified",
   "pages": [
     {
       "id": "contract_sign",
       "kind": "parameterized",
       "path": "pages/parameterized/contract_sign.json",
       "url_patterns": [
+        "https://www.letsign.com/v2/open/sign?signCode=:signCode&token=:token",
+        "https://www.letsign.com/v2/open/sign",
+        "https://*.letsign.com/v2/open/sign?signCode=:signCode&token=:token",
+        "https://*.letsign.com/v2/open/sign",
+        "https://letsign.com/v2/open/sign",
         "https://*.letsign.com/sign/:contract_id",
         "https://letsign.com/sign/:contract_id"
       ],
-      "description": "Electronic contract viewing, OTP verification, and signature confirmation page.",
-      "status": "draft"
+      "description": "Four-state electronic contract signing flow on /v2/open/sign: State 1 data-security SMS OTP gate, State 2 multi-page image contract preview, State 3 intent-verification SMS OTP modal, and State 4 signing confirmation with auto-redirect.",
+      "status": "verified"
     }
   ],
   "capabilities": [
@@ -32,9 +37,10 @@
       "id": "sign_contract",
       "path": "capabilities/sign_contract/capability.json",
       "title": "Sign Electronic Contract",
-      "description": "Navigates contract review checkpoints and hands off OTP / final legal signature to user.",
-      "status": "draft"
+      "description": "Navigates the four-state LetSign electronic contract workflow (two-stage SMS OTP verification, contract preview, intent confirmation, and origin-platform redirect verification).",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T09:00:00Z",
+  "health_score": 0.96
 }

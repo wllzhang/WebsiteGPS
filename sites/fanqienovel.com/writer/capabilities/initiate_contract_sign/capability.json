@@ -2,9 +2,9 @@
   "v": 1,
   "id": "initiate_contract_sign",
   "title": "Initiate Electronic Contract Signing",
-  "description": "Two-phase short-story contract workflow on /main/writer/short-sign: Phase 1 (live-verified) submits contract application via apply_drawer (sign_status 2->3 '评估中'); Phase 2 (pending sign_status=4 live verification) hands off signing to letsign.com.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "End-to-end live-verified two-phase short-story contract workflow on /main/writer/short-sign: Phase 1 submits contract application via apply_drawer (sign_status 2->3 '评估中'); Phase 2 hands off signing from sign_status=4 ('待签约') via pending_sign_btn to www.letsign.com/v2/open/sign and verifies return to sign_status=5 ('已签约').",
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "short_sign",
@@ -36,7 +36,7 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Phase 1 (apply, live-verified): locate the target 可申请签约 row (sign_status=2) in short_sign_table, click row-scoped apply_contract_btn to open apply_drawer (.arco-drawer), and submit via apply_drawer_confirm_btn ('确定') -> sign_status=3 ('评估中'). Phase 2 (handoff, pending sign_status=4): click row-scoped pending_sign_btn (.serial-icon-general_sign) to open letsign.com#/capabilities/sign_contract.",
+      "description": "Phase 1 (apply, live-verified): locate the target 可申请签约 row (sign_status=2) in short_sign_table, click row-scoped apply_contract_btn to open apply_drawer (.arco-drawer), and submit via apply_drawer_confirm_btn ('确定') -> sign_status=3 ('评估中'). Phase 2 (handoff, live-verified): locate the 待签约 row (sign_status=4) and click direct-child pending_sign_btn (svg.serial-icon.serial-icon-general_sign) for same-tab navigation to letsign.com#/capabilities/sign_contract, returning to sign_status=5 ('已签约').",
       "slots": {
         "required": [
           "short_sign_table"
@@ -57,7 +57,8 @@
           "action_none_evaluating_cell",
           "signed_contract_download_icon",
           "short_sign_pagination",
-          "pending_sign_btn"
+          "pending_sign_btn",
+          "pending_sign_edit_btn"
         ]
       }
     }
@@ -93,7 +94,7 @@
     "notes": "Legally binding contract flow; never auto-retry without re-checking sign_status via /main/writer/short-sign or GET /api/author/short_article/list/v0/."
   },
   "verify": {
-    "description": "Phase 1 (sign_status 2->3): target row transitions to '评估中' with action_none_evaluating_cell ('.short-sign-table-action-none', '-') and GET /api/author/short_article/list/v0/ returns sign_status=3 ('编辑评估中，请耐心等待'). Phase 2 (sign_status 4->letsign): clicking pending_sign_btn navigates to letsign.com#/capabilities/sign_contract.",
+    "description": "Phase 1 (sign_status 2->3): target row transitions to '评估中' with action_none_evaluating_cell ('.short-sign-table-action-none', '-') and GET /api/author/short_article/list/v0/ returns sign_status=3. Phase 2 (sign_status 4->letsign->5): clicking pending_sign_btn performs same-tab handoff to www.letsign.com/v2/open/sign; after two-stage OTP completion, auto-redirect returns to /main/writer/short-sign with row status '已签约', signed_contract_download_icon, and API sign_status=5.",
     "strategy": "dom_state",
     "locator": "action_none_evaluating_cell",
     "expected_text": {
@@ -103,5 +104,5 @@
       ]
     }
   },
-  "updated_at": "2026-12-14T08:15:00Z"
+  "updated_at": "2026-12-14T09:00:00Z"
 }

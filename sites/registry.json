@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T08:14:48.872Z",
+  "generated_at": "2026-12-14T09:02:01.587Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -45,7 +45,7 @@
           "writer"
         ],
         "capability_count": 5,
-        "health_score": 0.94
+        "health_score": 0.975
       },
       {
         "root_domain": "github.com",
@@ -69,7 +69,7 @@
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": null
+        "health_score": 0.96
       },
       {
         "root_domain": "reddit.com",
@@ -300,7 +300,7 @@
           "passport.fanqienovel.com"
         ],
         "status": "verified",
-        "health_score": 0.88,
+        "health_score": 0.95,
         "page_count": 7,
         "capability_ids": [
           "publish_short_story",
@@ -380,18 +380,18 @@
         "root_domain": "letsign.com",
         "subapp": null,
         "title": "LetSign Electronic Contract Platform",
-        "description": "Third-party electronic contract signing service referenced via cross-site $ref handoffs.",
+        "description": "Third-party electronic contract signing service (www.letsign.com/v2/open/sign) referenced via cross-site $ref handoffs with two-stage SMS OTP verification.",
         "domains": [
-          "letsign.com",
           "www.letsign.com",
+          "letsign.com",
           "*.letsign.com"
         ],
         "path_prefixes": [
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 0.96,
         "page_count": 1,
         "capability_ids": [
           "sign_contract"
@@ -826,8 +826,8 @@
         "site_id": "fanqienovel.com/writer",
         "id": "initiate_contract_sign",
         "title": "Initiate Electronic Contract Signing",
-        "description": "Two-phase short-story contract workflow on /main/writer/short-sign: Phase 1 (live-verified) submits contract application via apply_drawer (sign_status 2->3 '评估中'); Phase 2 (pending sign_status=4 live verification) hands off signing to letsign.com.",
-        "status": "draft",
+        "description": "End-to-end live-verified two-phase short-story contract workflow on /main/writer/short-sign: Phase 1 submits contract application via apply_drawer (sign_status 2->3 '评估中'); Phase 2 hands off signing from sign_status=4 ('待签约') via pending_sign_btn to www.letsign.com/v2/open/sign and verifies return to sign_status=5 ('已签约').",
+        "status": "verified",
         "strategies": [
           "slot_workflow"
         ],
@@ -990,8 +990,8 @@
         "site_id": "letsign.com",
         "id": "sign_contract",
         "title": "Sign Electronic Contract",
-        "description": "Prepares electronic contract review on letsign.com and pauses at OTP / legal signature checkpoints.",
-        "status": "draft",
+        "description": "End-to-end live-verified four-state electronic contract signing workflow on www.letsign.com/v2/open/sign: State 1 Data Security SMS OTP gate, State 2 contract preview + auto-seal, State 3 Intent Verification SMS OTP modal (has_checkbox=false), and State 4 signing result confirmation with automatic redirect to origin platform.",
+        "status": "verified",
         "strategies": [
           "slot_workflow"
         ],
@@ -1003,7 +1003,8 @@
         },
         "modes": [
           "checkpoint",
-          "ready_handoff"
+          "ready_handoff",
+          "submit"
         ],
         "default_mode": null,
         "retry_policy": "never",

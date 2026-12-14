@@ -2,9 +2,9 @@
   "v": 1,
   "id": "sign_contract",
   "title": "Sign Electronic Contract",
-  "description": "Prepares electronic contract review on letsign.com and pauses at OTP / legal signature checkpoints.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "End-to-end live-verified four-state electronic contract signing workflow on www.letsign.com/v2/open/sign: State 1 Data Security SMS OTP gate, State 2 contract preview + auto-seal, State 3 Intent Verification SMS OTP modal (has_checkbox=false), and State 4 signing result confirmation with automatic redirect to origin platform.",
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "contract_sign"
@@ -18,50 +18,99 @@
   "inputSchema": {
     "type": "object",
     "properties": {
+      "signCode": {
+        "type": "string",
+        "description": "LetSign signCode query parameter on /v2/open/sign (optional when already navigated via cross-site handoff)."
+      },
       "contract_id": {
         "type": "string",
-        "description": "LetSign contract identifier from URL."
+        "description": "Legacy LetSign /sign/:contract_id path identifier (optional)."
+      },
+      "security_otp": {
+        "type": "string",
+        "description": "6-digit SMS verification code for State 1 security_otp_input (supplied only at security_sms_otp checkpoint; never logged)."
+      },
+      "intent_otp": {
+        "type": "string",
+        "description": "Distinct second 6-digit SMS verification code for State 3 intent_otp_input (supplied only at intent_sms_otp checkpoint; never logged)."
       }
     },
-    "required": [
-      "contract_id"
-    ],
+    "required": [],
     "additionalProperties": false
   },
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Load contract document and pause at OTP and manual legal signature checkpoints.",
+      "description": "4-state slot workflow on /v2/open/sign: State 1 (modes.security_otp_gate) SMS OTP unlock -> State 2 (locators) contract preview & visible '签署' button (disambiguated from off-screen '申请印章') -> State 3 (overlays.intent_verification_modal) static notice (has_checkbox=false) & 2nd SMS OTP confirm -> State 4 (overlays.signing_result_modal) result & auto-redirect.",
       "slots": {
         "required": [
-          "otp_input"
+          "security_otp_wrapper"
         ],
         "optional": [
-          "confirm_sign_btn"
+          "security_otp_input_wrapper",
+          "security_otp_input",
+          "security_otp_send_btn",
+          "security_otp_voice_link",
+          "security_otp_confirm_btn",
+          "contract_header",
+          "contract_board",
+          "contract_page_list",
+          "contract_page_indicator",
+          "seal_panel",
+          "sign_footer",
+          "contract_sign_btn",
+          "intent_modal_wrapper",
+          "intent_modal_header",
+          "intent_modal_close_icon",
+          "intent_agreement_notice",
+          "intent_otp_input",
+          "intent_otp_send_btn",
+          "intent_otp_voice_btn",
+          "intent_modal_confirm_btn",
+          "signing_result_container"
         ]
       }
     }
   ],
   "modes": [
     "checkpoint",
-    "ready_handoff"
+    "ready_handoff",
+    "submit"
   ],
   "checkpoints": [
     {
-      "id": "sms_otp",
+      "id": "security_sms_otp",
       "kind": "otp_required",
-      "description": "SMS verification code required to unlock signing."
+      "description": "State 1 Data Security Verification SMS OTP required to unlock contract preview on /v2/open/sign."
     },
     {
-      "id": "final_legal_sign",
+      "id": "contract_review_sign",
       "kind": "manual_sign",
-      "description": "Explicit user authorization required before committing legal signature."
+      "description": "State 2 contract review checkpoint before clicking visible bottom contract_sign_btn ('签署') to auto-select system seal and open State 3."
+    },
+    {
+      "id": "intent_sms_otp",
+      "kind": "otp_required",
+      "description": "State 3 Intent Verification distinct second SMS OTP and explicit authorization required before clicking intent_modal_confirm_btn ('确定') to commit the legally binding signature."
     }
   ],
   "retry_policy": "never",
-  "verify": {
-    "description": "Contract page displays signed confirmation status.",
-    "strategy": "dom_state"
+  "risk_control": {
+    "max_retries": 0,
+    "cooldown_ms": 10000,
+    "notes": "Legally binding two-stage SMS OTP contract signing flow; never blindly retry on indeterminate post-submit state — re-verify origin platform contract status first."
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "verify": {
+    "description": "After State 3 intent_modal_confirm_btn submission, processing toast ('文件正在签署中，请不要刷新页面') transitions to signing_result_container ('签署成功 恭喜你，签署成功！2秒后将自动跳转至合同发起平台') followed by automatic redirect back to the originating platform (e.g. fanqienovel.com/main/writer/short-sign where sign_status=5).",
+    "strategy": "dom_state",
+    "locator": "signing_result_container",
+    "expected_text": {
+      "zh": [
+        "签署成功",
+        "自动跳转至合同发起平台"
+      ]
+    },
+    "timeout_ms": 15000
+  },
+  "updated_at": "2026-12-14T09:00:00Z"
 }

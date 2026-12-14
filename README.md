@@ -130,10 +130,10 @@ window.__gps.dispose();                                        // Clean unmount 
 | `amazon.com` | multi-app | `kdp/` | `publish_ebook` | `slot_workflow` | — |
 | `bilibili.com` | multi-app | `member/`, `www/` | `publish_video`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `douyin.com` | multi-app | `creator/`, `www/` | `publish_video`, `search_videos` | `slot_workflow`, `dom_extract` | — |
-| `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.94 |
+| `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.97 |
 | `github.com` | flat | *(flat)* | `read_repo_meta` | `dom_extract` | 1.00 |
 | `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
-| `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | — |
+| `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | 0.96 |
 | `reddit.com` | flat | *(flat)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
 | `v2ex.com` | flat | *(flat)* | `read_topic` | `dom_extract` | 1.00 |
 | `weixin.qq.com` | multi-app | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `publish_article` | `dom_extract`, `slot_workflow` | — |

@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "Fanqie Short Story Contract Management",
   "description": "Dedicated short-story contract signing table (/main/writer/short-sign) rendered with Arco Table, row-scoped icon-only triggers, and the .arco-drawer contract application overlay.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://fanqienovel.com/main/writer/short-sign",
     "https://fanqienovel.com/main/writer/short-sign/",
@@ -763,6 +763,22 @@
         {
           "selector": ".short-sign-table-action-none",
           "reason": "Non-interactive placeholder cell '-' shown while work is in sign_status=3 (评估中)."
+        },
+        {
+          "selector": "div.short-sign-table-action:has(svg.serial-icon-general_edit)",
+          "reason": "Pending-sign row edit-info icon container; shares .short-sign-table-action class and must never false-heal onto apply_contract_btn when 0 可申请签约 rows exist."
+        },
+        {
+          "selector": "svg.serial-icon-general_edit",
+          "reason": "Pending-sign row edit-info SVG icon; must never match apply_contract_btn."
+        },
+        {
+          "selector": "svg.serial-icon-general_sign",
+          "reason": "Pending-sign Phase 2 handoff SVG icon; must never match apply_contract_btn."
+        },
+        {
+          "selector": ".short-sign-table-action:has(.serial-icon-general_sign)",
+          "reason": "Pending-sign Phase 2 action wrapper; must never match apply_contract_btn."
         }
       ]
     },
@@ -871,7 +887,7 @@
       }
     },
     "pending_sign_btn": {
-      "description": "Row-scoped signing action (.serial-icon-general_sign) inside a 待签约 (sign_status=4) tbody tr.arco-table-tr opening letsign.com; never falls back to bare .short-sign-table-action.",
+      "description": "Row-scoped signing action (direct child svg.serial-icon.serial-icon-general_sign inside .short-sign-table-action-wrapper, NOT wrapped in .short-sign-table-action) inside a 待签约 (sign_status=4) tbody tr.arco-table-tr opening www.letsign.com/v2/open/sign; never falls back to bare .short-sign-table-action.",
       "primary": {
         "type": "anchored",
         "anchor": {
@@ -888,16 +904,16 @@
         },
         "target": {
           "type": "css",
-          "selector": ".short-sign-table-action:has(.serial-icon-general_sign), .serial-icon-general_sign"
+          "selector": "svg.serial-icon.serial-icon-general_sign, .short-sign-table-action:has(.serial-icon-general_sign)"
         }
       },
       "fallbacks": [
         {
           "locator": {
             "type": "css",
-            "selector": ".short-sign-table-action:has(.serial-icon-general_sign), .serial-icon-general_sign"
+            "selector": "svg.serial-icon.serial-icon-general_sign, .short-sign-table-action:has(.serial-icon-general_sign)"
           },
-          "status": "probation"
+          "status": "verified"
         },
         {
           "locator": {
@@ -921,20 +937,255 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0,
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "svg",
+        "role": "button",
+        "stableAttrs": {
+          "viewbox": "0 0 32 32",
+          "fill": "currentColor",
+          "xmlns": "http://www.w3.org/2000/svg"
+        },
+        "semanticClasses": [
+          "serial-icon",
+          "serial-icon-general_sign"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "serial-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-spin"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-spin-children"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-content-scroll"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-content-inner"
+            ]
+          },
+          {
+            "tag": "table"
+          },
+          {
+            "tag": "tbody"
+          },
+          {
+            "tag": "tr",
+            "semanticClasses": [
+              "arco-table-tr"
+            ]
+          },
+          {
+            "tag": "td",
+            "semanticClasses": [
+              "arco-table-td"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-cell"
+            ]
+          },
+          {
+            "tag": "span",
+            "semanticClasses": [
+              "arco-table-cell-wrap-value"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-sign-table-action-wrapper"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.7379,
+          "y": 0.3152,
+          "w": 0.0094,
+          "h": 0.0201
+        }
+      },
       "rejected": [
         {
           "selector": "svg.serial-icon-general_download.short-sign-table-action",
           "reason": "Signed-row download icon must never false-match pending_sign_btn."
         },
         {
+          "selector": "svg.serial-icon-general_download",
+          "reason": "Signed-row download SVG must never false-match pending_sign_btn."
+        },
+        {
           "selector": ".short-sign-table-action:has(.serial-icon-general_qianyue)",
           "reason": "Apply-phase qianyue trigger must never false-match pending_sign_btn."
         },
         {
+          "selector": "svg.serial-icon-general_qianyue",
+          "reason": "Apply-phase qianyue SVG must never false-match pending_sign_btn."
+        },
+        {
+          "selector": "div.short-sign-table-action:has(svg.serial-icon-general_edit)",
+          "reason": "Sibling edit-info action wrapper in 待签约 row must never false-match pending_sign_btn."
+        },
+        {
+          "selector": "svg.serial-icon-general_edit",
+          "reason": "Sibling edit-info SVG in 待签约 row must never false-match pending_sign_btn."
+        },
+        {
           "selector": ".short-sign-table-action-none",
           "reason": "Evaluating-phase '-' cell must never false-match pending_sign_btn."
+        }
+      ]
+    },
+    "pending_sign_edit_btn": {
+      "description": "Sibling edit-info icon container (div.short-sign-table-action:has(svg.serial-icon-general_edit)) next to pending_sign_btn inside a 待签约 (sign_status=4) row; explicitly disambiguated from apply_contract_btn and pending_sign_btn.",
+      "primary": {
+        "type": "css",
+        "selector": "div.short-sign-table-action:has(svg.serial-icon-general_edit)"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "svg.serial-icon-general_edit"
+          },
+          "status": "verified"
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "short-sign-table-action"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "serial-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-spin"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-spin-children"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-content-scroll"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-content-inner"
+            ]
+          },
+          {
+            "tag": "table"
+          },
+          {
+            "tag": "tbody"
+          },
+          {
+            "tag": "tr",
+            "semanticClasses": [
+              "arco-table-tr"
+            ]
+          },
+          {
+            "tag": "td",
+            "semanticClasses": [
+              "arco-table-td"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-cell"
+            ]
+          },
+          {
+            "tag": "span",
+            "semanticClasses": [
+              "arco-table-cell-wrap-value"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-sign-table-action-wrapper"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.7473,
+          "y": 0.3152,
+          "w": 0.0187,
+          "h": 0.0201
+        }
+      },
+      "rejected": [
+        {
+          "selector": ".short-sign-table-action:has(.serial-icon-general_qianyue)",
+          "reason": "Apply-phase qianyue trigger must never match pending_sign_edit_btn."
+        },
+        {
+          "selector": "svg.serial-icon-general_sign",
+          "reason": "Pending-sign handoff icon must never match pending_sign_edit_btn."
+        },
+        {
+          "selector": "svg.serial-icon-general_download.short-sign-table-action",
+          "reason": "Signed-row download icon must never match pending_sign_edit_btn."
         }
       ]
     },
@@ -1240,5 +1491,5 @@
       }
     }
   },
-  "updated_at": "2026-12-14T08:15:00Z"
+  "updated_at": "2026-12-14T09:00:00Z"
 }

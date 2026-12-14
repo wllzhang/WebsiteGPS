@@ -64,7 +64,7 @@
         "https://www.fanqienovel.com/main/writer/short-sign/"
       ],
       "description": "Dedicated short-story contract signing table (/main/writer/short-sign) rendered with Arco Table and icon-only row actions.",
-      "status": "draft"
+      "status": "verified"
     },
     {
       "id": "chapter_editor",
@@ -132,7 +132,7 @@
       "path": "capabilities/initiate_contract_sign/capability.json",
       "title": "Initiate Electronic Contract Signing",
       "description": "Initiates short-story contract signing from /main/writer/short-sign (Arco Table icon-only action) and hands off signing to letsign.com.",
-      "status": "draft"
+      "status": "verified"
     },
     {
       "id": "read_hot_stories",
@@ -155,6 +155,6 @@
       "description": "Third-party electronic contract signing domain opened after initiating a pending contract."
     }
   ],
-  "updated_at": "2026-12-14T07:50:00Z",
-  "health_score": 0.88
+  "updated_at": "2026-12-14T09:00:00Z",
+  "health_score": 0.95
 }
