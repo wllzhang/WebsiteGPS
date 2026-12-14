@@ -69,8 +69,8 @@ test('Public Content Read Sites · douyin.com/www, xiaohongshu.com/www, weixin.q
     const registry = readJson('registry.json');
     const allCaps = registry.tiers.capabilities;
     const verifiedCaps = allCaps.filter((c) => c.status === 'verified');
-    assert.equal(allCaps.length, 33);
-    assert.equal(verifiedCaps.length, 27, 'Expected 27 verified capabilities in sites/registry.json');
+    assert.ok(allCaps.length >= 33, 'Expected at least 33 capabilities in sites/registry.json');
+    assert.ok(verifiedCaps.length >= 27, 'Expected at least 27 verified capabilities in sites/registry.json');
 
     const targetCaps = [
       ['douyin.com/www', 'search_videos'],

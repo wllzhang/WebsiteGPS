@@ -34,7 +34,7 @@ test('Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bilibili, Google
 
     const flowLabs = matchUrl('https://labs.google/fx/zh/tools/flow/project/proj-998/edit/ed-7', { sitesDir: SITES_DIR });
     assert.equal(flowLabs.site.id, 'google.com/flow');
-    assert.equal(flowLabs.page.id, 'project_canvas');
+    assert.equal(flowLabs.page.id, 'asset_edit');
     assert.equal(flowLabs.page.params.project_id, 'proj-998');
     assert.equal(flowLabs.page.params.edit_id, 'ed-7');
 

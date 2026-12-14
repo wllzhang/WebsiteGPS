@@ -149,7 +149,7 @@ window.__gps.dispose();                                        // Clean unmount:
 | `douyin.com` | multi-app | `creator/`, `www/` | `publish_video`, `read_creator_analytics`, `search_videos` | `slot_workflow`, `page_fetch`, `dom_extract` | 0.98 |
 | `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.97 |
 | `github.com` | flat | *(flat)* | `read_repo_meta` | `dom_extract` | 1.00 |
-| `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
+| `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `generate_video`, `inspect_project`, `upscale_video`, `compose_email` | `slot_workflow`, `dom_extract` | 0.95 |
 | `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | 0.96 |
 | `qq.com` | multi-app | `mail/` | `compose_email` | `slot_workflow` | 0.97 |
 | `reddit.com` | flat | *(flat)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
@@ -162,7 +162,7 @@ window.__gps.dispose();                                        // Clean unmount:
 | `youtube.com` | multi-app | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `zhihu.com` | flat | *(flat)* | `read_question_or_article` | `dom_extract` | 1.00 |
 
-> Auto-generated from `sites/registry.json`: **17** root domains / **25** site slices / **33** capabilities (100% schema & security validated).
+> Auto-generated from `sites/registry.json`: **17** root domains / **25** site slices / **36** capabilities (100% schema & security validated).
 <!-- websitegps:matrix:end -->
 
 ---

@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T14:22:14.023Z",
+  "generated_at": "2026-12-14T14:45:36.431Z",
   "summary": {
     "sites": 17,
     "subapps": 25,
-    "capabilities": 33
+    "capabilities": 36
   },
   "tiers": {
     "sites": [
@@ -61,8 +61,8 @@
           "flow",
           "mail"
         ],
-        "capability_count": 2,
-        "health_score": null
+        "capability_count": 5,
+        "health_score": 0.95
       },
       {
         "root_domain": "letsign.com",
@@ -353,7 +353,7 @@
         "root_domain": "google.com",
         "subapp": "flow",
         "title": "Google Flow",
-        "description": "Google Flow generative studio supporting 14 native image ratios, video transitions, in-page page_fetch fast path with UI slot fallback, and credit budget guards.",
+        "description": "Google Flow generative studio supporting 14-ratio image generation, Veo/Omni video generation (Frames & Ingredients), 1080p/4K video upscaling via Download menu, credit budget guards, and read-only project inspection.",
         "domains": [
           "flow.google.com",
           "labs.google"
@@ -364,11 +364,14 @@
         "auth_redirect_hosts": [
           "accounts.google.com"
         ],
-        "status": "draft",
-        "health_score": null,
-        "page_count": 1,
+        "status": "verified",
+        "health_score": 0.95,
+        "page_count": 2,
         "capability_ids": [
-          "generate_image"
+          "generate_image",
+          "generate_video",
+          "upscale_video",
+          "inspect_project"
         ]
       },
       {
@@ -1054,8 +1057,8 @@
         "site_id": "google.com/flow",
         "id": "generate_image",
         "title": "Generate Image in Google Flow",
-        "description": "Maps Google Flow project canvas prompt editor, reference media upload controls, settings trigger, credit/unusual-activity checkpoints, and generate trigger.",
-        "status": "draft",
+        "description": "Maps Google Flow project_canvas ProseMirror prompt box, Image mode Settings popover (14-ratio dropdown, 1k/2k resolution, Thinking level, model picker, output count, credit preview), Asset Picker reference upload, and submit trigger.",
+        "status": "verified",
         "strategies": [
           "slot_workflow"
         ],
@@ -1073,6 +1076,76 @@
         "default_mode": null,
         "retry_policy": "never",
         "path": "google.com/flow/capabilities/generate_image/capability.json"
+      },
+      {
+        "site_id": "google.com/flow",
+        "id": "generate_video",
+        "title": "Generate Video in Google Flow",
+        "description": "Maps Google Flow project_canvas Video mode (Frames Start/End slots or Ingredients references, inline 16:9/9:16 aspect toggles, model picker, resolution, duration slider, live credit_preview) and grid video thumbnail detection.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "ready_handoff",
+          "submit",
+          "checkpoint"
+        ],
+        "default_mode": null,
+        "retry_policy": "never",
+        "path": "google.com/flow/capabilities/generate_video/capability.json"
+      },
+      {
+        "site_id": "google.com/flow",
+        "id": "inspect_project",
+        "title": "Inspect Google Flow Project State",
+        "description": "Read-only DOM extraction of Google Flow project_canvas assets (image tiles, video thumbnails, play overlays, /edit/ links), Settings summary, live credit_preview, and asset_edit video/prompt/upscale state.",
+        "status": "verified",
+        "strategies": [
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "check_first",
+        "path": "google.com/flow/capabilities/inspect_project/capability.json"
+      },
+      {
+        "site_id": "google.com/flow",
+        "id": "upscale_video",
+        "title": "Upscale Video in Google Flow",
+        "description": "Maps the Google Flow asset_edit Download media menu where 1080p Upscaled and 4K Upscaled (with live credit badge) live, enforcing credit budget guardrails before invoking upscaling.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "ready_handoff",
+          "submit",
+          "checkpoint"
+        ],
+        "default_mode": null,
+        "retry_policy": "never",
+        "path": "google.com/flow/capabilities/upscale_video/capability.json"
       },
       {
         "site_id": "google.com/mail",

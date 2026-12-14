@@ -13,14 +13,14 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const SITES_DIR = path.join(REPO_ROOT, 'sites');
 
 test('Complete 17-Domain / 25-Subapp Atlas Verification', async (t) => {
-  await t.test('validates all 17 root domains, 25 subapps, 33 capabilities with synced url_patterns and non-empty GUIDE.md', () => {
+  await t.test('validates all 17 root domains, 25 subapps, 36 capabilities with synced url_patterns and non-empty GUIDE.md', () => {
     const val = validateSites({ repoRoot: REPO_ROOT, sitesDir: SITES_DIR });
     assert.equal(val.ok, true, JSON.stringify(val.errors, null, 2));
     assert.equal(val.securityViolations.length, 0);
     assert.equal(val.warnings.length, 0, JSON.stringify(val.warnings, null, 2));
     assert.equal(val.registry.summary.sites, 17);
     assert.equal(val.registry.summary.subapps, 25);
-    assert.equal(val.registry.summary.capabilities, 33);
+    assert.equal(val.registry.summary.capabilities, 36);
 
     const all = discoverAllSites(SITES_DIR);
     assert.equal(all.length, 25);

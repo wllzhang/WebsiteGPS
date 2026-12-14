@@ -4,7 +4,7 @@
   "root_domain": "google.com",
   "subapp": "flow",
   "title": "Google Flow",
-  "description": "Google Flow generative studio supporting 14 native image ratios, video transitions, in-page page_fetch fast path with UI slot fallback, and credit budget guards.",
+  "description": "Google Flow generative studio supporting 14-ratio image generation, Veo/Omni video generation (Frames & Ingredients), 1080p/4K video upscaling via Download menu, credit budget guards, and read-only project inspection.",
   "domains": [
     "flow.google.com",
     "labs.google"
@@ -21,7 +21,8 @@
     "zh-CN",
     "ja"
   ],
-  "status": "draft",
+  "status": "verified",
+  "health_score": 0.95,
   "pages": [
     {
       "id": "project_canvas",
@@ -29,24 +30,54 @@
       "path": "pages/parameterized/project_canvas.json",
       "url_patterns": [
         "https://flow.google.com/project/:project_id",
-        "https://flow.google.com/project/:project_id/edit/:edit_id",
         "https://labs.google/fx/tools/flow/project/:project_id",
+        "https://labs.google/fx/:locale/tools/flow/project/:project_id"
+      ],
+      "description": "Google Flow project workspace canvas supporting image and video generation modes, Settings popover, Asset Picker, and asset grid.",
+      "status": "verified"
+    },
+    {
+      "id": "asset_edit",
+      "kind": "parameterized",
+      "path": "pages/parameterized/asset_edit.json",
+      "url_patterns": [
+        "https://flow.google.com/project/:project_id/edit/:edit_id",
         "https://labs.google/fx/tools/flow/project/:project_id/edit/:edit_id",
-        "https://labs.google/fx/:locale/tools/flow/project/:project_id",
         "https://labs.google/fx/:locale/tools/flow/project/:project_id/edit/:edit_id"
       ],
-      "description": "Google Flow project workspace canvas supporting image and video generation modes.",
-      "status": "draft"
+      "description": "Google Flow asset edit / scene builder page hosting the video player, duration metadata, prompt display, and Download/Upscale menu.",
+      "status": "verified"
     }
   ],
   "capabilities": [
     {
       "id": "generate_image",
       "path": "capabilities/generate_image/capability.json",
-      "title": "Generate Image via Google Flow",
-      "description": "Generates 1K/2K images across 14 native aspect ratios via same-origin page_fetch fast path with slot_workflow UI fallback.",
-      "status": "draft"
+      "title": "Generate Image in Google Flow",
+      "description": "Generates 1K/2K images across 14 native aspect ratios with optional up to 10 reference ingredients and credit budget checks.",
+      "status": "verified"
+    },
+    {
+      "id": "generate_video",
+      "path": "capabilities/generate_video/capability.json",
+      "title": "Generate Video in Google Flow",
+      "description": "Generates videos in Frames (Start/End) or Ingredients mode with model/resolution/duration settings and pre-submit credit checks.",
+      "status": "verified"
+    },
+    {
+      "id": "upscale_video",
+      "path": "capabilities/upscale_video/capability.json",
+      "title": "Upscale Video in Google Flow",
+      "description": "Opens the asset_edit Download media menu to inspect live credit costs and trigger 1080p or 4K video upscaling.",
+      "status": "verified"
+    },
+    {
+      "id": "inspect_project",
+      "path": "capabilities/inspect_project/capability.json",
+      "title": "Inspect Google Flow Project State",
+      "description": "Read-only DOM extraction of project canvas assets (image tiles, video thumbnails, edit links), active settings summary, credit preview, and asset_edit metadata.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T15:30:00Z"
 }

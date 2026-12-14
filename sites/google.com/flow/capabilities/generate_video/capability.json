@@ -1,0 +1,148 @@
+{
+  "v": 1,
+  "id": "generate_video",
+  "title": "Generate Video in Google Flow",
+  "description": "Maps Google Flow project_canvas Video mode (Frames Start/End slots or Ingredients references, inline 16:9/9:16 aspect toggles, model picker, resolution, duration slider, live credit_preview) and grid video thumbnail detection.",
+  "status": "verified",
+  "verify_count": 1,
+  "guide": "GUIDE.md",
+  "pages": [
+    "project_canvas",
+    "asset_edit"
+  ],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "prompt": {
+        "type": "string",
+        "description": "Video generation prompt text filled into prompt_input."
+      },
+      "submode": {
+        "type": "string",
+        "description": "Video sub-mode toggled via settings_video_submode_frames ('frames') or settings_video_submode_ingredients ('ingredients')."
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "description": "Video aspect ratio selected via inline radios settings_video_aspect_16_9 ('16:9') or settings_video_aspect_9_16 ('9:16')."
+      },
+      "model": {
+        "type": "string",
+        "description": "Optional video model selected via settings_model_selector_btn (e.g. Omni 1.2 Flash or Veo 3.1 - Lite)."
+      },
+      "resolution": {
+        "type": "string",
+        "description": "Optional video resolution toggle (e.g. '360p' or '720p' via settings_video_resolution_720p)."
+      },
+      "duration_seconds": {
+        "type": "integer",
+        "description": "Optional clip length adjusted via settings_video_length_slider."
+      },
+      "output_count": {
+        "type": "integer",
+        "description": "Optional batch count per prompt (1-4) toggled via settings_output_count_x1 family."
+      },
+      "start_frame": {
+        "type": "string",
+        "description": "Optional start (first) frame image path attached via start_frame_slot -> upload_media_btn / asset_picker_listbox (Frames submode)."
+      },
+      "end_frame": {
+        "type": "string",
+        "description": "Optional end (last) frame image path attached via end_frame_slot -> upload_media_btn / asset_picker_listbox (Frames submode)."
+      },
+      "refs": {
+        "type": "array",
+        "description": "Optional ingredient image paths attached via add_media_btn -> upload_media_btn -> add_to_prompt_btn (Ingredients submode)."
+      },
+      "max_credits": {
+        "type": "number",
+        "description": "Hard credit budget ceiling verified against live credit_preview inside Settings popover before submitting."
+      }
+    },
+    "required": [
+      "prompt"
+    ],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Switch Settings to Video mode, choose Frames or Ingredients submode and ratio/model/resolution/duration, verify credit_preview against max_credits, attach optional Start/End frames or Ingredients, fill prompt_input, and trigger generate_btn only when caller chooses submit.",
+      "slots": {
+        "required": [
+          "prompt_input",
+          "settings_btn",
+          "settings_mode_video_toggle"
+        ],
+        "optional": [
+          "settings_video_submode_frames",
+          "settings_video_submode_ingredients",
+          "settings_video_aspect_16_9",
+          "settings_video_aspect_9_16",
+          "settings_model_selector_btn",
+          "settings_video_resolution_720p",
+          "settings_video_length_slider",
+          "settings_output_count_x1",
+          "credit_preview",
+          "start_frame_slot",
+          "swap_frames_btn",
+          "end_frame_slot",
+          "add_media_btn",
+          "upload_media_btn",
+          "add_to_prompt_btn",
+          "asset_picker_listbox",
+          "flow_agent_toggle_btn",
+          "generate_btn",
+          "generated_video_thumbnail",
+          "generated_video_play_icon",
+          "video_player"
+        ]
+      }
+    }
+  ],
+  "modes": [
+    "ready_handoff",
+    "submit",
+    "checkpoint"
+  ],
+  "checkpoints": [
+    {
+      "id": "credit_budget_guard",
+      "kind": "payment_confirm",
+      "description": "Open settings_btn and verify live credit_preview (e.g. 'Generating will use 18 credits') is within max_credits before clicking generate_btn."
+    },
+    {
+      "id": "unusual_activity_gate",
+      "kind": "captcha_gate",
+      "description": "Stop immediately with SECURITY_BLOCK or AUTH_REQUIRED on accounts.google.com Sign-In, 2FA, /sorry, CAPTCHA, or unusual-activity walls."
+    }
+  ],
+  "constraints": {
+    "max_videos": 4,
+    "rules": [
+      {
+        "field": "max_credits",
+        "kind": "custom",
+        "description": "Video generation consumes account credits; read credit_preview inside the open Settings popover and halt if cost exceeds max_credits."
+      }
+    ]
+  },
+  "retry_policy": "never",
+  "risk_control": {
+    "max_retries": 0,
+    "cooldown_ms": 15000,
+    "notes": "Paid video generation must never blind-retry on timeout or indeterminate outcome ('unknown'). Enforce strict single-session non-concurrency."
+  },
+  "verify": {
+    "description": "New generated video tile renders in the project grid as flow-video-tile img.thumbnail with play_circle icon (opening it navigates to asset_edit with video.video-canvas).",
+    "strategy": "dom_state",
+    "locator": "generated_video_thumbnail",
+    "timeout_ms": 120000
+  },
+  "updated_at": "2026-12-14T15:30:00Z"
+}

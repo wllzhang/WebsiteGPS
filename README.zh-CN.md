@@ -149,7 +149,7 @@ window.__gps.dispose();                                             // 卸载 wi
 | `douyin.com` | 多端二级 | `creator/`, `www/` | `publish_video`, `read_creator_analytics`, `search_videos` | `slot_workflow`, `page_fetch`, `dom_extract` | 0.98 |
 | `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.97 |
 | `github.com` | 单端平铺 | *(平铺)* | `read_repo_meta` | `dom_extract` | 1.00 |
-| `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
+| `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `generate_video`, `inspect_project`, `upscale_video`, `compose_email` | `slot_workflow`, `dom_extract` | 0.95 |
 | `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | 0.96 |
 | `qq.com` | 多端二级 | `mail/` | `compose_email` | `slot_workflow` | 0.97 |
 | `reddit.com` | 单端平铺 | *(平铺)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
@@ -162,7 +162,7 @@ window.__gps.dispose();                                             // 卸载 wi
 | `youtube.com` | 多端二级 | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `zhihu.com` | 单端平铺 | *(平铺)* | `read_question_or_article` | `dom_extract` | 1.00 |
 
-> 自动编译自 `sites/registry.json`：共 **17** 个根域名 / **25** 个子应用切片 / **33** 项能力（全部通过 Schema + 脱敏校验）。
+> 自动编译自 `sites/registry.json`：共 **17** 个根域名 / **25** 个子应用切片 / **36** 项能力（全部通过 Schema + 脱敏校验）。
 <!-- websitegps:matrix:end -->
 
 ---

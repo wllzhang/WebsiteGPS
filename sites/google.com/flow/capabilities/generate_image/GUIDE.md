@@ -1,10 +1,28 @@
 # Generate Image (`google.com/flow`)
 
-## Strategy Ladder
-1. **`page_fetch`**: same-origin direct fast path for text-only prompts across 14 native ratios (`16:9`, `9:16`, `1:1`, `4:3`, `3:4`, `2:3`, `3:2`, `4:5`, `5:4`, `21:9`, `1:4`, `4:1`, `1:8`, `8:1`).
-2. **`slot_workflow`**: UI fallback automatically used when `refs` (`<= 10`) are attached or direct transport is unavailable.
+## Overview
+Drives image generation on `project_canvas` (`flow.google.com/project/:project_id` or `labs.google/fx/.../tools/flow/project/:project_id`) via `slot_workflow` (or caller-managed same-origin direct transport for text-only runs).
+
+## Live DOM Workflow & Drift Notes
+1. **Prompt Bar Mode**: If Flow Agent is active, toggle `flow_agent_toggle_btn` to expose the direct `prompt_input` (`flow-prompt-box div.ProseMirror[role='textbox']`).
+2. **Settings Popover (`settings_btn`)**:
+   - Select `settings_mode_image_toggle` (`Image`).
+   - Aspect ratio in Image mode is a **dropdown menu trigger** (`settings_image_aspect_dropdown_btn` -> `.cdk-overlay-pane button.aspect-ratio-menu-trigger`) exposing 14 `role="menuitemradio"` options (`8:1`, `4:1`, `21:9`, `16:9`, `3:2`, `4:3`, `5:4`, `1:8`, `1:4`, `9:16`, `2:3`, `3:4`, `4:5`, `1:1`), unlike Video mode's inline radio buttons.
+   - Configure model (`settings_model_selector_btn`), resolution (`settings_image_resolution_2k` for `1k`/`2k`), Thinking level (`settings_image_thinking_high`), and batch count (`settings_output_count_x1`).
+   - **Credit Preview**: `credit_preview` (`.cdk-overlay-pane span.credit-cost-label`) is ONLY mounted while the Settings popover is open; inspect it against `max_credits` before closing Settings.
+3. **Reference Ingredients (`refs`, max 10)**:
+   - Click prompt-box `add_media_btn` (`Add ingredients to the prompt box`), distinct from top-right `header_add_media_menu_btn` (`Add media menu`).
+   - **No Static `<input type="file">`**: Google Flow creates the native file chooser dynamically when clicking `upload_media_btn` (`flow-add-menu-popover-content button.sidebar-upload-btn`, which has NO `aria-label` attribute). Arm your browser's file-chooser listener before clicking `upload_media_btn`, or select an existing project asset in `asset_picker_listbox` and click `add_to_prompt_btn`.
+4. **Prompt & Submission**:
+   - Fill `prompt_input` via `rich_fill` / `fill`.
+   - `generate_btn` (`flow-prompt-box button.generate-icon-button[type='submit']`) stays disabled while `prompt_input` is empty. Caller chooses `ready_handoff` (stop before click) or `submit`.
+5. **Verification**: Watch for a new `generated_image_card` (`flow-image-tile img.image[data-media-id]`) on the virtualized grid.
 
 ## Guardrails & Risk Control
 - **Strict Non-Concurrency**: never drive the same Google Flow session concurrently from two clients.
-- **Credit Budget Guard**: always inspect the live UI credit preview against `max_credits` before clicking Generate.
-- **Zero Auto-Retry Redlines**: on Sign-In (`accounts.google.com`), 2FA, CAPTCHA, unusual activity, or zero balance, halt immediately (`SECURITY_BLOCK` / `AUTH_REQUIRED`) with `max_retries: 0`.
+- **Credit Budget Guard**: always compare live `credit_preview` against `max_credits` before submitting.
+- **Zero Auto-Retry Redlines**: on Sign-In (`accounts.google.com`), 2FA, `/sorry`, CAPTCHA, unusual activity, or zero balance, halt immediately (`SECURITY_BLOCK` / `AUTH_REQUIRED`) with `retry_policy: "never"` and `max_retries: 0`. On indeterminate post-dispatch errors or timeouts after clicking `generate_btn`, emit `outcome: "unknown"` and inspect the canvas grid before any retry.
+
+## Honest Verification Scope
+- Promoted to **`status: "verified"` (`verify_count: 1`)** after live zero-recovery audit (`window.__gps.audit(..., { selfHeal: false })`, `30/30` primary exact on `project_canvas`) covering prompt bar, Image Settings popover (`image 图片`, 14-ratio dropdown, `2K`, Thinking level, model picker, `x1`, live `credit_preview`), Asset Picker (`在提示框中添加素材`, `upload_media_btn`, `asset_picker_listbox`, `add_to_prompt_btn`), and grid tiles up to `ready_handoff` / `credit_budget_guard` checkpoint.
+- **Zero Credits Spent**: Terminal `generate_btn` was audited live in `slots.optional` and intentionally NOT clicked during verification (`consequentialHint: true`; caller decides between `ready_handoff`, `checkpoint`, and `submit`).

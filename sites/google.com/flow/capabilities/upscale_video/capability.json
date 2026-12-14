@@ -1,0 +1,85 @@
+{
+  "v": 1,
+  "id": "upscale_video",
+  "title": "Upscale Video in Google Flow",
+  "description": "Maps the Google Flow asset_edit Download media menu where 1080p Upscaled and 4K Upscaled (with live credit badge) live, enforcing credit budget guardrails before invoking upscaling.",
+  "status": "verified",
+  "verify_count": 1,
+  "guide": "GUIDE.md",
+  "pages": [
+    "asset_edit"
+  ],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target_resolution": {
+        "type": "string",
+        "description": "Target upscale tier inside the Download media menu: '1080p' (upscale_1080p_menu_item) or '4k' (upscale_4k_menu_item)."
+      },
+      "max_credits": {
+        "type": "number",
+        "description": "Hard credit budget ceiling compared against the live credit cost shown on upscale_4k_menu_item (e.g. '4K Upscaled · 50 credits') before clicking."
+      }
+    },
+    "required": [
+      "target_resolution"
+    ],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Wait for video_player on asset_edit, open download_btn ('Download media'), inspect live menu item credit text against max_credits, and click upscale_1080p_menu_item or upscale_4k_menu_item only when caller chooses submit.",
+      "slots": {
+        "required": [
+          "video_player",
+          "download_btn"
+        ],
+        "optional": [
+          "upscale_1080p_menu_item",
+          "upscale_4k_menu_item",
+          "download_720p_original_item",
+          "download_gif_270p_item",
+          "duration_timecode_label",
+          "back_to_project_btn"
+        ]
+      }
+    }
+  ],
+  "modes": [
+    "ready_handoff",
+    "submit",
+    "checkpoint"
+  ],
+  "checkpoints": [
+    {
+      "id": "credit_budget_guard",
+      "kind": "payment_confirm",
+      "description": "Inspect the live text of upscale_4k_menu_item (e.g. '4K Upscaled · 50 credits') against max_credits before clicking; abort or ask user if cost exceeds ceiling."
+    },
+    {
+      "id": "unusual_activity_gate",
+      "kind": "captcha_gate",
+      "description": "Stop immediately with SECURITY_BLOCK or AUTH_REQUIRED on Sign-In, 2FA, /sorry, CAPTCHA, or unusual-activity walls."
+    }
+  ],
+  "retry_policy": "never",
+  "risk_control": {
+    "max_retries": 0,
+    "cooldown_ms": 15000,
+    "notes": "4K video upscaling consumes credits (50 credits observed live). Never auto-retry on ambiguous post-click state; emit outcome 'unknown' if download/upscale acknowledgement is unclear."
+  },
+  "verify": {
+    "description": "Upscale request initiates without error toast and upscaled download or updated video stream completes on asset_edit.",
+    "strategy": "dom_state",
+    "locator": "video_player",
+    "timeout_ms": 120000
+  },
+  "updated_at": "2026-12-14T15:30:00Z"
+}

@@ -2,9 +2,9 @@
   "v": 1,
   "id": "generate_image",
   "title": "Generate Image in Google Flow",
-  "description": "Maps Google Flow project canvas prompt editor, reference media upload controls, settings trigger, credit/unusual-activity checkpoints, and generate trigger.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Maps Google Flow project_canvas ProseMirror prompt box, Image mode Settings popover (14-ratio dropdown, 1k/2k resolution, Thinking level, model picker, output count, credit preview), Asset Picker reference upload, and submit trigger.",
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "project_canvas"
@@ -20,15 +20,35 @@
     "properties": {
       "prompt": {
         "type": "string",
-        "description": "Image generation prompt text."
+        "description": "Image generation prompt text filled into prompt_input."
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "description": "Optional target ratio chosen via settings_image_aspect_dropdown_btn (14 native ratios: 8:1, 4:1, 21:9, 16:9, 3:2, 4:3, 5:4, 1:8, 1:4, 9:16, 2:3, 3:4, 4:5, 1:1)."
+      },
+      "resolution": {
+        "type": "string",
+        "description": "Optional output resolution toggle inside Image Settings popover (e.g. '1k' or '2k')."
+      },
+      "thinking_level": {
+        "type": "string",
+        "description": "Optional Thinking level toggle inside Image Settings popover (Low, Medium, or High)."
+      },
+      "model": {
+        "type": "string",
+        "description": "Optional image model family selected via settings_model_selector_btn (e.g. Nano Banana 3 / 2.1 / 2 Lite / Pro)."
+      },
+      "output_count": {
+        "type": "integer",
+        "description": "Optional batch count per prompt (1-4) toggled via settings_output_count_x1 family."
       },
       "refs": {
         "type": "array",
-        "description": "Optional list of up to 10 reference image paths."
+        "description": "Optional list of up to 10 reference image paths attached via add_media_btn -> upload_media_btn (dynamic file chooser) -> add_to_prompt_btn."
       },
       "max_credits": {
         "type": "number",
-        "description": "Hard credit budget ceiling checked before submitting paid generation."
+        "description": "Hard credit budget ceiling checked against live credit_preview inside Settings popover before submitting."
       }
     },
     "required": [
@@ -39,16 +59,28 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Fill ProseMirror prompt and optional reference uploads, check live credit preview against max_credits, and trigger generate_btn when caller chooses submit.",
+      "description": "Switch Settings to Image mode, configure ratio/model/resolution/thinking/count, inspect credit_preview against max_credits, attach optional reference ingredients via upload_media_btn, fill prompt_input, and trigger generate_btn only when caller chooses submit.",
       "slots": {
         "required": [
           "prompt_input"
         ],
         "optional": [
-          "add_media_btn",
           "settings_btn",
-          "reference_file_input",
-          "generate_btn"
+          "settings_mode_image_toggle",
+          "settings_image_aspect_dropdown_btn",
+          "settings_model_selector_btn",
+          "settings_image_resolution_2k",
+          "settings_image_thinking_high",
+          "settings_output_count_x1",
+          "credit_preview",
+          "add_media_btn",
+          "upload_media_btn",
+          "add_to_prompt_btn",
+          "asset_picker_listbox",
+          "asset_picker_search_input",
+          "flow_agent_toggle_btn",
+          "generate_btn",
+          "generated_image_card"
         ]
       }
     }
@@ -62,12 +94,12 @@
     {
       "id": "credit_budget_guard",
       "kind": "payment_confirm",
-      "description": "Abort or request user approval if live UI credit preview exceeds max_credits."
+      "description": "Open settings_btn and compare live credit_preview against max_credits; abort or request user approval if cost exceeds budget."
     },
     {
       "id": "unusual_activity_gate",
       "kind": "captcha_gate",
-      "description": "Stop immediately with SECURITY_BLOCK on Sign-In, 2FA, CAPTCHA, or unusual-activity walls."
+      "description": "Stop immediately with SECURITY_BLOCK or AUTH_REQUIRED on accounts.google.com Sign-In, 2FA, /sorry, CAPTCHA, or unusual-activity walls."
     }
   ],
   "constraints": {
@@ -77,7 +109,7 @@
         "field": "refs",
         "kind": "max_items",
         "limit": 10,
-        "description": "Reference-guided generation supports up to 10 ingredient images and routes via slot_workflow."
+        "description": "Reference-guided generation supports up to 10 ingredient images uploaded via the Asset Picker dynamic file chooser."
       }
     ]
   },
@@ -85,12 +117,13 @@
   "risk_control": {
     "max_retries": 0,
     "cooldown_ms": 10000,
-    "notes": "Trip circuit breaker immediately on auth, CAPTCHA, unusual-activity, or zero-balance gates; caller controls credit ceiling and submit."
+    "notes": "Trip circuit breaker immediately on auth, CAPTCHA, unusual-activity, or zero-balance gates; caller controls credit ceiling and whether to click generate_btn. Never blind-retry on timeout or indeterminate post-dispatch state; emit outcome 'unknown' and inspect the canvas grid first."
   },
   "verify": {
-    "description": "Generated image asset resolves with a valid non-empty media URL or canvas preview.",
+    "description": "New generated image tile renders inside flow-image-tile img.image with a non-empty media src.",
     "strategy": "dom_state",
+    "locator": "generated_image_card",
     "timeout_ms": 90000
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T15:30:00Z"
 }

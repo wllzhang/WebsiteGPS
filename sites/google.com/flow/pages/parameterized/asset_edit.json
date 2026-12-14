@@ -1,0 +1,1258 @@
+{
+  "v": 1,
+  "id": "asset_edit",
+  "kind": "parameterized",
+  "title": "Google Flow Asset Edit / Scene Builder",
+  "description": "Dedicated video/asset detail and scene-builder view with HTML5 video preview, expandable prompt history, duration metadata, Download/Upscale menu (720p/1080p/4K/GIF), and edit prompt box.",
+  "status": "verified",
+  "verify_count": 1,
+  "url_patterns": [
+    "https://flow.google.com/project/:project_id/edit/:edit_id",
+    "https://labs.google/fx/tools/flow/project/:project_id/edit/:edit_id",
+    "https://labs.google/fx/:locale/tools/flow/project/:project_id/edit/:edit_id"
+  ],
+  "wait_ready": {
+    "locator": "video_player",
+    "timeout_ms": 15000
+  },
+  "auth_check": {
+    "redirect_hosts": [
+      "accounts.google.com"
+    ]
+  },
+  "locators": {
+    "video_player": {
+      "description": "Primary <video> preview element inside flow-scene-editor-canvas on the asset edit page.",
+      "primary": {
+        "type": "css",
+        "selector": "flow-scene-editor-canvas video.video-canvas"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "video.video-element, video"
+          },
+          "status": "verified"
+        }
+      ],
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "video",
+        "role": "generic",
+        "stableAttrs": {
+          "preload": "auto",
+          "aria-label": "Video preview",
+          "crossorigin": "anonymous"
+        },
+        "semanticClasses": [
+          "video-canvas",
+          "video-element"
+        ],
+        "text": "",
+        "ariaName": "Video preview",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "aisandbox-root"
+          },
+          {
+            "tag": "main",
+            "id": "main-content",
+            "semanticClasses": [
+              "aisandbox-content",
+              "editor-page"
+            ]
+          },
+          {
+            "tag": "flow-project-shell"
+          },
+          {
+            "tag": "flow-editor-dispatcher"
+          },
+          {
+            "tag": "flow-scene-builder"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "scene-builder-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "scene-builder-main-column"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "canvas-container"
+            ]
+          },
+          {
+            "tag": "flow-scene-editor-canvas",
+            "semanticClasses": [
+              "scene-editor-canvas"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "canvas-stage"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "canvas-container"
+            ]
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.3705,
+          "y": 0.1343,
+          "w": 0.0797,
+          "h": 0.2916
+        }
+      }
+    },
+    "download_btn": {
+      "description": "Toolbar Download media trigger button on asset_edit header; opens a menu containing 270p GIF, 720p Original size, 1080p Upscaled, and 4K Upscaled · 50 credits (also serves as the sole entry point for video upscaling).",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": {
+          "en": [
+            "Download media"
+          ],
+          "zh": [
+            "下载媒体内容",
+            "下载媒体",
+            "下载"
+          ],
+          "ja": [
+            "メディアをダウンロード"
+          ]
+        }
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "flow-editor-header button[aria-haspopup='menu']"
+          },
+          "status": "probation"
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "mat-ripple-loader-class-name": "mat-mdc-button-ripple",
+          "aria-label": "Download media",
+          "aria-haspopup": "menu",
+          "aria-expanded": "false"
+        },
+        "semanticClasses": [
+          "mdc-icon-button",
+          "mat-mdc-icon-button",
+          "mat-mdc-button-base",
+          "mat-mdc-menu-trigger",
+          "mat-mdc-tooltip-trigger",
+          "mat-unthemed",
+          "flow-icon-button-transparent",
+          "flow-button-small",
+          "flow-icon-button-no-touch-target"
+        ],
+        "text": "download",
+        "ariaName": "Download media",
+        "anchorLabel": "",
+        "iconSig": "mdc-icon-button__ripple",
+        "siblingIndex": 2,
+        "siblingCount": 6,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "dark-theme"
+            ]
+          },
+          {
+            "tag": "aisandbox-root"
+          },
+          {
+            "tag": "main",
+            "id": "main-content",
+            "semanticClasses": [
+              "aisandbox-content",
+              "editor-page"
+            ]
+          },
+          {
+            "tag": "flow-project-shell"
+          },
+          {
+            "tag": "flow-editor-dispatcher"
+          },
+          {
+            "tag": "flow-scene-builder"
+          },
+          {
+            "tag": "flow-editor-header"
+          },
+          {
+            "tag": "header",
+            "semanticClasses": [
+              "header-base"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "header-right-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cta-buttons"
+            ]
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.7638,
+          "y": 0.0307,
+          "w": 0.0241,
+          "h": 0.0496
+        }
+      }
+    },
+    "download_720p_original_item": {
+      "description": "720p Original size menu item inside Download media menu (OBSERVED ONLY).",
+      "primary": {
+        "type": "role_name",
+        "role": "menuitem",
+        "name": {
+          "en": [
+            "720p Original size",
+            "720p"
+          ],
+          "zh": [
+            "720p 原始尺寸",
+            "720p"
+          ],
+          "ja": [
+            "720p オリジナルサイズ",
+            "720p"
+          ]
+        }
+      },
+      "depends_on": [
+        "download_btn"
+      ],
+      "allow_methods": [
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "menuitem",
+        "stableAttrs": {
+          "role": "menuitem",
+          "tabindex": "0",
+          "aria-expanded": "false"
+        },
+        "semanticClasses": [
+          "mat-mdc-menu-item",
+          "mat-focus-indicator",
+          "mat-mdc-menu-trigger",
+          "mat-mdc-tooltip-trigger",
+          "flow-internal-menu-item",
+          "mat-mdc-tooltip-disabled"
+        ],
+        "text": "720p Original size",
+        "ariaName": "720p Original size",
+        "anchorLabel": "",
+        "iconSig": "projected-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "dark-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-popover",
+              "cdk-overlay-connected-position-bounding-box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "menu",
+            "id": "mat-menu-panel-0",
+            "semanticClasses": [
+              "mat-mdc-menu-panel",
+              "flow-menu-panel",
+              "mat-menu-after",
+              "mat-menu-below"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mat-mdc-menu-content"
+            ]
+          },
+          {
+            "tag": "flow-menu-item"
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.7808,
+          "y": 0.1795,
+          "w": 0.0774,
+          "h": 0.0526
+        }
+      }
+    },
+    "upscale_1080p_menu_item": {
+      "description": "1080p Upscaled menu item inside Download media menu (OBSERVED ONLY — NOT CLICKED).",
+      "primary": {
+        "type": "role_name",
+        "role": "menuitem",
+        "name": {
+          "en": [
+            "1080p Upscaled",
+            "1080p"
+          ],
+          "zh": [
+            "1080p 已高清重塑",
+            "1080p 放大",
+            "1080p 增强"
+          ],
+          "ja": [
+            "1080p アップスケーリング"
+          ]
+        }
+      },
+      "depends_on": [
+        "download_btn"
+      ],
+      "allow_methods": [
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "menuitem",
+        "stableAttrs": {
+          "role": "menuitem",
+          "tabindex": "0",
+          "aria-expanded": "false"
+        },
+        "semanticClasses": [
+          "mat-mdc-menu-item",
+          "mat-focus-indicator",
+          "mat-mdc-menu-trigger",
+          "mat-mdc-tooltip-trigger",
+          "flow-internal-menu-item",
+          "mat-mdc-tooltip-disabled"
+        ],
+        "text": "1080p Upscaled",
+        "ariaName": "1080p Upscaled",
+        "anchorLabel": "",
+        "iconSig": "projected-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "dark-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-popover",
+              "cdk-overlay-connected-position-bounding-box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "menu",
+            "id": "mat-menu-panel-0",
+            "semanticClasses": [
+              "mat-mdc-menu-panel",
+              "flow-menu-panel",
+              "mat-menu-after",
+              "mat-menu-below"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mat-mdc-menu-content"
+            ]
+          },
+          {
+            "tag": "flow-menu-item"
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.7808,
+          "y": 0.2554,
+          "w": 0.0774,
+          "h": 0.0526
+        }
+      }
+    },
+    "upscale_4k_menu_item": {
+      "description": "4K Upscaled menu item inside Download media menu showing live credit cost ('4K Upscaled · 50 credits'); NO standalone upscale button exists on the toolbar (OBSERVED ONLY — NEVER CLICKED).",
+      "primary": {
+        "type": "role_name",
+        "role": "menuitem",
+        "name": {
+          "en": [
+            "4K Upscaled"
+          ],
+          "zh": [
+            "4K 已高清重塑",
+            "4K 放大",
+            "4K 增强"
+          ],
+          "ja": [
+            "4K アップスケーリング"
+          ]
+        },
+        "exact": false
+      },
+      "depends_on": [
+        "download_btn"
+      ],
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "menuitem",
+        "stableAttrs": {
+          "role": "menuitem",
+          "tabindex": "0",
+          "aria-expanded": "false"
+        },
+        "semanticClasses": [
+          "mat-mdc-menu-item",
+          "mat-focus-indicator",
+          "mat-mdc-menu-trigger",
+          "mat-mdc-tooltip-trigger",
+          "flow-internal-menu-item",
+          "mat-mdc-tooltip-disabled"
+        ],
+        "text": "4K Upscaled · 50 credits",
+        "ariaName": "4K Upscaled · 50 credits",
+        "anchorLabel": "",
+        "iconSig": "projected-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "dark-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-popover",
+              "cdk-overlay-connected-position-bounding-box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "menu",
+            "id": "mat-menu-panel-0",
+            "semanticClasses": [
+              "mat-mdc-menu-panel",
+              "flow-menu-panel",
+              "mat-menu-after",
+              "mat-menu-below"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mat-mdc-menu-content"
+            ]
+          },
+          {
+            "tag": "flow-menu-item"
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.7808,
+          "y": 0.3314,
+          "w": 0.0774,
+          "h": 0.0526
+        }
+      }
+    },
+    "download_gif_270p_item": {
+      "description": "270p Animated GIF menu item inside Download media menu (OBSERVED ONLY).",
+      "primary": {
+        "type": "role_name",
+        "role": "menuitem",
+        "name": {
+          "en": [
+            "270p Animated GIF",
+            "270p"
+          ],
+          "zh": [
+            "270p GIF 动画",
+            "270p 动态 GIF"
+          ],
+          "ja": [
+            "270p アニメーション GIF"
+          ]
+        }
+      },
+      "depends_on": [
+        "download_btn"
+      ],
+      "allow_methods": [
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "menuitem",
+        "stableAttrs": {
+          "role": "menuitem",
+          "tabindex": "0",
+          "aria-expanded": "false"
+        },
+        "semanticClasses": [
+          "mat-mdc-menu-item",
+          "mat-focus-indicator",
+          "mat-mdc-menu-trigger",
+          "mat-mdc-tooltip-trigger",
+          "flow-internal-menu-item",
+          "mat-mdc-tooltip-disabled"
+        ],
+        "text": "270p Animated GIF",
+        "ariaName": "270p Animated GIF",
+        "anchorLabel": "",
+        "iconSig": "projected-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "dark-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-popover",
+              "cdk-overlay-connected-position-bounding-box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cdk-overlay-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "menu",
+            "id": "mat-menu-panel-0",
+            "semanticClasses": [
+              "mat-mdc-menu-panel",
+              "flow-menu-panel",
+              "mat-menu-after",
+              "mat-menu-below"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mat-mdc-menu-content"
+            ]
+          },
+          {
+            "tag": "flow-menu-item"
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.7808,
+          "y": 0.1036,
+          "w": 0.0774,
+          "h": 0.0526
+        }
+      }
+    },
+    "back_to_project_btn": {
+      "description": "Top-left back navigation button in flow-editor-header returning to the project canvas.",
+      "primary": {
+        "type": "css",
+        "selector": "flow-editor-header button.back-button"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "en": [
+                "Back button to go to previous page",
+                "Back"
+              ],
+              "zh": [
+                "返回"
+              ]
+            }
+          },
+          "status": "verified"
+        }
+      ],
+      "allow_methods": [
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "aria-label": "Back button to go to previous page",
+          "mat-ripple-loader-class-name": "mat-mdc-button-ripple"
+        },
+        "semanticClasses": [
+          "mdc-icon-button",
+          "mat-mdc-icon-button",
+          "mat-mdc-button-base",
+          "mat-mdc-tooltip-trigger",
+          "back-button",
+          "mat-unthemed",
+          "flow-icon-button-transparent",
+          "flow-button-large",
+          "flow-icon-button-no-touch-target"
+        ],
+        "text": "arrow_back",
+        "ariaName": "Back button to go to previous page",
+        "anchorLabel": "",
+        "iconSig": "mdc-icon-button__ripple",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "dark-theme"
+            ]
+          },
+          {
+            "tag": "aisandbox-root"
+          },
+          {
+            "tag": "main",
+            "id": "main-content",
+            "semanticClasses": [
+              "aisandbox-content",
+              "editor-page"
+            ]
+          },
+          {
+            "tag": "flow-project-shell"
+          },
+          {
+            "tag": "flow-editor-dispatcher"
+          },
+          {
+            "tag": "flow-scene-builder"
+          },
+          {
+            "tag": "flow-editor-header"
+          },
+          {
+            "tag": "header",
+            "semanticClasses": [
+              "header-base"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "header-left-container"
+            ]
+          },
+          {
+            "tag": "flow-navigation-header"
+          },
+          {
+            "tag": "nav",
+            "semanticClasses": [
+              "nav-header"
+            ]
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.0142,
+          "y": 0.0263,
+          "w": 0.0284,
+          "h": 0.0584
+        }
+      }
+    },
+    "prompt_display": {
+      "description": "Generation prompt display container inside flow-editor-history-step-video > flow-expandable-prompt (inner .prompt-text holds the prompt string; paired with Reuse prompt and Expand prompt icon buttons).",
+      "primary": {
+        "type": "css",
+        "selector": "flow-expandable-prompt .expandable-prompt-container"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "flow-expandable-prompt .prompt-text"
+          },
+          "status": "verified"
+        }
+      ],
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "expandable-prompt-container"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "mdc-icon-button__ripple",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "flow-editor-dispatcher"
+          },
+          {
+            "tag": "flow-scene-builder"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "scene-builder-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "scene-builder-main-column"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "sidebar-container"
+            ]
+          },
+          {
+            "tag": "flow-editor-history-panel",
+            "id": "history-sidebar",
+            "semanticClasses": [
+              "history-sidebar"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "region",
+            "semanticClasses": [
+              "editor-history-container",
+              "fade-top"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-history-content"
+            ]
+          },
+          {
+            "tag": "flow-editor-history-step-video"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "history-step"
+            ]
+          },
+          {
+            "tag": "flow-expandable-prompt",
+            "semanticClasses": [
+              "expandable-prompt"
+            ]
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.8094,
+          "y": 0.3266,
+          "w": 0.188,
+          "h": 0.0876
+        }
+      }
+    },
+    "expand_prompt_btn": {
+      "description": "Button inside flow-expandable-prompt to expand/collapse the full generation prompt text.",
+      "primary": {
+        "type": "css",
+        "selector": "flow-expandable-prompt button.expand-button"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "en": [
+                "Expand prompt"
+              ]
+            }
+          },
+          "status": "verified"
+        }
+      ],
+      "allow_methods": [
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "mat-ripple-loader-class-name": "mat-mdc-button-ripple",
+          "aria-label": "Expand prompt"
+        },
+        "semanticClasses": [
+          "mdc-icon-button",
+          "mat-mdc-icon-button",
+          "mat-mdc-button-base",
+          "mat-mdc-tooltip-trigger",
+          "action-button",
+          "expand-button",
+          "mat-unthemed",
+          "flow-icon-button-transparent",
+          "flow-button-small",
+          "flow-icon-button-no-touch-target"
+        ],
+        "text": "keyboard_arrow_down",
+        "ariaName": "Expand prompt",
+        "anchorLabel": "",
+        "iconSig": "mdc-icon-button__ripple",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "scene-builder-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "scene-builder-main-column"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "sidebar-container"
+            ]
+          },
+          {
+            "tag": "flow-editor-history-panel",
+            "id": "history-sidebar",
+            "semanticClasses": [
+              "history-sidebar"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "region",
+            "semanticClasses": [
+              "editor-history-container",
+              "fade-top"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-history-content"
+            ]
+          },
+          {
+            "tag": "flow-editor-history-step-video"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "history-step"
+            ]
+          },
+          {
+            "tag": "flow-expandable-prompt",
+            "semanticClasses": [
+              "expandable-prompt"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "expandable-prompt-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "prompt-actions"
+            ]
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.9775,
+          "y": 0.3763,
+          "w": 0.0156,
+          "h": 0.0321
+        }
+      }
+    },
+    "duration_timecode_label": {
+      "description": "Total video duration metadata label inside flow-playback-control (e.g. 'Total duration: 00:06:00').",
+      "primary": {
+        "type": "css",
+        "selector": "flow-playback-control span.duration-timecode-label"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "duration-timecode-label"
+        ],
+        "text": "Total duration: 00:06:00",
+        "ariaName": "",
+        "anchorLabel": "Current time: 00:00:00",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "dark-theme"
+            ]
+          },
+          {
+            "tag": "aisandbox-root"
+          },
+          {
+            "tag": "main",
+            "id": "main-content",
+            "semanticClasses": [
+              "aisandbox-content",
+              "editor-page"
+            ]
+          },
+          {
+            "tag": "flow-project-shell"
+          },
+          {
+            "tag": "flow-editor-dispatcher"
+          },
+          {
+            "tag": "flow-scene-builder"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "scene-builder-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "scene-builder-main-column"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "canvas-container"
+            ]
+          },
+          {
+            "tag": "flow-playback-control",
+            "semanticClasses": [
+              "playback-control"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "playback-controls"
+            ]
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.4373,
+          "y": 0.4697,
+          "w": 0.0511,
+          "h": 0.0234
+        }
+      }
+    },
+    "edit_prompt_input": {
+      "description": "Bottom ProseMirror video-edit prompt textbox inside flow-edit-video-prompt-box.",
+      "primary": {
+        "type": "css",
+        "selector": "flow-edit-video-prompt-box div.ProseMirror[role='textbox']"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "textbox",
+            "name": {
+              "en": [
+                "Describe how to edit this video…"
+              ]
+            }
+          },
+          "status": "verified"
+        }
+      ],
+      "allow_methods": [
+        "rich_fill",
+        "fill",
+        "focus",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "textbox",
+        "stableAttrs": {
+          "role": "textbox",
+          "aria-multiline": "true",
+          "aria-label": "Describe how to edit this video…",
+          "contenteditable": "true",
+          "translate": "no"
+        },
+        "semanticClasses": [
+          "ProseMirror"
+        ],
+        "text": "",
+        "ariaName": "Describe how to edit this video…",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "flow-scene-builder"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "scene-builder-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "scene-builder-main-column"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "prompt-box-container"
+            ]
+          },
+          {
+            "tag": "flow-edit-video-prompt-box",
+            "semanticClasses": [
+              "edit-video-prompt-box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "prompt-box-wrapper"
+            ]
+          },
+          {
+            "tag": "flow-base-prompt-box"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "base-prompt-box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "prompt-box-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "prompt-top-row"
+            ]
+          },
+          {
+            "tag": "flow-rich-text-editor",
+            "semanticClasses": [
+              "prompt-input"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "prosemirror-editor"
+            ]
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.3005,
+          "y": 0.8591,
+          "w": 0.3975,
+          "h": 0.0292
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T15:00:00Z"
+}
