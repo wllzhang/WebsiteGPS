@@ -448,4 +448,167 @@ describe('0-Token Self-Healing Mutation Regression & Cross-Locale Margin Guard',
     );
     eClosed.win.close();
   });
+
+  it('blocks Byte/Arco drawer overlay locators (including deeply nested wrappers) from cross-healing onto page chrome', () => {
+    for (const wrapperClass of ['byte-drawer-wrapper', 'arco-drawer-wrapper']) {
+      // Nest target 16 levels deep inside the drawer wrapper (exceeds old depth=12 cap!)
+      const openNested = '<div class="drawer-layer">'.repeat(15);
+      const closeNested = '</div>'.repeat(15);
+      const eOpen = mountPage(
+        `
+        <div class="${wrapperClass}">
+          ${openNested}
+            <button type="button" class="arco-btn arco-btn-primary cover-confirm-btn">确定</button>
+          ${closeNested}
+        </div>
+        `,
+        'zh-CN'
+      );
+      const savedFp = eOpen.gps.fingerprint('button.cover-confirm-btn');
+      assert.ok(savedFp.ancestorSig.length <= 20, 'ancestorSig must obey schema maxItems: 20');
+      assert.ok(
+        savedFp.ancestorSig.some((a) => Array.isArray(a.semanticClasses) && a.semanticClasses.includes(wrapperClass)),
+        `Expected ${wrapperClass} to be preserved in deeply nested ancestorSig`
+      );
+      eOpen.win.close();
+
+      // Drawer is now closed; page chrome outside any overlay has a very similar primary confirm button
+      const eClosed = mountPage(
+        `
+        <main class="publish-page">
+          <div class="publish-footer">
+            <button type="button" class="arco-btn arco-btn-primary">确定</button>
+          </div>
+        </main>
+        `,
+        'zh-CN'
+      );
+      const auditRes = eClosed.gps.audit({
+        drawer_confirm_btn: {
+          description: `Confirm button inside ${wrapperClass}`,
+          primary: { type: 'css', selector: 'button.cover-confirm-btn' },
+          fingerprint: savedFp,
+        },
+      });
+      assert.equal(
+        auditRes.results.drawer_confirm_btn.status,
+        'broken',
+        `Closed ${wrapperClass} locator MUST NOT cross-heal onto page chrome button: ${JSON.stringify(auditRes.results.drawer_confirm_btn)}`
+      );
+      eClosed.win.close();
+    }
+  });
+
+  it('does not apply disjoint-class 0.25 penalty in ancestorNodeSim when only one side has semantic classes', () => {
+    const { win, gps } = mountPage(`<div></div>`);
+
+    const makeFp = (ancestorSig) => ({
+      tag: 'button',
+      role: 'button',
+      stableAttrs: {},
+      semanticClasses: [],
+      text: 'Save',
+      ariaName: 'Save',
+      anchorLabel: '',
+      iconSig: '',
+      ancestorSig,
+    });
+
+    // 1. Bare vs bare generic div ancestor -> ancestorLCS = 0.5
+    const bareScore = gps.scoreCandidate(makeFp([{ tag: 'div' }]), makeFp([{ tag: 'div' }]));
+    assert.equal(bareScore.breakdown.ancestorLCS, 0.5);
+
+    // 2. Single-sided class removal (e.g. semantic class removed or converted to hashed class):
+    // must NOT be penalized below bare-vs-bare 0.5 (should score ~0.35/0.55 = 0.6364)
+    const oneSidedRemoved = gps.scoreCandidate(
+      makeFp([{ tag: 'div', semanticClasses: ['card-wrapper'] }]),
+      makeFp([{ tag: 'div' }])
+    );
+    assert.ok(
+      oneSidedRemoved.breakdown.ancestorLCS >= bareScore.breakdown.ancestorLCS,
+      `Single-sided class removal should not be penalized below bare-vs-bare (0.5), got ${oneSidedRemoved.breakdown.ancestorLCS}`
+    );
+
+    const oneSidedAdded = gps.scoreCandidate(
+      makeFp([{ tag: 'div', semanticClasses: [] }]),
+      makeFp([{ tag: 'div', semanticClasses: ['new-card-wrapper'] }])
+    );
+    assert.ok(
+      oneSidedAdded.breakdown.ancestorLCS >= bareScore.breakdown.ancestorLCS,
+      `Single-sided class addition should not be penalized below bare-vs-bare (0.5), got ${oneSidedAdded.breakdown.ancestorLCS}`
+    );
+
+    // 3. Both sides have disjoint non-empty semantic classes -> 0.25 penalty still drops below 0.45 LCS floor (0)
+    const disjointBoth = gps.scoreCandidate(
+      makeFp([{ tag: 'div', semanticClasses: ['cdk-overlay-pane'] }]),
+      makeFp([{ tag: 'div', semanticClasses: ['header-row'] }])
+    );
+    assert.equal(disjointBoth.breakdown.ancestorLCS, 0);
+
+    win.close();
+  });
+
+  it('keeps 12-entry ancestorSig parity with legacy fingerprints while preserving deep overlays and excluding trigger classes', () => {
+    // 1. 25-level deep DOM: fresh capture stays capped at 12 entries so legacy 12-entry fingerprints score 1.0
+    const openDeep = Array.from({ length: 24 }, (_, i) => `<div class="lvl-${i}">`).join('');
+    const closeDeep = '</div>'.repeat(24);
+    const eDeep = mountPage(
+      `<main>${openDeep}<button id="deep-btn" type="button">Deep Action</button>${closeDeep}</main>`
+    );
+    const freshDeepFp = eDeep.gps.fingerprint('#deep-btn');
+    assert.equal(freshDeepFp.ancestorSig.length, 12, 'ancestorSig must stay capped at 12 entries per SPEC.md');
+    const legacy12Fp = structuredClone(freshDeepFp);
+    const parityScore = eDeep.gps.scoreCandidate(legacy12Fp, freshDeepFp);
+    assert.equal(parityScore.breakdown.ancestorLCS, 1);
+    assert.equal(parityScore.score, 1);
+    eDeep.win.close();
+
+    // 2. Deep overlay (>12 levels above button): overlay entry is preserved in sig[0] while keeping length === 12
+    const openInner = Array.from({ length: 15 }, (_, i) => `<div class="inner-${i}">`).join('');
+    const closeInner = '</div>'.repeat(15);
+    const eDeepOv = mountPage(
+      `<div class="byte-drawer-wrapper">${openInner}<button class="deep-confirm" type="button">Confirm</button>${closeInner}</div>`
+    );
+    const deepOvFp = eDeepOv.gps.fingerprint('.deep-confirm');
+    assert.equal(deepOvFp.ancestorSig.length, 12, 'Deep overlay capture must keep ancestorSig length at 12');
+    assert.ok(
+      deepOvFp.ancestorSig[0].semanticClasses &&
+        deepOvFp.ancestorSig[0].semanticClasses.includes('byte-drawer-wrapper'),
+      'Deep overlay ancestor must be preserved at sig[0]'
+    );
+    eDeepOv.win.close();
+
+    // 3. In-page trigger classes (el-popover__reference, ant-dropdown-trigger, ant-modal-close) must NOT be treated as overlays
+    const eTrigger = mountPage(`
+      <main>
+        <div class="el-popover__reference ant-dropdown-trigger">
+          <button class="open-menu-v1" type="button" aria-label="More Actions">More</button>
+        </div>
+      </main>
+    `);
+    const triggerFp = eTrigger.gps.fingerprint('.open-menu-v1');
+    eTrigger.win.close();
+
+    // If mutated to a plain wrapper outside any overlay, it MUST still be allowed to heal (not blocked by overlay guard)
+    const eTriggerMut = mountPage(`
+      <main>
+        <div class="toolbar-actions">
+          <button class="open-menu-v2" type="button" aria-label="More Actions">More</button>
+        </div>
+      </main>
+    `);
+    const triggerAudit = eTriggerMut.gps.audit({
+      more_actions_btn: {
+        description: 'In-page dropdown trigger button',
+        primary: { type: 'css', selector: '.open-menu-v1' },
+        fingerprint: triggerFp,
+      },
+    });
+    assert.equal(
+      triggerAudit.results.more_actions_btn.status,
+      'healed',
+      `In-page el-popover__reference/ant-dropdown-trigger must NOT trigger overlay cross-heal block: ${JSON.stringify(triggerAudit.results.more_actions_btn)}`
+    );
+    eTriggerMut.win.close();
+  });
 });

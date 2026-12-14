@@ -476,6 +476,153 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     win.close();
   });
 
+  it('fillRichParagraphs handles multi-paragraph ProseMirror execCommand without DOM clobber and fails closed on verify_mismatch', () => {
+    const { win, doc, gps } = createRadarEnv(`
+      <div id="pm-editor" class="ProseMirror" contenteditable="true" role="textbox"><p data-pm="init">old</p></div>
+    `);
+    const editor = doc.getElementById('pm-editor');
+
+    // (a) Multi-paragraph execCommand builds <p>a</p><p>b</p> whose textContent is "ab" (no whitespace).
+    // Must succeed with method: 'execCommand' and preserve ProseMirror-owned <p data-pm="managed"> nodes!
+    const cmds = [];
+    let currentP = null;
+    doc.execCommand = (cmd, _showUi, val) => {
+      cmds.push({ cmd, val });
+      if (cmd === 'insertText') {
+        if (!currentP) {
+          editor.innerHTML = '';
+          currentP = doc.createElement('p');
+          currentP.setAttribute('data-pm', 'managed');
+          editor.appendChild(currentP);
+        }
+        currentP.appendChild(doc.createTextNode(String(val || '')));
+        return true;
+      }
+      if (cmd === 'insertParagraph') {
+        currentP = doc.createElement('p');
+        currentP.setAttribute('data-pm', 'managed');
+        editor.appendChild(currentP);
+        return true;
+      }
+      return false;
+    };
+
+    const multiRes = gps.fillRichParagraphs('#pm-editor', ['First paragraph', 'Second paragraph']);
+    assert.equal(multiRes.ok, true);
+    assert.equal(multiRes.method, 'execCommand');
+    assert.equal(multiRes.paragraphs, 2);
+    assert.deepEqual(
+      cmds.map((c) => c.cmd),
+      ['insertText', 'insertParagraph', 'insertText']
+    );
+    const ps = editor.querySelectorAll('p');
+    assert.equal(ps.length, 2);
+    assert.equal(ps[0].getAttribute('data-pm'), 'managed', 'ProseMirror DOM nodes must NOT be clobbered');
+    assert.equal(ps[1].getAttribute('data-pm'), 'managed');
+    assert.equal(editor.textContent, 'First paragraphSecond paragraph');
+
+    // (b) When execCommand returns true (editor accepted input) but resulting text mismatches,
+    // must return ok: false, reason: 'verify_mismatch' and MUST NOT wipe editor children!
+    editor.innerHTML = '<p data-pm="preserved">existing content</p>';
+    doc.execCommand = (cmd) => {
+      if (cmd === 'insertText') {
+        // Simulate an editor that truncates/transforms inserted text
+        editor.firstElementChild.textContent = 'truncated';
+        return true;
+      }
+      return false;
+    };
+    const mismatchRes = gps.fillRichParagraphs('#pm-editor', 'expected full text');
+    assert.equal(mismatchRes.ok, false);
+    assert.equal(mismatchRes.method, 'execCommand');
+    assert.equal(mismatchRes.reason, 'verify_mismatch');
+    assert.equal(editor.querySelectorAll('p[data-pm="preserved"]').length, 1, 'Editor children must NOT be wiped on verify_mismatch');
+    assert.equal(editor.textContent, 'truncated');
+
+    // (c) Partial insert that throws mid-loop must return exec_threw_partial and MUST NOT clobber editor DOM
+    editor.innerHTML = '<p data-pm="partial">initial</p>';
+    let callIdx = 0;
+    doc.execCommand = (cmd, _showUi, val) => {
+      callIdx++;
+      if (callIdx === 1 && cmd === 'insertText') {
+        editor.firstElementChild.textContent = String(val || '');
+        return true;
+      }
+      throw new Error('ProseMirror transaction failed mid-insert');
+    };
+    const partialThrowRes = gps.fillRichParagraphs('#pm-editor', ['Line one', 'Line two']);
+    assert.equal(partialThrowRes.ok, false);
+    assert.equal(partialThrowRes.method, 'execCommand');
+    assert.equal(partialThrowRes.reason, 'exec_threw_partial');
+    assert.equal(editor.querySelectorAll('p[data-pm="partial"]').length, 1, 'Partial insert throw must NOT fall back to DOM wipe');
+
+    // (d) Dropping U+3000 full-width CJK paragraph indent or collapsing two paragraphs into one must fail verify_mismatch
+    editor.innerHTML = '<p data-pm="indent"></p>';
+    doc.execCommand = (cmd, _showUi, val) => {
+      if (cmd === 'insertText') {
+        // Editor strips full-width U+3000 indent
+        editor.firstElementChild.textContent = String(val || '').replace(/\u3000/g, '');
+        return true;
+      }
+      return false;
+    };
+    const indentLostRes = gps.fillRichParagraphs('#pm-editor', '\u3000\u3000第一段正文');
+    assert.equal(indentLostRes.ok, false);
+    assert.equal(indentLostRes.reason, 'verify_mismatch', 'Dropped U+3000 indent must be caught by verification');
+
+    editor.innerHTML = '<p data-pm="merged"></p>';
+    doc.execCommand = (cmd, _showUi, val) => {
+      if (cmd === 'insertText') {
+        editor.firstElementChild.textContent += String(val || '');
+        return true;
+      }
+      if (cmd === 'insertParagraph') {
+        // Editor silently ignores paragraph break and keeps everything in 1 <p>
+        return true;
+      }
+      return false;
+    };
+    const mergedParaRes = gps.fillRichParagraphs('#pm-editor', ['Para A', 'Para B']);
+    assert.equal(mergedParaRes.ok, false);
+    assert.equal(mergedParaRes.reason, 'verify_mismatch', 'Collapsed paragraphs in a single <p> must fail block verification');
+
+    // (e) Common editor layouts (Chrome root-text + <div>, Draft.js lone wrapper, and <br> line-breaks) must pass!
+    editor.innerHTML = '';
+    doc.execCommand = (cmd, _showUi, val) => {
+      if (cmd === 'insertText' && val === 'Line 1') {
+        editor.innerHTML = 'Line 1<div>Line 2</div><div>Line 3</div>';
+        return true;
+      }
+      return true;
+    };
+    const chromeLayoutRes = gps.fillRichParagraphs('#pm-editor', ['Line 1', 'Line 2', 'Line 3']);
+    assert.equal(chromeLayoutRes.ok, true, 'Chrome root-text + <div> layout must verify ok');
+
+    editor.innerHTML = '';
+    doc.execCommand = (cmd, _showUi, val) => {
+      if (cmd === 'insertText' && val === 'Draft A') {
+        editor.innerHTML = '<div data-contents="true"><div data-block="true">Draft A</div><div data-block="true">Draft B</div></div>';
+        return true;
+      }
+      return true;
+    };
+    const draftJsRes = gps.fillRichParagraphs('#pm-editor', ['Draft A', 'Draft B']);
+    assert.equal(draftJsRes.ok, true, 'Draft.js lone wrapper div[data-contents] must verify ok');
+
+    editor.innerHTML = '';
+    doc.execCommand = (cmd, _showUi, val) => {
+      if (cmd === 'insertText' && val === 'Br A') {
+        editor.innerHTML = '<p>Br A<br>Br B</p>';
+        return true;
+      }
+      return true;
+    };
+    const brLayoutRes = gps.fillRichParagraphs('#pm-editor', ['Br A', 'Br B']);
+    assert.equal(brLayoutRes.ok, true, 'insertLineBreak <p>a<br>b</p> layout must verify ok');
+
+    win.close();
+  });
+
   it('probes W3C WebMCP strictly via document.modelContext (never navigator) + declarative <form toolname>', async () => {
     const { win, doc, gps } = createRadarEnv(`
       <form toolname="search-books" tooldescription="Search catalog by title and genre" toolautosubmit>

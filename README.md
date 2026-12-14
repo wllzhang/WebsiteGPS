@@ -76,7 +76,7 @@ Run `npm ci && npm run benchmark` locally to reproduce every number below (offli
 
 ### 🧾 Sample Offline Efficiency Receipt (Tokens, Time & Cost Saved)
 
-_Run `npm run benchmark` or `node core/cli.mjs stats --receipt`. Offline benchmarks measure token savings only (`Time Saved: 0.0s` since live network/LLM round-trip latency is not simulated); live runs record real wall-clock seconds saved via `node core/cli.mjs stats --record ...`._
+_Run `npm run benchmark` or `node core/cli.mjs stats --receipt`. Offline benchmarks measure token savings only (`Time Saved: 0.0s (est. vs baseline)` since live network/LLM round-trip latency is not simulated); live runs record wall-clock deltas and deduct failed/unknown run overhead into net savings via `node core/cli.mjs stats --record ...`._
 
 ```text
 ========================================
@@ -86,9 +86,9 @@ Runs Recorded   : 3 (ok: 3, heals: 1)
 Map Hit Rate    : 66.7%
 Baseline Tokens : 8,372
 Actual Tokens   : 712
-Tokens Saved    : 7,660 (91.5%)
-Time Saved      : 0.0s
-Est. Cost Saved : $0.0230 (@ $3/1M)
+Tokens Saved    : 7,660 (91.5%) (est. vs baseline)
+Time Saved      : 0.0s (est. vs baseline)
+Est. Cost Saved : $0.0230 (@ $3/1M, net est.)
 ----------------------------------------
 Top Sites (Tokens Saved):
   - creator.example.com: 5,754
@@ -117,14 +117,16 @@ Read https://raw.githubusercontent.com/wllzhang/WebsiteGPS/main/INSTALL.md and i
 git clone https://github.com/wllzhang/WebsiteGPS.git
 cd WebsiteGPS
 
-# 1. Inspect progressive 3-tier site registry (no npm install required)
+# 1. Inspect progressive 3-tier site registry (no npm install required; compact single-line JSON by default, add --pretty for indented JSON)
 node core/cli.mjs list
-node core/cli.mjs list --site fanqienovel.com
+node core/cli.mjs list --site fanqienovel.com --pretty
 node core/cli.mjs inspect douyin.com/creator/publish_video
 
-# 2. Match a live browser URL (default compact ~400 tokens; add --full for all locators)
+# 2. Match a live browser URL (default compact ~400 tokens; use --selectors / --slots for slim runtime locators, or --full / --include-fingerprints)
 node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
-node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --full
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --selectors
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --slots title_input,save_draft_btn
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --full --pretty
 
 # 3. Install devDependencies (happy-dom only) and run tests, validator, doctor & benchmark
 npm ci
@@ -137,6 +139,10 @@ npm run benchmark:ci
 node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id submit_item
 node core/cli.mjs promote --site example.org --capability submit_item --replay replay.json --write-registry
 ```
+
+> **CLI Token-Slimming Flags:**
+> - **Compact-by-default JSON & `--pretty`**: All JSON subcommands emit compact single-line JSON by default to minimize LLM context overhead; pass `--pretty` when you want indented output.
+> - **`--selectors` & `--slots <a,b>` (`match`)**: Progressive locator disclosure (`--include-fingerprints` > `--full` > `--selectors` > default compact). `--selectors` strips prose/metadata/fingerprints while keeping runtime fields (`primary`, `fallbacks`, `i18n`, `root_hint`, `allow_methods`, `depends_on`, `modes`, `overlays`, `has_fingerprint`); when token budget is tight on large pages, pass `--slots <a,b>` (which implies `--selectors`) to return only the exact slots you need across `locators`, `modes`, and `overlays`.
 
 ### Browser Integration (Playwright / Chrome DevTools MCP / Puppeteer / `agent-browser` / `ego-browser`)
 Evaluate `core/dom_radar.js` once in any browser tab to attach `window.__gps` (mounted non-enumerably so `Object.keys(window)` stays clean):
@@ -164,6 +170,10 @@ window.__gps.dispose();                                        // Clean unmount:
 ---
 
 ## 🗺️ Cold-Start Site Coverage Matrix
+
+> **Offline CI Benchmarks vs. Live-Browser Verified Maps**
+> - **Offline CI Benchmarks** (`npm run benchmark` / `npm test`): Deterministic Happy-DOM fixtures used for reproducible CI compression, self-healing, and regression gates.
+> - **Live-Browser Verified Maps** (`🟢` verified below): `status: "verified"` requires real logged-in browser zero-recovery replay (`{ selfHeal: false }`) plus live-captured element fingerprints—not fixture-only checks. Maps without live replay stay `🟡 Draft`.
 
 <!-- websitegps:matrix:start -->
 | Site (`eTLD+1`) | Slices & Capabilities | Strategies | Status / Health |

@@ -396,7 +396,7 @@ export function formatBenchmarkMarkdown(report) {
     `| Cross-Locale Ambiguous Sibling Guard | 1 ambiguous pair | ${m.self_healing.cross_locale_ambiguous_misclicks} mis-clicks (\`${m.self_healing.cross_locale_guard_reason}\`) | **${misclickPct}% mis-click** | = 0% |`,
     '',
     '## Measured Offline Token Savings Receipt',
-    '_Note: Offline Happy-DOM run reports measured token reductions only (`Time Saved: 0.0s` since live network/LLM round-trip latency is not simulated)._',
+    '_Note: Offline Happy-DOM run reports measured token reductions only (`Time Saved: 0.0s (est. vs baseline)` since live network/LLM round-trip latency is not simulated)._',
     '```text',
     report.receipt,
     '```',

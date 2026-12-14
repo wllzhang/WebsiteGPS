@@ -579,18 +579,69 @@
     };
   }
 
-  const VISIBLE_OVERLAY_WRAPPER_RE =
+  // Broad overlay container matcher used ONLY for self-healing cross-layer guards
+  // (excludes trigger/reference/close/button/icon tokens so in-page triggers aren't misclassified).
+  const OVERLAY_CONTAINER_CLASS_RE =
+    /^(?!.*[-_]+(?:trigger|reference(?:-wrapper)?|close|btn|button|icon|arrow|link|toggle|anchor|open)$)(?:cdk-overlay(?:[-_][a-z0-9_-]+)?|arco-(?:modal|drawer|popover)(?:[-_][a-z0-9_-]+)?|byte-(?:modal|drawer|popover)(?:[-_][a-z0-9_-]+)?|ant-(?:modal|drawer|popover|dropdown)(?:[-_][a-z0-9_-]+)?|el-(?:dialog|drawer|popover|overlay)(?:[-_][a-z0-9_-]+)?|mui-?modal(?:[-_][a-z0-9_-]+)?|modal-dialog|popover)$/i;
+  // Narrow exact-token allowlist used ONLY for the aria-hidden="true" visibility exemption
+  // (prevents resurrecting focus-trapped stacked MUI/Radix dialogs, opacity-0 popovers, or masks).
+  const ARIA_HIDDEN_OVERLAY_WRAPPER_RE =
     /(?:^|\s)(?:byte-modal-wrapper|arco-modal-wrapper|byte-drawer-wrapper|arco-drawer-wrapper|ant-modal-wrap|ant-drawer|el-dialog__wrapper|el-overlay)(?:\s|$)/;
+  const OVERLAY_TAG_RE = /(?:^dialog$|-(?:popover|dialog|modal)(?:-|$))/i;
+  const OVERLAY_ROLES = new Set(['dialog', 'alertdialog', 'menu', 'listbox']);
+
+  function hasOverlayClass(clsOrTokens) {
+    if (Array.isArray(clsOrTokens)) {
+      for (let i = 0; i < clsOrTokens.length; i++) {
+        if (OVERLAY_CONTAINER_CLASS_RE.test(clsOrTokens[i])) return true;
+      }
+      return false;
+    }
+    if (typeof clsOrTokens !== 'string' || !clsOrTokens.trim()) return false;
+    const parts = clsOrTokens.trim().split(/\s+/);
+    for (let i = 0; i < parts.length; i++) {
+      if (OVERLAY_CONTAINER_CLASS_RE.test(parts[i])) return true;
+    }
+    return false;
+  }
+
+  function isOverlayAncestorEntry(a) {
+    if (!a || typeof a !== 'object') return false;
+    if (a.role && OVERLAY_ROLES.has(a.role)) return true;
+    if (a.tag && OVERLAY_TAG_RE.test(a.tag)) return true;
+    if (Array.isArray(a.semanticClasses) && hasOverlayClass(a.semanticClasses)) return true;
+    return false;
+  }
+
+  function hasOverlayAncestor(ancSig) {
+    if (!Array.isArray(ancSig) || !ancSig.length) return false;
+    for (let i = 0; i < ancSig.length; i++) {
+      if (isOverlayAncestorEntry(ancSig[i])) return true;
+    }
+    return false;
+  }
+
+  function isElementInert(cur) {
+    return Boolean(domGet(cur, 'inert') || getAttr(cur, 'inert') !== null);
+  }
 
   function isVisibleAriaHiddenOverlayAncestor(cur, styleCache) {
     if (!cur || !isElementNode(cur)) return false;
-    const role = (getAttr(cur, 'role') || '').toLowerCase();
+    if (isElementInert(cur)) return false;
     const cls = typeof domGet(cur, 'className') === 'string' ? domGet(cur, 'className') : getAttr(cur, 'class') || '';
-    if (role !== 'dialog' && role !== 'alertdialog' && !VISIBLE_OVERLAY_WRAPPER_RE.test(cls)) {
+    if (!ARIA_HIDDEN_OVERLAY_WRAPPER_RE.test(cls)) {
       return false;
     }
     const cs = getStyle(cur, styleCache);
-    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') return false;
+    if (
+      cs.display === 'none' ||
+      cs.visibility === 'hidden' ||
+      cs.visibility === 'collapse' ||
+      cs.opacity === '0' ||
+      Number.parseFloat(cs.opacity) === 0
+    ) {
+      return false;
+    }
     const rect = getElementRectLocal(cur, styleCache);
     if (rect.width > 0 && rect.height > 0) return true;
     const doc = getOwnerDoc(cur);
@@ -610,7 +661,7 @@
     while (cur && guard < MAX_DEPTH) {
       guard++;
       if (isElementNode(cur)) {
-        if (domGet(cur, 'hidden')) return true;
+        if (domGet(cur, 'hidden') || isElementInert(cur)) return true;
         if (getAttr(cur, 'aria-hidden') === 'true') {
           // UI kits such as Byte Design / Arco sometimes leave aria-hidden="true" on active,
           // visually rendered modal/drawer wrappers (.byte-modal-wrapper / .byte-drawer-wrapper).
@@ -2269,24 +2320,59 @@
     return '';
   }
 
+  function buildAncestorSigEntry(cur) {
+    const tag = getTag(cur);
+    if (!tag || tag === 'html') return null;
+    const entry = { tag };
+    const role = getAttr(cur, 'role');
+    if (role) entry.role = role.trim().toLowerCase().split(/\s+/)[0];
+    const id = getAttr(cur, 'id');
+    if (id && !isHashId(id)) entry.id = id;
+    const sem = extractSemanticClasses(cur);
+    if (sem.length) {
+      let chosen = sem.slice(0, 6);
+      if (sem.length > 6 && !hasOverlayClass(chosen)) {
+        const ov = sem.find((c) => OVERLAY_CONTAINER_CLASS_RE.test(c));
+        if (ov) chosen = [ov].concat(sem.filter((c) => c !== ov).slice(0, 5));
+      }
+      entry.semanticClasses = chosen;
+    }
+    return entry;
+  }
+
   function extractAncestorSig(el, styleCache) {
+    const ANC_SIG_CAP = 12; // Matches SPEC.md ancestorSig depth cap for parity with stored fingerprints
     const sig = [];
     let cur = getComposedParent(el);
     let depth = 0;
-    while (cur && depth < 12) {
+    while (cur && depth < ANC_SIG_CAP) {
       depth++;
-      const tag = getTag(cur);
-      if (!tag || tag === 'html') break;
-      const entry = { tag };
-      const role = getAttr(cur, 'role');
-      if (role) entry.role = role.trim().toLowerCase().split(/\s+/)[0];
-      const id = getAttr(cur, 'id');
-      if (id && !isHashId(id)) entry.id = id;
-      const sem = extractSemanticClasses(cur);
-      if (sem.length) entry.semanticClasses = sem.slice(0, 6);
+      const entry = buildAncestorSigEntry(cur);
+      if (!entry) break;
       sig.unshift(entry);
-      if (tag === 'body') break;
+      if (entry.tag === 'body') {
+        cur = null;
+        break;
+      }
       cur = getComposedParent(cur);
+    }
+    if (cur && !hasOverlayAncestor(sig)) {
+      let extraGuard = 0;
+      while (cur && extraGuard < MAX_DEPTH) {
+        extraGuard++;
+        const entry = buildAncestorSigEntry(cur);
+        if (!entry) break;
+        if (isOverlayAncestorEntry(entry)) {
+          if (sig.length >= ANC_SIG_CAP) {
+            sig[0] = entry;
+          } else {
+            sig.unshift(entry);
+          }
+          break;
+        }
+        if (entry.tag === 'body') break;
+        cur = getComposedParent(cur);
+      }
     }
     return sig;
   }
@@ -2426,9 +2512,17 @@
     const sim = den > 0 ? num / den : 0;
     // Prevent unrelated generic containers (e.g. div.cdk-overlay-pane vs div.header-row)
     // with completely disjoint semantic classes from inflating ancestorLCS above the 0.45 match floor.
+    // Only apply when BOTH sides have non-empty semantic classes so class-removal redesigns
+    // are not penalized below bare-vs-bare (0.5).
+    const bothHaveClasses =
+      Array.isArray(a.semanticClasses) &&
+      a.semanticClasses.length > 0 &&
+      Array.isArray(b.semanticClasses) &&
+      b.semanticClasses.length > 0;
     if (
       (a.tag === 'div' || a.tag === 'span' || a.tag === 'section') &&
       a.tag === b.tag &&
+      bothHaveClasses &&
       clsSim === 0 &&
       !(a.id && b.id && a.id === b.id) &&
       !(a.role && b.role && a.role === b.role)
@@ -2811,26 +2905,6 @@
     };
   }
 
-  const OVERLAY_CLASS_RE =
-    /^(?:cdk-overlay-container|cdk-overlay-pane|cdk-overlay-popover|ant-modal|ant-popover|ant-dropdown|el-dialog|el-popover|arco-modal|arco-popover|modal-dialog|popover)$/i;
-  const OVERLAY_TAG_RE = /(?:^dialog$|-(?:popover|dialog|modal)(?:-|$))/i;
-  const OVERLAY_ROLES = new Set(['dialog', 'alertdialog', 'menu', 'listbox']);
-
-  function hasOverlayAncestor(ancSig) {
-    if (!Array.isArray(ancSig) || !ancSig.length) return false;
-    for (let i = 0; i < ancSig.length; i++) {
-      const a = ancSig[i];
-      if (!a || typeof a !== 'object') continue;
-      if (a.role && OVERLAY_ROLES.has(a.role)) return true;
-      if (a.tag && OVERLAY_TAG_RE.test(a.tag)) return true;
-      if (Array.isArray(a.semanticClasses)) {
-        for (let c = 0; c < a.semanticClasses.length; c++) {
-          if (OVERLAY_CLASS_RE.test(a.semanticClasses[c])) return true;
-        }
-      }
-    }
-    return false;
-  }
   function auditSingleLocator(name, spec, opts) {
     const options = opts || {};
     const resolved = resolveLocator(spec, options);
@@ -3157,6 +3231,8 @@
       win &&
       typeof win.getSelection === 'function'
     ) {
+      let inserted = false;
+      let threw = false;
       try {
         if (typeof el.focus === 'function') {
           el.focus({ preventScroll: true });
@@ -3168,22 +3244,109 @@
           sel.removeAllRanges();
           sel.addRange(range);
         }
-        let inserted = false;
         if (fullText === '') {
           inserted = Boolean(doc.execCommand('delete', false, null));
+        } else if (lines.length === 1) {
+          inserted = Boolean(doc.execCommand('insertText', false, lines[0]));
         } else {
-          inserted = Boolean(doc.execCommand('insertText', false, fullText));
+          for (let i = 0; i < lines.length; i++) {
+            if (i > 0) {
+              let broke = Boolean(doc.execCommand('insertParagraph', false, null));
+              if (!broke) {
+                broke = Boolean(doc.execCommand('insertLineBreak', false, null));
+              }
+              if (!broke) {
+                broke = Boolean(doc.execCommand('insertText', false, '\n'));
+              }
+              if (broke) inserted = true;
+            }
+            if (lines[i] !== '') {
+              if (doc.execCommand('insertText', false, lines[i])) {
+                inserted = true;
+              }
+            } else if (i === 0) {
+              if (doc.execCommand('delete', false, null)) {
+                inserted = true;
+              }
+            }
+          }
         }
-        const actualText = cleanText(domGet(el, 'textContent') || '');
-        const expectedText = cleanText(fullText);
-        if (inserted && actualText === expectedText) {
+      } catch (_) {
+        threw = true;
+      }
+
+      if (threw && inserted) {
+        return maybeAttachDiff(
+          { ok: false, ref: assignRef(el), paragraphs: lines.length, method: 'execCommand', reason: 'exec_threw_partial' },
+          opts
+        );
+      }
+
+      if (!threw && inserted) {
+        // Strip zero-width chars and ASCII spaces/tabs/newlines, preserving U+3000 full-width CJK indents.
+        const normRich = (s) => String(s == null ? '' : s).replace(ZERO_WIDTH_RE, '').replace(/[\t\n\r ]+/g, '');
+        const expectedLines = lines.map((l) => normRich(l)).filter((l) => l.length > 0);
+        const blockTags = new Set(['p', 'div', 'li', 'blockquote', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+        const collectSegments = (root) => {
+          const segs = [];
+          let curBuf = '';
+          const flush = () => {
+            const norm = normRich(curBuf);
+            if (norm.length > 0) segs.push(norm);
+            curBuf = '';
+          };
+          const walk = (node) => {
+            const kids = domGet(node, 'childNodes');
+            if (!kids || !kids.length) return;
+            for (let ci = 0; ci < kids.length; ci++) {
+              const child = kids[ci];
+              if (!child) continue;
+              const nt = domGet(child, 'nodeType');
+              if (nt === 3) {
+                curBuf += domGet(child, 'nodeValue') || '';
+              } else if (isElementNode(child)) {
+                const tag = getTag(child);
+                if (tag === 'br') {
+                  flush();
+                } else if (blockTags.has(tag)) {
+                  flush();
+                  walk(child);
+                  flush();
+                } else {
+                  walk(child);
+                }
+              }
+            }
+          };
+          walk(root);
+          flush();
+          return segs;
+        };
+        let verified = false;
+        if (lines.length > 1) {
+          const segments = collectSegments(el);
+          if (segments.length > 0) {
+            verified =
+              segments.length === expectedLines.length &&
+              segments.every((seg, idx) => seg === expectedLines[idx]);
+          } else {
+            verified = normRich(domGet(el, 'textContent') || '') === normRich(fullText);
+          }
+        } else {
+          verified = normRich(domGet(el, 'textContent') || '') === normRich(fullText);
+        }
+        if (verified) {
           el.dispatchEvent(new win.Event('change', { bubbles: true, composed: true }));
           return maybeAttachDiff(
             { ok: true, ref: assignRef(el), paragraphs: lines.length, method: 'execCommand' },
             opts
           );
         }
-      } catch (_) {}
+        return maybeAttachDiff(
+          { ok: false, ref: assignRef(el), paragraphs: lines.length, method: 'execCommand', reason: 'verify_mismatch' },
+          opts
+        );
+      }
     }
 
     // Spec-ordered fallback for headless DOMs or editors where execCommand is unavailable:

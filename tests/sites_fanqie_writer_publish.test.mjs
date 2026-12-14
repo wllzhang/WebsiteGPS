@@ -289,6 +289,26 @@ test('Fanqie Writer Publish & Short-Sign Backfill, 26 Fingerprints & Promotion',
               <button type="button" class="byte-btn byte-btn-primary">隐藏确定</button>
             </div>
           </div>
+          <div class="radix-stacked-bg" role="dialog" aria-hidden="true">
+            <button type="button">背景弹窗按钮</button>
+          </div>
+          <div class="MuiDialog-root MuiModal-root" role="presentation" aria-hidden="true">
+            <button type="button">MUI背景弹窗按钮</button>
+          </div>
+          <div class="popover fade" style="opacity:0" aria-hidden="true">
+            <button type="button">透明气泡按钮</button>
+          </div>
+          <div class="ant-modal-mask" aria-hidden="true">
+            <button type="button">遮罩层按钮</button>
+          </div>
+          <div class="byte-modal-wrapper" aria-hidden="true" inert>
+            <div class="serial-modal byte-modal">
+              <button type="button">惰性弹窗按钮</button>
+            </div>
+          </div>
+          <div class="inert-section" inert>
+            <button type="button">惰性区域按钮</button>
+          </div>
         </div>
       `;
       w.eval(RADAR_SRC);
@@ -298,7 +318,8 @@ test('Fanqie Writer Publish & Short-Sign Backfill, 26 Fingerprints & Promotion',
       assert.equal(contRes.found, true, 'Expected 继续发布 inside visible aria-hidden Byte modal to resolve');
       assert.equal(contRes.el.textContent.trim(), '继续发布');
 
-      // 2. Truly hidden display:none modal and non-overlay aria-hidden decorative nodes must remain hidden
+      // 2. Truly hidden display:none modal, non-overlay aria-hidden decorative nodes,
+      // stacked background role="dialog" aria-hidden="true" dialogs, and inert wrappers must remain HIDDEN
       const hiddenModalBtn = w.__gps.resolveLocator({
         primary: { type: 'role_name', role: 'button', name: { zh: ['隐藏确定'] } },
       });
@@ -307,6 +328,30 @@ test('Fanqie Writer Publish & Short-Sign Backfill, 26 Fingerprints & Promotion',
         primary: { type: 'role_name', role: 'button', name: { zh: ['装饰按钮'] } },
       });
       assert.equal(decorativeBtn.found, false);
+      const stackedBgDialogBtn = w.__gps.resolveLocator({
+        primary: { type: 'role_name', role: 'button', name: { zh: ['背景弹窗按钮'] } },
+      });
+      assert.equal(stackedBgDialogBtn.found, false, 'Stacked background role="dialog" aria-hidden="true" must stay HIDDEN');
+      const muiStackedBtn = w.__gps.resolveLocator({
+        primary: { type: 'role_name', role: 'button', name: { zh: ['MUI背景弹窗按钮'] } },
+      });
+      assert.equal(muiStackedBtn.found, false, 'Stacked MUI MuiDialog-root MuiModal-root aria-hidden="true" must stay HIDDEN');
+      const opacityPopoverBtn = w.__gps.resolveLocator({
+        primary: { type: 'role_name', role: 'button', name: { zh: ['透明气泡按钮'] } },
+      });
+      assert.equal(opacityPopoverBtn.found, false, 'Closed .popover.fade with opacity:0 aria-hidden="true" must stay HIDDEN');
+      const antMaskBtn = w.__gps.resolveLocator({
+        primary: { type: 'role_name', role: 'button', name: { zh: ['遮罩层按钮'] } },
+      });
+      assert.equal(antMaskBtn.found, false, '.ant-modal-mask aria-hidden="true" must stay HIDDEN');
+      const inertOverlayBtn = w.__gps.resolveLocator({
+        primary: { type: 'role_name', role: 'button', name: { zh: ['惰性弹窗按钮'] } },
+      });
+      assert.equal(inertOverlayBtn.found, false, 'inert overlay wrapper must stay HIDDEN even with byte-modal-wrapper class');
+      const inertSectionBtn = w.__gps.resolveLocator({
+        primary: { type: 'role_name', role: 'button', name: { zh: ['惰性区域按钮'] } },
+      });
+      assert.equal(inertSectionBtn.found, false, 'inert ancestor wrapper must stay HIDDEN');
 
       // 3. cover_drawer_confirm_done_btn must target .ai-cover-local-content-btn ('确定'), NOT earlier '完成制作'
       const doneRes = w.__gps.resolveLocator(pubPage.locators.cover_drawer_confirm_done_btn);

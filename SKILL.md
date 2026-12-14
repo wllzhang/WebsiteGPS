@@ -14,24 +14,27 @@ Pick the lightest path before loading priors or snapshots:
 | Path | When to Use | Entry Action |
 | :--- | :--- | :--- |
 | **`direct_fast_path`** | Mapped `runner.js`, `webmcp_native`, `page_state`, `page_fetch`, or `page_bridge` | Run directly (~0 DOM tokens; skip `GUIDE.md` & snapshots) |
-| **`guided_ui`** | Complex multi-step portals, Shadow DOM, iframes, overlays, or form constraints | `cli.mjs match "<url>"` (default compact ~400 tok) + `inspect <cap>` once to avoid multi-round snapshot & retry snowballing |
-| **`light_radar`** | Simple 1–3 step pages or unmapped sites (`EMPTY_RESULT`) | Skip prior docs; inject `core/dom_radar.js`, use `snapshot({ maxTokens: 800, interactiveOnly: true })` + `{ withDiff: true }` |
+| **`guided_ui`** | Complex multi-step portals, Shadow DOM, iframes, overlays, or form constraints | `cli.mjs match "<url>"` (default compact ~400 tok), then `--selectors --slots <names>` + `inspect <cap>` once to avoid multi-round snapshot & retry snowballing |
+| **`light_radar`** | Simple 1–3 step pages (`route_hint.strategy === "light_radar"`) or unmapped sites (`EMPTY_RESULT`) | Bypass `GUIDE.md` & full page maps; inject `core/dom_radar.js` from disk and use `snapshot({ maxTokens: 800, interactiveOnly: true })` + `{ withDiff: true }` |
 
-## 5 Non-Negotiable Operational Rules
+## 6 Non-Negotiable Operational Rules
 
 1. **Read-Only Skill Tree**: Never write inside installed skill paths (`.skills-manager`, `.gemini/config/skills`, `node_modules`). Write runtime state exclusively to `~/.websitegps/` (or `--workspace <dir>`, `0700`/`0600`).
 2. **Pure GPS Neutrality**: Maps declare factual `modes` (`read`, `draft`, `ready_handoff`, `submit`, `checkpoint`) and W3C WebMCP annotations without a hardcoded `default_mode` — the caller/user decides where to stop.
 3. **Post-Verify Gate Before Healing**: Persist heals via `heal-apply` only after `verify.passed === true && verify.outcome === "ok"` AND live identity (`matches.length === 1 && matches[0] === targetEl`).
 4. **Never Mask Failures**: Surface typed error codes (`ARGUMENT_ERROR`, `EMPTY_RESULT`, `AUTH_REQUIRED`, `SECURITY_BLOCK`, `EVAL_ERROR` + `body_head`). Emit `outcome: "unknown"` on indeterminate writes and forbid auto-retries (`retry_policy`: `as_is` | `check_first` | `never`).
 5. **WebMCP Security Contract**: Probe `document.modelContext` strictly (never `navigator.modelContext`). Fetch tools freshly per call, exclude `debugging: true`, verify `tool.origin === location.origin`, and isolate `untrustedContentHint: true`.
+6. **Never Load Raw Radar or Page Maps into LLM Context**: Never pull `core/dom_radar.js` or raw `sites/**/pages/**/*.json` into LLM context through any channel (`read_file`, `cat`, `Get-Content`, or inline tool arguments). Inject `core/dom_radar.js` and page JSON from disk via the browser driver (e.g., Playwright `addInitScript({ path })` for next navigation, or a local driver script reading from disk and passing `src` to `page.evaluate(src)` / CDP `Page.addScriptToEvaluateOnNewDocument` for the current page). On MCP-only drivers without disk-path injection, use `node core/cli.mjs match "<url>" --selectors --slots <names>` (prefer `--slots` when token budget is tight) or the driver's native accessibility snapshot instead.
 
 ## CLI Cheat-Sheet (`node core/cli.mjs --help`)
 
 ```bash
-node core/cli.mjs match "<url>" [--full] [--include-fingerprints]   # default compact (~400 tok)
-node core/cli.mjs list [--site <domain>] [--subapp <name>]          # 3-tier discovery
-node core/cli.mjs inspect <domain>/<subapp>/<capability>            # single cap + GUIDE.md
-node core/cli.mjs heal-apply --input heal-event.json                # ~/.websitegps/overlays/
+node core/cli.mjs match "<url>" [--pretty]                                # compact JSON + route_hint (~400 tok; --pretty for indented)
+node core/cli.mjs match "<url>" --selectors [--slots <a,b>] [--pretty]    # runtime selectors only (drops prose/fingerprints; --slots implies --selectors)
+node core/cli.mjs match "<url>" [--full] [--include-fingerprints] [--slots <a,b>]
+node core/cli.mjs list [--site <domain>] [--subapp <name>]                # 3-tier discovery
+node core/cli.mjs inspect <domain>/<subapp>/<capability>                  # single cap + GUIDE.md (bypass on light_radar / direct_fast_path)
+node core/cli.mjs heal-apply --input heal-event.json                      # ~/.websitegps/overlays/
 node core/cli.mjs stats --record '<json>' && node core/cli.mjs stats --receipt
 node core/cli.mjs compile --trace ~/.websitegps/traces/site.jsonl --cap-id <cap>
 node core/cli.mjs promote --site <domain> --capability <cap> --replay replay.json --write-registry
@@ -39,7 +42,7 @@ node core/cli.mjs promote --site <domain> --capability <cap> --replay replay.jso
 
 ## In-Page `window.__gps` Cheat-Sheet
 
-Inject `core/dom_radar.js` via top-level evaluation (`page.evaluate` / `addInitScript`; avoid nested `eval` blocked by CSP):
+Inject `core/dom_radar.js` from disk via top-level evaluation (`addInitScript({ path })` / CDP helper; never paste into LLM context; avoid nested `eval` blocked by CSP):
 
 ```js
 await window.__gps.probeWebMCP();                             // document.modelContext + <form toolname>

@@ -22,6 +22,8 @@ const BOOLEAN_FLAGS = new Set([
   'compact',
   'full',
   'include-fingerprints',
+  'selectors',
+  'pretty',
   'write-registry',
   'in-place',
   'read-only',
@@ -198,18 +200,68 @@ function cmdList(flags) {
   });
 }
 
-function stripFingerprintsFromLocators(locators) {
+const MATCH_USAGE =
+  'websitegps match <url> [--selectors] [--slots <a,b>] [--full] [--include-fingerprints] [--compact] [--pretty]';
+
+const SELECTOR_DROP_KEYS = new Set([
+  'description',
+  'fingerprint',
+  'verify_count',
+  'rejected',
+  'probation',
+]);
+
+function slimLocatorSpecForSelectors(def) {
+  if (!def || typeof def !== 'object') return def;
+  const out = {};
+  for (const [k, v] of Object.entries(def)) {
+    if (SELECTOR_DROP_KEYS.has(k)) continue;
+    if (k === 'status' && v === 'verified') continue;
+    out[k] = v;
+  }
+  if (def.fingerprint) {
+    out.has_fingerprint = true;
+  }
+  return out;
+}
+
+function transformLocatorsMap(locators, mode, slotSet, foundSlots) {
   if (!locators || typeof locators !== 'object') return locators;
   const out = {};
   for (const [k, def] of Object.entries(locators)) {
-    if (!def || typeof def !== 'object') {
+    if (slotSet && !slotSet.has(k)) continue;
+    if (foundSlots) foundSlots.add(k);
+    if (mode === 'include-fingerprints') {
       out[k] = def;
-      continue;
+    } else if (mode === 'full') {
+      if (!def || typeof def !== 'object') {
+        out[k] = def;
+      } else {
+        const { fingerprint, ...rest } = def;
+        out[k] = fingerprint ? { ...rest, has_fingerprint: true } : rest;
+      }
+    } else {
+      out[k] = slimLocatorSpecForSelectors(def);
     }
-    const { fingerprint, ...rest } = def;
-    out[k] = fingerprint ? { ...rest, has_fingerprint: true } : rest;
   }
   return out;
+}
+
+function parseSlotsFlag(flags) {
+  const raw = optionalStringFlag(flags, 'slots');
+  if (raw === undefined) return null;
+  const slots = Array.from(
+    new Set(
+      raw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    )
+  );
+  if (slots.length === 0) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Flag --slots requires at least one non-empty slot name');
+  }
+  return slots;
 }
 
 const DIRECT_NON_UI_STRATEGIES = new Set([
@@ -335,17 +387,28 @@ function computeRouteHint(res, sitesDir) {
   };
 }
 
-function slimMatchForCli(res, flags, sitesDir) {
+function slimMatchForCli(res, flags, sitesDir, requestedSlots = null) {
   if (!res) return res;
   const route_hint = computeRouteHint(res, sitesDir);
+  const slots = requestedSlots !== null ? requestedSlots : parseSlotsFlag(flags);
   if (!res.page) {
-    return { ...res, route_hint };
+    return { ...res, route_hint, ...(slots && slots.length > 0 ? { missing_slots: slots } : {}) };
   }
   const includeFp = flags['include-fingerprints'] === true || flags['include-fingerprints'] === 'true';
   const full = flags.full === true || flags.full === 'true';
-  const compact = !full && !includeFp;
+  const selectors = flags.selectors === true || flags.selectors === 'true';
 
-  if (compact) {
+  // Precedence: --include-fingerprints > --full > --selectors > compact (default)
+  // Providing --slots without --full or --include-fingerprints implies --selectors.
+  const mode = includeFp
+    ? 'include-fingerprints'
+    : full
+      ? 'full'
+      : selectors || (slots && slots.length > 0)
+        ? 'selectors'
+        : 'compact';
+
+  if (mode === 'compact') {
     const locNames = Object.keys(res.page.locators || {});
     const modeLocNames = {};
     if (res.page.modes && typeof res.page.modes === 'object') {
@@ -375,23 +438,65 @@ function slimMatchForCli(res, flags, sitesDir) {
     };
   }
 
-  if (includeFp) return { ...res, route_hint };
+  if (mode === 'include-fingerprints' && !slots) {
+    return { ...res, route_hint };
+  }
+
+  const slotSet = slots ? new Set(slots) : null;
+  const foundSlots = slotSet ? new Set() : null;
 
   const page = { ...res.page };
-  if (page.locators) page.locators = stripFingerprintsFromLocators(page.locators);
+  if (page.locators && typeof page.locators === 'object') {
+    page.locators = transformLocatorsMap(page.locators, mode, slotSet, foundSlots);
+  }
   if (page.modes && typeof page.modes === 'object') {
     const modes = {};
     for (const [mk, mv] of Object.entries(page.modes)) {
-      modes[mk] = mv && mv.locators ? { ...mv, locators: stripFingerprintsFromLocators(mv.locators) } : mv;
+      if (!mv || typeof mv !== 'object') {
+        if (!slotSet) modes[mk] = mv;
+        continue;
+      }
+      const nextLocs = mv.locators ? transformLocatorsMap(mv.locators, mode, slotSet, foundSlots) : mv.locators;
+      if (slotSet && (!nextLocs || Object.keys(nextLocs).length === 0)) {
+        continue;
+      }
+      if (mode === 'selectors') {
+        const { description: _desc, ...restMode } = mv;
+        modes[mk] = mv.locators ? { ...restMode, locators: nextLocs } : restMode;
+      } else {
+        modes[mk] = mv.locators ? { ...mv, locators: nextLocs } : mv;
+      }
     }
     page.modes = modes;
   }
   if (page.overlays && typeof page.overlays === 'object') {
     const overlays = {};
     for (const [ok, ov] of Object.entries(page.overlays)) {
-      overlays[ok] = ov && ov.locators ? { ...ov, locators: stripFingerprintsFromLocators(ov.locators) } : ov;
+      if (!ov || typeof ov !== 'object') {
+        if (!slotSet) overlays[ok] = ov;
+        continue;
+      }
+      const nextLocs = ov.locators ? transformLocatorsMap(ov.locators, mode, slotSet, foundSlots) : ov.locators;
+      if (slotSet && (!nextLocs || Object.keys(nextLocs).length === 0)) {
+        continue;
+      }
+      if (mode === 'selectors') {
+        const { description: _desc, ...restOv } = ov;
+        if (restOv.detect_locator && typeof restOv.detect_locator === 'object') {
+          restOv.detect_locator = slimLocatorSpecForSelectors(restOv.detect_locator);
+        }
+        overlays[ok] = ov.locators ? { ...restOv, locators: nextLocs } : restOv;
+      } else {
+        overlays[ok] = ov.locators ? { ...ov, locators: nextLocs } : ov;
+      }
     }
     page.overlays = overlays;
+  }
+  if (slotSet) {
+    const missing = slots.filter((s) => !foundSlots.has(s));
+    if (missing.length > 0) {
+      page.missing_slots = missing;
+    }
   }
   return { ...res, route_hint, page };
 }
@@ -399,11 +504,9 @@ function slimMatchForCli(res, flags, sitesDir) {
 function cmdMatch(args, flags) {
   const url = args[0];
   if (!url) {
-    throw new WebsiteGPSError(
-      ERROR_CODES.ARGUMENT_ERROR,
-      'Usage: websitegps match <url> [--full] [--include-fingerprints] [--compact]'
-    );
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Usage: ${MATCH_USAGE}`);
   }
+  const requestedSlots = parseSlotsFlag(flags);
   const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
   const wsFlag = optionalStringFlag(flags, 'workspace');
   const workspaceDir = wsFlag ? path.resolve(wsFlag) : getDefaultWorkspaceDir();
@@ -435,7 +538,7 @@ function cmdMatch(args, flags) {
       }
     );
   }
-  return createSuccessEnvelope(slimMatchForCli(res, flags, sitesDir), {
+  return createSuccessEnvelope(slimMatchForCli(res, flags, sitesDir, requestedSlots), {
     match_level: res.page ? 'exact' : 'stable',
   });
 }
@@ -835,6 +938,8 @@ function cmdEnvCheck(flags) {
 
 export function runCli(argv) {
   const { command, args, flags } = parseArgs(argv);
+  const pretty = flags.pretty === true || flags.pretty === 'true';
+  const serialize = (envelope) => (pretty ? JSON.stringify(envelope, null, 2) : JSON.stringify(envelope));
   try {
     let envelope;
     switch (command) {
@@ -876,7 +981,7 @@ export function runCli(argv) {
           name: 'websitegps',
           commands: ['list', 'match', 'inspect', 'heal-apply', 'compile', 'promote', 'validate', 'doctor', 'stats', 'env-check'],
           usage: {
-            match: 'websitegps match <url> [--full] [--include-fingerprints] [--compact]',
+            match: MATCH_USAGE,
           },
         });
         break;
@@ -895,7 +1000,7 @@ export function runCli(argv) {
           ? envelope.data.report
           : flags['print-probe'] && flags.raw && envelope.data && envelope.data.script
             ? envelope.data.script
-            : JSON.stringify(envelope, null, 2);
+            : serialize(envelope);
     return { exitCode: EXIT_CODES.SUCCESS, envelope, output };
   } catch (rawErr) {
     const err = normalizeError(rawErr);
@@ -903,7 +1008,7 @@ export function runCli(argv) {
     return {
       exitCode: err.exitCode,
       envelope,
-      output: JSON.stringify(envelope, null, 2),
+      output: serialize(envelope),
     };
   }
 }

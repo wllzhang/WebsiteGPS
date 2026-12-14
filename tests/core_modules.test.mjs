@@ -485,10 +485,17 @@ describe('core/stats.mjs & core/cli.mjs (6 Commands + 5 Typed Error Codes)', () 
     // 9. Usage string & --help document updated match flags
     const matchUsage = runCli(['match']);
     assert.equal(matchUsage.exitCode, EXIT_CODES.ARGUMENT_ERROR);
-    assert.ok(matchUsage.envelope.error.message.includes('websitegps match <url> [--full] [--include-fingerprints] [--compact]'));
+    assert.ok(
+      matchUsage.envelope.error.message.includes(
+        'websitegps match <url> [--selectors] [--slots <a,b>] [--full] [--include-fingerprints] [--compact] [--pretty]'
+      )
+    );
 
     const helpRes = runCli(['--help']);
     assert.equal(helpRes.exitCode, EXIT_CODES.SUCCESS);
-    assert.equal(helpRes.envelope.data.usage.match, 'websitegps match <url> [--full] [--include-fingerprints] [--compact]');
+    assert.equal(
+      helpRes.envelope.data.usage.match,
+      'websitegps match <url> [--selectors] [--slots <a,b>] [--full] [--include-fingerprints] [--compact] [--pretty]'
+    );
   });
 });

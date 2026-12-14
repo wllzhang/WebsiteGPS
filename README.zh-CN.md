@@ -76,7 +76,7 @@ flowchart LR
 
 ### 🧾 离线实测效能小票样例（省 Token · 省时间 · 省费用）
 
-_通过 `npm run benchmark` 或 `node core/cli.mjs stats --receipt` 查看。离线基准仅统计实测 Token 节省（因未模拟线上网络与 LLM 往返耗时，`Time Saved` 显示 `0.0s`）；线上真实执行时通过 `node core/cli.mjs stats --record ...` 会同步累计节省的真实耗时与费用。_
+_通过 `npm run benchmark` 或 `node core/cli.mjs stats --receipt` 查看。离线基准仅统计实测 Token 节省（因未模拟线上网络与 LLM 往返耗时，`Time Saved` 显示 `0.0s (est. vs baseline)`）；线上真实执行时通过 `node core/cli.mjs stats --record ...` 会记录真实耗时差，并将失败/未知结果的消耗扣除计入净节省。_
 
 ```text
 ========================================
@@ -86,9 +86,9 @@ Runs Recorded   : 3 (ok: 3, heals: 1)
 Map Hit Rate    : 66.7%
 Baseline Tokens : 8,372
 Actual Tokens   : 712
-Tokens Saved    : 7,660 (91.5%)
-Time Saved      : 0.0s
-Est. Cost Saved : $0.0230 (@ $3/1M)
+Tokens Saved    : 7,660 (91.5%) (est. vs baseline)
+Time Saved      : 0.0s (est. vs baseline)
+Est. Cost Saved : $0.0230 (@ $3/1M, net est.)
 ----------------------------------------
 Top Sites (Tokens Saved):
   - creator.example.com: 5,754
@@ -117,14 +117,16 @@ Top Sites (Tokens Saved):
 git clone https://github.com/wllzhang/WebsiteGPS.git
 cd WebsiteGPS
 
-# 1. 3 级渐进式浏览站点目录（无需 npm install 即可直接跑）
+# 1. 3 级渐进式浏览站点目录（无需 npm install；默认输出紧凑单行 JSON 以省 Token，加 --pretty 输出缩进 JSON）
 node core/cli.mjs list
-node core/cli.mjs list --site fanqienovel.com
+node core/cli.mjs list --site fanqienovel.com --pretty
 node core/cli.mjs inspect douyin.com/creator/publish_video
 
-# 2. 按浏览器 URL O(1) 匹配地图（默认精简 ~400 tokens；加 --full 输出完整定位器）
+# 2. 按浏览器 URL O(1) 匹配地图（默认精简 ~400 tokens；用 --selectors / --slots 获取精简运行时定位器，或 --full / --include-fingerprints）
 node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
-node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --full
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --selectors
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --slots title_input,save_draft_btn
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --full --pretty
 
 # 3. 安装仅开发依赖（happy-dom）并运行全套离线测试、Schema/脱敏门控、体检与基准评测
 npm ci
@@ -137,6 +139,10 @@ npm run benchmark:ci
 node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id submit_item
 node core/cli.mjs promote --site example.org --capability submit_item --replay replay.json --write-registry
 ```
+
+> **CLI 省 Token 参数说明：**
+> - **默认紧凑 JSON 与 `--pretty`**：所有 JSON 子命令默认输出紧凑单行 JSON 以减少 Agent 上下文开销；人工阅读或排障时加 `--pretty` 启用缩进美化。
+> - **`--selectors` 与 `--slots <a,b>`（`match`）**：支持逐级按需展开定位器（优先级 `--include-fingerprints` > `--full` > `--selectors` > 默认精简）。`--selectors` 剥离说明文案、统计字段与指纹，仅保留运行时定位器与结构字段（`primary`、`fallbacks`、`i18n`、`root_hint`、`allow_methods`、`depends_on`、`modes`、`overlays`、`has_fingerprint`）；大页面预算紧张时建议直接加 `--slots <a,b>`（自动隐含 `--selectors`），跨 `locators` / `modes` / `overlays` 仅返回所需槽位。
 
 ### 跨浏览器通用接入（Playwright / Chrome DevTools MCP / Puppeteer / `agent-browser` / `ego-browser`）
 在任意浏览器标签页中评估一次 `core/dom_radar.js` 即可挂载 `window.__gps`（默认不可枚举挂载，不污染 `Object.keys(window)`）：
@@ -164,6 +170,10 @@ window.__gps.dispose();                                             // 卸载 wi
 ---
 
 ## 🗺️ 冷启动站点覆盖与健康度矩阵
+
+> **离线 CI 基准评测 vs. 真浏览器实测验证地图**
+> - **离线 CI 基准评测**（`npm run benchmark` / `npm test`）：基于确定性 Happy-DOM 夹具运行，用于可复现的 CI 压缩率、自愈与回归门控。
+> - **真浏览器实测验证地图**（下表 `🟢` 已验证条目）：`status: "verified"` 必须经过真实已登录浏览器的零自愈回放（`{ selfHeal: false }`）并采集真实元素指纹，绝非仅靠离线夹具校验；未经真浏览器复跑的地图保持 `🟡 草案`。
 
 <!-- websitegps:matrix:start -->
 | 站点 (`eTLD+1`) | 子应用与能力 | 策略阶梯 | 状态 / 健康分 |
