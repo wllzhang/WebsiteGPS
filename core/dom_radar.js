@@ -193,6 +193,50 @@
     'script', 'style', 'noscript', 'template', 'head', 'meta', 'link', 'title', 'base',
   ]);
 
+  const LAYOUT_CONTAINER_TAGS = new Set([
+    'html', 'body', 'main', 'nav', 'aside', 'header', 'footer', 'section', 'article', 'form', 'ul', 'ol', 'table', 'tbody', 'thead',
+  ]);
+
+  const INTERACTIVE_DESCENDANT_SELECTOR =
+    'a[href], button, input:not([type="hidden"]), textarea, select, [contenteditable=""], [contenteditable="true"], [role="button"], [role="link"], [role="textbox"], [role="menuitem"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"]';
+
+  // Extract visible-tag text without leaking inline <script>/<style>/<noscript>/<template> source code.
+  function safeTextContent(el, maxChars) {
+    if (!el) return '';
+    const cap = maxChars > 0 ? maxChars : 4096;
+    const chunks = [];
+    let len = 0;
+
+    function walk(node, depth) {
+      if (!node || depth > 64 || len >= cap) return;
+      const nt = domGet(node, 'nodeType');
+      if (nt === 3) {
+        const raw = domGet(node, 'data') || '';
+        if (raw) {
+          chunks.push(raw);
+          len += raw.length;
+        }
+        return;
+      }
+      if (nt === 1) {
+        const t = getTag(node);
+        if (SKIP_TAGS.has(t)) return;
+        const kids = domGet(node, 'childNodes') || [];
+        for (let i = 0; i < kids.length && len < cap; i++) {
+          walk(kids[i], depth + 1);
+        }
+      } else if (nt === 11) {
+        const kids = domGet(node, 'childNodes') || [];
+        for (let i = 0; i < kids.length && len < cap; i++) {
+          walk(kids[i], depth + 1);
+        }
+      }
+    }
+
+    walk(el, 0);
+    return cleanText(chunks.join(' '));
+  }
+
   const INTERACTIVE_ROLES = new Set([
     'button', 'link', 'textbox', 'checkbox', 'radio', 'combobox', 'listbox',
     'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'searchbox',
@@ -663,7 +707,7 @@
   // ── 4. Role, Accessible Name, Hidden Radio Promotion & Compound Info ──────
   function getHiddenRadioCheckbox(el, styleCache) {
     const tag = getTag(el);
-    if (tag === 'input') return null;
+    if (tag === 'input' || LAYOUT_CONTAINER_TAGS.has(tag)) return null;
     let inp = null;
     try {
       inp = domCall(el, 'querySelector', 'input[type="radio"], input[type="checkbox"]');
@@ -675,6 +719,13 @@
     // Strictly display:none / visibility:hidden / [hidden], NOT opacity:0 or sr-only
     const isHidden = cs.display === 'none' || cs.visibility === 'hidden' || Boolean(domGet(inp, 'hidden'));
     if (!isHidden) return null;
+    // Never promote a multi-control layout wrapper just because one hidden radio/checkbox lives deep inside it
+    if (tag !== 'label') {
+      try {
+        const desc = domCall(el, 'querySelectorAll', INTERACTIVE_DESCENDANT_SELECTOR);
+        if (desc && desc.length > 1) return null;
+      } catch (_) {}
+    }
     const type = (getAttr(inp, 'type') || '').toLowerCase();
     return {
       input: inp,
@@ -699,11 +750,30 @@
     const ce = getAttr(el, 'contenteditable');
     const isEditable = ce === '' || (ce && ce.toLowerCase() === 'true');
 
+    // Never heuristically promote semantic layout landmarks/containers to clickable buttons
+    if (LAYOUT_CONTAINER_TAGS.has(tag) && !isEditable) {
+      return null;
+    }
+
     // Hidden radio/checkbox inside a <label> is always promoted even without inline cursor:pointer
     const hiddenInput = tag === 'label' || hasCursorPointer || hasOnClick ? getHiddenRadioCheckbox(el, styleCache) : null;
 
     if (!hasCursorPointer && !hasOnClick && !hasTabIndex && !isEditable && !hiddenInput) {
       return null;
+    }
+
+    // Guard against giant SPA wrapper <div>s with cursor:pointer / tabindex / onclick swallowing whole-page text
+    if (!isEditable && tag !== 'label') {
+      let descCount = 0;
+      try {
+        const desc = domCall(el, 'querySelectorAll', INTERACTIVE_DESCENDANT_SELECTOR);
+        descCount = desc ? desc.length : 0;
+      } catch (_) {}
+      if (descCount >= 2) return null;
+      if (descCount === 1 && safeTextContent(el, 200).length > 160) return null;
+      if (descCount === 0 && !hasOnClick && !hasTabIndex && !hiddenInput && safeTextContent(el, 300).length > 260) {
+        return null;
+      }
     }
 
     // Composed-parent cursor:pointer inheritance deduplication
@@ -887,9 +957,9 @@
       }
     } catch (_) {}
 
-    // 8. Name from content
+    // 8. Name from content (skipping <script>/<style>/<noscript>/<template> source code)
     if (NAME_FROM_CONTENT_ROLES.has(role) || tag === 'label') {
-      const tc = cleanText(domGet(el, 'textContent') || '');
+      const tc = safeTextContent(el, 256);
       if (tc) return tc;
     }
 
@@ -1473,7 +1543,7 @@
           ref: isInteractive || isContext || isWebMCPForm ? assignRef(el) : null,
           role: isWebMCPForm ? 'form' : (role === 'generic' ? 'text' : role),
           tag,
-          name: name.slice(0, 200),
+          name: name.slice(0, 120),
           value: val,
           isActionable: isInteractive,
           inShadow,
@@ -2145,7 +2215,7 @@
     const id = rawId && !isHashId(rawId) ? rawId : '';
     const stableAttrs = extractStableAttrs(el);
     const semanticClasses = extractSemanticClasses(el);
-    const text = cleanText(domGet(el, 'textContent') || '').slice(0, 120);
+    const text = safeTextContent(el, 160).slice(0, 120);
     const ariaName = computeAccessibleName(el, role, styleCache).slice(0, 120);
     const anchorLabel = extractAnchorLabel(el);
     const iconSig = extractIconSig(el);

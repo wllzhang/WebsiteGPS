@@ -29,8 +29,11 @@ export function recordRun(entry, opts = {}) {
 
   const baselineTokens = Math.max(0, Number(entry.baseline_tokens || 0));
   const actualTokens = Math.max(0, Number(entry.actual_tokens || 0));
+  const priorTokens = Math.max(0, Number(entry.prior_tokens || 0));
   const savedTokens =
-    entry.saved_tokens !== undefined ? Number(entry.saved_tokens) : Math.max(0, baselineTokens - actualTokens);
+    entry.saved_tokens !== undefined
+      ? Number(entry.saved_tokens)
+      : Math.max(0, baselineTokens - (actualTokens + priorTokens));
 
   const baselineMs = Math.max(0, Number(entry.baseline_ms || 0));
   const durationMs = Math.max(0, Number(entry.duration_ms || 0));
@@ -47,6 +50,7 @@ export function recordRun(entry, opts = {}) {
     healed: Boolean(entry.healed),
     outcome: entry.outcome || 'ok',
     baseline_tokens: baselineTokens,
+    prior_tokens: priorTokens,
     actual_tokens: actualTokens,
     saved_tokens: savedTokens,
     baseline_ms: baselineMs,
@@ -97,6 +101,7 @@ export function summarizeStats(rows, opts = {}) {
   let mapHits = 0;
   let selfHeals = 0;
   let baselineTokens = 0;
+  let priorTokens = 0;
   let actualTokens = 0;
   let savedTokens = 0;
   let baselineMs = 0;
@@ -111,6 +116,7 @@ export function summarizeStats(rows, opts = {}) {
     if (r.match_level === 'exact' || r.match_level === 'stable') mapHits++;
     if (r.healed || r.match_level === 'reidentified') selfHeals++;
     baselineTokens += Number(r.baseline_tokens || 0);
+    priorTokens += Number(r.prior_tokens || 0);
     actualTokens += Number(r.actual_tokens || 0);
     savedTokens += Number(r.saved_tokens || 0);
     baselineMs += Number(r.baseline_ms || 0);
@@ -132,6 +138,7 @@ export function summarizeStats(rows, opts = {}) {
     map_hits: mapHits,
     self_heals: selfHeals,
     baseline_tokens: baselineTokens,
+    prior_tokens: priorTokens,
     actual_tokens: actualTokens,
     saved_tokens: savedTokens,
     compression_pct: compressionPct,
@@ -158,6 +165,7 @@ export function formatReceipt(summary) {
     `Runs Recorded   : ${summary.runs} (ok: ${summary.ok_runs}, heals: ${summary.self_heals})`,
     `Map Hit Rate    : ${summary.runs ? ((summary.map_hits / summary.runs) * 100).toFixed(1) : '0.0'}%`,
     `Baseline Tokens : ${fmtNum(summary.baseline_tokens)}`,
+    ...(summary.prior_tokens > 0 ? [`Prior Overhead  : ${fmtNum(summary.prior_tokens)}`] : []),
     `Actual Tokens   : ${fmtNum(summary.actual_tokens)}`,
     `Tokens Saved    : ${fmtNum(summary.saved_tokens)} (${summary.compression_pct}%)`,
     `Time Saved      : ${savedSec}s`,

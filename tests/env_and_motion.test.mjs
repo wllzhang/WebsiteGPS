@@ -596,4 +596,74 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
       assert.ok(primTypes.has(expected), `Expected primitive "${expected}" to be used in production sites/`);
     }
   });
+
+  it('zero-prior dom_radar.snapshot() blocks <script>/<style> text leaks and giant clickable container promotion', () => {
+    const w = new Window({ url: 'https://spa.example.com/workbench', width: 1280, height: 800 });
+    w.document.body.innerHTML = `
+      <div id="app" style="cursor:pointer" tabindex="0">
+        <script>var ob = new MutationObserver(function(){ window.__secret = 1; });</script>
+        <style>.hidden-rule { color: red; }</style>
+        <nav><a href="/home">Home</a><a href="/drafts">Drafts</a></nav>
+        <div class="sidebar" onclick="noop()">
+          <button>New Post</button>
+          <button>Settings</button>
+          <p>Lots of sidebar navigation guide text that must never be swallowed into one giant fake button.</p>
+        </div>
+        <button id="real-btn"><script>var leak = "DO_NOT_LEAK";</script><style>.x{}</style>Save Draft</button>
+      </div>
+    `;
+    w.eval(RADAR_SRC);
+    const snap = w.__gps.snapshot({ maxTokens: 1200, interactiveOnly: true });
+    w.close();
+
+    assert.equal(/MutationObserver|DO_NOT_LEAK|hidden-rule/.test(snap.text), false, 'must never leak script/style source');
+    assert.equal(
+      snap.nodes.some((n) => n.role === 'button' && /Lots of sidebar navigation/.test(n.name)),
+      false,
+      'must not promote multi-control wrapper div into a giant fake button'
+    );
+    assert.ok(
+      snap.nodes.some((n) => n.role === 'button' && n.name === 'Save Draft'),
+      'must preserve real button clean accessible name'
+    );
+  });
+
+  it('CLI match strips bulky fingerprints by default, supports --compact & --include-fingerprints, and stats accounts for prior_tokens', async () => {
+    const { recordRun, readLedger, summarizeStats, formatReceipt } = await import('../core/stats.mjs');
+
+    const defMatch = runCli(['match', 'https://github.com/nodejs/node']);
+    assert.equal(defMatch.exitCode, 0);
+    assert.equal(defMatch.envelope.data.page.locators.star_counter.fingerprint, undefined, 'default CLI match must omit raw fingerprint');
+    assert.equal(defMatch.envelope.data.page.locators.star_counter.has_fingerprint, true);
+
+    const compactMatch = runCli(['match', 'https://github.com/nodejs/node', '--compact']);
+    assert.equal(compactMatch.exitCode, 0);
+    assert.ok(compactMatch.output.length < defMatch.output.length, '--compact must be smaller than default match');
+    assert.deepEqual(compactMatch.envelope.data.page.locator_names, ['star_counter', 'fork_counter', 'readme_article']);
+
+    const fullMatch = runCli(['match', 'https://github.com/nodejs/node', '--include-fingerprints']);
+    assert.equal(fullMatch.exitCode, 0);
+    assert.ok(fullMatch.envelope.data.page.locators.star_counter.fingerprint, '--include-fingerprints must restore raw fingerprint');
+
+    const tmpWs = fs.mkdtempSync(path.join(os.tmpdir(), 'wgps-prior-stats-'));
+    try {
+      recordRun(
+        {
+          site: 'github.com',
+          capability: 'read_repo_meta',
+          baseline_tokens: 10000,
+          prior_tokens: 250,
+          actual_tokens: 50,
+        },
+        { workspaceDir: tmpWs }
+      );
+      const summary = summarizeStats(readLedger({ workspaceDir: tmpWs }));
+      assert.equal(summary.prior_tokens, 250);
+      assert.equal(summary.saved_tokens, 9700, 'net saved_tokens must deduct both prior_tokens and actual_tokens');
+      const receipt = formatReceipt(summary);
+      assert.match(receipt, /Prior Overhead\s*:\s*250/);
+    } finally {
+      fs.rmSync(tmpWs, { recursive: true, force: true });
+    }
+  });
 });

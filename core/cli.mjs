@@ -183,10 +183,79 @@ function cmdList(flags) {
   });
 }
 
+function stripFingerprintsFromLocators(locators) {
+  if (!locators || typeof locators !== 'object') return locators;
+  const out = {};
+  for (const [k, def] of Object.entries(locators)) {
+    if (!def || typeof def !== 'object') {
+      out[k] = def;
+      continue;
+    }
+    const { fingerprint, ...rest } = def;
+    out[k] = fingerprint ? { ...rest, has_fingerprint: true } : rest;
+  }
+  return out;
+}
+
+function slimMatchForCli(res, flags) {
+  if (!res || !res.page) return res;
+  const includeFp = flags['include-fingerprints'] === true || flags['include-fingerprints'] === 'true';
+  const compact = flags.compact === true || flags.compact === 'true';
+
+  if (compact) {
+    const locNames = Object.keys(res.page.locators || {});
+    const modeLocNames = {};
+    if (res.page.modes && typeof res.page.modes === 'object') {
+      for (const [mKey, mVal] of Object.entries(res.page.modes)) {
+        if (mVal && mVal.locators) modeLocNames[mKey] = Object.keys(mVal.locators);
+      }
+    }
+    return {
+      matched: res.matched,
+      site: res.site ? { id: res.site.id, status: res.site.status, dir: res.site.dir } : null,
+      locale: res.locale,
+      page: {
+        id: res.page.id,
+        kind: res.page.kind,
+        root_hint: res.page.root_hint || null,
+        params: res.page.params || {},
+        overlayApplied: Boolean(res.page.overlayApplied),
+        locator_names: locNames,
+        ...(Object.keys(modeLocNames).length ? { mode_locators: modeLocNames } : {}),
+      },
+      capabilities: (res.capabilities || []).map((c) => ({
+        id: c.id,
+        status: c.status,
+        path: c.path,
+      })),
+    };
+  }
+
+  if (includeFp) return res;
+
+  const page = { ...res.page };
+  if (page.locators) page.locators = stripFingerprintsFromLocators(page.locators);
+  if (page.modes && typeof page.modes === 'object') {
+    const modes = {};
+    for (const [mk, mv] of Object.entries(page.modes)) {
+      modes[mk] = mv && mv.locators ? { ...mv, locators: stripFingerprintsFromLocators(mv.locators) } : mv;
+    }
+    page.modes = modes;
+  }
+  if (page.overlays && typeof page.overlays === 'object') {
+    const overlays = {};
+    for (const [ok, ov] of Object.entries(page.overlays)) {
+      overlays[ok] = ov && ov.locators ? { ...ov, locators: stripFingerprintsFromLocators(ov.locators) } : ov;
+    }
+    page.overlays = overlays;
+  }
+  return { ...res, page };
+}
+
 function cmdMatch(args, flags) {
   const url = args[0];
   if (!url) {
-    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Usage: websitegps match <url>');
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Usage: websitegps match <url> [--compact] [--include-fingerprints]');
   }
   const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
   const wsFlag = optionalStringFlag(flags, 'workspace');
@@ -213,7 +282,7 @@ function cmdMatch(args, flags) {
       { hint: 'Inject core/dom_radar.js to explore this site with zero prior.', details: res }
     );
   }
-  return createSuccessEnvelope(res, {
+  return createSuccessEnvelope(slimMatchForCli(res, flags), {
     match_level: res.page ? 'exact' : 'stable',
   });
 }

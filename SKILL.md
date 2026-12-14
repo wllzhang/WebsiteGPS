@@ -29,7 +29,9 @@ description: Browser-agnostic, model-agnostic GPS navigation and self-healing ca
 
 ```bash
 # Match a live browser URL directly (O(1) eTLD+1 routing + locale stripping + overlay merge)
-node core/cli.mjs match "<current-url>"
+# Default strips bulky fingerprint blobs from LLM stdout (browser scripts import matchUrl() for full 0-token self-heal fingerprints)
+node core/cli.mjs match "<current-url>" --compact   # ~150-250 tokens ultra-lean route brief (recommended for LLM prompts)
+node core/cli.mjs match "<current-url>"             # full locators without fingerprint bloat (--include-fingerprints for raw dump)
 
 # Progressive 3-tier browsing without loading full maps into context
 node core/cli.mjs list                              # Tier 1: root domains & health scores
@@ -41,7 +43,7 @@ node core/cli.mjs inspect douyin.com/creator/publish_video
 ```
 
 - If `match` exits `77` (`AUTH_REQUIRED`): URL landed on `auth_redirect_hosts`; pause and ask the user to log in.
-- If `match` exits `66` (`EMPTY_RESULT`): unmapped site — skip straight to **Step 2 (Zero-Prior Exploration)**.
+- If `match` exits `66` (`EMPTY_RESULT`): unmapped site — skip straight to **Step 2 (Zero-Prior Exploration)** using `window.__gps.snapshot({ maxTokens: 1200, interactiveOnly: true })` + `{ withDiff: true }` incremental deltas so even unmapped / fallback runs cut token usage by 85%–98%.
 
 ### Step 2 — Inject Browser-Neutral `core/dom_radar.js`
 
