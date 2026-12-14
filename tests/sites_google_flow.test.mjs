@@ -677,10 +677,13 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     assert.equal(res1SummaryOnly.data.asset_counts.total, 2);
     w1.close();
 
-    // 2. Asset edit extraction (video src on flow-content.google + duration + prompt + upscale menu credit options)
+    // 2. Asset edit extraction (video src on flow-content.google + download_entry + duration + prompt + upscale menu credit options)
     const w2 = new Window({ url: 'https://flow.google.com/project/proj-alpha-99/edit/vid-edit-01' });
     w2.document.body.innerHTML = `
       <flow-scene-builder>
+        <flow-editor-header>
+          <button aria-label="Download media" aria-haspopup="menu">download</button>
+        </flow-editor-header>
         <flow-scene-editor-canvas>
           <video class="video-canvas" src="https://flow-content.google/video/vid-edit-01"></video>
         </flow-scene-editor-canvas>
@@ -707,6 +710,7 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     assert.equal(res2.data.edit_id, 'vid-edit-01');
     assert.equal(res2.data.active_video.src, 'https://flow-content.google/video/vid-edit-01');
     assert.equal(res2.data.active_video.video_ready, true);
+    assert.equal(res2.data.active_video.download_entry, 'toolbar');
     assert.equal(res2.data.active_video.duration_label, 'Total duration: 00:08:00');
     assert.equal(res2.data.active_video.duration_seconds, 8);
     assert.equal(res2.data.duration_seconds, 8);
@@ -717,6 +721,25 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
       credits: 50,
     });
     w2.close();
+
+    // 2a. Narrow-viewport asset_edit reports download_entry: 'overflow'
+    const wOverflow = new Window({ url: 'https://flow.google.com/project/proj-alpha-99/edit/vid-edit-narrow' });
+    wOverflow.document.body.innerHTML = `
+      <flow-scene-builder>
+        <flow-editor-header>
+          <button aria-label="More options" aria-haspopup="menu">more_vert</button>
+        </flow-editor-header>
+        <flow-scene-editor-canvas>
+          <video class="video-canvas" src="https://flow.google.com/asb/clip-01"></video>
+        </flow-scene-editor-canvas>
+      </flow-scene-builder>
+    `;
+    wOverflow.eval(INSPECT_RUNNER_SRC);
+    const resOverflow = wOverflow.__gpsRunners['google.com/flow/inspect_project'].inspectProject();
+    assert.equal(resOverflow.ok, true);
+    assert.equal(resOverflow.data.page_kind, 'asset_edit');
+    assert.equal(resOverflow.data.active_video.download_entry, 'overflow');
+    wOverflow.close();
 
     // 2b. Flow Agent side-panel open + Flow Agent toggle enabled + generated vs uploaded tile distinction + async video_ready=false
     const wAgent = new Window({ url: 'https://flow.google.com/project/proj-agent-01' });
@@ -769,6 +792,7 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     const resHydrating = wHydrating.__gpsRunners['google.com/flow/inspect_project'].inspectProject();
     assert.equal(resHydrating.ok, true);
     assert.equal(resHydrating.data.active_video.video_ready, false);
+    assert.equal(resHydrating.data.active_video.download_entry, 'none');
     wHydrating.close();
 
     // 3. Auth wall -> AUTH_REQUIRED
@@ -780,14 +804,20 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     assert.equal(resAuth.error.code, 'AUTH_REQUIRED');
     wAuth.close();
 
-    // 4. Unusual activity /sorry -> SECURITY_BLOCK
-    const wSec = new Window({ url: 'https://flow.google.com/sorry/index' });
-    wSec.document.body.innerHTML = '<p>Our systems have detected unusual traffic from your computer network.</p>';
-    wSec.eval(INSPECT_RUNNER_SRC);
-    const resSec = wSec.__gpsRunners['google.com/flow/inspect_project'].inspectProject();
-    assert.equal(resSec.ok, false);
-    assert.equal(resSec.error.code, 'SECURITY_BLOCK');
-    wSec.close();
+    // 4. Unusual traffic / unusual activity / zh-CN / /sorry -> SECURITY_BLOCK
+    for (const secCase of [
+      { url: 'https://flow.google.com/sorry/index', html: '<p>Our systems have detected unusual traffic from your computer network.</p>' },
+      { url: 'https://flow.google.com/project/proj-alpha-99', html: '<flow-project-page><div role="alert">We noticed unusual activity on your account.</div></flow-project-page>' },
+      { url: 'https://flow.google.com/project/proj-alpha-99', html: '<flow-project-page><div role="alert">系统检测到异常活动，请稍后再试。</div></flow-project-page>' },
+    ]) {
+      const wSec = new Window({ url: secCase.url });
+      wSec.document.body.innerHTML = secCase.html;
+      wSec.eval(INSPECT_RUNNER_SRC);
+      const resSec = wSec.__gpsRunners['google.com/flow/inspect_project'].inspectProject();
+      assert.equal(resSec.ok, false, `Expected SECURITY_BLOCK for ${secCase.html}`);
+      assert.equal(resSec.error.code, 'SECURITY_BLOCK');
+      wSec.close();
+    }
 
     // 5. Empty unmounted DOM -> EMPTY_RESULT
     const wEmpty = new Window({ url: 'https://flow.google.com/' });

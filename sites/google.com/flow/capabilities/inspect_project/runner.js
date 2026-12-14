@@ -101,7 +101,7 @@
     const bodyText = cleanText(document.body && document.body.textContent ? document.body.textContent : '');
     if (
       pathname.startsWith('/sorry') ||
-      /\bunusual traffic\b|\bverify you are human\b/i.test(bodyText)
+      /\bunusual (?:traffic|activity)\b|\bverify you are human\b|异常活动|异常流量/i.test(bodyText)
     ) {
       return {
         ok: false,
@@ -235,6 +235,25 @@
       const promptEl =
         document.querySelector('flow-expandable-prompt .prompt-text') ||
         document.querySelector('flow-expandable-prompt .expandable-prompt-container');
+      const headerButtons = Array.from(document.querySelectorAll('flow-editor-header button')).filter((btn) => {
+        if (!btn) return false;
+        if (btn.hidden || btn.getAttribute('aria-hidden') === 'true') return false;
+        if (btn.style && (btn.style.display === 'none' || btn.style.visibility === 'hidden')) return false;
+        return true;
+      });
+      const hasToolbarDownload = headerButtons.some((btn) => {
+        const label = cleanText(btn.getAttribute('aria-label') || '');
+        const txt = cleanText(btn.textContent || '');
+        if (/download media|下载媒体|メディアをダウンロード/i.test(label)) return true;
+        return btn.getAttribute('aria-haspopup') === 'menu' && /^download$/i.test(txt);
+      });
+      const hasOverflowMenu = headerButtons.some((btn) => {
+        const label = cleanText(btn.getAttribute('aria-label') || '');
+        const txt = cleanText(btn.textContent || '');
+        if (/more options|更多选项|その他のオプション/i.test(label)) return true;
+        return btn.getAttribute('aria-haspopup') === 'menu' && /\bmore_vert\b/i.test(txt);
+      });
+      const downloadEntry = hasToolbarDownload ? 'toolbar' : hasOverflowMenu ? 'overflow' : 'none';
       const menuItems = Array.from(document.querySelectorAll('[role="menuitem"]'))
         .map((el) => cleanText(el.textContent))
         .filter((t) => /4K|1080p|720p|270p|Upscaled|高清重塑|GIF/i.test(t))
@@ -248,6 +267,7 @@
       activeVideo = {
         src: videoSrc,
         video_ready: Boolean(videoSrc),
+        download_entry: downloadEntry,
         duration_label: durationLabel,
         duration_seconds: parseDurationSeconds(durationLabel),
         prompt_text: promptEl ? cleanText(promptEl.textContent) : '',
