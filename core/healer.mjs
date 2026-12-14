@@ -10,6 +10,7 @@
  *  - Cross-locale i18n dictionary append
  *  - Read-only skill directory protection: writes overlays to ~/.websitegps (0700/0600)
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -36,13 +37,54 @@ export function ensurePrivateDir(dirPath) {
 }
 
 export function writePrivateFile(filePath, content) {
-  ensurePrivateDir(path.dirname(filePath));
-  fs.writeFileSync(filePath, content, { encoding: 'utf8', mode: 0o600 });
+  const dir = path.dirname(filePath);
+  ensurePrivateDir(dir);
+  const tmpPath = path.join(
+    dir,
+    `.${path.basename(filePath)}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`
+  );
+  try {
+    fs.writeFileSync(tmpPath, content, { encoding: 'utf8', mode: 0o600 });
+    try {
+      fs.chmodSync(tmpPath, 0o600);
+    } catch {
+      // Best effort on Windows ACL filesystems
+    }
+    fs.renameSync(tmpPath, filePath);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    } catch {
+      // Ignore cleanup error
+    }
+    throw err;
+  }
   try {
     fs.chmodSync(filePath, 0o600);
   } catch {
     // Best effort on Windows ACL filesystems
   }
+}
+
+function assertSafeIdentifier(val, label) {
+  const s = String(val || '').trim();
+  if (!s || s.includes('..') || s.includes('\\') || s.startsWith('/') || /\0/.test(s)) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Unsafe ${label}: "${val}"`);
+  }
+  return s;
+}
+
+function assertContainedPath(rootDir, targetPath, label) {
+  const resolvedRoot = path.resolve(rootDir);
+  const resolvedTarget = path.resolve(targetPath);
+  const rel = path.relative(resolvedRoot, resolvedTarget);
+  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+    throw new WebsiteGPSError(
+      ERROR_CODES.SECURITY_BLOCK,
+      `Path traversal blocked for ${label}: "${targetPath}" escapes "${rootDir}"`
+    );
+  }
+  return resolvedTarget;
 }
 
 function splitPathSegments(p) {
@@ -367,15 +409,21 @@ export function applyHealEvent(event, opts = {}) {
     );
   }
 
+  const safeSiteId = assertSafeIdentifier(event.site_id, 'site_id');
+  const safePageId = assertSafeIdentifier(event.page_id, 'page_id');
+  if (safePageId.includes('/')) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Unsafe page_id (must not contain '/'): "${event.page_id}"`);
+  }
+
   const workspaceDir = opts.workspaceDir || getDefaultWorkspaceDir();
   const sitesDir = opts.sitesDir || path.resolve(process.cwd(), 'sites');
   const inPlace = Boolean(opts.inPlace);
 
   // Locate source page file (if available) to read current locator baseline
   let sourcePagePath = null;
-  const siteRoot = path.join(sitesDir, ...event.site_id.split('/'));
+  const siteRoot = assertContainedPath(sitesDir, path.join(sitesDir, ...safeSiteId.split('/')), 'site_id');
   for (const kind of ['canonical', 'parameterized']) {
-    const cand = path.join(siteRoot, 'pages', kind, `${event.page_id}.json`);
+    const cand = assertContainedPath(siteRoot, path.join(siteRoot, 'pages', kind, `${safePageId}.json`), 'page_id');
     if (fs.existsSync(cand)) {
       sourcePagePath = cand;
       break;
@@ -394,16 +442,16 @@ export function applyHealEvent(event, opts = {}) {
     if (!sourcePagePath) {
       throw new WebsiteGPSError(
         ERROR_CODES.EMPTY_RESULT,
-        `Source page file not found for ${event.site_id}/${event.page_id}`
+        `Source page file not found for ${safeSiteId}/${safePageId}`
       );
     }
   }
 
-  const overlayPath = path.join(
-    workspaceDir,
-    'overlays',
-    ...event.site_id.split('/'),
-    `${event.page_id}.overlay.json`
+  const overlaysRoot = path.join(workspaceDir, 'overlays');
+  const overlayPath = assertContainedPath(
+    overlaysRoot,
+    path.join(overlaysRoot, ...safeSiteId.split('/'), `${safePageId}.overlay.json`),
+    'overlayPath'
   );
 
   if (!inPlace && isProtectedSkillPath(overlayPath)) {
@@ -416,10 +464,20 @@ export function applyHealEvent(event, opts = {}) {
 
   let baselineLocator = event.current_locator || null;
   let existingOverlay = null;
+  let recoveredCorruptOverlay = false;
   if (fs.existsSync(overlayPath)) {
-    existingOverlay = JSON.parse(fs.readFileSync(overlayPath, 'utf8'));
-    if (existingOverlay.locators && existingOverlay.locators[event.locator_name]) {
-      baselineLocator = existingOverlay.locators[event.locator_name];
+    try {
+      const parsed = JSON.parse(fs.readFileSync(overlayPath, 'utf8'));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        existingOverlay = parsed;
+        if (existingOverlay.locators && existingOverlay.locators[event.locator_name]) {
+          baselineLocator = existingOverlay.locators[event.locator_name];
+        }
+      } else {
+        recoveredCorruptOverlay = true;
+      }
+    } catch {
+      recoveredCorruptOverlay = true;
     }
   }
   if (!baselineLocator && sourcePagePath) {
@@ -444,7 +502,19 @@ export function applyHealEvent(event, opts = {}) {
     pageObj.locators = pageObj.locators || {};
     pageObj.locators[event.locator_name] = transition.locator;
     pageObj.updated_at = new Date().toISOString();
-    fs.writeFileSync(sourcePagePath, JSON.stringify(pageObj, null, 2) + '\n', 'utf8');
+    const tmpInPlace = path.join(
+      path.dirname(sourcePagePath),
+      `.${path.basename(sourcePagePath)}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`
+    );
+    try {
+      fs.writeFileSync(tmpInPlace, JSON.stringify(pageObj, null, 2) + '\n', 'utf8');
+      fs.renameSync(tmpInPlace, sourcePagePath);
+    } catch (err) {
+      try {
+        if (fs.existsSync(tmpInPlace)) fs.unlinkSync(tmpInPlace);
+      } catch {}
+      throw err;
+    }
     return {
       ...transition,
       targetPath: sourcePagePath,
@@ -452,11 +522,11 @@ export function applyHealEvent(event, opts = {}) {
     };
   }
 
-  // Write local overlay into user workspace (0700 / 0600)
+  // Write local overlay into user workspace (0700 / 0600, atomic temp-rename)
   const overlayDoc = existingOverlay || {
     v: 1,
-    site_id: event.site_id,
-    page_id: event.page_id,
+    site_id: safeSiteId,
+    page_id: safePageId,
     locators: {},
   };
   overlayDoc.locators = overlayDoc.locators || {};
@@ -468,5 +538,6 @@ export function applyHealEvent(event, opts = {}) {
     ...transition,
     targetPath: overlayPath,
     storage: 'workspace_overlay',
+    ...(recoveredCorruptOverlay ? { recovered_corrupt_overlay: true } : {}),
   };
 }
