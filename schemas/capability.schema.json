@@ -47,6 +47,11 @@
       "type": "integer",
       "minimum": 0
     },
+    "last_verified_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Optional ISO-8601 timestamp recorded by promote after a live zero-recovery replay."
+    },
     "guide": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_./-]+\\.md$",

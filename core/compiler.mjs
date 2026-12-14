@@ -1192,6 +1192,7 @@ export function promoteDraftToVerified(opts = {}) {
   const now = opts.now || new Date().toISOString();
   capDoc.status = 'verified';
   capDoc.verify_count = (capDoc.verify_count || 0) + 1;
+  capDoc.last_verified_at = now;
   capDoc.updated_at = now;
 
   const fileOps = [{ path: capAbsPath, content: JSON.stringify(capDoc, null, 2) + '\n' }];
@@ -1272,6 +1273,7 @@ export function promoteDraftToVerified(opts = {}) {
     site_id: siteId,
     capability_id: capabilityId,
     verify_count: capDoc.verify_count,
+    last_verified_at: capDoc.last_verified_at,
     site_status: siteDoc.status,
     health_score: siteDoc.health_score,
     registryUpdated: Boolean(opts.writeRegistry),

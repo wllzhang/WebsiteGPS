@@ -345,6 +345,12 @@ test('Trajectory Trace Format, Lean Path, Compiler & Draft->Verified Promotion L
       assert.equal(okPromote.envelope.data.status, 'verified');
       assert.equal(okPromote.envelope.data.site_status, 'verified');
       assert.equal(okPromote.envelope.data.verify_count, 1);
+      assert.match(okPromote.envelope.data.last_verified_at, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
+      const promotedReg = JSON.parse(fs.readFileSync(path.join(compiledSitesDir, 'registry.json'), 'utf8'));
+      const promotedRegCap = promotedReg.tiers.capabilities.find(
+        (c) => c.site_id === 'example.org' && c.id === 'save_article_draft'
+      );
+      assert.equal(promotedRegCap.last_verified_at, okPromote.envelope.data.last_verified_at);
 
       // 7. Re-match & verify parameterized article detail URL also resolves cleanly
       const matchDetail = matchUrl('https://portal.example.org/articles/999001', {

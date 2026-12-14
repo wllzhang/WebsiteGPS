@@ -326,6 +326,7 @@ export function compileRegistry(siteRecords) {
         title: cap.title,
         description: cap.description,
         status: cap.status,
+        ...(cap.last_verified_at ? { last_verified_at: cap.last_verified_at } : {}),
         strategies: (cap.strategies || []).map((s) => s.type),
         annotations: cap.annotations,
         modes: cap.modes || [],
