@@ -32,7 +32,7 @@ flowchart LR
   S --> T["core/stats.mjs (本地省钱小票账本)"]
 ```
 
-### 三件套各司其职（拒绝 YAML 流程编排）
+### 三件套各司其职
 - **`GUIDE.md`**：人/AI 精简避坑手册、前置条件、可选终点与验收口径。
 - **`*.json`**：严格 Draft 2020-12 版本化（`v: 1`、`additionalProperties: false`）纯数据：URL 路由、4 类高鲁棒定位原语（`role_name` / `anchored` / `text_bounds` / `css`）、W3C WebMCP 4 布尔注解、字数/Emoji/互斥约束与指纹。
 - **`runner.js`** *（可选）*：纯浏览器原生零依赖 JS，专治 `page_state`、`page_fetch` 与 `page_bridge`（Vue Pinia / React Fiber / closed shadowRoot 宿主方法）。

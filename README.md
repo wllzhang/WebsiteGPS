@@ -32,7 +32,7 @@ flowchart LR
   S --> T["core/stats.mjs (Local Token Savings Receipt)"]
 ```
 
-### Three-Artifact Separation (No YAML Workflow DSL)
+### Three-Artifact Separation
 - **`GUIDE.md`**: concise human/agent operational caveats, quirks, endpoints, and verification rules.
 - **`*.json`**: strict Draft 2020-12 versioned (`v: 1`, `additionalProperties: false`) declarative data — routes, 4 robust locator primitives (`role_name`, `anchored`, `text_bounds`, `css`), W3C WebMCP 4 annotations (`readOnlyHint`, `untrustedContentHint`, `consequentialHint`, `debugging`), constraints, and fingerprints.
 - **`runner.js`** *(optional)*: pure zero-dependency browser-native JS for `page_state`, `page_fetch`, and `page_bridge` (Vue Pinia / React Fiber / closed shadowRoot host methods).
