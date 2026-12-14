@@ -60,12 +60,12 @@ test('Wave 2B · Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 4
     const chCap = readJson('weixin.qq.com/channels/capabilities/publish_post/capability.json');
     const chPage = readJson('weixin.qq.com/channels/pages/canonical/post_create.json');
 
-    // Honest lifecycle: channels remains draft (login gate paused before live wujie-app verification)
+    // Channels keeps same-host login gate /login.html after Wave 2C verified promotion
     assert.deepEqual(chSite.auth_redirect_paths, ['/login.html']);
-    assert.equal(chSite.status, 'draft');
-    assert.equal(chPage.status, 'draft');
-    assert.equal(chCap.status, 'draft');
-    assert.equal(chCap.verify_count, 0);
+    assert.equal(chSite.status, 'verified');
+    assert.equal(chPage.status, 'verified');
+    assert.equal(chCap.status, 'verified');
+    assert.ok(chCap.verify_count >= 1);
 
     // 1. Exact same-host login path -> AUTH_REQUIRED (exit 77)
     const mLogin = matchUrl('https://channels.weixin.qq.com/login.html', { sitesDir: SITES_DIR });

@@ -2,9 +2,9 @@
   "v": 1,
   "id": "publish_post",
   "title": "Publish or Draft WeChat Channels Post",
-  "description": "Maps WeChat Channels controls inside wujie-app shadowRoot (video or 1-18 images, short title, caption/#topics, originality, BGM) and both save_draft_btn and publish_btn exits.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Verified WeChat Channels workflow inside wujie-app shadowRoot: video/carousel upload, dual 3:4/4:3 cover studio, scoped short title, caption/#topics, location, 2-step originality modal, AI video annotation, draft box verification, and optional publish exit.",
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "post_create",
@@ -21,7 +21,7 @@
     "properties": {
       "video": {
         "type": "string",
-        "description": "MP4 video path (mutually exclusive with images)."
+        "description": "MP4 video path uploaded via video_upload_dropzone / video_file_input (mutually exclusive with images)."
       },
       "images": {
         "type": "array",
@@ -29,19 +29,35 @@
       },
       "title": {
         "type": "string",
-        "description": "Short title (<=16 chars in video mode, <=22 chars in image_text mode)."
+        "description": "Short title filled in short_title_input (<=16 chars in video mode, <=22 chars in image_text mode)."
       },
       "body": {
         "type": "string",
-        "description": "Optional post caption text placed before hashtags."
+        "description": "Optional post caption text placed before hashtags in caption_editor."
       },
       "topics": {
         "type": "array",
-        "description": "Topic strings converted via dropdown or Space into <span class='hl topic'>."
+        "description": "Topic strings typed as #tag + Space in caption_editor to convert into <span class=\"hl topic\" data-type=\"topic\">."
+      },
+      "cover_vertical": {
+        "type": "string",
+        "description": "Optional 3:4 vertical homepage cover image path (recommended exact 1080x1440) uploaded via cover_vertical_img_wrap -> cover_editor_dialog."
+      },
+      "cover_horizontal": {
+        "type": "string",
+        "description": "Optional 4:3 horizontal share cover image path (recommended exact 1440x1080) uploaded via cover_horizontal_img_wrap -> optional cover_direct_edit_popover -> cover_editor_dialog."
+      },
+      "location": {
+        "type": "string",
+        "description": "Optional location label selected via location_trigger -> location_dropdown (e.g. \"不显示位置\")."
       },
       "original": {
         "type": "boolean",
-        "description": "Declare originality (default true)."
+        "description": "When true, clicks original_checkbox and completes the 2-step \"原创权益\" modal (original_modal_agree_checkbox -> original_modal_confirm_btn)."
+      },
+      "ai_generated": {
+        "type": "boolean",
+        "description": "When true, opens video_annotation_trigger (.mark-tag-select) and clicks leaf video_annotation_ai_option (\"含AI生成内容\")."
       }
     },
     "required": [
@@ -52,17 +68,51 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Traverse shadow:wujie-app via dom_radar, upload media, and fill short title/caption/originality; caller chooses whether to click save_draft_btn or publish_btn.",
+      "description": "Traverse shadow:wujie-app via dom_radar, upload media, wait for upload mask clearance, configure dual 3:4/4:3 covers, short title, caption/#topics, location, 2-step originality modal, and AI annotation; caller chooses save_draft_btn or publish_btn.",
       "slots": {
         "required": [
           "short_title_input",
           "caption_editor"
         ],
         "optional": [
+          "video_upload_dropzone",
+          "video_file_input",
+          "video_delete_btn",
+          "image_upload_dropzone",
+          "topic_insert_btn",
+          "mention_insert_btn",
+          "cover_vertical_card",
+          "cover_vertical_img_wrap",
+          "cover_horizontal_card",
+          "cover_horizontal_img_wrap",
+          "cover_second_slot_direct_edit_btn",
+          "cover_editor_dialog_wrp",
+          "cover_upload_trigger",
+          "cover_file_input",
+          "cover_dialog_confirm_btn",
+          "cover_dialog_cancel_btn",
+          "cover_dialog_close_btn",
+          "location_trigger",
+          "location_no_location_option",
+          "collection_select",
+          "link_select",
+          "activity_select",
           "original_checkbox",
+          "original_checkbox_wrapper",
+          "original_modal_wrp",
+          "original_modal_agree_checkbox",
+          "original_modal_confirm_btn",
+          "original_modal_cancel_btn",
+          "video_annotation_trigger",
+          "video_annotation_ai_option",
+          "schedule_radio_immediate",
+          "mobile_preview_btn",
           "bgm_search_input",
+          "save_draft_btn",
           "publish_btn",
-          "save_draft_btn"
+          "draft_rows",
+          "draft_row_edit_btn",
+          "draft_row_delete_btn"
         ]
       }
     }
@@ -94,14 +144,14 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 3000,
-    "notes": "Verify /platform/post/draftListManager before retrying; caller controls whether to save draft or publish."
+    "notes": "Clicking 保存草稿 stays on /platform/post/create without guaranteed persistent toast; verify /platform/post/draftListManager (.post-draft-item) before retrying. Caller controls whether to save draft or publish."
   },
   "verify": {
-    "description": "Page shows 已保存 floating feedback or draft appears in /platform/post/draftListManager.",
-    "strategy": "floating_feedback",
-    "locator": "channels_toast",
+    "description": "Clicking 保存草稿 stays on /platform/post/create without guaranteed persistent .weui-desktop-toast; navigate to /platform/post/draftListManager and verify .post-draft-item (draft_rows) persisted with updated draft count and cover (channels_toast is optional secondary signal only).",
+    "strategy": "dom_state",
+    "locator": "draft_rows",
     "exclude_editable": true,
     "timeout_ms": 15000
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T11:10:00Z"
 }

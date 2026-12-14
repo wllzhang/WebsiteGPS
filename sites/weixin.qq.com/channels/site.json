@@ -4,7 +4,7 @@
   "root_domain": "weixin.qq.com",
   "subapp": "channels",
   "title": "WeChat Channels Studio (视频号助手)",
-  "description": "WeChat Channels creator workbench hosted inside wujie-app open shadowRoot for video and image-carousel drafting.",
+  "description": "Verified WeChat Channels creator workbench hosted inside wujie-app open shadowRoot for video and image-carousel drafting.",
   "domains": [
     "channels.weixin.qq.com"
   ],
@@ -19,7 +19,7 @@
   "supported_locales": [
     "zh-CN"
   ],
-  "status": "draft",
+  "status": "verified",
   "shared": [
     "shared/shell.json"
   ],
@@ -33,7 +33,7 @@
         "https://channels.weixin.qq.com/platform/post/finderNewLifeCreate"
       ],
       "description": "Video and native image-carousel (finderNewLifeCreate) editor rendered inside wujie-app shadowRoot.",
-      "status": "draft"
+      "status": "verified"
     },
     {
       "id": "draft_list",
@@ -42,18 +42,18 @@
       "url_patterns": [
         "https://channels.weixin.qq.com/platform/post/draftListManager"
       ],
-      "description": "Channels draft box manager for verifying saved drafts and reopening edit sessions.",
-      "status": "draft"
+      "description": "Channels draft box manager for verifying saved drafts (.post-draft-item) and reopening edit sessions.",
+      "status": "verified"
     }
   ],
   "capabilities": [
     {
       "id": "publish_post",
       "path": "capabilities/publish_post/capability.json",
-      "title": "Save WeChat Channels Draft",
-      "description": "Traverses wujie-app shadowRoot to upload video or 1-18 images, fill short title/body/#topics, declare originality/AI, and save draft.",
-      "status": "draft"
+      "title": "Publish or Draft WeChat Channels Post",
+      "description": "Traverses wujie-app shadowRoot to upload video/images, edit dual 3:4 & 4:3 covers, fill short title/caption/#topics, set location/originality modal/AI annotation, and verify saved draft.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T11:10:00Z"
 }

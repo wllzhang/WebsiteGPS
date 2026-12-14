@@ -408,6 +408,43 @@
     return { left, top, right: left + width, bottom: top + height, width, height };
   }
 
+  function getShadowHostDocument(el) {
+    let cur = el;
+    let guard = 0;
+    let hostDoc = null;
+    while (cur && guard < 32) {
+      guard++;
+      let root = null;
+      try {
+        root = domCall(cur, 'getRootNode');
+      } catch (_) {
+        root = null;
+      }
+      if (!root || root === cur) {
+        let p = cur;
+        let pGuard = 0;
+        while (p && pGuard < MAX_DEPTH) {
+          pGuard++;
+          const pn = domGet(p, 'parentNode');
+          if (!pn) {
+            root = p;
+            break;
+          }
+          p = pn;
+        }
+      }
+      if (root && isShadowRootNode(root)) {
+        const host = domGet(root, 'host');
+        if (!host) break;
+        hostDoc = getOwnerDoc(host);
+        cur = host;
+        continue;
+      }
+      break;
+    }
+    return hostDoc;
+  }
+
   function getViewportRect(el, styleCache) {
     const local = getElementRectLocal(el, styleCache);
     let left = local.left;
@@ -418,14 +455,37 @@
     let cy = top + height / 2;
 
     const doc = getOwnerDoc(el);
-    const ownWin = (doc && domGet(doc, 'defaultView')) || global;
+    let curDoc = doc;
+    let ownWin = (curDoc && domGet(curDoc, 'defaultView')) || global;
+
+    // Wujie / micro-frontend compatibility: nodes created by a hidden 0x0 JS-sandbox iframe
+    // (e.g. iframe[name="content"]) but mounted into a host document's ShadowRoot
+    // (e.g. <wujie-app>.shadowRoot) still report ownerDocument === sandboxIframe.contentDocument.
+    // Their getBoundingClientRect() is already in the shadow host document's viewport coordinates;
+    // skip clipping against the 0x0 sandbox iframe so visible shadow nodes are not marked inView=false.
+    const shadowHostDoc = getShadowHostDocument(el);
+    if (shadowHostDoc && shadowHostDoc !== doc) {
+      let ownFe = null;
+      try {
+        ownFe = (ownWin && ownWin.frameElement) || (curDoc ? docToFrameEl.get(curDoc) : null) || null;
+      } catch (_) {
+        ownFe = (curDoc ? docToFrameEl.get(curDoc) : null) || null;
+      }
+      if (ownFe) {
+        const ownFrameRect = getElementRectLocal(ownFe, styleCache);
+        if (ownFrameRect.width === 0 && ownFrameRect.height === 0) {
+          curDoc = shadowHostDoc;
+          ownWin = (curDoc && domGet(curDoc, 'defaultView')) || global;
+        }
+      }
+    }
+
     const ownW = ownWin.innerWidth || 1280;
     const ownH = ownWin.innerHeight || 800;
     let inView = cx >= 0 && cy >= 0 && cx < ownW && cy < ownH;
     const frames = [];
 
     let win = ownWin;
-    let curDoc = doc;
     let guard = 0;
     while ((win || curDoc) && guard < 16) {
       guard++;

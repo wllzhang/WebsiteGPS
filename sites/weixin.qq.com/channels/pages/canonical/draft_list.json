@@ -3,9 +3,9 @@
   "id": "draft_list",
   "kind": "canonical",
   "title": "WeChat Channels Draft Box",
-  "description": "Draft box list manager at /platform/post/draftListManager inside wujie-app shadowRoot.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Verified draft box list manager at /platform/post/draftListManager inside wujie-app shadowRoot (.draft-list-wrapper > .post-list-body > .post-draft-item).",
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://channels.weixin.qq.com/platform/post/draftListManager"
   ],
@@ -16,19 +16,362 @@
   },
   "locators": {
     "draft_rows": {
-      "description": "Saved draft rows in draftListManager.",
+      "description": "Saved draft row cards inside .draft-list-wrapper > .post-list-body in draftListManager (primary verification target after clicking 保存草稿).",
+      "root_hint": "shadow:wujie-app",
       "primary": {
         "type": "css",
-        "selector": ".draft-item, .post-draft-item, [data-testid='channels-draft-row']",
+        "selector": ".post-draft-item, .draft-item, [data-testid='channels-draft-row']",
         "root_hint": "shadow:wujie-app"
       },
       "allow_methods": [
         "read",
-        "click"
+        "click",
+        "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "post-draft-item"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "icon-edit",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "bboxNorm": {
+          "x": 0.1338,
+          "y": 0.3034,
+          "w": 0.7996,
+          "h": 0.1818
+        },
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-center"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-view",
+              "router-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-block",
+              "main-card"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-block__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-block__content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-list"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "list-wrapper",
+              "draft-list-wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-list-body"
+            ]
+          }
+        ],
+        "lang": ""
+      }
+    },
+    "draft_row_edit_btn": {
+      "description": "Edit action tooltip/trigger on a saved draft row inside .post-draft-item .opr.",
+      "root_hint": "shadow:wujie-app",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "css": ".post-draft-item .opr"
+        },
+        "container": {
+          "selector": ".post-draft-item",
+          "max_depth": 4
+        },
+        "target": {
+          "type": "text_bounds",
+          "text": {
+            "zh": [
+              "编辑"
+            ],
+            "en": [
+              "Edit"
+            ]
+          },
+          "match": "exact",
+          "tag": "span"
+        },
+        "root_hint": "shadow:wujie-app"
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "weui-desktop-tooltip",
+          "weui-desktop-tooltip__bottom-center"
+        ],
+        "text": "编辑",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-block",
+              "main-card"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-block__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-block__content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-list"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "list-wrapper",
+              "draft-list-wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-list-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-draft-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "opr"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "opr-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-tooltip__wrp"
+            ]
+          }
+        ],
+        "lang": ""
+      }
+    },
+    "draft_row_delete_btn": {
+      "description": "Delete action tooltip/trigger on a saved draft row inside .post-draft-item .opr.",
+      "root_hint": "shadow:wujie-app",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "css": ".post-draft-item .opr"
+        },
+        "container": {
+          "selector": ".post-draft-item",
+          "max_depth": 4
+        },
+        "target": {
+          "type": "text_bounds",
+          "text": {
+            "zh": [
+              "删除"
+            ],
+            "en": [
+              "Delete"
+            ]
+          },
+          "match": "exact",
+          "tag": "span"
+        },
+        "root_hint": "shadow:wujie-app"
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "weui-desktop-tooltip",
+          "weui-desktop-tooltip__bottom-center"
+        ],
+        "text": "删除",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-block",
+              "main-card"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-block__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-block__content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-list"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "list-wrapper",
+              "draft-list-wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-list-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-draft-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "opr"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "opr-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-tooltip__wrp"
+            ]
+          }
+        ],
+        "lang": ""
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T11:10:00Z"
 }

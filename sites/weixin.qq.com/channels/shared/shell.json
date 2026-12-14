@@ -6,23 +6,124 @@
   "root_hint": "shadow:wujie-app",
   "locators": {
     "channels_avatar": {
-      "description": "Creator account avatar confirming logged-in Channels session.",
+      "description": "Creator account avatar confirming logged-in Channels session inside wujie-app sidebar footer.",
+      "root_hint": "shadow:wujie-app",
       "primary": {
         "type": "css",
-        "selector": "img.avatar, .finder-avatar, [data-testid='channels-avatar']"
+        "selector": "img.avatar, .finder-avatar, [data-testid='channels-avatar']",
+        "root_hint": "shadow:wujie-app"
       },
       "allow_methods": [
         "wait",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "img",
+        "role": "img",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "avatar"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "bboxNorm": {
+          "x": 0.0233,
+          "y": 0.9082,
+          "w": 0.0266,
+          "h": 0.0493
+        },
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "__finder-page"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "finder-page",
+              "MicroPost"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "app-body",
+              "fold-sidebar",
+              "micro-whole-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "side-bar",
+            "semanticClasses": [
+              "fold"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__wrp",
+              "finder-ui-desktop-menu__flod__wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__footer"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "side-bar-footer"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "common-menu-item",
+              "account-info",
+              "default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "left-part"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "account-info"
+            ]
+          }
+        ],
+        "lang": "zh-CN"
+      }
     },
     "channels_toast": {
-      "description": "Floating WeUI toast inside or outside wujie-app confirming draft saved (已保存).",
+      "description": "Optional transient WeUI toast (.weui-desktop-toast). Not reliably persistent on 保存草稿; use /platform/post/draftListManager (.post-draft-item) as primary draft verification.",
+      "root_hint": "shadow:wujie-app",
       "primary": {
         "type": "css",
-        "selector": ".weui-desktop-toast, [role='alert']"
+        "selector": ".weui-desktop-toast, [role='alert']",
+        "root_hint": "shadow:wujie-app"
       },
       "allow_methods": [
         "read",
@@ -32,5 +133,5 @@
       "verify_count": 0
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T11:10:00Z"
 }

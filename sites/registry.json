@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T10:25:13.437Z",
+  "generated_at": "2026-12-14T11:12:13.498Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -465,7 +465,7 @@
         "root_domain": "weixin.qq.com",
         "subapp": "channels",
         "title": "WeChat Channels Studio (视频号助手)",
-        "description": "WeChat Channels creator workbench hosted inside wujie-app open shadowRoot for video and image-carousel drafting.",
+        "description": "Verified WeChat Channels creator workbench hosted inside wujie-app open shadowRoot for video and image-carousel drafting.",
         "domains": [
           "channels.weixin.qq.com"
         ],
@@ -476,7 +476,7 @@
         "auth_redirect_paths": [
           "/login.html"
         ],
-        "status": "draft",
+        "status": "verified",
         "health_score": null,
         "page_count": 2,
         "capability_ids": [
@@ -1085,8 +1085,8 @@
         "site_id": "weixin.qq.com/channels",
         "id": "publish_post",
         "title": "Publish or Draft WeChat Channels Post",
-        "description": "Maps WeChat Channels controls inside wujie-app shadowRoot (video or 1-18 images, short title, caption/#topics, originality, BGM) and both save_draft_btn and publish_btn exits.",
-        "status": "draft",
+        "description": "Verified WeChat Channels workflow inside wujie-app shadowRoot: video/carousel upload, dual 3:4/4:3 cover studio, scoped short title, caption/#topics, location, 2-step originality modal, AI video annotation, draft box verification, and optional publish exit.",
+        "status": "verified",
         "strategies": [
           "slot_workflow"
         ],
