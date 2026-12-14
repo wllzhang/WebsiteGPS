@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "id": "save_video_draft",
-  "title": "Save Bilibili Video Draft",
-  "description": "Pre-checks nav auth, uploads MP4, configures title, <=10 tags, dual 4:3/16:9 covers without cross-overwrite, originality/AI declarations, and saves draft.",
-  "status": "verified",
-  "verify_count": 5,
+  "id": "publish_video",
+  "title": "Publish or Draft Bilibili Video",
+  "description": "Maps Bilibili Creator Center video upload controls (file upload, title, Quill description, <=10 tags, 4:3/16:9 covers, originality) and both draft/submit exits.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "video_upload"
@@ -38,13 +38,9 @@
         "type": "string",
         "description": "Optional 16:9 space cover image path."
       },
-      "partition": {
+      "description": {
         "type": "string",
-        "description": "Optional Bilibili category/partition label."
-      },
-      "ai_generated": {
-        "type": "boolean",
-        "description": "When true, selects AI-generated disclosure under creation declaration."
+        "description": "Optional video description entered into Quill div.ql-editor via focus + insertText."
       }
     },
     "required": [
@@ -56,13 +52,12 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Verify live session via api.bilibili.com/x/web-interface/nav, then execute slot upload/form fill and click 存草稿.",
+      "description": "Verify session via nav endpoint, upload video, fill title/description/tags/covers/originality; caller chooses whether to click save_draft_btn or publish_btn.",
       "slots": {
         "required": [
           "video_file_input",
           "title_input",
-          "original_radio",
-          "save_draft_btn"
+          "original_radio"
         ],
         "optional": [
           "upload_area",
@@ -72,7 +67,8 @@
           "cover_16_9_tab",
           "cover_confirm_btn",
           "draft_edit_link",
-          "publish_btn"
+          "publish_btn",
+          "save_draft_btn"
         ]
       }
     }
@@ -98,7 +94,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 5000,
-    "notes": "Verify ?group=draft before retrying so duplicate uploads are avoided."
+    "notes": "Check ?group=draft before retrying to avoid duplicate submissions; caller controls whether to save draft or submit."
   },
   "verify": {
     "description": "Draft save confirmation toast appears and saved row is visible under ?group=draft.",

@@ -94,7 +94,7 @@ test('Phase 5A · Benchmark Suite, Matrix Generator & CLI Doctor Diagnostics', a
       assert.equal(okDoc.envelope.data.checks.hash_class_warnings, 0);
 
       // Inspect capability with runner.js reports runners[]
-      const insp = runCli(['inspect', 'xiaohongshu.com/creator/save_note_draft', '--sites-dir', SITES_DIR]);
+      const insp = runCli(['inspect', 'xiaohongshu.com/creator/publish_note', '--sites-dir', SITES_DIR]);
       assert.equal(insp.exitCode, 0);
       assert.deepEqual(insp.envelope.data.runners, [{ file: 'runner.js', exists: true }]);
 

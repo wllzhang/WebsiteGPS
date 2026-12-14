@@ -85,7 +85,7 @@ Top Sites (Tokens Saved):
 # 1. Inspect progressive 3-tier site registry
 node core/cli.mjs list
 node core/cli.mjs list --site fanqienovel.com
-node core/cli.mjs inspect douyin.com/creator/save_video_draft
+node core/cli.mjs inspect douyin.com/creator/publish_video
 
 # 2. Match a live browser URL (O(1) eTLD+1 + locale strip + workspace overlay merge)
 node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
@@ -107,11 +107,13 @@ Evaluate `core/dom_radar.js` once in any browser tab to attach `window.__gps` (m
 ```js
 await window.__gps.probeWebMCP();                              // Strict document.modelContext + <form toolname>
 window.__gps.audit(page.locators, { selfHeal: false });        // Isolated primary replay
-window.__gps.audit(page.locators);                             // 0-token fingerprint self-healing
-window.__gps.aim(page.locators);                               // Exact viewport rects for native input drivers
+window.__gps.audit(page.locators);                             // 0-token fingerprint self-healing (when live fingerprints exist)
 window.__gps.snapshot({ maxTokens: 1200 });                    // Tiered compression + modal scoping + password masking
-window.__gps.setControlledValue("e4", "Title", { withDiff: true }); // Action-coupled delta diff
-window.__gps.dispose();                                        // Optional clean unmount on strict pages
+
+// Strict / high-risk platforms: read-only aiming + native input via core/human_motion.mjs
+window.__gps.setReadOnly(true);
+const aimed = window.__gps.aim(page.locators);                 // Exact viewport rects for native drivers
+window.__gps.dispose();                                        // Clean unmount with zero window trace
 ```
 
 ### Optional Non-Intrusive Slices (Cross-Platform & Driver-Agnostic)
@@ -125,22 +127,22 @@ window.__gps.dispose();                                        // Optional clean
 <!-- websitegps:matrix:start -->
 | Root Domain (`eTLD+1`) | Layout | Subapps | Capabilities | Strategies | Health |
 | :--- | :---: | :--- | :--- | :--- | :---: |
-| `amazon.com` | multi-app | `kdp/` | `save_ebook_draft` | `slot_workflow` | 0.92 |
-| `bilibili.com` | multi-app | `member/`, `www/` | `save_video_draft`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
-| `douyin.com` | multi-app | `creator/`, `www/` | `save_video_draft`, `search_videos` | `slot_workflow`, `dom_extract` | 0.94 |
-| `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story` | `page_state`, `dom_extract`, `slot_workflow` | 0.95 |
-| `github.com` | flat | *(flat)* | `read_repo_meta` | `dom_extract` | 0.97 |
-| `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `compose_email_draft` | `slot_workflow` | 0.94 |
-| `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | 0.92 |
-| `reddit.com` | flat | *(flat)* | `read_thread` | `page_fetch`, `dom_extract` | 0.96 |
-| `v2ex.com` | flat | *(flat)* | `read_topic` | `dom_extract` | 0.97 |
-| `weixin.qq.com` | multi-app | `article/`, `channels/`, `mp/` | `read_article`, `save_channels_draft`, `save_mp_article_draft` | `dom_extract`, `slot_workflow` | 0.95 |
-| `x.com` | flat | *(flat)* | `save_post_draft` | `slot_workflow` | 0.95 |
-| `xiaohongshu.com` | multi-app | `creator/`, `www/` | `save_note_draft`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | 0.94 |
-| `ximalaya.com` | flat | *(flat)* | `save_audio_draft` | `slot_workflow` | 0.93 |
-| `xueqiu.com` | flat | *(flat)* | `read_stock_quote` | `page_fetch`, `dom_extract` | 0.93 |
-| `youtube.com` | multi-app | `studio/`, `www/` | `save_video_draft`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
-| `zhihu.com` | flat | *(flat)* | `read_question_or_article` | `dom_extract` | 0.95 |
+| `amazon.com` | multi-app | `kdp/` | `publish_ebook` | `slot_workflow` | — |
+| `bilibili.com` | multi-app | `member/`, `www/` | `publish_video`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | — |
+| `douyin.com` | multi-app | `creator/`, `www/` | `publish_video`, `search_videos` | `slot_workflow`, `dom_extract` | — |
+| `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story` | `page_state`, `dom_extract`, `slot_workflow` | — |
+| `github.com` | flat | *(flat)* | `read_repo_meta` | `dom_extract` | — |
+| `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
+| `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | — |
+| `reddit.com` | flat | *(flat)* | `read_thread` | `page_fetch`, `dom_extract` | — |
+| `v2ex.com` | flat | *(flat)* | `read_topic` | `dom_extract` | — |
+| `weixin.qq.com` | multi-app | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `publish_article` | `dom_extract`, `slot_workflow` | — |
+| `x.com` | flat | *(flat)* | `publish_post` | `slot_workflow` | — |
+| `xiaohongshu.com` | multi-app | `creator/`, `www/` | `publish_note`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | — |
+| `ximalaya.com` | flat | *(flat)* | `publish_audio` | `slot_workflow` | — |
+| `xueqiu.com` | flat | *(flat)* | `read_stock_quote` | `page_fetch`, `dom_extract` | — |
+| `youtube.com` | multi-app | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | — |
+| `zhihu.com` | flat | *(flat)* | `read_question_or_article` | `dom_extract` | — |
 
 > Auto-generated from `sites/registry.json`: **16** root domains / **24** site slices / **25** capabilities (100% schema & security validated).
 <!-- websitegps:matrix:end -->

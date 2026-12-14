@@ -149,10 +149,13 @@ export function runBenchmark() {
   wCh.document.querySelector('wujie-app').attachShadow({ mode: 'open' }).innerHTML = chShadowHtml;
   wCh.eval(RADAR_SRC);
   const chComposedRawTokens = estTokens(wCh.document.documentElement.outerHTML + chShadowHtml);
+  const chLiveBtn = wCh.__gps.resolveLocator(chMatched.page.locators.save_draft_btn).el;
+  const chLiveFp = wCh.__gps.fingerprint(chLiveBtn);
   const sabotagedChBtn = {
     ...structuredClone(chMatched.page.locators.save_draft_btn),
     primary: { type: 'css', selector: '#legacy-removed-channels-draft', root_hint: 'shadow:wujie-app' },
     fallbacks: [],
+    fingerprint: chLiveFp,
   };
   const chHealAudit = wCh.__gps.audit({ save_draft_btn: sabotagedChBtn });
   const chHealedTokens = estTokens(JSON.stringify(chHealAudit));
@@ -281,7 +284,7 @@ export function runBenchmark() {
     {
       site: 'douyin.com',
       subapp: 'creator',
-      capability: 'save_video_draft',
+      capability: 'publish_video',
       strategy_used: 'slot_workflow',
       match_level: 'exact',
       healed: false,
@@ -296,7 +299,7 @@ export function runBenchmark() {
     {
       site: 'weixin.qq.com',
       subapp: 'channels',
-      capability: 'save_channels_draft',
+      capability: 'publish_post',
       strategy_used: 'slot_workflow',
       match_level: 'reidentified',
       healed: chHealedOk,

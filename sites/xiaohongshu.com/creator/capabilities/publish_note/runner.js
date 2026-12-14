@@ -1,5 +1,5 @@
 /**
- * Pure browser-native page_bridge runner for xiaohongshu.com/creator/save_note_draft.
+ * Pure browser-native page_bridge runner for xiaohongshu.com/creator/publish_note.
  *
  * Verified against live Xiaohongshu creator pages (2026-12):
  *  - Inspects Vue 3 Pinia store registry (`#app.__vue_app__.config.globalProperties.$pinia._s`)
@@ -84,7 +84,7 @@
   }
 
   globalScope.__gpsRunners = globalScope.__gpsRunners || {};
-  globalScope.__gpsRunners['xiaohongshu.com/creator/save_note_draft'] = {
+  globalScope.__gpsRunners['xiaohongshu.com/creator/publish_note'] = {
     probeCreatorBridge,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

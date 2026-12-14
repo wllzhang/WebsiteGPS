@@ -5,13 +5,20 @@
   "subapp": "www",
   "title": "Xiaohongshu Main Web",
   "description": "Public note reading and keyword exploration surface on www.xiaohongshu.com using __INITIAL_STATE__ hydration extraction.",
-  "domains": ["www.xiaohongshu.com", "xiaohongshu.com"],
-  "path_prefixes": ["/"],
+  "domains": [
+    "www.xiaohongshu.com",
+    "xiaohongshu.com"
+  ],
+  "path_prefixes": [
+    "/"
+  ],
   "auth_redirect_hosts": [],
   "default_locale": "zh-CN",
-  "supported_locales": ["zh-CN", "en"],
-  "status": "verified",
-  "health_score": 0.94,
+  "supported_locales": [
+    "zh-CN",
+    "en"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "note_detail",
@@ -24,7 +31,7 @@
         "https://xiaohongshu.com/discovery/item/:note_id"
       ],
       "description": "Individual Xiaohongshu note detail page.",
-      "status": "verified"
+      "status": "draft"
     },
     {
       "id": "search_result",
@@ -37,7 +44,7 @@
         "https://xiaohongshu.com/search_result?keyword=:keyword"
       ],
       "description": "Keyword search results feed on Xiaohongshu web.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -46,7 +53,7 @@
       "path": "capabilities/read_note/capability.json",
       "title": "Read Xiaohongshu Note",
       "description": "Reads structured note title, body, tags, author, and metrics from window.__INITIAL_STATE__ with DOM fallback.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

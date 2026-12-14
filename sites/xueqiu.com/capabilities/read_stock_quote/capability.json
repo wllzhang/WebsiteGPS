@@ -3,8 +3,8 @@
   "id": "read_stock_quote",
   "title": "Read Xueqiu Stock Quote",
   "description": "Reads stock name, symbol, and real-time quote via authenticated Xueqiu quote endpoint with rendered DOM fallback.",
-  "status": "verified",
-  "verify_count": 3,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "stock_detail"

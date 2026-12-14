@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "WeChat Channels Post Create",
   "description": "Dual-mode video and image-carousel editor mounted inside wujie-app open shadowRoot.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://channels.weixin.qq.com/platform/post/create",
     "https://channels.weixin.qq.com/platform/post/finderNewLifeCreate"
@@ -29,8 +29,12 @@
             "selector": "input[placeholder*='搜索歌名']",
             "root_hint": "shadow:wujie-app"
           },
-          "allow_methods": ["fill", "type", "press"],
-          "status": "verified"
+          "allow_methods": [
+            "fill",
+            "type",
+            "press"
+          ],
+          "status": "draft"
         }
       }
     }
@@ -46,8 +50,10 @@
             "selector": "input[type='file'][accept*='video']",
             "root_hint": "shadow:wujie-app"
           },
-          "allow_methods": ["upload"],
-          "status": "verified"
+          "allow_methods": [
+            "upload"
+          ],
+          "status": "draft"
         }
       }
     },
@@ -61,8 +67,11 @@
             "selector": ".ant-upload-drag-container, input[type='file'][accept*='image']",
             "root_hint": "shadow:wujie-app"
           },
-          "allow_methods": ["click", "upload"],
-          "status": "verified"
+          "allow_methods": [
+            "click",
+            "upload"
+          ],
+          "status": "draft"
         }
       }
     }
@@ -76,9 +85,12 @@
         "selector": "input[placeholder*='填写标题'], input[placeholder*='短标题'], input[placeholder*='标题']",
         "root_hint": "shadow:wujie-app"
       },
-      "allow_methods": ["fill", "read"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "fill",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "caption_editor": {
       "description": "Description and #topic editor inside wujie-app shadowRoot (Space converts #tag into <span class='hl topic'>).",
@@ -88,23 +100,45 @@
         "selector": "div.input-editor, [contenteditable='true']",
         "root_hint": "shadow:wujie-app"
       },
-      "allow_methods": ["rich_fill", "focus", "read"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "rich_fill",
+        "focus",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "original_checkbox": {
       "description": "Original content declaration checkbox inside wujie-app shadowRoot.",
       "root_hint": "shadow:wujie-app",
       "primary": {
         "type": "anchored",
-        "anchor": { "text": { "zh": ["声明原创"], "en": ["Declare Original"] } },
-        "container": { "max_depth": 4, "min_width": 120 },
-        "target": { "type": "role_name", "role": "checkbox" },
+        "anchor": {
+          "text": {
+            "zh": [
+              "声明原创"
+            ],
+            "en": [
+              "Declare Original"
+            ]
+          }
+        },
+        "container": {
+          "max_depth": 4,
+          "min_width": 120
+        },
+        "target": {
+          "type": "role_name",
+          "role": "checkbox"
+        },
         "root_hint": "shadow:wujie-app"
       },
-      "allow_methods": ["check", "click"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "check",
+        "click"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "save_draft_btn": {
       "description": "Enabled Save Draft button inside wujie-app shadowRoot.",
@@ -112,24 +146,22 @@
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["保存草稿"], "en": ["Save Draft"] },
+        "name": {
+          "zh": [
+            "保存草稿"
+          ],
+          "en": [
+            "Save Draft"
+          ]
+        },
         "root_hint": "shadow:wujie-app"
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "semanticClasses": ["weui-desktop-btn"],
-        "text": "保存草稿",
-        "ariaName": "保存草稿",
-        "ancestorSig": [
-          { "tag": "div", "semanticClasses": ["form-btns"] },
-          { "tag": "main" }
-        ],
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "publish_btn": {
       "description": "Final Publish button (发表) inside wujie-app shadowRoot (caller decides whether to save draft or publish).",
@@ -137,24 +169,22 @@
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["发表"], "en": ["Publish"] },
+        "name": {
+          "zh": [
+            "发表"
+          ],
+          "en": [
+            "Publish"
+          ]
+        },
         "root_hint": "shadow:wujie-app"
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "semanticClasses": ["weui-desktop-btn"],
-        "text": "发表",
-        "ariaName": "发表",
-        "ancestorSig": [
-          { "tag": "div", "semanticClasses": ["form-btns"] },
-          { "tag": "main" }
-        ],
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "WeChat MP Article Draft Editor",
   "description": "MP rich-text editor with originality modal, AI creation source declaration (#js_claim_source_area), and save-draft action bar.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&appmsgid=:appmsgid",
     "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit&appmsgid=:appmsgid",
@@ -28,12 +28,31 @@
           "description": "Mass notification toggle switch inside publish settings dialog.",
           "primary": {
             "type": "anchored",
-            "anchor": { "text": { "zh": ["群发通知"], "en": ["Mass Notification"] } },
-            "container": { "max_depth": 4, "min_width": 160 },
-            "target": { "type": "role_name", "role": "switch" }
+            "anchor": {
+              "text": {
+                "zh": [
+                  "群发通知"
+                ],
+                "en": [
+                  "Mass Notification"
+                ]
+              }
+            },
+            "container": {
+              "max_depth": 4,
+              "min_width": 160
+            },
+            "target": {
+              "type": "role_name",
+              "role": "switch"
+            }
           },
-          "allow_methods": ["click", "check", "uncheck"],
-          "status": "verified"
+          "allow_methods": [
+            "click",
+            "check",
+            "uncheck"
+          ],
+          "status": "draft"
         }
       }
     }
@@ -45,9 +64,13 @@
         "type": "css",
         "selector": "#title, input[placeholder*='请在这里输入标题']"
       },
-      "allow_methods": ["fill", "read", "focus"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "fill",
+        "read",
+        "focus"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "article_body_editor": {
       "description": "Rich-text article body editor (ProseMirror / UEditor contenteditable surface).",
@@ -55,9 +78,13 @@
         "type": "css",
         "selector": ".ProseMirror[contenteditable='true'], #edui1_iframeholder [contenteditable='true'], [role='textbox'][contenteditable='true']"
       },
-      "allow_methods": ["rich_fill", "focus", "read"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "rich_fill",
+        "focus",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "author_input": {
       "description": "Optional article author input field.",
@@ -65,20 +92,33 @@
         "type": "css",
         "selector": "#author, input[placeholder*='请输入作者']"
       },
-      "allow_methods": ["fill", "read"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "fill",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "original_declare_btn": {
       "description": "Original content declaration entry control.",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["声明原创", "未声明"], "en": ["Declare Original"] }
+        "name": {
+          "zh": [
+            "声明原创",
+            "未声明"
+          ],
+          "en": [
+            "Declare Original"
+          ]
+        }
       },
-      "allow_methods": ["click"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "click"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "claim_source_area": {
       "description": "Creation source declaration trigger area (for AI-generated content disclosure).",
@@ -86,58 +126,74 @@
         "type": "css",
         "selector": "#js_claim_source_area"
       },
-      "allow_methods": ["click", "read"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "save_draft_btn": {
       "description": "Save article as draft button (#js_submit button, 保存为草稿; NEVER click .mass_send).",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["保存为草稿", "保存草稿"], "en": ["Save Draft"] }
+        "name": {
+          "zh": [
+            "保存为草稿",
+            "保存草稿"
+          ],
+          "en": [
+            "Save Draft"
+          ]
+        }
       },
       "fallbacks": [
-        { "locator": { "type": "css", "selector": "#js_submit button" }, "status": "verified" }
+        {
+          "locator": {
+            "type": "css",
+            "selector": "#js_submit button"
+          },
+          "status": "probation"
+        }
       ],
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "id": "js_submit",
-        "semanticClasses": ["weui-desktop-btn"],
-        "text": "保存为草稿",
-        "ariaName": "保存为草稿",
-        "ancestorSig": [
-          { "tag": "div", "semanticClasses": ["tool_bar"] },
-          { "tag": "footer" }
-        ],
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "publish_btn": {
       "description": "Publish / Mass-send trigger button (发表 / 群发; caller decides whether to save draft, configure settings, or publish).",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["发表", "群发"], "en": ["Publish"] }
+        "name": {
+          "zh": [
+            "发表",
+            "群发"
+          ],
+          "en": [
+            "Publish"
+          ]
+        }
       },
       "fallbacks": [
-        { "locator": { "type": "css", "selector": "#js_send button, .mass_send button" }, "status": "verified" }
+        {
+          "locator": {
+            "type": "css",
+            "selector": "#js_send button, .mass_send button"
+          },
+          "status": "probation"
+        }
       ],
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "semanticClasses": ["weui-desktop-btn"],
-        "text": "发表",
-        "ariaName": "发表",
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

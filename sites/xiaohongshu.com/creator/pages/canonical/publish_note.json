@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "Xiaohongshu Creator Note Publish",
   "description": "Image-carousel and video publishing form with closed shadowRoot <xhs-publish-btn> and TipTap #topic editor.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://creator.xiaohongshu.com/publish/publish"
   ],
@@ -23,13 +23,26 @@
           "description": "Dismiss onboarding guide button (excludes cover editor & originality modal).",
           "primary": {
             "type": "text_bounds",
-            "text": { "zh": ["我知道了", "知道了"], "en": ["Got it"] },
+            "text": {
+              "zh": [
+                "我知道了",
+                "知道了"
+              ],
+              "en": [
+                "Got it"
+              ]
+            },
             "match": "exact",
             "leaf_only": true,
-            "bounds": { "min_width": 16, "max_height": 56 }
+            "bounds": {
+              "min_width": 16,
+              "max_height": 56
+            }
           },
-          "allow_methods": ["click"],
-          "status": "verified"
+          "allow_methods": [
+            "click"
+          ],
+          "status": "draft"
         }
       }
     },
@@ -43,10 +56,19 @@
           "primary": {
             "type": "role_name",
             "role": "button",
-            "name": { "zh": ["声明原创"], "en": ["Declare Original"] }
+            "name": {
+              "zh": [
+                "声明原创"
+              ],
+              "en": [
+                "Declare Original"
+              ]
+            }
           },
-          "allow_methods": ["click"],
-          "status": "verified"
+          "allow_methods": [
+            "click"
+          ],
+          "status": "draft"
         }
       }
     }
@@ -61,8 +83,10 @@
             "type": "css",
             "selector": "input.upload-input[accept*='.jpg'], input.upload-input[accept*='image'], input.upload-input, input[type='file'][accept*='image']"
           },
-          "allow_methods": ["upload"],
-          "status": "verified"
+          "allow_methods": [
+            "upload"
+          ],
+          "status": "draft"
         }
       }
     },
@@ -75,14 +99,21 @@
             "type": "css",
             "selector": "input.upload-input[accept*='video'], input[type='file'][accept*='mp4'], input.upload-input"
           },
-          "allow_methods": ["upload"],
-          "status": "verified"
+          "allow_methods": [
+            "upload"
+          ],
+          "status": "draft"
         },
         "cover_edit_entry": {
           "description": "Entry button opening .main-cover-editor-modal in video mode.",
-          "primary": { "type": "css", "selector": ".cover-edit-entry" },
-          "allow_methods": ["click"],
-          "status": "verified"
+          "primary": {
+            "type": "css",
+            "selector": ".cover-edit-entry"
+          },
+          "allow_methods": [
+            "click"
+          ],
+          "status": "draft"
         }
       }
     }
@@ -94,9 +125,13 @@
         "type": "css",
         "selector": "input.d-text[placeholder*='填写标题'], input[placeholder*='填写标题'], input[placeholder*='标题']"
       },
-      "allow_methods": ["fill", "read", "focus"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "fill",
+        "read",
+        "focus"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "note_body_editor": {
       "description": "TipTap contenteditable caption editor supporting clickable <a class='tiptap-topic'> tags.",
@@ -104,9 +139,13 @@
         "type": "css",
         "selector": "div.tiptap.ProseMirror[contenteditable='true'], div.tiptap.ProseMirror, [role='textbox'][contenteditable='true']"
       },
-      "allow_methods": ["rich_fill", "focus", "read"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "rich_fill",
+        "focus",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "original_switch": {
       "description": "Original declaration switch (.original-wrapper .d-switch; NEVER click broad .custom-switch-card .d-switch which hits schedule toggle).",
@@ -114,9 +153,11 @@
         "type": "css",
         "selector": ".original-wrapper .d-switch"
       },
-      "allow_methods": ["click"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "click"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "original_modal_checkbox": {
       "description": "Agreement checkbox simulator inside the Original Declaration modal.",
@@ -124,9 +165,12 @@
         "type": "css",
         "selector": ".originalContainer .d-checkbox-simulator"
       },
-      "allow_methods": ["click", "check"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "click",
+        "check"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "publish_btn_host": {
       "description": "Closed-shadowRoot host custom element (<xhs-publish-btn>) containing the Save Draft and Publish buttons.",
@@ -134,45 +178,69 @@
         "type": "css",
         "selector": "xhs-publish-btn"
       },
-      "allow_methods": ["read", "wait"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "save_draft_role_btn": {
       "description": "ARIA role button locator for Save Draft (暂存离开) inside <xhs-publish-btn> closed shadow DOM.",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["暂存离开", "存草稿"], "en": ["Save Draft"] }
+        "name": {
+          "zh": [
+            "暂存离开",
+            "存草稿"
+          ],
+          "en": [
+            "Save Draft"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "text": "暂存离开",
-        "ariaName": "暂存离开",
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "publish_btn": {
       "description": "ARIA role button locator for Publish (发布) inside <xhs-publish-btn> closed shadow DOM (caller decides whether to save draft or publish).",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["发布"], "en": ["Publish"] }
+        "name": {
+          "zh": [
+            "发布"
+          ],
+          "en": [
+            "Publish"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "text": "发布",
-        "ariaName": "发布",
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "content_type_select": {
+      "description": "Content type declaration select (.d-select; opens AI-generated / content source options).",
+      "primary": {
+        "type": "css",
+        "selector": ".d-select"
+      },
+      "allow_methods": [
+        "click",
+        "select",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

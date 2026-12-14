@@ -3,8 +3,8 @@
   "id": "read_book_meta",
   "title": "Read Book Metadata",
   "description": "Extracts book title, author, synopsis, word count, and chapter count from hydration state or DOM.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "book_detail"

@@ -1,10 +1,10 @@
 {
   "v": 1,
   "id": "generate_image",
-  "title": "Generate Image via Google Flow",
-  "description": "Generates an image across 14 native ratios in a Google Flow project canvas with credit budget and unusual-activity guardrails.",
-  "status": "verified",
-  "verify_count": 5,
+  "title": "Generate Image in Google Flow",
+  "description": "Maps Google Flow project canvas prompt editor, reference media upload controls, settings trigger, credit/unusual-activity checkpoints, and generate trigger.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "project_canvas"
@@ -21,14 +21,6 @@
       "prompt": {
         "type": "string",
         "description": "Image generation prompt text."
-      },
-      "aspect_ratio": {
-        "type": "string",
-        "description": "One of 14 native aspect ratios (e.g. 16:9, 9:16, 1:1, 4:3, 3:4, 21:9)."
-      },
-      "resolution": {
-        "type": "string",
-        "description": "Output resolution tier ('1k' or '2k')."
       },
       "refs": {
         "type": "array",
@@ -47,16 +39,16 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Fill ProseMirror prompt, apply settings/references, check live credit preview, and trigger Generate when requested.",
+      "description": "Fill ProseMirror prompt and optional reference uploads, check live credit preview against max_credits, and trigger generate_btn when caller chooses submit.",
       "slots": {
         "required": [
-          "prompt_input",
-          "generate_btn"
+          "prompt_input"
         ],
         "optional": [
           "add_media_btn",
           "settings_btn",
-          "reference_file_input"
+          "reference_file_input",
+          "generate_btn"
         ]
       }
     }
@@ -93,7 +85,7 @@
   "risk_control": {
     "max_retries": 0,
     "cooldown_ms": 10000,
-    "notes": "Trip per-profile circuit breaker immediately on auth/CAPTCHA/unusual-activity/zero-balance errors with zero automatic retries."
+    "notes": "Trip circuit breaker immediately on auth, CAPTCHA, unusual-activity, or zero-balance gates; caller controls credit ceiling and submit."
   },
   "verify": {
     "description": "Generated image asset resolves with a valid non-empty media URL or canvas preview.",

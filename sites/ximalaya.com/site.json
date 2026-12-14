@@ -4,12 +4,19 @@
   "root_domain": "ximalaya.com",
   "title": "Ximalaya Audio Platform",
   "description": "Single-app map for Ximalaya creator audio upload under /webCenter/upload with Ant Design floating-feedback verification.",
-  "domains": ["www.ximalaya.com", "ximalaya.com", "studio.ximalaya.com"],
-  "auth_redirect_hosts": ["passport.ximalaya.com"],
+  "domains": [
+    "www.ximalaya.com",
+    "ximalaya.com",
+    "studio.ximalaya.com"
+  ],
+  "auth_redirect_hosts": [
+    "passport.ximalaya.com"
+  ],
   "default_locale": "zh-CN",
-  "supported_locales": ["zh-CN"],
-  "status": "verified",
-  "health_score": 0.93,
+  "supported_locales": [
+    "zh-CN"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "audio_upload",
@@ -21,16 +28,16 @@
         "https://ximalaya.com/webCenter/upload"
       ],
       "description": "Ximalaya creator audio track upload and album assignment form.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
     {
-      "id": "save_audio_draft",
-      "path": "capabilities/save_audio_draft/capability.json",
+      "id": "publish_audio",
+      "path": "capabilities/publish_audio/capability.json",
       "title": "Upload Ximalaya Audio Track",
       "description": "Uploads MP3 track, fills album assignment, title, intro, and optional cover/LRC, stopping at draft or ready_handoff with AntD toast guards.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

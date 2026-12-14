@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "GitHub Repository Overview",
   "description": "Repository root page exposing star counter, fork counter, description, and README.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://github.com/:owner((?!(?:settings|orgs|users|login|signup|sessions|notifications|explore|marketplace|topics|features|sponsors|apps|issues|pulls|search|codespaces|pricing|enterprise|security|about|site|account|stars|watching|collections|events|trending|solutions|resources|contact|join|password_reset|new|gist)(?:/|$))[^/]+)/:repo",
     "https://www.github.com/:owner((?!(?:settings|orgs|users|login|signup|sessions|notifications|explore|marketplace|topics|features|sponsors|apps|issues|pulls|search|codespaces|pricing|enterprise|security|about|site|account|stars|watching|collections|events|trending|solutions|resources|contact|join|password_reset|new|gist)(?:/|$))[^/]+)/:repo"
@@ -24,12 +24,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "id": "repo-stars-counter-star",
-        "tag": "div"
-      }
+      "status": "draft",
+      "verify_count": 0
     },
     "fork_counter": {
       "description": "Repository fork count badge (#repo-network-counter).",
@@ -40,8 +36,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 5
+      "status": "draft",
+      "verify_count": 0
     },
     "readme_article": {
       "description": "Rendered repository README markdown article.",
@@ -52,8 +48,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 5
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

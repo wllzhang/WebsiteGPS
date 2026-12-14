@@ -5,13 +5,23 @@
   "subapp": "flow",
   "title": "Google Flow",
   "description": "Google Flow generative studio supporting 14 native image ratios, video transitions, in-page page_fetch fast path with UI slot fallback, and credit budget guards.",
-  "domains": ["flow.google.com", "labs.google"],
-  "path_prefixes": ["/"],
-  "auth_redirect_hosts": ["accounts.google.com"],
+  "domains": [
+    "flow.google.com",
+    "labs.google"
+  ],
+  "path_prefixes": [
+    "/"
+  ],
+  "auth_redirect_hosts": [
+    "accounts.google.com"
+  ],
   "default_locale": "en",
-  "supported_locales": ["en", "zh-CN", "ja"],
-  "status": "verified",
-  "health_score": 0.95,
+  "supported_locales": [
+    "en",
+    "zh-CN",
+    "ja"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "project_canvas",
@@ -26,7 +36,7 @@
         "https://labs.google/fx/:locale/tools/flow/project/:project_id/edit/:edit_id"
       ],
       "description": "Google Flow project workspace canvas supporting image and video generation modes.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -35,7 +45,7 @@
       "path": "capabilities/generate_image/capability.json",
       "title": "Generate Image via Google Flow",
       "description": "Generates 1K/2K images across 14 native aspect ratios via same-origin page_fetch fast path with slot_workflow UI fallback.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

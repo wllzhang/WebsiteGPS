@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "Gmail Inbox & Compose Workspace",
   "description": "Gmail web inbox parameterized by /mail/u/:account_index/ with compose modal overlay.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://mail.google.com/mail/u/:account_index/"
   ],
@@ -21,75 +21,105 @@
       "locators": {
         "to_input": {
           "description": "Recipient To field inside Compose dialog (language-agnostic primary + multi-locale fallback).",
-          "primary": { "type": "css", "selector": "input[peoplekit-id], textarea[name='to'], input[name='to']" },
+          "primary": {
+            "type": "css",
+            "selector": "input[peoplekit-id], textarea[name='to'], input[name='to']"
+          },
           "fallbacks": [
             {
               "locator": {
                 "type": "role_name",
                 "role": "combobox",
-                "name": { "en": ["To", "To recipients"], "zh": ["收件人"], "ja": ["宛先"] }
+                "name": {
+                  "en": [
+                    "To",
+                    "To recipients"
+                  ],
+                  "zh": [
+                    "收件人"
+                  ],
+                  "ja": [
+                    "宛先"
+                  ]
+                }
               },
-              "status": "verified"
+              "status": "probation"
             }
           ],
-          "allow_methods": ["fill", "press"],
-          "status": "verified",
-          "fingerprint": {
-            "tag": "input",
-            "role": "combobox",
-            "stableAttrs": { "name": "to" }
-          }
+          "allow_methods": [
+            "fill",
+            "press"
+          ],
+          "status": "draft"
         },
         "subject_input": {
           "description": "Email subject input (input[name='subjectbox']).",
-          "primary": { "type": "css", "selector": "input[name='subjectbox']" },
-          "allow_methods": ["fill", "read"],
-          "status": "verified",
-          "fingerprint": {
-            "tag": "input",
-            "role": "textbox",
-            "stableAttrs": { "name": "subjectbox" }
-          }
+          "primary": {
+            "type": "css",
+            "selector": "input[name='subjectbox']"
+          },
+          "allow_methods": [
+            "fill",
+            "read"
+          ],
+          "status": "draft"
         },
         "body_textbox": {
           "description": "Email body contenteditable textbox.",
           "primary": {
             "type": "role_name",
             "role": "textbox",
-            "name": { "en": ["Message Body"], "zh": ["邮件正文"], "ja": ["メッセージ本文"] }
+            "name": {
+              "en": [
+                "Message Body"
+              ],
+              "zh": [
+                "邮件正文"
+              ],
+              "ja": [
+                "メッセージ本文"
+              ]
+            }
           },
-          "allow_methods": ["rich_fill", "focus"],
-          "status": "verified",
-          "fingerprint": {
-            "tag": "div",
-            "role": "textbox",
-            "stableAttrs": { "contenteditable": "true" },
-            "ariaName": "Message Body",
-            "lang": "en"
-          }
+          "allow_methods": [
+            "rich_fill",
+            "focus"
+          ],
+          "status": "draft"
         },
         "attach_file_input": {
           "description": "Attachment file input inside Compose dialog.",
-          "primary": { "type": "css", "selector": "input[type='file'][name='Filedata'], input[type='file']" },
-          "allow_methods": ["upload"],
-          "status": "verified"
+          "primary": {
+            "type": "css",
+            "selector": "input[type='file'][name='Filedata'], input[type='file']"
+          },
+          "allow_methods": [
+            "upload"
+          ],
+          "status": "draft"
         },
         "send_btn": {
           "description": "Send email button inside Compose dialog (caller chooses whether to stop in draft or send).",
           "primary": {
             "type": "role_name",
             "role": "button",
-            "name": { "en": ["Send"], "zh": ["发送"], "ja": ["送信"] }
+            "name": {
+              "en": [
+                "Send"
+              ],
+              "zh": [
+                "发送"
+              ],
+              "ja": [
+                "送信"
+              ]
+            }
           },
-          "allow_methods": ["click", "wait"],
-          "status": "verified",
-          "fingerprint": {
-            "tag": "div",
-            "role": "button",
-            "text": "Send",
-            "ariaName": "Send",
-            "lang": "en"
-          }
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "draft"
         }
       }
     }
@@ -100,18 +130,25 @@
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "en": ["Compose"], "zh": ["写邮件", "撰写"], "ja": ["作成"] }
+        "name": {
+          "en": [
+            "Compose"
+          ],
+          "zh": [
+            "写邮件",
+            "撰写"
+          ],
+          "ja": [
+            "作成"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 4,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "text": "Compose",
-        "ariaName": "Compose",
-        "lang": "en"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

@@ -3,8 +3,8 @@
   "id": "search_videos",
   "title": "Search Douyin Videos",
   "description": "Extracts rendered Douyin video search cards from [data-e2e='scroll-list'] via signature-free shape-based DOM extraction.",
-  "status": "verified",
-  "verify_count": 3,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "search_results"

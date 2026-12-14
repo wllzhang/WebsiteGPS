@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T01:53:09.429Z",
+  "generated_at": "2026-12-14T02:26:48.913Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -15,7 +15,7 @@
           "kdp"
         ],
         "capability_count": 1,
-        "health_score": 0.92
+        "health_score": null
       },
       {
         "root_domain": "bilibili.com",
@@ -25,7 +25,7 @@
           "www"
         ],
         "capability_count": 2,
-        "health_score": 0.95
+        "health_score": null
       },
       {
         "root_domain": "douyin.com",
@@ -35,7 +35,7 @@
           "www"
         ],
         "capability_count": 2,
-        "health_score": 0.94
+        "health_score": null
       },
       {
         "root_domain": "fanqienovel.com",
@@ -45,14 +45,14 @@
           "writer"
         ],
         "capability_count": 3,
-        "health_score": 0.955
+        "health_score": null
       },
       {
         "root_domain": "github.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": 0.97
+        "health_score": null
       },
       {
         "root_domain": "google.com",
@@ -62,28 +62,28 @@
           "mail"
         ],
         "capability_count": 2,
-        "health_score": 0.945
+        "health_score": null
       },
       {
         "root_domain": "letsign.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": 0.92
+        "health_score": null
       },
       {
         "root_domain": "reddit.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": 0.96
+        "health_score": null
       },
       {
         "root_domain": "v2ex.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": 0.97
+        "health_score": null
       },
       {
         "root_domain": "weixin.qq.com",
@@ -94,14 +94,14 @@
           "mp"
         ],
         "capability_count": 3,
-        "health_score": 0.9533
+        "health_score": null
       },
       {
         "root_domain": "x.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": 0.95
+        "health_score": null
       },
       {
         "root_domain": "xiaohongshu.com",
@@ -111,21 +111,21 @@
           "www"
         ],
         "capability_count": 2,
-        "health_score": 0.94
+        "health_score": null
       },
       {
         "root_domain": "ximalaya.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": 0.93
+        "health_score": null
       },
       {
         "root_domain": "xueqiu.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": 0.93
+        "health_score": null
       },
       {
         "root_domain": "youtube.com",
@@ -135,14 +135,14 @@
           "www"
         ],
         "capability_count": 2,
-        "health_score": 0.955
+        "health_score": null
       },
       {
         "root_domain": "zhihu.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": 0.95
+        "health_score": null
       }
     ],
     "subapps": [
@@ -161,11 +161,11 @@
         "auth_redirect_hosts": [
           "kdp.amazon.com"
         ],
-        "status": "verified",
-        "health_score": 0.92,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
-          "save_ebook_draft"
+          "publish_ebook"
         ]
       },
       {
@@ -183,11 +183,11 @@
         "auth_redirect_hosts": [
           "passport.bilibili.com"
         ],
-        "status": "verified",
-        "health_score": 0.94,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
-          "save_video_draft"
+          "publish_video"
         ]
       },
       {
@@ -206,8 +206,8 @@
         "auth_redirect_hosts": [
           "passport.bilibili.com"
         ],
-        "status": "verified",
-        "health_score": 0.96,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
           "read_video"
@@ -228,11 +228,11 @@
         "auth_redirect_hosts": [
           "sso.douyin.com"
         ],
-        "status": "verified",
-        "health_score": 0.95,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
-          "save_video_draft"
+          "publish_video"
         ]
       },
       {
@@ -251,8 +251,8 @@
         "auth_redirect_hosts": [
           "sso.douyin.com"
         ],
-        "status": "verified",
-        "health_score": 0.93,
+        "status": "draft",
+        "health_score": null,
         "page_count": 2,
         "capability_ids": [
           "search_videos"
@@ -275,8 +275,8 @@
           "sso.toutiao.com",
           "passport.fanqienovel.com"
         ],
-        "status": "verified",
-        "health_score": 0.96,
+        "status": "draft",
+        "health_score": null,
         "page_count": 2,
         "capability_ids": [
           "read_book_meta"
@@ -299,8 +299,8 @@
           "sso.toutiao.com",
           "passport.fanqienovel.com"
         ],
-        "status": "verified",
-        "health_score": 0.95,
+        "status": "draft",
+        "health_score": null,
         "page_count": 3,
         "capability_ids": [
           "publish_short_story",
@@ -321,8 +321,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "verified",
-        "health_score": 0.97,
+        "status": "draft",
+        "health_score": null,
         "page_count": 2,
         "capability_ids": [
           "read_repo_meta"
@@ -344,8 +344,8 @@
         "auth_redirect_hosts": [
           "accounts.google.com"
         ],
-        "status": "verified",
-        "health_score": 0.95,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
           "generate_image"
@@ -366,11 +366,11 @@
         "auth_redirect_hosts": [
           "accounts.google.com"
         ],
-        "status": "verified",
-        "health_score": 0.94,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
-          "compose_email_draft"
+          "compose_email"
         ]
       },
       {
@@ -388,8 +388,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "verified",
-        "health_score": 0.92,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
           "sign_contract"
@@ -410,8 +410,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "verified",
-        "health_score": 0.96,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
           "read_thread"
@@ -431,8 +431,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "verified",
-        "health_score": 0.97,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
           "read_topic"
@@ -451,8 +451,8 @@
           "/s"
         ],
         "auth_redirect_hosts": [],
-        "status": "verified",
-        "health_score": 0.97,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
           "read_article"
@@ -471,11 +471,11 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "verified",
-        "health_score": 0.95,
+        "status": "draft",
+        "health_score": null,
         "page_count": 2,
         "capability_ids": [
-          "save_channels_draft"
+          "publish_post"
         ]
       },
       {
@@ -491,11 +491,11 @@
           "/cgi-bin"
         ],
         "auth_redirect_hosts": [],
-        "status": "verified",
-        "health_score": 0.94,
+        "status": "draft",
+        "health_score": null,
         "page_count": 2,
         "capability_ids": [
-          "save_mp_article_draft"
+          "publish_article"
         ]
       },
       {
@@ -515,11 +515,11 @@
           "x.com",
           "www.x.com"
         ],
-        "status": "verified",
-        "health_score": 0.95,
+        "status": "draft",
+        "health_score": null,
         "page_count": 2,
         "capability_ids": [
-          "save_post_draft"
+          "publish_post"
         ]
       },
       {
@@ -535,11 +535,11 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "verified",
-        "health_score": 0.94,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
-          "save_note_draft"
+          "publish_note"
         ]
       },
       {
@@ -556,8 +556,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "verified",
-        "health_score": 0.94,
+        "status": "draft",
+        "health_score": null,
         "page_count": 2,
         "capability_ids": [
           "read_note"
@@ -580,11 +580,11 @@
         "auth_redirect_hosts": [
           "passport.ximalaya.com"
         ],
-        "status": "verified",
-        "health_score": 0.93,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
-          "save_audio_draft"
+          "publish_audio"
         ]
       },
       {
@@ -601,8 +601,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "verified",
-        "health_score": 0.93,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
           "read_stock_quote"
@@ -613,7 +613,7 @@
         "root_domain": "youtube.com",
         "subapp": "studio",
         "title": "YouTube Studio",
-        "description": "YouTube Studio creator dashboard for strict draft-only video upload, thumbnail, audience, altered-content disclosure, and <=10 tag configuration.",
+        "description": "YouTube Studio creator dashboard for video upload, thumbnail, audience, altered-content disclosure, and <=10 tag configuration.",
         "domains": [
           "studio.youtube.com"
         ],
@@ -623,11 +623,11 @@
         "auth_redirect_hosts": [
           "accounts.google.com"
         ],
-        "status": "verified",
-        "health_score": 0.95,
+        "status": "draft",
+        "health_score": null,
         "page_count": 2,
         "capability_ids": [
-          "save_video_draft"
+          "publish_video"
         ]
       },
       {
@@ -646,8 +646,8 @@
         "auth_redirect_hosts": [
           "accounts.google.com"
         ],
-        "status": "verified",
-        "health_score": 0.96,
+        "status": "draft",
+        "health_score": null,
         "page_count": 1,
         "capability_ids": [
           "read_video_meta"
@@ -671,8 +671,8 @@
           "passport.zhihu.com",
           "www.zhihu.com"
         ],
-        "status": "verified",
-        "health_score": 0.95,
+        "status": "draft",
+        "health_score": null,
         "page_count": 2,
         "capability_ids": [
           "read_question_or_article"
@@ -682,10 +682,10 @@
     "capabilities": [
       {
         "site_id": "amazon.com/kdp",
-        "id": "save_ebook_draft",
-        "title": "Save Amazon KDP eBook Draft",
-        "description": "Fills Kindle eBook title, author, description, keywords, uploads EPUB & cover, sets KDP Generative AI disclosure, and saves draft.",
-        "status": "verified",
+        "id": "publish_ebook",
+        "title": "Publish or Draft Amazon KDP Kindle eBook",
+        "description": "Maps Amazon KDP Kindle setup controls (title, author, description, keywords, EPUB & cover uploads, Generative AI disclosure, pricing) and both draft/publish exits.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -702,14 +702,14 @@
         ],
         "default_mode": null,
         "retry_policy": "check_first",
-        "path": "amazon.com/kdp/capabilities/save_ebook_draft/capability.json"
+        "path": "amazon.com/kdp/capabilities/publish_ebook/capability.json"
       },
       {
         "site_id": "bilibili.com/member",
-        "id": "save_video_draft",
-        "title": "Save Bilibili Video Draft",
-        "description": "Pre-checks nav auth, uploads MP4, configures title, <=10 tags, dual 4:3/16:9 covers without cross-overwrite, originality/AI declarations, and saves draft.",
-        "status": "verified",
+        "id": "publish_video",
+        "title": "Publish or Draft Bilibili Video",
+        "description": "Maps Bilibili Creator Center video upload controls (file upload, title, Quill description, <=10 tags, 4:3/16:9 covers, originality) and both draft/submit exits.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -726,14 +726,14 @@
         ],
         "default_mode": null,
         "retry_policy": "check_first",
-        "path": "bilibili.com/member/capabilities/save_video_draft/capability.json"
+        "path": "bilibili.com/member/capabilities/publish_video/capability.json"
       },
       {
         "site_id": "bilibili.com/www",
         "id": "read_video",
         "title": "Read Bilibili Video Metadata",
         "description": "Reads structured video title, UP author, description, view/like stats, and bvid from window.__INITIAL_STATE__ with DOM fallback.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "page_state",
           "dom_extract"
@@ -753,10 +753,10 @@
       },
       {
         "site_id": "douyin.com/creator",
-        "id": "save_video_draft",
-        "title": "Save Douyin Video or Carousel Draft",
-        "description": "Uploads video or image carousel, applies emoji-weighted title and <=5 hashtag limits, optionally sets cover/visibility/AI disclosure, and clicks 暂存离开.",
-        "status": "verified",
+        "id": "publish_video",
+        "title": "Publish or Stash Douyin Video or Carousel",
+        "description": "Maps Douyin Creator upload controls (video/image carousel, emoji-weighted title, caption/#topics, visibility, AI disclosure) and both stash/publish exits.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -773,14 +773,14 @@
         ],
         "default_mode": null,
         "retry_policy": "check_first",
-        "path": "douyin.com/creator/capabilities/save_video_draft/capability.json"
+        "path": "douyin.com/creator/capabilities/publish_video/capability.json"
       },
       {
         "site_id": "douyin.com/www",
         "id": "search_videos",
         "title": "Search Douyin Videos",
         "description": "Extracts rendered Douyin video search cards from [data-e2e='scroll-list'] via signature-free shape-based DOM extraction.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "dom_extract"
         ],
@@ -802,7 +802,7 @@
         "id": "read_book_meta",
         "title": "Read Book Metadata",
         "description": "Extracts book title, author, synopsis, word count, and chapter count from hydration state or DOM.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "page_state",
           "dom_extract"
@@ -825,7 +825,7 @@
         "id": "initiate_contract_sign",
         "title": "Initiate Electronic Contract Signing",
         "description": "Starts electronic book contract application from short-manage and hands off signing to letsign.com.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -846,9 +846,9 @@
       {
         "site_id": "fanqienovel.com/writer",
         "id": "publish_short_story",
-        "title": "Publish or Save Short Story Draft",
-        "description": "Fills title, ProseMirror paragraphs, optional cover/category/trial ratio in Fanqie writer console, saving draft or submitting with Arco toast & redirect verification.",
-        "status": "verified",
+        "title": "Publish or Draft Fanqie Short Story",
+        "description": "Maps Fanqie short-story editor controls (title, ProseMirror body, optional cover) and both save_draft_btn and submit_publish_btn exits.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -872,7 +872,7 @@
         "id": "read_repo_meta",
         "title": "Read GitHub Repository Metadata",
         "description": "Extracts owner/repo, description, stars, forks, and topics from a GitHub repository overview page.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "dom_extract"
         ],
@@ -892,9 +892,9 @@
       {
         "site_id": "google.com/flow",
         "id": "generate_image",
-        "title": "Generate Image via Google Flow",
-        "description": "Generates an image across 14 native ratios in a Google Flow project canvas with credit budget and unusual-activity guardrails.",
-        "status": "verified",
+        "title": "Generate Image in Google Flow",
+        "description": "Maps Google Flow project canvas prompt editor, reference media upload controls, settings trigger, credit/unusual-activity checkpoints, and generate trigger.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -915,10 +915,10 @@
       },
       {
         "site_id": "google.com/mail",
-        "id": "compose_email_draft",
-        "title": "Compose Gmail Draft",
-        "description": "Opens Gmail Compose dialog, fills recipients, subject, body, and optional verified attachments, stopping cleanly in Drafts without clicking Send.",
-        "status": "verified",
+        "id": "compose_email",
+        "title": "Compose or Send Gmail Message",
+        "description": "Maps Gmail Compose dialog controls (To, Subject, Message Body, attachments) and both auto-saved draft and send_btn exits.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -935,14 +935,14 @@
         ],
         "default_mode": null,
         "retry_policy": "check_first",
-        "path": "google.com/mail/capabilities/compose_email_draft/capability.json"
+        "path": "google.com/mail/capabilities/compose_email/capability.json"
       },
       {
         "site_id": "letsign.com",
         "id": "sign_contract",
         "title": "Sign Electronic Contract",
         "description": "Prepares electronic contract review on letsign.com and pauses at OTP / legal signature checkpoints.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -965,7 +965,7 @@
         "id": "read_thread",
         "title": "Read Reddit Thread",
         "description": "Reads structured Reddit post title, subreddit, body, and top comments via same-origin .json fetch or shreddit DOM extraction.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "page_fetch",
           "dom_extract"
@@ -988,7 +988,7 @@
         "id": "read_topic",
         "title": "Read V2EX Topic",
         "description": "Reads structured V2EX topic title, body, and top replies via clean DOM selectors.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "dom_extract"
         ],
@@ -1010,7 +1010,7 @@
         "id": "read_article",
         "title": "Read WeChat Article",
         "description": "Extracts structured title, Official Account author, publish time, and body text from a public mp.weixin.qq.com/s/* article.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "dom_extract"
         ],
@@ -1029,10 +1029,10 @@
       },
       {
         "site_id": "weixin.qq.com/channels",
-        "id": "save_channels_draft",
-        "title": "Save WeChat Channels Draft",
-        "description": "Uploads video or 1-18 images inside wujie-app shadowRoot, fills short title/body/#topics, configures originality/AI disclosure, and clicks 保存草稿.",
-        "status": "verified",
+        "id": "publish_post",
+        "title": "Publish or Draft WeChat Channels Post",
+        "description": "Maps WeChat Channels controls inside wujie-app shadowRoot (video or 1-18 images, short title, caption/#topics, originality, BGM) and both save_draft_btn and publish_btn exits.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -1049,14 +1049,14 @@
         ],
         "default_mode": null,
         "retry_policy": "check_first",
-        "path": "weixin.qq.com/channels/capabilities/save_channels_draft/capability.json"
+        "path": "weixin.qq.com/channels/capabilities/publish_post/capability.json"
       },
       {
         "site_id": "weixin.qq.com/mp",
-        "id": "save_mp_article_draft",
-        "title": "Save WeChat MP Article Draft",
-        "description": "Drafts a WeChat Official Account article with originality, comment toggle, optional AI disclosure, and optional scheduled publish-settings handoff.",
-        "status": "verified",
+        "id": "publish_article",
+        "title": "Publish or Draft WeChat MP Article",
+        "description": "Maps WeChat Official Account editor controls (title, body, author, originality, #js_claim_source_area AI disclosure) and both save_draft_btn and publish_btn exits.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -1073,14 +1073,14 @@
         ],
         "default_mode": null,
         "retry_policy": "check_first",
-        "path": "weixin.qq.com/mp/capabilities/save_mp_article_draft/capability.json"
+        "path": "weixin.qq.com/mp/capabilities/publish_article/capability.json"
       },
       {
         "site_id": "x.com",
-        "id": "save_post_draft",
-        "title": "Save X Post Draft",
-        "description": "Strict draft-only X composer workflow filling text and optional media (<=4 images or 1 video), saving via close -> confirmationSheetConfirm, and verifying on unsent/drafts.",
-        "status": "verified",
+        "id": "publish_post",
+        "title": "Publish or Draft X Post",
+        "description": "Maps X modal composer controls scoped to [role=\"dialog\"] (tweet text, <=4 images or 1 video) and both unsent-draft save and tweetButton publish exits.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -1097,14 +1097,14 @@
         ],
         "default_mode": null,
         "retry_policy": "check_first",
-        "path": "x.com/capabilities/save_post_draft/capability.json"
+        "path": "x.com/capabilities/publish_post/capability.json"
       },
       {
         "site_id": "xiaohongshu.com/creator",
-        "id": "save_note_draft",
-        "title": "Save Xiaohongshu Note Draft",
-        "description": "Uploads images or video, fills title/body/topics and declarations, then persists draft via closed-shadowRoot page_bridge or slot fallback.",
-        "status": "verified",
+        "id": "publish_note",
+        "title": "Publish or Draft Xiaohongshu Note",
+        "description": "Maps Xiaohongshu creator publish controls (images/video upload, weighted title, TipTap editor/#topics, originality, content type select) and both ARIA exits inside <xhs-publish-btn>.",
+        "status": "draft",
         "strategies": [
           "page_bridge",
           "slot_workflow"
@@ -1122,14 +1122,14 @@
         ],
         "default_mode": null,
         "retry_policy": "check_first",
-        "path": "xiaohongshu.com/creator/capabilities/save_note_draft/capability.json"
+        "path": "xiaohongshu.com/creator/capabilities/publish_note/capability.json"
       },
       {
         "site_id": "xiaohongshu.com/www",
         "id": "read_note",
         "title": "Read Xiaohongshu Note",
         "description": "Reads structured note title, body, tags, and author from window.__INITIAL_STATE__.note.noteDetailMap with DOM fallback.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "page_state",
           "dom_extract"
@@ -1149,10 +1149,10 @@
       },
       {
         "site_id": "ximalaya.com",
-        "id": "save_audio_draft",
-        "title": "Upload Ximalaya Audio Track",
-        "description": "Uploads an MP3 episode to a target Ximalaya album with title, intro, and optional cover/LRC lyrics, verifying via Ant Design floating feedback.",
-        "status": "verified",
+        "id": "publish_audio",
+        "title": "Publish or Draft Ximalaya Audio Track",
+        "description": "Maps Ximalaya upload controls (MP3, album selector, track title, intro, optional cover & LRC) and both save_draft_btn and publish_btn exits.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -1169,14 +1169,14 @@
         ],
         "default_mode": null,
         "retry_policy": "check_first",
-        "path": "ximalaya.com/capabilities/save_audio_draft/capability.json"
+        "path": "ximalaya.com/capabilities/publish_audio/capability.json"
       },
       {
         "site_id": "xueqiu.com",
         "id": "read_stock_quote",
         "title": "Read Xueqiu Stock Quote",
         "description": "Reads stock name, symbol, and real-time quote via authenticated Xueqiu quote endpoint with rendered DOM fallback.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "page_fetch",
           "dom_extract"
@@ -1196,10 +1196,10 @@
       },
       {
         "site_id": "youtube.com/studio",
-        "id": "save_video_draft",
-        "title": "Save YouTube Studio Video Draft",
-        "description": "Strict draft-only YouTube Studio upload workflow configuring <=100-char title, description, audience, optional cover/tags/altered-content, and closing cleanly after Saved as draft.",
-        "status": "verified",
+        "id": "publish_video",
+        "title": "Publish or Draft YouTube Studio Video",
+        "description": "Maps YouTube Studio upload dialog controls (MP4 upload, <=100-char title, description, audience, thumbnail, Show more tags & altered-content) and both close-as-draft and #done-button publish exits.",
+        "status": "draft",
         "strategies": [
           "slot_workflow"
         ],
@@ -1216,14 +1216,14 @@
         ],
         "default_mode": null,
         "retry_policy": "check_first",
-        "path": "youtube.com/studio/capabilities/save_video_draft/capability.json"
+        "path": "youtube.com/studio/capabilities/publish_video/capability.json"
       },
       {
         "site_id": "youtube.com/www",
         "id": "read_video_meta",
         "title": "Read YouTube Video Metadata",
         "description": "Reads structured video title, channel name, description, view count, and duration seconds from ytInitialPlayerResponse with DOM fallback.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "page_state",
           "dom_extract"
@@ -1246,7 +1246,7 @@
         "id": "read_question_or_article",
         "title": "Read Zhihu Question or Article",
         "description": "Extracts clean question title and answers (or Zhuanlan article body) via structured DOM extraction.",
-        "status": "verified",
+        "status": "draft",
         "strategies": [
           "dom_extract"
         ],

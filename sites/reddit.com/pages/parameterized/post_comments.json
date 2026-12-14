@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "Reddit Thread & Comments",
   "description": "Reddit post discussion page supporting both modern shreddit web components and old.reddit.com.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://www.reddit.com/r/:subreddit/comments/:post_id/:slug?",
     "https://reddit.com/r/:subreddit/comments/:post_id/:slug?",
@@ -26,11 +26,8 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 4,
-      "fingerprint": {
-        "tag": "shreddit-post"
-      }
+      "status": "draft",
+      "verify_count": 0
     },
     "comment_nodes": {
       "description": "Rendered comment items in the thread.",
@@ -41,8 +38,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 4
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "Xueqiu Stock Quote Page",
   "description": "Stock symbol quote overview page on /S/:symbol.",
-  "status": "verified",
-  "verify_count": 3,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://xueqiu.com/S/:symbol",
     "https://www.xueqiu.com/S/:symbol"
@@ -25,14 +25,8 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 3,
-      "fingerprint": {
-        "semanticClasses": [
-          "stock-name"
-        ],
-        "tag": "div"
-      }
+      "status": "draft",
+      "verify_count": 0
     },
     "stock_price": {
       "description": "Current quoted stock price.",
@@ -43,8 +37,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 3
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

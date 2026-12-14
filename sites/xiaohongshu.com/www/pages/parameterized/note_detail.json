@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "Xiaohongshu Note Detail",
   "description": "Note view page carrying SSR window.__INITIAL_STATE__ hydration data and visible DOM detail fields.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://www.xiaohongshu.com/explore/:note_id",
     "https://xiaohongshu.com/explore/:note_id",
@@ -30,28 +30,8 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "div",
-        "id": "detail-title",
-        "semanticClasses": [
-          "title",
-          "note-detail-title"
-        ],
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-content"
-            ]
-          },
-          {
-            "tag": "main"
-          }
-        ],
-        "lang": "zh-CN"
-      }
+      "status": "draft",
+      "verify_count": 0
     },
     "note_desc": {
       "description": "Visible note body text container.",
@@ -62,8 +42,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 5
+      "status": "draft",
+      "verify_count": 0
     },
     "author_link": {
       "description": "Author profile link in the note header.",
@@ -75,8 +55,8 @@
         "read",
         "click"
       ],
-      "status": "verified",
-      "verify_count": 4
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

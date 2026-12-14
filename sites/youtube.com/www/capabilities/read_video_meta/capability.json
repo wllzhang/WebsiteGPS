@@ -3,8 +3,8 @@
   "id": "read_video_meta",
   "title": "Read YouTube Video Metadata",
   "description": "Reads structured video title, channel name, description, view count, and duration seconds from ytInitialPlayerResponse with DOM fallback.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "watch_video"

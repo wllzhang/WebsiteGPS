@@ -3,8 +3,8 @@
   "id": "read_question_or_article",
   "title": "Read Zhihu Question or Article",
   "description": "Extracts clean question title and answers (or Zhuanlan article body) via structured DOM extraction.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "question_detail",

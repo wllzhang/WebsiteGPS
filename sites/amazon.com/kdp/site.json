@@ -5,13 +5,22 @@
   "subapp": "kdp",
   "title": "Amazon KDP eBook Console",
   "description": "Kindle Direct Publishing workbench for Kindle eBook metadata, EPUB manuscript upload, cover upload, AI disclosure, and pricing setup.",
-  "domains": ["kdp.amazon.com"],
-  "path_prefixes": ["/"],
-  "auth_redirect_hosts": ["kdp.amazon.com"],
+  "domains": [
+    "kdp.amazon.com"
+  ],
+  "path_prefixes": [
+    "/"
+  ],
+  "auth_redirect_hosts": [
+    "kdp.amazon.com"
+  ],
   "default_locale": "en",
-  "supported_locales": ["en", "ja", "zh-CN"],
-  "status": "verified",
-  "health_score": 0.92,
+  "supported_locales": [
+    "en",
+    "ja",
+    "zh-CN"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "title_setup",
@@ -23,16 +32,16 @@
         "https://kdp.amazon.com/title-setup/kindle/:draft_id/pricing"
       ],
       "description": "Three-step KDP Kindle eBook setup wizard (Details, Content, Pricing) keyed by draft_id.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
     {
-      "id": "save_ebook_draft",
-      "path": "capabilities/save_ebook_draft/capability.json",
+      "id": "publish_ebook",
+      "path": "capabilities/publish_ebook/capability.json",
       "title": "Save Amazon KDP eBook Draft",
       "description": "Populates KDP book metadata, uploads EPUB manuscript and cover, sets Generative AI disclosure and list price, and saves draft safely.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

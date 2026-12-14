@@ -85,7 +85,7 @@ Top Sites (Tokens Saved):
 # 1. 3 级渐进式浏览站点目录（省上下文）
 node core/cli.mjs list
 node core/cli.mjs list --site fanqienovel.com
-node core/cli.mjs inspect douyin.com/creator/save_video_draft
+node core/cli.mjs inspect douyin.com/creator/publish_video
 
 # 2. 按浏览器 URL O(1) 匹配地图（自动剥离语言前缀 + 合并本地自愈覆盖层）
 node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
@@ -107,11 +107,13 @@ node core/cli.mjs promote --site example.org --capability submit_item --replay r
 ```js
 await window.__gps.probeWebMCP();                                   // 严格探测 document.modelContext + <form toolname>
 window.__gps.audit(page.locators, { selfHeal: false });             // 隔离回放主锚点
-window.__gps.audit(page.locators);                                  // 0-Token 指纹自愈
-window.__gps.aim(page.locators);                                    // 只输出精确视口坐标 rect，交由宿主原生输入
+window.__gps.audit(page.locators);                                  // 0-Token 指纹自愈（在已采集真实指纹的控件上触发）
 window.__gps.snapshot({ maxTokens: 1200 });                         // 分层 Token 压缩 + 弹窗收窄 + 密码脱敏
-window.__gps.setControlledValue("e4", "标题", { withDiff: true });   // 动作耦合增量 Diff
-window.__gps.dispose();                                             // 高风控页用完即卸载，零残留
+
+// 强风控平台推荐：只读瞄准 + 用完即卸 + 交给宿主通过 core/human_motion.mjs 原生输入
+window.__gps.setReadOnly(true);
+const aimed = window.__gps.aim(page.locators);                      // 输出精确视口坐标 rect
+window.__gps.dispose();                                             // 卸载 window.__gps，页面零残留
 ```
 
 ### 可选无侵入切片（跨 OS / 跨浏览器驱动）
@@ -125,22 +127,22 @@ window.__gps.dispose();                                             // 高风控
 <!-- websitegps:matrix:start -->
 | 根域名 (`eTLD+1`) | 目录形态 | 子应用切片 | 能力列表 | 策略阶梯 | 健康分 |
 | :--- | :---: | :--- | :--- | :--- | :---: |
-| `amazon.com` | 多端二级 | `kdp/` | `save_ebook_draft` | `slot_workflow` | 0.92 |
-| `bilibili.com` | 多端二级 | `member/`, `www/` | `save_video_draft`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
-| `douyin.com` | 多端二级 | `creator/`, `www/` | `save_video_draft`, `search_videos` | `slot_workflow`, `dom_extract` | 0.94 |
-| `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story` | `page_state`, `dom_extract`, `slot_workflow` | 0.95 |
-| `github.com` | 单端平铺 | *(平铺)* | `read_repo_meta` | `dom_extract` | 0.97 |
-| `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `compose_email_draft` | `slot_workflow` | 0.94 |
-| `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | 0.92 |
-| `reddit.com` | 单端平铺 | *(平铺)* | `read_thread` | `page_fetch`, `dom_extract` | 0.96 |
-| `v2ex.com` | 单端平铺 | *(平铺)* | `read_topic` | `dom_extract` | 0.97 |
-| `weixin.qq.com` | 多端二级 | `article/`, `channels/`, `mp/` | `read_article`, `save_channels_draft`, `save_mp_article_draft` | `dom_extract`, `slot_workflow` | 0.95 |
-| `x.com` | 单端平铺 | *(平铺)* | `save_post_draft` | `slot_workflow` | 0.95 |
-| `xiaohongshu.com` | 多端二级 | `creator/`, `www/` | `save_note_draft`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | 0.94 |
-| `ximalaya.com` | 单端平铺 | *(平铺)* | `save_audio_draft` | `slot_workflow` | 0.93 |
-| `xueqiu.com` | 单端平铺 | *(平铺)* | `read_stock_quote` | `page_fetch`, `dom_extract` | 0.93 |
-| `youtube.com` | 多端二级 | `studio/`, `www/` | `save_video_draft`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
-| `zhihu.com` | 单端平铺 | *(平铺)* | `read_question_or_article` | `dom_extract` | 0.95 |
+| `amazon.com` | 多端二级 | `kdp/` | `publish_ebook` | `slot_workflow` | — |
+| `bilibili.com` | 多端二级 | `member/`, `www/` | `publish_video`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | — |
+| `douyin.com` | 多端二级 | `creator/`, `www/` | `publish_video`, `search_videos` | `slot_workflow`, `dom_extract` | — |
+| `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story` | `page_state`, `dom_extract`, `slot_workflow` | — |
+| `github.com` | 单端平铺 | *(平铺)* | `read_repo_meta` | `dom_extract` | — |
+| `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
+| `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | — |
+| `reddit.com` | 单端平铺 | *(平铺)* | `read_thread` | `page_fetch`, `dom_extract` | — |
+| `v2ex.com` | 单端平铺 | *(平铺)* | `read_topic` | `dom_extract` | — |
+| `weixin.qq.com` | 多端二级 | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `publish_article` | `dom_extract`, `slot_workflow` | — |
+| `x.com` | 单端平铺 | *(平铺)* | `publish_post` | `slot_workflow` | — |
+| `xiaohongshu.com` | 多端二级 | `creator/`, `www/` | `publish_note`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | — |
+| `ximalaya.com` | 单端平铺 | *(平铺)* | `publish_audio` | `slot_workflow` | — |
+| `xueqiu.com` | 单端平铺 | *(平铺)* | `read_stock_quote` | `page_fetch`, `dom_extract` | — |
+| `youtube.com` | 多端二级 | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | — |
+| `zhihu.com` | 单端平铺 | *(平铺)* | `read_question_or_article` | `dom_extract` | — |
 
 > 自动编译自 `sites/registry.json`：共 **16** 个根域名 / **24** 个子应用切片 / **25** 项能力（全部通过 Schema + 脱敏校验）。
 <!-- websitegps:matrix:end -->

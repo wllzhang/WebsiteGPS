@@ -86,7 +86,7 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
 
   await t.test('executes xiaohongshu.com/creator page_bridge (Pinia auth + closed-shadow host + TipTap topics) and xueqiu quote runner', async () => {
     const runnerSrc = fs.readFileSync(
-      path.join(SITES_DIR, 'xiaohongshu.com/creator/capabilities/save_note_draft/runner.js'),
+      path.join(SITES_DIR, 'xiaohongshu.com/creator/capabilities/publish_note/runner.js'),
       'utf8'
     );
 
@@ -107,7 +107,7 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
       },
     };
     w1.eval(runnerSrc);
-    const res1 = w1.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].probeCreatorBridge();
+    const res1 = w1.__gpsRunners['xiaohongshu.com/creator/publish_note'].probeCreatorBridge();
     assert.equal(res1.ok, true);
     assert.equal(res1.strategy_used, 'page_bridge');
     assert.equal(res1.data.has_pinia, true);
@@ -129,7 +129,7 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
       },
     };
     w2.eval(runnerSrc);
-    const res2 = w2.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].probeCreatorBridge();
+    const res2 = w2.__gpsRunners['xiaohongshu.com/creator/publish_note'].probeCreatorBridge();
     assert.equal(res2.ok, false);
     assert.equal(res2.error.code, 'AUTH_REQUIRED');
     w2.close();
@@ -138,7 +138,7 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
     const w3 = new Window({ url: 'https://creator.xiaohongshu.com/publish/publish' });
     w3.document.body.innerHTML = '<div id="app"></div>';
     w3.eval(runnerSrc);
-    const res3 = w3.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].probeCreatorBridge();
+    const res3 = w3.__gpsRunners['xiaohongshu.com/creator/publish_note'].probeCreatorBridge();
     assert.equal(res3.ok, false);
     assert.equal(res3.error.code, 'EMPTY_RESULT');
     w3.close();

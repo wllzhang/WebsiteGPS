@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "Fanqie Book Detail Page",
   "description": "Public reader page displaying book overview metadata and chapter catalog.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://fanqienovel.com/page/:book_id",
     "https://www.fanqienovel.com/page/:book_id"
@@ -23,24 +23,20 @@
       },
       "fallbacks": [
         {
-          "locator": { "type": "css", "selector": ".info-name h1, main h1" },
-          "status": "verified",
+          "locator": {
+            "type": "css",
+            "selector": ".info-name h1, main h1"
+          },
+          "status": "probation",
           "hits": 4
         }
       ],
-      "allow_methods": ["read", "wait"],
-      "status": "verified",
-      "verify_count": 4,
-      "fingerprint": {
-        "tag": "h1",
-        "role": "heading",
-        "semanticClasses": ["info-title"],
-        "ancestorSig": [
-          { "tag": "div", "semanticClasses": ["info-name"] },
-          { "tag": "main" }
-        ],
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "author_name": {
       "description": "Author name display element inside the book header card.",
@@ -48,9 +44,11 @@
         "type": "css",
         "selector": ".author-name-text, [data-testid='author-name']"
       },
-      "allow_methods": ["read"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "book_abstract": {
       "description": "Book synopsis container in the overview section.",
@@ -58,9 +56,11 @@
         "type": "css",
         "selector": ".page-abstract-content, [data-testid='book-abstract']"
       },
-      "allow_methods": ["read"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

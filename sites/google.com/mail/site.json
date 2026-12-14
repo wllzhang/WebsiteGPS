@@ -5,13 +5,22 @@
   "subapp": "mail",
   "title": "Gmail Web",
   "description": "Gmail web interface supporting account-indexed inbox routing, compose draft persistence, and verified attachment uploads.",
-  "domains": ["mail.google.com"],
-  "path_prefixes": ["/mail"],
-  "auth_redirect_hosts": ["accounts.google.com"],
+  "domains": [
+    "mail.google.com"
+  ],
+  "path_prefixes": [
+    "/mail"
+  ],
+  "auth_redirect_hosts": [
+    "accounts.google.com"
+  ],
   "default_locale": "en",
-  "supported_locales": ["en", "zh-CN", "ja"],
-  "status": "verified",
-  "health_score": 0.94,
+  "supported_locales": [
+    "en",
+    "zh-CN",
+    "ja"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "inbox_compose",
@@ -21,16 +30,16 @@
         "https://mail.google.com/mail/u/:account_index/"
       ],
       "description": "Account-indexed Gmail workspace hosting the Compose modal overlay.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
     {
-      "id": "compose_email_draft",
-      "path": "capabilities/compose_email_draft/capability.json",
+      "id": "compose_email",
+      "path": "capabilities/compose_email/capability.json",
       "title": "Compose Gmail Draft",
       "description": "Opens Compose, fills recipients/subject/body, verifies optional attachment chips, and auto-saves draft without sending.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

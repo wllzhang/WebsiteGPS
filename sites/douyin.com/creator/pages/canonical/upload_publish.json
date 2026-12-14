@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "Douyin Creator Upload & Publish",
   "description": "Dual-mode publishing page supporting video and native image-carousel (?default-tab=3) modes with anchored radio controls.",
-  "status": "verified",
-  "verify_count": 6,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://creator.douyin.com/creator-micro/content/upload",
     "https://creator.douyin.com/creator-micro/content/post/video",
@@ -25,13 +25,26 @@
           "description": "Dismiss button inside Douyin onboarding notice bubble.",
           "primary": {
             "type": "text_bounds",
-            "text": { "zh": ["知道了", "我知道了"], "en": ["Got it"] },
+            "text": {
+              "zh": [
+                "知道了",
+                "我知道了"
+              ],
+              "en": [
+                "Got it"
+              ]
+            },
             "match": "exact",
             "leaf_only": true,
-            "bounds": { "min_width": 16, "max_height": 56 }
+            "bounds": {
+              "min_width": 16,
+              "max_height": 56
+            }
           },
-          "allow_methods": ["click"],
-          "status": "verified"
+          "allow_methods": [
+            "click"
+          ],
+          "status": "draft"
         }
       }
     }
@@ -46,9 +59,11 @@
             "type": "css",
             "selector": "input[type='file'][accept*='video']"
           },
-          "allow_methods": ["upload"],
-          "status": "verified",
-          "verify_count": 6
+          "allow_methods": [
+            "upload"
+          ],
+          "status": "draft",
+          "verify_count": 0
         }
       }
     },
@@ -61,9 +76,11 @@
             "type": "css",
             "selector": "input[type='file'][accept*='image']"
           },
-          "allow_methods": ["upload"],
-          "status": "verified",
-          "verify_count": 4
+          "allow_methods": [
+            "upload"
+          ],
+          "status": "draft",
+          "verify_count": 0
         }
       }
     }
@@ -75,20 +92,13 @@
         "type": "css",
         "selector": "input.semi-input[placeholder*='作品标题'], input[placeholder*='作品标题'], input[placeholder*='标题']"
       },
-      "allow_methods": ["fill", "read", "focus"],
-      "status": "verified",
-      "verify_count": 6,
-      "fingerprint": {
-        "tag": "input",
-        "role": "textbox",
-        "stableAttrs": { "placeholder": "填写作品标题，为作品获得更多流量" },
-        "semanticClasses": ["semi-input"],
-        "ancestorSig": [
-          { "tag": "div", "semanticClasses": ["title-field-row"] },
-          { "tag": "main" }
-        ],
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "fill",
+        "read",
+        "focus"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "caption_editor": {
       "description": "Caption and #hashtag rich-text editor (max 5 hashtags; multi-line text requires line-by-line insertText + Enter).",
@@ -96,16 +106,28 @@
         "type": "css",
         "selector": "div.zone-container.editor-kit-container, .zone-container[contenteditable='true'], [role='textbox'][contenteditable='true']"
       },
-      "allow_methods": ["rich_fill", "focus", "read"],
-      "status": "verified",
-      "verify_count": 6
+      "allow_methods": [
+        "rich_fill",
+        "focus",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "visibility_private_radio": {
       "description": "Private visibility radio option anchored to the visibility settings row.",
       "primary": {
         "type": "anchored",
         "anchor": {
-          "text": { "zh": ["谁可以看", "可见范围"], "en": ["Who can watch"] }
+          "text": {
+            "zh": [
+              "谁可以看",
+              "可见范围"
+            ],
+            "en": [
+              "Who can watch"
+            ]
+          }
         },
         "container": {
           "max_depth": 4,
@@ -114,19 +136,37 @@
         "target": {
           "type": "role_name",
           "role": "radio",
-          "name": { "zh": ["私密", "仅自己可见"], "en": ["Private"] }
+          "name": {
+            "zh": [
+              "私密",
+              "仅自己可见"
+            ],
+            "en": [
+              "Private"
+            ]
+          }
         }
       },
-      "allow_methods": ["check", "click"],
-      "status": "verified",
-      "verify_count": 6
+      "allow_methods": [
+        "check",
+        "click"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "ai_disclosure_trigger": {
       "description": "Self-declaration trigger for AI-generated content disclosure.",
       "primary": {
         "type": "anchored",
         "anchor": {
-          "text": { "zh": ["自主声明"], "en": ["Content Declaration"] }
+          "text": {
+            "zh": [
+              "自主声明"
+            ],
+            "en": [
+              "Content Declaration"
+            ]
+          }
         },
         "container": {
           "max_depth": 4,
@@ -135,58 +175,66 @@
         "target": {
           "type": "role_name",
           "role": "button",
-          "name": { "zh": ["添加声明", "内容由AI生成", "选择"], "en": ["Declare"] }
+          "name": {
+            "zh": [
+              "添加声明",
+              "内容由AI生成",
+              "选择"
+            ],
+            "en": [
+              "Declare"
+            ]
+          }
         }
       },
-      "allow_methods": ["click"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "click"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "save_draft_btn": {
       "description": "Single-slot stash button (暂存离开); note Douyin has no multi-slot draft box (overwrites previous stashed draft).",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["暂存离开", "存草稿"], "en": ["Save Draft"] }
+        "name": {
+          "zh": [
+            "暂存离开",
+            "存草稿"
+          ],
+          "en": [
+            "Save Draft"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 6,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "semanticClasses": ["semi-button"],
-        "text": "暂存离开",
-        "ariaName": "暂存离开",
-        "ancestorSig": [
-          { "tag": "div", "semanticClasses": ["content-publish-footer"] },
-          { "tag": "footer" }
-        ],
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "publish_btn": {
       "description": "Final Publish button (发布) on Douyin creator publish page (caller decides whether to stop, stash, or publish).",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["发布"], "en": ["Publish"] }
+        "name": {
+          "zh": [
+            "发布"
+          ],
+          "en": [
+            "Publish"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 6,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "semanticClasses": ["semi-button"],
-        "text": "发布",
-        "ariaName": "发布",
-        "ancestorSig": [
-          { "tag": "div", "semanticClasses": ["content-publish-footer"] },
-          { "tag": "footer" }
-        ],
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

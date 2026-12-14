@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "Douyin Video Detail Page",
   "description": "Individual video playback and metadata page.",
-  "status": "verified",
-  "verify_count": 2,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://www.douyin.com/video/:aweme_id",
     "https://douyin.com/video/:aweme_id"
@@ -24,15 +24,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 2,
-      "fingerprint": {
-        "tag": "h1",
-        "stableAttrs": {
-          "data-e2e": "detail-video-info"
-        },
-        "role": "heading"
-      }
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

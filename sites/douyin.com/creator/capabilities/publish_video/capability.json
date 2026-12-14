@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "id": "save_video_draft",
-  "title": "Save Douyin Video or Carousel Draft",
-  "description": "Uploads video or image carousel, applies emoji-weighted title and <=5 hashtag limits, optionally sets cover/visibility/AI disclosure, and clicks 暂存离开.",
-  "status": "verified",
-  "verify_count": 6,
+  "id": "publish_video",
+  "title": "Publish or Stash Douyin Video or Carousel",
+  "description": "Maps Douyin Creator upload controls (video/image carousel, emoji-weighted title, caption/#topics, visibility, AI disclosure) and both stash/publish exits.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "upload_publish"
@@ -25,10 +25,6 @@
       "images": {
         "type": "array",
         "description": "Up to 18 static image file paths for native carousel mode (mutually exclusive with video; no .gif)."
-      },
-      "cover": {
-        "type": "string",
-        "description": "Optional custom cover image path."
       },
       "title": {
         "type": "string",
@@ -63,18 +59,18 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Fill media upload, title, caption/hashtags, optional anchored settings, and click Save Draft (暂存离开).",
+      "description": "Upload media and fill title, caption/hashtags, and optional settings; caller chooses whether to hold on page (ready_handoff), click save_draft_btn (single-slot stash), or click publish_btn.",
       "slots": {
         "required": [
           "title_input",
-          "caption_editor",
-          "save_draft_btn"
+          "caption_editor"
         ],
         "optional": [
           "visibility_private_radio",
           "ai_disclosure_trigger",
           "dismiss_notice_btn",
-          "publish_btn"
+          "publish_btn",
+          "save_draft_btn"
         ]
       }
     }
@@ -123,7 +119,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 3000,
-    "notes": "Check /content/upload top resume-stash banner before re-uploading so an existing stashed draft is not overwritten unintentionally."
+    "notes": "Douyin has no multi-slot draft box: 暂存离开 overwrites the single /content/upload stash slot. Caller decides whether to hold on page, stash, or publish."
   },
   "verify": {
     "description": "After clicking 暂存离开 and confirming any leave modal, /content/upload displays the resume-stash banner (继续编辑).",

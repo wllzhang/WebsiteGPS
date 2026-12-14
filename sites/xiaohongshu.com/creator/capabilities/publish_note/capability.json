@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "id": "save_note_draft",
-  "title": "Save Xiaohongshu Note Draft",
-  "description": "Uploads images or video, fills title/body/topics and declarations, then persists draft via closed-shadowRoot page_bridge or slot fallback.",
-  "status": "verified",
-  "verify_count": 5,
+  "id": "publish_note",
+  "title": "Publish or Draft Xiaohongshu Note",
+  "description": "Maps Xiaohongshu creator publish controls (images/video upload, weighted title, TipTap editor/#topics, originality, content type select) and both ARIA exits inside <xhs-publish-btn>.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "publish_note"
@@ -74,12 +74,11 @@
     },
     {
       "type": "slot_workflow",
-      "description": "Upload media, fill title/TipTap body/original declaration, and trigger ARIA role button (暂存离开) inside <xhs-publish-btn> closed shadow DOM.",
+      "description": "Upload media and fill title, TipTap body, and optional originality/content-type controls; caller chooses whether to click save_draft_role_btn or publish_btn.",
       "slots": {
         "required": [
           "note_title_input",
-          "note_body_editor",
-          "save_draft_role_btn"
+          "note_body_editor"
         ],
         "optional": [
           "original_switch",
@@ -87,7 +86,9 @@
           "original_confirm_btn",
           "dismiss_guide_btn",
           "publish_btn_host",
-          "publish_btn"
+          "publish_btn",
+          "save_draft_role_btn",
+          "content_type_select"
         ]
       }
     }
@@ -119,7 +120,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 5000,
-    "notes": "Enforce strict 1-retry cap and check the 100-item local draft quota before re-attempting."
+    "notes": "Check the 100-item draft quota before retrying; caller decides whether to save draft or publish."
   },
   "verify": {
     "description": "Floating feedback confirms draft persisted (暂存成功 / 草稿已保存) without hitting the 100-draft quota limit.",

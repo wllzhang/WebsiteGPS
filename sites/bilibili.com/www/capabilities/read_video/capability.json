@@ -3,8 +3,8 @@
   "id": "read_video",
   "title": "Read Bilibili Video Metadata",
   "description": "Reads structured video title, UP author, description, view/like stats, and bvid from window.__INITIAL_STATE__ with DOM fallback.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "video_detail"

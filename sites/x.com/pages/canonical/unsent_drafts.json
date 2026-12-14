@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "X Unsent Drafts List",
   "description": "Saved drafts modal/page at /compose/post/unsent/drafts.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://x.com/compose/post/unsent/drafts",
     "https://www.x.com/compose/post/unsent/drafts"
@@ -25,14 +25,8 @@
         "read",
         "click"
       ],
-      "status": "verified",
-      "verify_count": 4,
-      "fingerprint": {
-        "stableAttrs": {
-          "data-testid": "unsentTweet"
-        },
-        "tag": "div"
-      }
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

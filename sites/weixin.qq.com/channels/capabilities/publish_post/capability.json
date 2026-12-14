@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "id": "save_channels_draft",
-  "title": "Save WeChat Channels Draft",
-  "description": "Uploads video or 1-18 images inside wujie-app shadowRoot, fills short title/body/#topics, configures originality/AI disclosure, and clicks 保存草稿.",
-  "status": "verified",
-  "verify_count": 5,
+  "id": "publish_post",
+  "title": "Publish or Draft WeChat Channels Post",
+  "description": "Maps WeChat Channels controls inside wujie-app shadowRoot (video or 1-18 images, short title, caption/#topics, originality, BGM) and both save_draft_btn and publish_btn exits.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "post_create",
@@ -39,21 +39,9 @@
         "type": "array",
         "description": "Topic strings converted via dropdown or Space into <span class='hl topic'>."
       },
-      "cover": {
-        "type": "string",
-        "description": "Optional custom cover image path (3:4 profile or 4:3 share card)."
-      },
       "original": {
         "type": "boolean",
         "description": "Declare originality (default true)."
-      },
-      "ai_generated": {
-        "type": "boolean",
-        "description": "When true, marks video disclosure as AI-generated content."
-      },
-      "schedule_time": {
-        "type": "string",
-        "description": "Optional scheduled publish time (YYYY-MM-DD HH:mm)."
       }
     },
     "required": [
@@ -64,17 +52,17 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Traverse shadow:wujie-app via dom_radar, fill media/title/caption/topics/declarations, and click enabled 保存草稿 button.",
+      "description": "Traverse shadow:wujie-app via dom_radar, upload media, and fill short title/caption/originality; caller chooses whether to click save_draft_btn or publish_btn.",
       "slots": {
         "required": [
           "short_title_input",
-          "caption_editor",
-          "save_draft_btn"
+          "caption_editor"
         ],
         "optional": [
           "original_checkbox",
           "bgm_search_input",
-          "publish_btn"
+          "publish_btn",
+          "save_draft_btn"
         ]
       }
     }
@@ -106,7 +94,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 3000,
-    "notes": "Verify /platform/post/draftListManager before retrying so drafts are not duplicated."
+    "notes": "Verify /platform/post/draftListManager before retrying; caller controls whether to save draft or publish."
   },
   "verify": {
     "description": "Page shows 已保存 floating feedback or draft appears in /platform/post/draftListManager.",

@@ -9,8 +9,8 @@ Thank you for contributing site maps, self-healing improvements, or core tooling
 - **Level-1 directory MUST equal the browser's effective root domain (`eTLD+1`)**, e.g. `sites/github.com/`, `sites/douyin.com/`, `sites/weixin.qq.com/`.
 - **Single-app sites** place `site.json`, `pages/`, and `capabilities/` directly under `sites/<root_domain>/`.
 - **Multi-app sites** (separate subdomains or isolated backend path prefixes) split into `sites/<root_domain>/<subapp>/` using the real subdomain (`www`, `creator`, `mp`, `channels`, `member`, `studio`, `flow`, `mail`, `kdp`) or semantic surface name (`reader`, `writer`, `article`).
-- **Three artifacts only (no YAML workflow DSLs)**:
-  - `GUIDE.md` — concise quirks, slots, endpoints, and verification rules
+- **Three-artifact separation**:
+  - `GUIDE.md` — concise quirks, slots, available stops, and verification rules
   - `*.json` — strict `v: 1` Draft 2020-12 declarative maps (`additionalProperties: false`)
   - `runner.js` *(optional)* — pure browser-native JS (zero external runtime dependencies)
 
@@ -22,8 +22,8 @@ Every PR is checked by `core/validator.mjs` (fail-closed):
 
 1. **Zero secrets or PII**: NEVER include cookies, JWTs, Bearer/Basic headers, session tokens, API keys, private keys, phone numbers, personal emails, account names, or local filesystem paths (`C:\Users\...`, `/Users/...`, `/home/...`). Use `%var%` placeholders for runtime inputs.
 2. **Zero CAPTCHA / anti-bot bypass**: NEVER add automated CAPTCHA solvers or credential-abuse helpers. Represent verification walls cleanly as `checkpoint` (`captcha_gate`) or `SECURITY_BLOCK`.
-3. **Zero bundler hash CSS classes**: Prefer `role_name`, `anchored`, `text_bounds`, or stable attributes (`data-testid`, `name`, semantic `id`). Suspected CSS-module/emotion hash classes emit `HASH_CLASS_WARNING`.
-4. **Honest write-safety & WebMCP annotations**: Every capability MUST declare all 4 boolean `annotations` (`readOnlyHint`, `untrustedContentHint`, `consequentialHint`, `debugging`), non-empty parameter descriptions, `retry_policy` (`as_is` / `check_first` / `never`), and post-action `verify`. Mutating capabilities SHOULD default to safe `draft`, `ready_handoff`, or `checkpoint`.
+3. **Zero bundler hash classes & multi-locale safety**: Prefer `role_name`, `anchored`, `text_bounds`, or stable attributes (`data-testid`, `name`, semantic `id`). Suspected CSS-module/emotion hash classes emit `HASH_CLASS_WARNING`, and primary single-language CSS attribute selectors on multi-locale sites emit `SINGLE_LANG_CSS_WARNING`.
+4. **Pure GPS neutrality & honest verification**: Use neutral capability IDs, declare all 4 boolean WebMCP `annotations`, non-empty parameter descriptions matching real mapped controls/runner inputs, factual `modes`, `retry_policy`, and post-action `verify` (omit hardcoded `default_mode` and place terminal buttons in `slots.optional`). New unverified maps MUST stay `status: "draft"` (`verify_count: 0`) without fabricated `fingerprint` blocks until verified in a live browser and promoted via `websitegps promote`.
 5. **Accidental removal gate**: Removing existing capabilities requires explicit justification and passing `--allow-removals=N` during validation.
 
 ---

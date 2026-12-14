@@ -3,8 +3,8 @@
   "id": "read_thread",
   "title": "Read Reddit Thread",
   "description": "Reads structured Reddit post title, subreddit, body, and top comments via same-origin .json fetch or shreddit DOM extraction.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "post_comments"

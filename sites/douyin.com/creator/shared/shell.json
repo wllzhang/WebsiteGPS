@@ -10,21 +10,36 @@
         "type": "role_name",
         "role": "navigation"
       },
-      "allow_methods": ["wait", "read"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "wait",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "resume_stash_banner": {
       "description": "Top banner on /content/upload indicating a suspended draft is persisted and resumable.",
       "primary": {
         "type": "text_bounds",
-        "text": { "zh": ["继续编辑", "上次未发布的视频"], "en": ["Continue editing"] },
+        "text": {
+          "zh": [
+            "继续编辑",
+            "上次未发布的视频"
+          ],
+          "en": [
+            "Continue editing"
+          ]
+        },
         "match": "contains",
         "leaf_only": true
       },
-      "allow_methods": ["read", "click", "wait"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "read",
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "overlays": {
@@ -38,10 +53,22 @@
           "primary": {
             "type": "role_name",
             "role": "button",
-            "name": { "zh": ["确定", "确认", "暂存离开"], "en": ["Confirm"] }
+            "name": {
+              "zh": [
+                "确定",
+                "确认",
+                "暂存离开"
+              ],
+              "en": [
+                "Confirm"
+              ]
+            }
           },
-          "allow_methods": ["click", "wait"],
-          "status": "verified"
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "draft"
         }
       }
     }

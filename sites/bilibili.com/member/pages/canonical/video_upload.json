@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "Bilibili Video Upload Frame",
   "description": "Creator Center video upload editor supporting dual 4:3 (#editor_4_3) and 16:9 (#editor_16_9) covers and tag chips.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://member.bilibili.com/platform/upload/video/frame",
     "https://member.bilibili.com/platform/upload/video/frame?group=draft"
@@ -25,10 +25,21 @@
           "primary": {
             "type": "role_name",
             "role": "button",
-            "name": { "zh": ["完成", "确定"], "en": ["Done", "Confirm"] }
+            "name": {
+              "zh": [
+                "完成",
+                "确定"
+              ],
+              "en": [
+                "Done",
+                "Confirm"
+              ]
+            }
           },
-          "allow_methods": ["click"],
-          "status": "verified"
+          "allow_methods": [
+            "click"
+          ],
+          "status": "draft"
         }
       }
     }
@@ -36,107 +47,191 @@
   "locators": {
     "video_file_input": {
       "description": "Hidden file input accepting MP4/FLV/MOV video uploads (avoid blind name=buploader due to legacy 1x1 and .txt subtitle inputs).",
-      "primary": { "type": "css", "selector": "input[type='file'][accept*='video'], input[type='file'][accept*='.mp4']" },
-      "allow_methods": ["upload"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": "input[type='file'][accept*='video'], input[type='file'][accept*='.mp4']"
+      },
+      "allow_methods": [
+        "upload"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "upload_area": {
       "description": "Visible video upload dropzone container (.bcc-upload-wrapper div.upload-area) for waitForFileChooser clicks.",
-      "primary": { "type": "css", "selector": ".bcc-upload-wrapper div.upload-area" },
-      "allow_methods": ["click", "upload"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": ".bcc-upload-wrapper div.upload-area"
+      },
+      "allow_methods": [
+        "click",
+        "upload"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "title_input": {
       "description": "Video title input (max 80 chars).",
-      "primary": { "type": "css", "selector": "input.input-val[placeholder*='稿件标题'], input[placeholder*='请输入稿件标题'], input[maxlength='80']" },
-      "allow_methods": ["fill", "read", "focus"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": "input.input-val[placeholder*='稿件标题'], input[placeholder*='请输入稿件标题'], input[maxlength='80']"
+      },
+      "allow_methods": [
+        "fill",
+        "read",
+        "focus"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "desc_editor": {
       "description": "Quill description editor (div.ql-editor; does not accept synthetic fill — focus and insertText instead).",
-      "primary": { "type": "css", "selector": "div.ql-editor" },
-      "allow_methods": ["rich_fill", "focus", "read"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "div.ql-editor"
+      },
+      "allow_methods": [
+        "rich_fill",
+        "focus",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "tag_input": {
       "description": "Tag chip input (type tag and press Enter; max 10 tags; chips render as .label-item-v2-container).",
-      "primary": { "type": "css", "selector": "input.input-val[placeholder*='回车键Enter']" },
-      "allow_methods": ["fill", "focus"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": "input.input-val[placeholder*='回车键Enter']"
+      },
+      "allow_methods": [
+        "fill",
+        "focus"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "cover_4_3_tab": {
       "description": "4:3 homepage recommendation cover editor tab (#editor_4_3).",
-      "primary": { "type": "css", "selector": "#editor_4_3" },
-      "allow_methods": ["click", "read"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "#editor_4_3"
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "cover_16_9_tab": {
       "description": "16:9 space cover editor tab (#editor_16_9).",
-      "primary": { "type": "css", "selector": "#editor_16_9" },
-      "allow_methods": ["click", "read"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "#editor_16_9"
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "original_radio": {
       "description": "Self-made originality declaration radio option (自制).",
       "primary": {
         "type": "anchored",
-        "anchor": { "text": { "zh": ["类型", "自制"], "en": ["Type"] } },
-        "container": { "max_depth": 4, "min_width": 160 },
-        "target": { "type": "role_name", "role": "radio", "name": { "zh": ["自制"], "en": ["Original"] } }
+        "anchor": {
+          "text": {
+            "zh": [
+              "类型",
+              "自制"
+            ],
+            "en": [
+              "Type"
+            ]
+          }
+        },
+        "container": {
+          "max_depth": 4,
+          "min_width": 160
+        },
+        "target": {
+          "type": "role_name",
+          "role": "radio",
+          "name": {
+            "zh": [
+              "自制"
+            ],
+            "en": [
+              "Original"
+            ]
+          }
+        }
       },
-      "allow_methods": ["check", "click"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "check",
+        "click"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "save_draft_btn": {
       "description": "Save draft button (存草稿).",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["存草稿", "保存草稿"], "en": ["Save Draft"] }
+        "name": {
+          "zh": [
+            "存草稿",
+            "保存草稿"
+          ],
+          "en": [
+            "Save Draft"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "text": "存草稿",
-        "ariaName": "存草稿",
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "publish_btn": {
       "description": "Final Submit / Publish video button (立即投稿; caller decides whether to save draft or submit).",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["立即投稿", "投稿"], "en": ["Submit"] }
+        "name": {
+          "zh": [
+            "立即投稿",
+            "投稿"
+          ],
+          "en": [
+            "Submit"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "text": "立即投稿",
-        "ariaName": "立即投稿",
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "draft_edit_link": {
       "description": "Edit button revealed on hovering a saved draft row under ?group=draft.",
-      "primary": { "type": "css", "selector": "a.bcc-cmadc-btn.edit" },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "a.bcc-cmadc-btn.edit"
+      },
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

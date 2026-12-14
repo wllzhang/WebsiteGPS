@@ -16,7 +16,7 @@ description: Browser-agnostic, model-agnostic GPS navigation and self-healing ca
 ## Non-Negotiable Operational Rules
 
 1. **Read-Only Skill Directory**: NEVER write overlays, trajectories, caches, or logs inside an installed skill directory (`~/.skills-manager/skills/`, `~/.gemini/config/skills/`, or `node_modules`). Runtime writes go exclusively to the user workspace (`~/.websitegps/` or `--workspace <dir>`, `0700`/`0600`).
-2. **User-Driven Termination Policies**: Maps declare available endpoints (`read`, `draft`, `ready_handoff`, `submit`, `checkpoint`) and W3C WebMCP annotations (`consequentialHint`, `readOnlyHint`, `untrustedContentHint`, `debugging`). **Stop at the mode the caller or host policy requests** (defaulting to `draft` / `ready_handoff` when `consequentialHint: true`).
+2. **Pure GPS Neutrality (Caller Decides Where to Stop)**: Maps declare factual available endpoints (`modes`: `read`, `draft`, `ready_handoff`, `submit`, `checkpoint`) and W3C WebMCP annotations (`consequentialHint`, `readOnlyHint`, `untrustedContentHint`, `debugging`) without prescribing a hardcoded `default_mode`. **The caller or user decides which steps to execute and where to stop.**
 3. **Post-Verify Gate Before Healing**: Never persist a self-healed locator until post-action goal verification succeeds (`verify.passed === true && verify.outcome === "ok"`) AND live DOM identity holds (`matches.length === 1 && matches[0] === targetEl`).
 4. **Never Mask Failures**: Surface all 5 typed error codes (`ARGUMENT_ERROR`, `EMPTY_RESULT`, `AUTH_REQUIRED`, `SECURITY_BLOCK`, `EVAL_ERROR` with `body_head`). If write outcome is indeterminate, emit `outcome: "unknown"` and forbid automatic retries.
 5. **WebMCP Security Contract**: Probe `document.modelContext` strictly (never `navigator.modelContext`). Fetch tools freshly per call (`await document.modelContext.getTools()`), filter `debugging: true`, verify `tool.origin === location.origin`, and isolate outputs marked `untrustedContentHint: true`.
@@ -37,7 +37,7 @@ node core/cli.mjs list --site fanqienovel.com       # Tier 2: subapps (or flat c
 node core/cli.mjs list --site douyin.com --subapp creator  # Tier 3: capabilities
 
 # Inspect a single capability + its operational GUIDE.md
-node core/cli.mjs inspect douyin.com/creator/save_video_draft
+node core/cli.mjs inspect douyin.com/creator/publish_video
 ```
 
 - If `match` exits `77` (`AUTH_REQUIRED`): URL landed on `auth_redirect_hosts`; pause and ask the user to log in.
@@ -60,20 +60,21 @@ window.__gps.audit(page.locators);
 // 3. Zero-prior compressed observation (multi-root Shadow/<slot>/iframe, tiered maxTokens, modal scoping, password masking)
 window.__gps.snapshot({ maxTokens: 1200, interactiveOnly: false });
 
-// 4. Targeted element search & action-coupled incremental diffs (70% delta fallback gate)
+// 4. Low-risk synthetic interaction atoms (convenient for simple sites / offline tests; support { withDiff: true }):
 window.__gps.find({ role: "button", text: "暂存离开" });
 window.__gps.setControlledValue("e4", "Draft Title", { withDiff: true });
 window.__gps.fillRichParagraphs("e7", ["Paragraph 1", "Paragraph 2"], { withDiff: true });
 window.__gps.dispatchMouseSequence("e12", { withDiff: true });
 window.__gps.probeFloatingFeedback(); // excludes contenteditable/textarea editor bodies
 
-// 5. Optional stealth aiming on strict platforms (non-enumerable mount + rect-only + cleanup):
-window.__gps.setReadOnly(true);          // block synthetic events; return exact viewport rect instead
-const aimed = window.__gps.aim(page.locators); // returns { ref, rect } for native driver / core/human_motion.mjs
-window.__gps.dispose();                  // remove window.__gps cleanly after aiming
+// 5. Strict / high-risk platforms — native input only (recommended):
+//    Lock out synthetic DOM events, get exact viewport rects, unmount __gps, and drive native input via core/human_motion.mjs:
+window.__gps.setReadOnly(true);
+const aimed = window.__gps.aim(page.locators);
+window.__gps.dispose();
 ```
 
-> **Optional Non-Intrusive Environment & Human Motion Slices**: On strict platforms, you may also evaluate `core/env_probe.js` (zero DOM mutation, zero `window` footprint) and pass signals to `node core/cli.mjs env-check --signals signals.json --report` (or `core/env_guard.mjs`), and feed `aim()` rects into `core/human_motion.mjs` (`createMotionDriver`) so your host browser driver (Ego Lite / Playwright / CDP) dispatches native `isTrusted: true` Bezier mouse moves, whole-notch wheel scrolling, and natural typing cadences.
+> **Optional Non-Intrusive Environment & Human Motion Slices**: Before acting on strict platforms, evaluate `core/env_probe.js` (zero DOM mutation, zero `window` footprint) and check risks via `node core/cli.mjs env-check --signals signals.json --report` (or `core/env_guard.mjs`). Feed `aim()` rects into `core/human_motion.mjs` (`createMotionDriver`) so your host browser driver (Ego Lite / Playwright / Puppeteer / CDP) executes native `isTrusted: true` Bezier mouse moves, whole-notch wheel scrolling, and natural typing cadences.
 
 ### Step 3 — Execute the 6-Strategy Fallback Ladder
 
@@ -101,7 +102,7 @@ node core/cli.mjs heal-apply --input heal-event.json
 3. Log token telemetry and inspect savings receipt:
 
 ```bash
-node core/cli.mjs stats --record '{"site":"douyin.com","subapp":"creator","capability":"save_video_draft","strategy_used":"slot_workflow","match_level":"exact","baseline_tokens":6400,"actual_tokens":420,"healed":false}'
+node core/cli.mjs stats --record '{"site":"douyin.com","subapp":"creator","capability":"publish_video","strategy_used":"slot_workflow","match_level":"exact","baseline_tokens":6400,"actual_tokens":420,"healed":false}'
 node core/cli.mjs stats --receipt
 ```
 

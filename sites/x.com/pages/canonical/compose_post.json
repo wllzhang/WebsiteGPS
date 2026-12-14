@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "X Modal Post Composer",
   "description": "Modal post composer on /compose/post scoped inside [role='dialog'] to prevent background timeline collisions.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://x.com/compose/post",
     "https://www.x.com/compose/post"
@@ -17,59 +17,71 @@
   "locators": {
     "tweet_textarea": {
       "description": "Composer text input inside modal [role='dialog'].",
-      "primary": { "type": "css", "selector": "[role='dialog'] [data-testid='tweetTextarea_0']" },
-      "allow_methods": ["rich_fill", "focus", "read"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "div",
-        "role": "textbox",
-        "stableAttrs": { "data-testid": "tweetTextarea_0", "contenteditable": "true" }
-      }
+      "primary": {
+        "type": "css",
+        "selector": "[role='dialog'] [data-testid='tweetTextarea_0']"
+      },
+      "allow_methods": [
+        "rich_fill",
+        "focus",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "media_file_input": {
       "description": "Media file input inside modal [role='dialog'] accepting <=4 images or 1 MP4/MOV video.",
-      "primary": { "type": "css", "selector": "[role='dialog'] [data-testid='fileInput']" },
-      "allow_methods": ["upload"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": "[role='dialog'] [data-testid='fileInput']"
+      },
+      "allow_methods": [
+        "upload"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "close_composer_btn": {
       "description": "Modal close button triggering the Save/Discard draft confirmation sheet.",
-      "primary": { "type": "css", "selector": "[role='dialog'] [data-testid='app-bar-close']" },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "stableAttrs": { "data-testid": "app-bar-close" }
-      }
+      "primary": {
+        "type": "css",
+        "selector": "[role='dialog'] [data-testid='app-bar-close']"
+      },
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "confirm_save_draft_btn": {
       "description": "Confirmation sheet Save button persisting the unsent draft.",
-      "primary": { "type": "css", "selector": "[data-testid='confirmationSheetConfirm']" },
-      "depends_on": ["close_composer_btn"],
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "stableAttrs": { "data-testid": "confirmationSheetConfirm" }
-      }
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='confirmationSheetConfirm']"
+      },
+      "depends_on": [
+        "close_composer_btn"
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "post_btn": {
       "description": "Publish Post button inside modal [role='dialog'] ([data-testid='tweetButton']; caller decides whether to save draft or post).",
-      "primary": { "type": "css", "selector": "[role='dialog'] [data-testid='tweetButton']" },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "stableAttrs": { "data-testid": "tweetButton" }
-      }
+      "primary": {
+        "type": "css",
+        "selector": "[role='dialog'] [data-testid='tweetButton']"
+      },
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "id": "save_audio_draft",
-  "title": "Upload Ximalaya Audio Track",
-  "description": "Uploads an MP3 episode to a target Ximalaya album with title, intro, and optional cover/LRC lyrics, verifying via Ant Design floating feedback.",
-  "status": "verified",
-  "verify_count": 4,
+  "id": "publish_audio",
+  "title": "Publish or Draft Ximalaya Audio Track",
+  "description": "Maps Ximalaya upload controls (MP3, album selector, track title, intro, optional cover & LRC) and both save_draft_btn and publish_btn exits.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "audio_upload"
@@ -54,19 +54,19 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Upload MP3, select album, fill title/intro/optional cover and LRC, and save draft.",
+      "description": "Upload MP3, pick album, and fill title/intro/optional cover and LRC; caller chooses whether to click save_draft_btn or publish_btn.",
       "slots": {
         "required": [
           "audio_file_input",
           "album_select",
           "track_title_input",
-          "track_intro_editor",
-          "save_draft_btn"
+          "track_intro_editor"
         ],
         "optional": [
           "cover_file_input",
           "lrc_file_input",
-          "publish_btn"
+          "publish_btn",
+          "save_draft_btn"
         ]
       }
     }
@@ -80,7 +80,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 5000,
-    "notes": "Poll .ant-message toasts for rate-limit/error alerts and verify redirect off /webCenter/upload before retrying."
+    "notes": "Poll .ant-message toasts and check track list before retrying; caller controls whether to save draft or publish."
   },
   "verify": {
     "description": "Ant Design floating feedback confirms draft saved with zero error or rate-limit toasts.",

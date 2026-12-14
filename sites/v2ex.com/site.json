@@ -4,12 +4,17 @@
   "root_domain": "v2ex.com",
   "title": "V2EX Developer Community",
   "description": "Single-app map for reading V2EX topic threads and replies cleanly from HTML.",
-  "domains": ["www.v2ex.com", "v2ex.com"],
+  "domains": [
+    "www.v2ex.com",
+    "v2ex.com"
+  ],
   "auth_redirect_hosts": [],
   "default_locale": "zh-CN",
-  "supported_locales": ["zh-CN", "en"],
-  "status": "verified",
-  "health_score": 0.97,
+  "supported_locales": [
+    "zh-CN",
+    "en"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "topic_detail",
@@ -20,7 +25,7 @@
         "https://v2ex.com/t/:topic_id"
       ],
       "description": "V2EX topic discussion page displaying topic header, markdown body, and replies.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -29,7 +34,7 @@
       "path": "capabilities/read_topic/capability.json",
       "title": "Read V2EX Topic",
       "description": "Extracts V2EX topic headline, body content, and replies cleanly via DOM extraction.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

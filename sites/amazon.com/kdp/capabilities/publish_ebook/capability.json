@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "id": "save_ebook_draft",
-  "title": "Save Amazon KDP eBook Draft",
-  "description": "Fills Kindle eBook title, author, description, keywords, uploads EPUB & cover, sets KDP Generative AI disclosure, and saves draft.",
-  "status": "verified",
-  "verify_count": 3,
+  "id": "publish_ebook",
+  "title": "Publish or Draft Amazon KDP Kindle eBook",
+  "description": "Maps Amazon KDP Kindle setup controls (title, author, description, keywords, EPUB & cover uploads, Generative AI disclosure, pricing) and both draft/publish exits.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "title_setup"
@@ -34,17 +34,9 @@
         "type": "string",
         "description": "Book title string."
       },
-      "subtitle": {
-        "type": "string",
-        "description": "Optional book subtitle."
-      },
       "author_first": {
         "type": "string",
         "description": "Optional author first name."
-      },
-      "author_last": {
-        "type": "string",
-        "description": "Optional author last name."
       },
       "description_html": {
         "type": "string",
@@ -73,14 +65,13 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Walk Details -> Content -> Pricing steps, saving draft cleanly and pausing before final Publish Your Kindle eBook.",
+      "description": "Fill KDP Details, Content, and Pricing form slots; caller chooses whether to click save_draft_btn, save_and_continue_btn, or publish_ebook_btn.",
       "slots": {
         "required": [
           "book_title_input",
           "manuscript_file_input",
           "cover_file_input",
-          "ai_disclosure_radio",
-          "save_draft_btn"
+          "ai_disclosure_radio"
         ],
         "optional": [
           "author_first_input",
@@ -88,7 +79,8 @@
           "keywords_inputs",
           "list_price_input",
           "save_and_continue_btn",
-          "publish_ebook_btn"
+          "publish_ebook_btn",
+          "save_draft_btn"
         ]
       }
     }
@@ -113,7 +105,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 5000,
-    "notes": "Pass draft_id when resuming an existing title so KDP does not create duplicate draft records."
+    "notes": "Pass draft_id when resuming an existing title to avoid creating duplicate KDP records; caller controls whether to stop at draft or publish."
   },
   "verify": {
     "description": "KDP Bookshelf or setup page confirms draft saved with uploaded manuscript and cover intact.",

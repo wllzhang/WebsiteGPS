@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "Zhihu Zhuanlan Article",
   "description": "Zhuanlan article page containing h1.Post-Title and .Post-RichTextContainer.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://zhuanlan.zhihu.com/p/:article_id"
   ],
@@ -24,15 +24,8 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 4,
-      "fingerprint": {
-        "tag": "h1",
-        "semanticClasses": [
-          "Post-Title"
-        ],
-        "role": "heading"
-      }
+      "status": "draft",
+      "verify_count": 0
     },
     "article_body": {
       "description": "Zhuanlan rich-text body container.",
@@ -43,8 +36,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 4
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

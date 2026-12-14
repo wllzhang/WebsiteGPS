@@ -4,22 +4,33 @@
   "root_domain": "youtube.com",
   "subapp": "studio",
   "title": "YouTube Studio",
-  "description": "YouTube Studio creator dashboard for strict draft-only video upload, thumbnail, audience, altered-content disclosure, and <=10 tag configuration.",
-  "domains": ["studio.youtube.com"],
-  "path_prefixes": ["/"],
-  "auth_redirect_hosts": ["accounts.google.com"],
+  "description": "YouTube Studio creator dashboard for video upload, thumbnail, audience, altered-content disclosure, and <=10 tag configuration.",
+  "domains": [
+    "studio.youtube.com"
+  ],
+  "path_prefixes": [
+    "/"
+  ],
+  "auth_redirect_hosts": [
+    "accounts.google.com"
+  ],
   "default_locale": "en",
-  "supported_locales": ["en", "zh-CN", "ja"],
-  "status": "verified",
-  "health_score": 0.95,
+  "supported_locales": [
+    "en",
+    "zh-CN",
+    "ja"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "studio_home",
       "kind": "canonical",
       "path": "pages/canonical/studio_home.json",
-      "url_patterns": ["https://studio.youtube.com/"],
+      "url_patterns": [
+        "https://studio.youtube.com/"
+      ],
       "description": "YouTube Studio root landing entry.",
-      "status": "verified"
+      "status": "draft"
     },
     {
       "id": "channel_upload",
@@ -30,16 +41,16 @@
         "https://studio.youtube.com/channel/:channel_id"
       ],
       "description": "YouTube Studio channel videos dashboard and ytcp-uploads-dialog modal overlay.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
     {
-      "id": "save_video_draft",
-      "path": "capabilities/save_video_draft/capability.json",
+      "id": "publish_video",
+      "path": "capabilities/publish_video/capability.json",
       "title": "Save YouTube Studio Video Draft",
       "description": "Uploads MP4 inside ytcp-uploads-dialog, sets <=100-char title, description, optional cover/tags/altered-content, waits for Saved as draft, and closes dialog without publishing.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

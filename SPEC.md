@@ -1,10 +1,15 @@
-# WebsiteGPS Specification (v1.0)
+# WebsiteGPS Specification (v1.1)
 
-> **Status**: Frozen Baseline (Phase 0)  
+> **Status**: Active Single Source of Truth (v1.1)  
 > **Schema Version**: `v: 1` (JSON Schema Draft 2020-12)  
-> **Source Alignment**: Grounded in `docs/master-plan.md` (v2.0) and `docs/reference-study.md` (16 audited OSS repositories + 4 production codebases).
+> **Source Alignment**: Grounded in `docs/master-plan.md`, `docs/reference-study.md`, and live browser-agent ergonomics.
 
-WebsiteGPS is a browser-agnostic, model-agnostic navigation and capability-prior specification for AI browser agents. It separates human/agent operational experience (`GUIDE.md`), strict declarative data (`*.json`), and optional pure browser-native helpers (`runner.js`) — deliberately avoiding YAML workflow DSLs.
+WebsiteGPS is a browser-agnostic, model-agnostic navigation and capability-prior specification for AI browser agents. It cleanly separates concise human/agent operational guidance (`GUIDE.md`), strict declarative data (`*.json`), and optional pure browser-native helpers (`runner.js`).
+
+**Core Design Principles (v1.1)**:
+1. **Pure GPS Neutrality**: Site maps describe *where pages, controls, constraints, and available termination stops (`modes`) live*. Maps use neutral capability IDs (e.g. `publish_video`, `publish_note`, `compose_email`), place terminal buttons (both draft and submit/publish/send) in `slots.optional`, and omit hardcoded `default_mode` policies — **the caller or user decides which steps to execute and where to stop**.
+2. **Honest Verification Lifecycle & Live Fingerprints**: Cold-start site maps remain `status: "draft"` (`verify_count: 0`) until validated in a real browser and promoted via `websitegps promote` (`1` zero-recovery clean replay). Multi-dimensional `fingerprint` objects are captured ONLY from live DOM via `__gps.fingerprint(el)` (never hand-fabricated or reverse-engineered from `primary` selectors) and are omitted until captured.
+3. **Strict `inputSchema` ↔ Locator/Runner Parity**: Every property declared in `inputSchema.properties` MUST correspond to a real mapped locator, URL parameter, or runner parameter — never advertise unmapped controls.
 
 ---
 
@@ -75,7 +80,7 @@ Defined formally in `schemas/locators.schema.json`:
 1. **`role_name`**: Implicit or explicit WAI-ARIA role + accessible name (`string`, regex `{ pattern, flags }`, or `i18n` dictionary `{ zh: [...], en: [...] }` matched by `document.documentElement.lang` first).
 2. **`anchored`**: Stable text/role anchor → climb to enclosing container matching constraints (`selector`, `role`, `tag`, `max_depth`, `min_width`, `max_height`) → locate inner `target` (`role_name` | `css` | `text_bounds`). Designed for CSS-module hashed UIs and repeated form rows/radio cards.
 3. **`text_bounds`**: Visible text (`exact` | `contains` | `regex`, with `i18n` support) constrained by `leaf_only` (default `true`), optional `tag`, and bounding box constraints (`min_width`, `max_width`, `min_height`, `max_height`, normalized `x_ratio` / `y_ratio`).
-4. **`css`**: Standard CSS selector restricted to stable semantic classes or attributes (`data-testid`, `name`, `id`, `href`, `data-icon`). Suspected bundler/CSS-module hash classes emit lint warnings in `core/validator.mjs`.
+4. **`css`**: Standard CSS selector restricted to stable semantic classes or attributes (`data-testid`, `name`, `id`, `href`, `data-icon`, or single-locale inputs where ARIA labels are absent). Suspected bundler/CSS-module hash classes emit `HASH_CLASS_WARNING`, and primary `css` selectors hardcoding single-language `aria-label`/`placeholder`/`title` attributes on multi-locale sites emit `SINGLE_LANG_CSS_WARNING` in `core/validator.mjs`.
 
 ### Required/Optional Locator Metadata
 - `root_hint`: Optional multi-root traversal filter, e.g. `shadow:wujie-app`, `iframe:.editor-frame`, or chained `shadow:wujie-app >> iframe:iframe[name="main"]`.
@@ -88,9 +93,9 @@ Defined formally in `schemas/locators.schema.json`:
 
 ---
 
-## 4. Browser-Side DOM Radar Contract (`core/dom_radar.js`)
+## 4. Browser-Side DOM Radar Contract (`core/dom_radar.js`) & Optional Slices
 
-`core/dom_radar.js` is a zero-dependency, pure browser-standard IIFE that exposes `window.__gps`. It is safe to re-inject idempotently and performs zero DOM attribute mutations during observation.
+`core/dom_radar.js` is a zero-dependency, pure browser-standard IIFE that mounts `window.__gps` **non-enumerably** (`enumerable: false, configurable: true`) so `Object.keys(window)` scans do not expose it. It is safe to re-inject idempotently, supports clean unmount via `window.__gps.dispose()`, and performs zero DOM mutations during observation.
 
 ### 4.1 Hardening & Multi-Root Traversal
 - **DOM Clobbering Guard (`DOM_ACCESS_JS`)**: All property reads and method calls on `HTMLFormElement`, `HTMLDocument`, and `Document` resolve via cached prototype property descriptors (`Object.getOwnPropertyDescriptor` up the prototype chain), defeating `<form><input name="action"><input name="getAttribute"></form>` shadowing.
@@ -118,16 +123,25 @@ Defined formally in `schemas/locators.schema.json`:
   Selected nodes are ALWAYS re-emitted in **original document order** so long top-of-page prose never starves bottom Submit buttons.
 - **Action-Coupled Diff & 70% Fallback Gate**: `diff()` emits compact `[+]` / `[~]` / `[- ref]` deltas against the previous snapshot baseline. If serialized delta size exceeds **70%** of the full snapshot size, `diff()` automatically falls back to returning the full snapshot (`mode: 'full', fellBackFromDelta: true`). Every page interaction atom accepts `{ withDiff: true }` to piggyback this delta.
 
-### 4.4 Public `window.__gps` API Surface
+### 4.4 Public `window.__gps` API Surface & Execution Boundary
 - Observation & Resolution: `snapshot(opts)`, `find(query, opts)`, `diff(baseline, opts)`, `resolveLocator(spec, opts)`, `resolveRef(ref, expectedEpoch)`, `getClickPoint(target)`
-- Fingerprinting & 0-Token Healing: `fingerprint(targetOrSelector)`, `scoreCandidate(savedFp, candFp, opts)`, `audit(locators, opts)`
-- Generic Interaction Atoms (all support `{ withDiff: true }`):
+- Fingerprinting, Coordinate Aiming & 0-Token Healing: `fingerprint(targetOrSelector)`, `scoreCandidate(savedFp, candFp, opts)`, `audit(locators, opts)`, `aim(locators, opts)` (returns exact viewport `rect` per matched/healed locator)
+- Stealth Lifecycle & Read-Only Guard: `setReadOnly(flag)`, `isReadOnly()`, `dispose()`
+- Generic Synthetic Interaction Atoms (all support `{ withDiff: true }`; blocked with `READ_ONLY_MODE` + `rect` when `setReadOnly(true)` is active):
   - `setControlledValue(target, value, opts)` — prototype value setter + React `_valueTracker` reset + `input`/`change` events
   - `fillRichParagraphs(target, paragraphsOrText, opts)` — ProseMirror / `contenteditable` `<p>` paragraph writer
   - `dispatchMouseSequence(target, opts)` — `pointerdown` → `mousedown` → `pointerup` → `mouseup` → `click` with iframe-adjusted coordinates
   - `waitEnabled(targetOrLocator, opts)` — awaits visible & enabled state (`!disabled && aria-disabled !== 'true'`)
   - `probeFloatingFeedback(opts)` — captures visible toasts/alerts/popups/modals while **explicitly excluding `[contenteditable]`, `<textarea>`, and `<input>` editor bodies**
 - W3C WebMCP: `probeWebMCP(opts)`, `executeWebMCP(toolName, args, opts)`
+
+**Synthetic vs. Native Execution Boundary**:
+- **Low-risk sites & offline tests**: Calling `dom_radar.js` synthetic atoms (`setControlledValue`, `fillRichParagraphs`, `dispatchMouseSequence`) directly is convenient and self-contained.
+- **Strict / high-risk platforms**: Enable `window.__gps.setReadOnly(true)`, locate controls via `window.__gps.aim(page.locators)`, call `window.__gps.dispose()`, and hand the viewport `rect`s to the host browser driver (Ego Lite / Playwright / Puppeteer / CDP / OS GUI driver) via optional `core/human_motion.mjs` (`createMotionDriver`) so all interactions fire as native `isTrusted: true` input events.
+
+### 4.5 Optional Non-Intrusive Cross-Platform Slices
+- **`core/env_probe.js` & `core/env_guard.mjs` (`cli.mjs env-check`)**: Zero-DOM-mutation, zero-`window`-footprint read-only browser environment diagnostic IIFE + cross-OS/cross-browser risk evaluator (`clean` / `warn` / `critical`) checking `navigator.webdriver`, CDP console leaks, automation globals, enumerable `__gps` leaks, headless UA/UA-CH, tab visibility/focus, software WebGL, and regional locale/proxy alignment (Windows taskbar checks never false-positive on macOS/Linux).
+- **`core/human_motion.mjs`**: Zero-dependency, driver-agnostic behavioral motion & cadence planner (Fitts' Law cubic Bezier pointer arcs, overshoot, natural `rect` click sampling, cross-OS whole-notch wheel physics `40/100/120px`, CHI 2018 keystroke dynamics & mixed CJK/ASCII IME phrase chunking) + stateful `createMotionDriver(adapter)`.
 
 ---
 
@@ -200,7 +214,7 @@ where $\mathcal{A}$ is the set of active dimensions (those where at least one of
    - Exact 4 boolean WebMCP `annotations`:
      - `readOnlyHint`: does not mutate site state
      - `untrustedContentHint`: output contains untrusted user-generated content (host Agent must spotlight/isolate)
-     - `consequentialHint`: triggers real-world/irreversible/external side effect (maps to safe default endpoints `draft` / `ready_handoff` unless user overrides)
+     - `consequentialHint`: triggers real-world/irreversible/external side effect (signals host/user policy to confirm or stop at the caller's chosen mode; maps do not hardcode `default_mode`)
      - `debugging`: developer diagnostic tool
 4. **Prompt-Injection & Origin Guardrails**:
    - Filter out tools with `debugging: true` by default.
@@ -248,7 +262,8 @@ Errors MUST NEVER be silently masked as empty lists (`[]`) or `-`. Every CLI/too
    - Local self-heal overlays (`overlays/<site>/<page>.overlay.json`), execution trajectories, and the Token Savings Ledger (`stats.jsonl`) are written exclusively to the user workspace (`~/.websitegps/` or explicit `--workspace .websitegps/`) with permissions `0700` (directories) and `0600` (files).
 4. **Fail-Closed Validation (`core/validator.mjs`)**:
    - Validates all maps against the 4 Draft 2020-12 JSON Schemas with strict unknown-field rejection.
-   - Emits `HASH_CLASS_WARNING` for suspected hashed CSS class names.
+   - Enforces structural integrity: `wait_ready.locator` existence, `strategies[].slots` existence, `runner` file & `entry` export existence, and cross-site `$ref` targets.
+   - Emits `HASH_CLASS_WARNING` for suspected hashed CSS class names and `SINGLE_LANG_CSS_WARNING` for primary single-language CSS attribute selectors on multi-locale sites.
    - Hard-blocks (`SECURITY_BLOCK`) credentials, cookies, tokens, JWTs, API keys, private keys, personal paths, PII, and anti-bot/CAPTCHA bypass or abuse patterns.
    - Requires non-empty `description` on every site, page, capability, and input parameter.
    - Enforces `--allow-removals=N` (default `0`) against the previous `registry.json` to prevent accidental mass deletion.

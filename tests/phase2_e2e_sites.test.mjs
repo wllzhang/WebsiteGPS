@@ -43,7 +43,7 @@ test('Phase 2 · SKILL.md, Benchmark Production Maps, Runners & Destructive Self
     assert.equal(listT1.exitCode, 0);
     assert.equal(listT1.envelope.data.tier, 'sites');
 
-    const inspectCap = runCli(['inspect', 'douyin.com/creator/save_video_draft', '--sites-dir', SITES_DIR]);
+    const inspectCap = runCli(['inspect', 'douyin.com/creator/publish_video', '--sites-dir', SITES_DIR]);
     assert.equal(inspectCap.exitCode, 0);
     assert.ok(inspectCap.envelope.data.guide.includes('暂存离开'));
     assert.equal(inspectCap.envelope.data.capability.constraints.emoji_weight, 2);
@@ -224,14 +224,18 @@ test('Phase 2 · SKILL.md, Benchmark Production Maps, Runners & Destructive Self
         assert.equal(matchedBefore.page.overlayApplied, false);
 
         const origLoc = matchedBefore.page.locators[sc.locatorName];
-        assert.ok(origLoc && origLoc.fingerprint, `Expected fingerprint on ${sc.locatorName}`);
-        const sabotagedLoc = { ...structuredClone(origLoc), primary: sc.brokenPrimary, fallbacks: [] };
+        assert.ok(origLoc, `Expected locator ${sc.locatorName}`);
 
-        // Step B: Run dom_radar.js audit() on redesigned live DOM -> 0-token fingerprint self-heal
+        // Step B: Capture live fingerprint on pre-redesign DOM via __gps.fingerprint(el), then sabotage primary -> 0-token self-heal
         const w = new Window({ url: sc.url, width: 1280, height: 800 });
         w.document.documentElement.lang = 'zh-CN';
         w.document.body.innerHTML = sc.liveHtml;
         w.eval(RADAR_SRC);
+
+        const liveTarget = w.__gps.resolveLocator(origLoc).el;
+        assert.ok(liveTarget, `Expected live primary resolution for ${sc.url}#${sc.locatorName}`);
+        const liveFp = w.__gps.fingerprint(liveTarget);
+        const sabotagedLoc = { ...structuredClone(origLoc), primary: sc.brokenPrimary, fallbacks: [], fingerprint: liveFp };
 
         const auditRes = w.__gps.audit({ [sc.locatorName]: sabotagedLoc });
         const item = auditRes.results[sc.locatorName];

@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "WeChat MP Draft Box",
   "description": "Draft box listing saved Official Account articles.",
-  "status": "verified",
-  "verify_count": 3,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_list",
     "https://mp.weixin.qq.com/cgi-bin/home"
@@ -25,14 +25,8 @@
         "read",
         "click"
       ],
-      "status": "verified",
-      "verify_count": 3,
-      "fingerprint": {
-        "semanticClasses": [
-          "weui-desktop-card"
-        ],
-        "tag": "div"
-      }
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

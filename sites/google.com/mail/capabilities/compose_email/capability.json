@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "id": "compose_email_draft",
-  "title": "Compose Gmail Draft",
-  "description": "Opens Gmail Compose dialog, fills recipients, subject, body, and optional verified attachments, stopping cleanly in Drafts without clicking Send.",
-  "status": "verified",
-  "verify_count": 4,
+  "id": "compose_email",
+  "title": "Compose or Send Gmail Message",
+  "description": "Maps Gmail Compose dialog controls (To, Subject, Message Body, attachments) and both auto-saved draft and send_btn exits.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "inbox_compose"
@@ -49,7 +49,7 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Click Compose, fill To/Subject/Body, upload optional attachments, wait for Draft saved indicator, and stop in draft mode.",
+      "description": "Open Compose dialog and fill To, Subject, Body, and optional attachments; caller chooses whether to leave auto-saved in Drafts or click send_btn.",
       "slots": {
         "required": [
           "compose_btn",
@@ -73,7 +73,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 3000,
-    "notes": "Never click Send automatically unless explicitly authorized; check Drafts folder before retrying."
+    "notes": "Check Drafts or Sent before retrying to avoid duplicate messages; caller decides whether to keep as draft or send."
   },
   "verify": {
     "description": "Compose dialog shows 'Draft saved' indicator and all attachment upload chips complete with zero progress bars.",

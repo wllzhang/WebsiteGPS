@@ -5,13 +5,23 @@
   "subapp": "www",
   "title": "YouTube Main Web",
   "description": "Public YouTube watch surface for extracting structured video metadata from ytInitialPlayerResponse or DOM.",
-  "domains": ["www.youtube.com", "youtube.com"],
-  "path_prefixes": ["/"],
-  "auth_redirect_hosts": ["accounts.google.com"],
+  "domains": [
+    "www.youtube.com",
+    "youtube.com"
+  ],
+  "path_prefixes": [
+    "/"
+  ],
+  "auth_redirect_hosts": [
+    "accounts.google.com"
+  ],
   "default_locale": "en",
-  "supported_locales": ["en", "zh-CN", "ja"],
-  "status": "verified",
-  "health_score": 0.96,
+  "supported_locales": [
+    "en",
+    "zh-CN",
+    "ja"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "watch_video",
@@ -22,7 +32,7 @@
         "https://youtube.com/watch?v=:video_id"
       ],
       "description": "YouTube video playback page containing ytInitialPlayerResponse metadata.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -31,7 +41,7 @@
       "path": "capabilities/read_video_meta/capability.json",
       "title": "Read YouTube Video Metadata",
       "description": "Extracts video title, channel author, description, and duration from window.ytInitialPlayerResponse with DOM fallback.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

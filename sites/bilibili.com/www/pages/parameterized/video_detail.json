@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "Bilibili Video Watch Page",
   "description": "Video watch page exposing SSR window.__INITIAL_STATE__.videoData and visible DOM metadata.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://www.bilibili.com/video/:bvid",
     "https://bilibili.com/video/:bvid"
@@ -25,15 +25,8 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "h1",
-        "semanticClasses": [
-          "video-title"
-        ],
-        "role": "heading"
-      }
+      "status": "draft",
+      "verify_count": 0
     },
     "up_name": {
       "description": "Uploader display name link.",
@@ -44,8 +37,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 5
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

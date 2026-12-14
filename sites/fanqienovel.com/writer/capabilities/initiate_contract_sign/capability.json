@@ -3,8 +3,8 @@
   "id": "initiate_contract_sign",
   "title": "Initiate Electronic Contract Signing",
   "description": "Starts electronic book contract application from short-manage and hands off signing to letsign.com.",
-  "status": "verified",
-  "verify_count": 3,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "short_manage",

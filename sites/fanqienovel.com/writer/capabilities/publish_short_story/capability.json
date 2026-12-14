@@ -1,10 +1,10 @@
 {
   "v": 1,
   "id": "publish_short_story",
-  "title": "Publish or Save Short Story Draft",
-  "description": "Fills title, ProseMirror paragraphs, optional cover/category/trial ratio in Fanqie writer console, saving draft or submitting with Arco toast & redirect verification.",
-  "status": "verified",
-  "verify_count": 5,
+  "title": "Publish or Draft Fanqie Short Story",
+  "description": "Maps Fanqie short-story editor controls (title, ProseMirror body, optional cover) and both save_draft_btn and submit_publish_btn exits.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "publish_short",
@@ -30,18 +30,6 @@
       "cover": {
         "type": "string",
         "description": "Optional cover image file path to upload."
-      },
-      "category": {
-        "type": "string",
-        "description": "Optional Fanqie short-story genre/category label."
-      },
-      "trial": {
-        "type": "integer",
-        "description": "Optional trial reading percentage (15-85, default 75)."
-      },
-      "mode": {
-        "type": "string",
-        "description": "Caller-selected endpoint: 'draft', 'ready_handoff', or 'submit'."
       }
     },
     "required": [
@@ -53,7 +41,7 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Fill controlled title via setControlledValue, write body via fillRichParagraphs, configure optional cover/category/trial, and stop at caller-chosen endpoint.",
+      "description": "Fill title, ProseMirror body paragraphs, and optional cover; caller chooses whether to stop at ready_handoff, click save_draft_btn, or click submit_publish_btn.",
       "slots": {
         "required": [
           "story_title_input",
@@ -86,7 +74,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 5000,
-    "notes": "Fanqie enforces daily short-story publishing quotas; check Arco toast feedback and short-manage list before retrying."
+    "notes": "Always verify floating toasts via probeFloatingFeedback(exclude_editable=true); caller controls whether to save draft or submit."
   },
   "verify": {
     "description": "In draft mode, confirm draft save receipt via floating feedback (excluding ProseMirror editor text); in submit mode, confirm redirect off /publish-short/ or explicit publish success receipt with zero rate-limit toasts.",

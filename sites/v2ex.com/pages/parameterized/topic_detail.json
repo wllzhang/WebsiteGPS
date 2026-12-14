@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "V2EX Topic Detail",
   "description": "V2EX thread page containing .header h1, .topic_content, and .reply_content items.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://www.v2ex.com/t/:topic_id",
     "https://v2ex.com/t/:topic_id"
@@ -25,15 +25,8 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "h1",
-        "semanticClasses": [
-          "header"
-        ],
-        "role": "heading"
-      }
+      "status": "draft",
+      "verify_count": 0
     },
     "topic_body": {
       "description": "Topic body markdown container (.topic_content).",
@@ -44,8 +37,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 5
+      "status": "draft",
+      "verify_count": 0
     },
     "reply_items": {
       "description": "Reply body elements (.reply_content).",
@@ -56,8 +49,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 5
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

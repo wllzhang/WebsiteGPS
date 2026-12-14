@@ -13,9 +13,12 @@
         "selector": ".finder-avatar, [data-testid='channels-avatar']",
         "root_hint": "shadow:wujie-app"
       },
-      "allow_methods": ["wait", "read"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "wait",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "channels_toast": {
       "description": "Floating WeUI toast inside or outside wujie-app confirming draft saved (已保存).",
@@ -23,9 +26,12 @@
         "type": "css",
         "selector": ".weui-desktop-toast, [role='alert']"
       },
-      "allow_methods": ["read", "wait"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

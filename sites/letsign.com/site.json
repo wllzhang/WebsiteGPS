@@ -4,11 +4,16 @@
   "root_domain": "letsign.com",
   "title": "LetSign Electronic Contract Platform",
   "description": "Third-party electronic contract signing service referenced via cross-site $ref handoffs.",
-  "domains": ["letsign.com", "www.letsign.com", "*.letsign.com"],
+  "domains": [
+    "letsign.com",
+    "www.letsign.com",
+    "*.letsign.com"
+  ],
   "default_locale": "zh-CN",
-  "supported_locales": ["zh-CN"],
-  "status": "verified",
-  "health_score": 0.92,
+  "supported_locales": [
+    "zh-CN"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "contract_sign",
@@ -19,7 +24,7 @@
         "https://letsign.com/sign/:contract_id"
       ],
       "description": "Electronic contract viewing, OTP verification, and signature confirmation page.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -28,7 +33,7 @@
       "path": "capabilities/sign_contract/capability.json",
       "title": "Sign Electronic Contract",
       "description": "Navigates contract review checkpoints and hands off OTP / final legal signature to user.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

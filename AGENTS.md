@@ -4,7 +4,7 @@ Browser-agnostic, model-agnostic GPS navigation and self-healing capability prio
 
 ## Directory Layout
 
-- `SPEC.md` — Frozen v1.0 technical specification (5-layer architecture, 6-strategy ladder, DOM radar contract, dual-mode Dynamic Denominator self-healing formula, W3C WebMCP contract, 5 typed error codes).
+- `SPEC.md` — Active v1.1 single source of truth (5-layer architecture, GPS neutrality, 6-strategy ladder, DOM radar contract, dual-mode Dynamic Denominator self-healing formula, optional env/motion slices, W3C WebMCP contract, 5 typed error codes).
 - `SKILL.md` — Top-level agent skill entrypoint (progressive disclosure workflow, browser-neutral `dom_radar.js` usage, safety & read-only workspace rules).
 - `schemas/` — 4 strict JSON Schema Draft 2020-12 files (`site`, `page`, `locators`, `capability`; `v: 1`, `additionalProperties: false`).
 - `core/` — Zero-dependency runtime modules:
@@ -39,5 +39,5 @@ npm run benchmark:ci        # Enforce >=85% compression, >=85% healing, 0% mis-c
 1. **Zero Runtime Dependencies**: Keep `package.json` `dependencies` absent (`happy-dom` stays `devDependencies`-only). `core/dom_radar.js` must remain a single dependency-free browser JS file.
 2. **Read-Only Installed Skill Discipline**: Runtime overlays, traces, compiled drafts, and stats ledgers write exclusively to `~/.websitegps/` (or explicit non-protected `--workspace` / `--out-dir`) with `0700`/`0600` permissions.
 3. **Fail-Closed Privacy & Security**: Never commit credentials, cookies, tokens, PII, personal paths, CAPTCHA-bypass logic, or hashed bundler CSS classes into `sites/`. Always run `npm run validate:registry && npm run matrix:sync && npm run doctor && npm test` after changing site maps.
-4. **No YAML Workflow DSLs**: Site capabilities strictly separate `GUIDE.md`, declarative `*.json`, and optional pure browser-native `runner.js`.
-5. **W3C WebMCP & GPS Neutrality**: Probe `document.modelContext` strictly (never `navigator.modelContext`). Maps expose factual `modes`, `annotations.consequentialHint`, `checkpoints`, and `retry_policy` without prescribing a hardcoded `default_mode` — the caller/user decides which steps to execute and where to stop; emit `outcome: "unknown"` on indeterminate post-dispatch errors.
+4. **Three-Artifact Separation & Honest Lifecycle**: Site capabilities strictly separate `GUIDE.md`, declarative `*.json`, and optional pure browser-native `runner.js`. Cold-start maps stay `status: "draft"` (`verify_count: 0`) until promoted via live zero-recovery replay; never hand-fabricate or reverse-engineer `fingerprint` objects from `primary` selectors, and keep `inputSchema.properties` strictly aligned with real mapped locators or runner parameters.
+5. **W3C WebMCP & GPS Neutrality**: Probe `document.modelContext` strictly (never `navigator.modelContext`). Capabilities use neutral action IDs, expose factual `modes`, `annotations.consequentialHint`, `checkpoints`, and `retry_policy`, keep terminal buttons in `slots.optional`, and omit hardcoded `default_mode` — the caller/user decides which steps to execute and where to stop; emit `outcome: "unknown"` on indeterminate post-dispatch errors.

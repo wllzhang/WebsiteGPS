@@ -4,12 +4,21 @@
   "root_domain": "x.com",
   "title": "X (Twitter)",
   "description": "Single-app flat map for X composer modal drafting (<=4 images or 1 video) and unsent drafts verification.",
-  "domains": ["x.com", "www.x.com"],
-  "auth_redirect_hosts": ["x.com", "www.x.com"],
+  "domains": [
+    "x.com",
+    "www.x.com"
+  ],
+  "auth_redirect_hosts": [
+    "x.com",
+    "www.x.com"
+  ],
   "default_locale": "en",
-  "supported_locales": ["en", "zh-CN", "ja"],
-  "status": "verified",
-  "health_score": 0.95,
+  "supported_locales": [
+    "en",
+    "zh-CN",
+    "ja"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "compose_post",
@@ -20,7 +29,7 @@
         "https://www.x.com/compose/post"
       ],
       "description": "Modal post composer scoped to [role='dialog'] so background timeline composer never collides.",
-      "status": "verified"
+      "status": "draft"
     },
     {
       "id": "unsent_drafts",
@@ -31,16 +40,16 @@
         "https://www.x.com/compose/post/unsent/drafts"
       ],
       "description": "Saved unsent drafts list used to verify draft persistence.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
     {
-      "id": "save_post_draft",
-      "path": "capabilities/save_post_draft/capability.json",
+      "id": "publish_post",
+      "path": "capabilities/publish_post/capability.json",
       "title": "Save X Post Draft",
-      "description": "Strict draft-only X composer workflow supporting text, up to 4 images or 1 video, modal close + Save confirmation, and unsent/drafts verification.",
-      "status": "verified"
+      "description": "Modal X composer workflow supporting text, up to 4 images or 1 video, modal close + Save confirmation, and unsent/drafts verification.",
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "id": "save_post_draft",
-  "title": "Save X Post Draft",
-  "description": "Strict draft-only X composer workflow filling text and optional media (<=4 images or 1 video), saving via close -> confirmationSheetConfirm, and verifying on unsent/drafts.",
-  "status": "verified",
-  "verify_count": 5,
+  "id": "publish_post",
+  "title": "Publish or Draft X Post",
+  "description": "Maps X modal composer controls scoped to [role=\"dialog\"] (tweet text, <=4 images or 1 video) and both unsent-draft save and tweetButton publish exits.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "compose_post",
@@ -44,16 +44,16 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Scope all locators to modal [role='dialog'], fill body/media, close composer, click confirmationSheetConfirm, and verify on /compose/post/unsent/drafts.",
+      "description": "Scope locators to modal [role=\"dialog\"], fill body and optional media; caller chooses whether to save draft (close_composer_btn -> confirm_save_draft_btn) or click post_btn.",
       "slots": {
         "required": [
-          "tweet_textarea",
-          "close_composer_btn",
-          "confirm_save_draft_btn"
+          "tweet_textarea"
         ],
         "optional": [
           "media_file_input",
-          "post_btn"
+          "post_btn",
+          "close_composer_btn",
+          "confirm_save_draft_btn"
         ]
       }
     }
@@ -85,7 +85,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 3000,
-    "notes": "Strict draft-only: never click tweetButton or tweetButtonInline; check /compose/post/unsent/drafts before retrying."
+    "notes": "Check /compose/post/unsent/drafts or profile timeline before retrying; caller decides whether to save draft or publish."
   },
   "verify": {
     "description": "Saved draft entry appears in https://x.com/compose/post/unsent/drafts.",

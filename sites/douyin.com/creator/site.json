@@ -5,14 +5,23 @@
   "subapp": "creator",
   "title": "Douyin Creator Studio",
   "description": "Douyin Creator Center for video and native image-carousel drafting with anchored radio rows and strict title/hashtag constraints.",
-  "domains": ["creator.douyin.com"],
-  "path_prefixes": ["/"],
-  "auth_redirect_hosts": ["sso.douyin.com"],
+  "domains": [
+    "creator.douyin.com"
+  ],
+  "path_prefixes": [
+    "/"
+  ],
+  "auth_redirect_hosts": [
+    "sso.douyin.com"
+  ],
   "default_locale": "zh-CN",
-  "supported_locales": ["zh-CN"],
-  "status": "verified",
-  "health_score": 0.95,
-  "shared": ["shared/shell.json"],
+  "supported_locales": [
+    "zh-CN"
+  ],
+  "status": "draft",
+  "shared": [
+    "shared/shell.json"
+  ],
   "pages": [
     {
       "id": "upload_publish",
@@ -24,16 +33,16 @@
         "https://creator.douyin.com/creator-micro/content/publish"
       ],
       "description": "Dual-mode upload and publish editor supporting video and image-carousel workflows.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
     {
-      "id": "save_video_draft",
-      "path": "capabilities/save_video_draft/capability.json",
+      "id": "publish_video",
+      "path": "capabilities/publish_video/capability.json",
       "title": "Save Douyin Video or Carousel Draft",
       "description": "Uploads media, fills emoji-weighted title, <=5 hashtags, optional cover/visibility/AI disclosure, and persists via Save Draft.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

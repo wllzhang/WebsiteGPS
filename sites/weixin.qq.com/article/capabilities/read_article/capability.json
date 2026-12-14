@@ -3,8 +3,8 @@
   "id": "read_article",
   "title": "Read WeChat Article",
   "description": "Extracts structured title, Official Account author, publish time, and body text from a public mp.weixin.qq.com/s/* article.",
-  "status": "verified",
-  "verify_count": 6,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "article_detail"

@@ -3,8 +3,8 @@
   "id": "read_repo_meta",
   "title": "Read GitHub Repository Metadata",
   "description": "Extracts owner/repo, description, stars, forks, and topics from a GitHub repository overview page.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "repo_overview"

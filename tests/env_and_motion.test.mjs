@@ -545,13 +545,19 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
     }
   });
 
-  it('production sites/ satisfies full SPEC invariants: 100% wait_ready, 100% page fingerprints, 0 warnings, all 4 primitives', () => {
+  it('production sites/ satisfies SPEC v1.1 invariants: 100% wait_ready, honest draft/no fake fingerprints, GPS neutrality, 0 warnings, all 4 primitives', () => {
     const val = validateSites({ sitesDir: path.resolve('sites') });
     assert.equal(val.ok, true);
     assert.equal(val.warnings.length, 0, `Expected 0 warnings, got: ${JSON.stringify(val.warnings)}`);
 
     const primTypes = new Set();
     let pageCount = 0;
+    let capCount = 0;
+    const terminalSlots = new Set([
+      'save_draft_btn', 'save_draft_role_btn', 'submit_publish_btn', 'publish_btn',
+      'publish_ebook_btn', 'post_btn', 'send_btn', 'close_composer_btn',
+      'confirm_save_draft_btn', 'close_dialog_btn', 'generate_btn', 'confirm_sign_btn',
+    ]);
     const walk = (d) => {
       for (const e of fs.readdirSync(d, { withFileTypes: true })) {
         const p = path.join(d, e.name);
@@ -565,13 +571,27 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
             ...Object.values(pg.modes || {}).flatMap((m) => Object.values(m.locators || {})),
             ...Object.values(pg.overlays || {}).flatMap((o) => Object.values(o.locators || {})),
           ];
-          assert.ok(allLocs.some((l) => Boolean(l && l.fingerprint)), `${p} must have >=1 fingerprint`);
-          for (const l of allLocs) if (l?.primary?.type) primTypes.add(l.primary.type);
+          for (const l of allLocs) {
+            if (l?.primary?.type) primTypes.add(l.primary.type);
+            if (l?.status === 'draft') {
+              assert.equal(l.fingerprint, undefined, `${p} draft locator must not contain reverse-engineered fingerprint`);
+            }
+          }
+        } else if (p.endsWith('capability.json')) {
+          capCount++;
+          const cap = JSON.parse(fs.readFileSync(p, 'utf8'));
+          assert.equal(cap.default_mode, undefined, `${p} must not prescribe default_mode`);
+          for (const st of cap.strategies || []) {
+            for (const req of st.slots?.required || []) {
+              assert.equal(terminalSlots.has(req), false, `${p} must place terminal button "${req}" in slots.optional`);
+            }
+          }
         }
       }
     };
     walk(path.resolve('sites'));
     assert.equal(pageCount, 35);
+    assert.equal(capCount, 25);
     for (const expected of ['css', 'role_name', 'anchored', 'text_bounds']) {
       assert.ok(primTypes.has(expected), `Expected primitive "${expected}" to be used in production sites/`);
     }

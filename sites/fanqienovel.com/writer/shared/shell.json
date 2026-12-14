@@ -10,9 +10,12 @@
         "type": "role_name",
         "role": "navigation"
       },
-      "allow_methods": ["wait", "read"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "wait",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "arco_toast": {
       "description": "Arco/Byte floating toast notification used to detect rate limits, validation errors, or save receipts.",
@@ -20,9 +23,12 @@
         "type": "css",
         "selector": ".arco-message, .byte-message, [role='alert']"
       },
-      "allow_methods": ["read", "wait"],
-      "status": "verified",
-      "verify_count": 5
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "overlays": {
@@ -36,20 +42,41 @@
           "primary": {
             "type": "role_name",
             "role": "button",
-            "name": { "zh": ["确认发布", "确定", "确认"], "en": ["Confirm"] }
+            "name": {
+              "zh": [
+                "确认发布",
+                "确定",
+                "确认"
+              ],
+              "en": [
+                "Confirm"
+              ]
+            }
           },
-          "allow_methods": ["click", "wait"],
-          "status": "verified"
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "draft"
         },
         "modal_cancel_btn": {
           "description": "Cancel button inside the active Arco modal.",
           "primary": {
             "type": "role_name",
             "role": "button",
-            "name": { "zh": ["取消"], "en": ["Cancel"] }
+            "name": {
+              "zh": [
+                "取消"
+              ],
+              "en": [
+                "Cancel"
+              ]
+            }
           },
-          "allow_methods": ["click"],
-          "status": "verified"
+          "allow_methods": [
+            "click"
+          ],
+          "status": "draft"
         }
       }
     }

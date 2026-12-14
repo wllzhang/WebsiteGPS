@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "WeChat Channels Draft Box",
   "description": "Draft box list manager at /platform/post/draftListManager inside wujie-app shadowRoot.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://channels.weixin.qq.com/platform/post/draftListManager"
   ],
@@ -26,14 +26,8 @@
         "read",
         "click"
       ],
-      "status": "verified",
-      "verify_count": 4,
-      "fingerprint": {
-        "semanticClasses": [
-          "draft-item"
-        ],
-        "tag": "div"
-      }
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

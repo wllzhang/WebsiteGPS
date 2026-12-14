@@ -5,13 +5,20 @@
   "subapp": "member",
   "title": "Bilibili Creator Center (Member)",
   "description": "Bilibili Member studio for video uploading, dual 4:3/16:9 cover editing, <=10 tag management, originality/AI declarations, and draft verification.",
-  "domains": ["member.bilibili.com"],
-  "path_prefixes": ["/"],
-  "auth_redirect_hosts": ["passport.bilibili.com"],
+  "domains": [
+    "member.bilibili.com"
+  ],
+  "path_prefixes": [
+    "/"
+  ],
+  "auth_redirect_hosts": [
+    "passport.bilibili.com"
+  ],
   "default_locale": "zh-CN",
-  "supported_locales": ["zh-CN"],
-  "status": "verified",
-  "health_score": 0.94,
+  "supported_locales": [
+    "zh-CN"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "video_upload",
@@ -22,16 +29,16 @@
         "https://member.bilibili.com/platform/upload/video/frame?group=draft"
       ],
       "description": "Bilibili video submission and draft management frame.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
     {
-      "id": "save_video_draft",
-      "path": "capabilities/save_video_draft/capability.json",
+      "id": "publish_video",
+      "path": "capabilities/publish_video/capability.json",
       "title": "Save Bilibili Video Draft",
       "description": "Checks nav session before upload, fills title/partition/<=10 tags/dual covers/originality, saves draft, and verifies via ?group=draft.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

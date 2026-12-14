@@ -4,12 +4,17 @@
   "root_domain": "reddit.com",
   "title": "Reddit",
   "description": "Single-app map for reading Reddit comment threads via .json page_fetch or shreddit DOM extraction.",
-  "domains": ["www.reddit.com", "reddit.com", "old.reddit.com"],
+  "domains": [
+    "www.reddit.com",
+    "reddit.com",
+    "old.reddit.com"
+  ],
   "auth_redirect_hosts": [],
   "default_locale": "en",
-  "supported_locales": ["en"],
-  "status": "verified",
-  "health_score": 0.96,
+  "supported_locales": [
+    "en"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "post_comments",
@@ -21,7 +26,7 @@
         "https://old.reddit.com/r/:subreddit/comments/:post_id/:slug?"
       ],
       "description": "Reddit discussion thread page with shreddit-post and comment tree.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -30,7 +35,7 @@
       "path": "capabilities/read_thread/capability.json",
       "title": "Read Reddit Thread",
       "description": "Extracts post title, subreddit, body, and top comments via same-origin .json page_fetch or shreddit DOM fallback.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"

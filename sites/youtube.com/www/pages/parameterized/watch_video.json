@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "YouTube Watch Page",
   "description": "Video watch page exposing ytInitialPlayerResponse and visible ytd-watch-metadata elements.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://www.youtube.com/watch?v=:video_id",
     "https://youtube.com/watch?v=:video_id"
@@ -25,11 +25,8 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "ytd-watch-metadata"
-      }
+      "status": "draft",
+      "verify_count": 0
     },
     "channel_name": {
       "description": "Channel author link inside ytd-channel-name.",
@@ -40,8 +37,8 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 5
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

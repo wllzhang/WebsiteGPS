@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "id": "save_video_draft",
-  "title": "Save YouTube Studio Video Draft",
-  "description": "Strict draft-only YouTube Studio upload workflow configuring <=100-char title, description, audience, optional cover/tags/altered-content, and closing cleanly after Saved as draft.",
-  "status": "verified",
-  "verify_count": 5,
+  "id": "publish_video",
+  "title": "Publish or Draft YouTube Studio Video",
+  "description": "Maps YouTube Studio upload dialog controls (MP4 upload, <=100-char title, description, audience, thumbnail, Show more tags & altered-content) and both close-as-draft and #done-button publish exits.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "studio_home",
@@ -53,15 +53,14 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Open Create upload dialog, upload MP4, fill title/audience/optional metadata, wait for Saved as draft, and close dialog without clicking Publish.",
+      "description": "Open Create upload dialog, upload MP4, and fill title/description/audience/optional metadata; caller chooses whether to close_dialog_btn (auto-saved draft) or advance next_step_btn -> publish_btn.",
       "slots": {
         "required": [
           "create_btn",
           "upload_videos_menu_item",
           "upload_file_input",
           "title_textbox",
-          "not_made_for_kids_radio",
-          "close_dialog_btn"
+          "not_made_for_kids_radio"
         ],
         "optional": [
           "description_textbox",
@@ -70,7 +69,8 @@
           "altered_content_yes_radio",
           "tags_input",
           "next_step_btn",
-          "publish_btn"
+          "publish_btn",
+          "close_dialog_btn"
         ]
       }
     }
@@ -102,7 +102,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 5000,
-    "notes": "Strict draft-only; never click #next-button, #done-button, or Publish automatically. Check /videos/upload before retrying."
+    "notes": "Check /videos/upload before retrying to avoid duplicate uploads; caller controls whether to keep as draft or publish."
   },
   "verify": {
     "description": "Upload dialog reports Saved as draft / 已保存为草稿 / Upload complete and reloaded /videos/upload lists the new Draft item.",

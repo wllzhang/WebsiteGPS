@@ -3,8 +3,8 @@
   "id": "sign_contract",
   "title": "Sign Electronic Contract",
   "description": "Prepares electronic contract review on letsign.com and pauses at OTP / legal signature checkpoints.",
-  "status": "verified",
-  "verify_count": 3,
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "contract_sign"
@@ -34,7 +34,9 @@
       "description": "Load contract document and pause at OTP and manual legal signature checkpoints.",
       "slots": {
         "required": [
-          "otp_input",
+          "otp_input"
+        ],
+        "optional": [
           "confirm_sign_btn"
         ]
       }

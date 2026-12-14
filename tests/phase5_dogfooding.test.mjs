@@ -66,15 +66,22 @@ test('Phase 5B · Read-Only Installed Skill Dogfooding (Zero Skill-Tree Pollutio
       assert.equal(matchBefore.exitCode, 0);
       assert.equal(matchBefore.envelope.data.page.overlayApplied, false);
 
-      // Simulate redesigned Douyin Save Draft button -> 0-token local self-heal
+      // Capture live fingerprint from pre-redesign Douyin Save Draft button, then simulate redesigned selector -> 0-token local self-heal
       const origLoc = matchBefore.envelope.data.page.locators.save_draft_btn;
-      const sabotaged = { ...structuredClone(origLoc), primary: { type: 'css', selector: '#broken-old-save-btn' }, fallbacks: [] };
       const w = new Window({ url: 'https://creator.douyin.com/creator-micro/content/upload', width: 1280, height: 800 });
       try {
         w.document.documentElement.lang = 'zh-CN';
         w.document.body.innerHTML =
           '<footer><div class="content-publish-footer"><button class="semi-button">暂存离开</button><button class="semi-button">发布</button></div></footer>';
         w.eval(RADAR_SRC);
+        const liveEl = w.__gps.resolveLocator(origLoc).el;
+        const liveFp = w.__gps.fingerprint(liveEl);
+        const sabotaged = {
+          ...structuredClone(origLoc),
+          primary: { type: 'css', selector: '#broken-old-save-btn' },
+          fallbacks: [],
+          fingerprint: liveFp,
+        };
         const healed = w.__gps.audit({ save_draft_btn: sabotaged }).results.save_draft_btn;
         assert.equal(healed.status, 'healed');
         assert.equal(healed.verified_unique, true);
@@ -170,7 +177,7 @@ test('Phase 5B · Read-Only Installed Skill Dogfooding (Zero Skill-Tree Pollutio
           '--site',
           'douyin.com/creator',
           '--capability',
-          'save_video_draft',
+          'publish_video',
           '--replay',
           replayPath,
           '--sites-dir',
@@ -245,7 +252,7 @@ test('Phase 5B · Read-Only Installed Skill Dogfooding (Zero Skill-Tree Pollutio
         JSON.stringify({
           site: 'douyin.com',
           subapp: 'creator',
-          capability: 'save_video_draft',
+          capability: 'publish_video',
           strategy_used: 'slot_workflow',
           match_level: 'reidentified',
           healed: true,

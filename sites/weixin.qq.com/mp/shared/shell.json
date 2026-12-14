@@ -10,9 +10,12 @@
         "type": "role_name",
         "role": "navigation"
       },
-      "allow_methods": ["wait", "read"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "wait",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "mp_toast": {
       "description": "Floating WeUI toast banner showing draft save confirmation or validation alerts.",
@@ -20,9 +23,12 @@
         "type": "css",
         "selector": ".weui-desktop-tips, .js_tips, [role='alert']"
       },
-      "allow_methods": ["read", "wait"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

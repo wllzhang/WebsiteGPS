@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "Ximalaya Audio Upload Workbench",
   "description": "Audio episode upload page with MP3/LRC/cover inputs and Ant Design toast verification.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://studio.ximalaya.com/webCenter/upload",
     "https://www.ximalaya.com/webCenter/upload",
@@ -18,86 +18,141 @@
   "locators": {
     "audio_file_input": {
       "description": "File input accepting MP3/M4A/WAV audio tracks.",
-      "primary": { "type": "css", "selector": "input[type='file'][accept*='audio'], input[type='file'][accept*='mp3']" },
-      "allow_methods": ["upload"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "input[type='file'][accept*='audio'], input[type='file'][accept*='mp3']"
+      },
+      "allow_methods": [
+        "upload"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "track_title_input": {
       "description": "Track title input field.",
-      "primary": { "type": "css", "selector": "input[placeholder*='声音标题'], input[placeholder*='标题']" },
-      "allow_methods": ["fill", "read"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "input[placeholder*='声音标题'], input[placeholder*='标题']"
+      },
+      "allow_methods": [
+        "fill",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "album_select": {
       "description": "Target album selector control on /webCenter/upload.",
       "primary": {
         "type": "anchored",
-        "anchor": { "text": { "zh": ["所属专辑", "选择专辑"], "en": ["Album"] } },
-        "container": { "max_depth": 4, "min_width": 160 },
-        "target": { "type": "role_name", "role": "combobox" }
+        "anchor": {
+          "text": {
+            "zh": [
+              "所属专辑",
+              "选择专辑"
+            ],
+            "en": [
+              "Album"
+            ]
+          }
+        },
+        "container": {
+          "max_depth": 4,
+          "min_width": 160
+        },
+        "target": {
+          "type": "role_name",
+          "role": "combobox"
+        }
       },
-      "allow_methods": ["click", "select"],
-      "status": "verified",
-      "verify_count": 4
+      "allow_methods": [
+        "click",
+        "select"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "track_intro_editor": {
       "description": "Track introduction textarea or scoped editor.",
-      "primary": { "type": "css", "selector": "textarea[placeholder*='简介'], .track-intro-editor [contenteditable='true']" },
-      "allow_methods": ["fill", "rich_fill"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "textarea[placeholder*='简介'], .track-intro-editor [contenteditable='true']"
+      },
+      "allow_methods": [
+        "fill",
+        "rich_fill"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "cover_file_input": {
       "description": "Optional track cover image upload input.",
-      "primary": { "type": "css", "selector": "input[type='file'][accept*='image']" },
-      "allow_methods": ["upload"],
-      "status": "verified",
-      "verify_count": 3
+      "primary": {
+        "type": "css",
+        "selector": "input[type='file'][accept*='image']"
+      },
+      "allow_methods": [
+        "upload"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "lrc_file_input": {
       "description": "Optional LRC lyrics/subtitle upload input.",
-      "primary": { "type": "css", "selector": "input[type='file'][accept*='lrc']" },
-      "allow_methods": ["upload"],
-      "status": "verified",
-      "verify_count": 3
+      "primary": {
+        "type": "css",
+        "selector": "input[type='file'][accept*='lrc']"
+      },
+      "allow_methods": [
+        "upload"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "save_draft_btn": {
       "description": "Save track as draft button.",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["存草稿", "保存草稿"], "en": ["Save Draft"] }
+        "name": {
+          "zh": [
+            "存草稿",
+            "保存草稿"
+          ],
+          "en": [
+            "Save Draft"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 4,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "text": "存草稿",
-        "ariaName": "存草稿",
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "publish_btn": {
       "description": "Final Publish audio track button (立即发布 / 发布; caller decides whether to save draft or publish).",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["立即发布", "发布", "确认发布"], "en": ["Publish"] }
+        "name": {
+          "zh": [
+            "立即发布",
+            "发布",
+            "确认发布"
+          ],
+          "en": [
+            "Publish"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 4,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "text": "立即发布",
-        "ariaName": "立即发布",
-        "lang": "zh-CN"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

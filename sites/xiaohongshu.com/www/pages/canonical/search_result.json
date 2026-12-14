@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "Xiaohongshu Search Results",
   "description": "Keyword search feed displaying note cards on www.xiaohongshu.com.",
-  "status": "verified",
-  "verify_count": 3,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://www.xiaohongshu.com/search_result",
     "https://xiaohongshu.com/search_result",
@@ -27,14 +27,8 @@
         "read",
         "click"
       ],
-      "status": "verified",
-      "verify_count": 3,
-      "fingerprint": {
-        "tag": "section",
-        "semanticClasses": [
-          "note-item"
-        ]
-      }
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

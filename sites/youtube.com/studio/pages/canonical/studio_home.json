@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "YouTube Studio Root Entry",
   "description": "Canonical YouTube Studio root entry before redirecting to /channel/:channel_id.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://studio.youtube.com/"
   ],
@@ -35,15 +35,8 @@
         "click",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 4,
-      "fingerprint": {
-        "role": "button",
-        "tag": "button",
-        "text": "创建",
-        "ariaName": "创建",
-        "lang": "zh-CN"
-      }
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

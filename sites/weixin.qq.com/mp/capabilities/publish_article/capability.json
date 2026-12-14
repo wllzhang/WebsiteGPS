@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "id": "save_mp_article_draft",
-  "title": "Save WeChat MP Article Draft",
-  "description": "Drafts a WeChat Official Account article with originality, comment toggle, optional AI disclosure, and optional scheduled publish-settings handoff.",
-  "status": "verified",
-  "verify_count": 5,
+  "id": "publish_article",
+  "title": "Publish or Draft WeChat MP Article",
+  "description": "Maps WeChat Official Account editor controls (title, body, author, originality, #js_claim_source_area AI disclosure) and both save_draft_btn and publish_btn exits.",
+  "status": "draft",
+  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "article_editor",
@@ -31,25 +31,13 @@
         "type": "string",
         "description": "Optional author display name."
       },
-      "digest": {
-        "type": "string",
-        "description": "Optional article summary digest."
-      },
       "original": {
         "type": "boolean",
         "description": "Declare text originality (default true)."
       },
-      "open_comment": {
-        "type": "boolean",
-        "description": "Enable reader comments (default true)."
-      },
       "ai_generated": {
         "type": "boolean",
         "description": "When true, selects AI-generated disclosure in #js_claim_source_area."
-      },
-      "schedule_time": {
-        "type": "string",
-        "description": "Optional scheduled publish time (YYYY-MM-DD HH:mm); stops before final confirmation."
       }
     },
     "required": [
@@ -61,19 +49,19 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Fill editor fields, declare originality/AI source, save draft, and optionally open publish settings modal without clicking final send.",
+      "description": "Fill article title/body and optional author, originality, or creation-source controls; caller chooses whether to click save_draft_btn or open publish_btn settings.",
       "slots": {
         "required": [
           "article_title_input",
-          "article_body_editor",
-          "save_draft_btn"
+          "article_body_editor"
         ],
         "optional": [
           "author_input",
           "original_declare_btn",
           "claim_source_area",
           "mass_notify_switch",
-          "publish_btn"
+          "publish_btn",
+          "save_draft_btn"
         ]
       }
     }
@@ -98,7 +86,7 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 3000,
-    "notes": "Verify draft box before retrying to avoid duplicate draft entries; never trigger mass send (群发) automatically."
+    "notes": "Check draft box before retrying to avoid duplicates; caller decides whether to save draft or proceed to publish."
   },
   "verify": {
     "description": "Floating WeUI toast confirms draft saved (已保存) without validation errors.",

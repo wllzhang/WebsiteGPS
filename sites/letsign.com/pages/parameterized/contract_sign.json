@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "LetSign Contract Signing Page",
   "description": "Contract review and OTP-gated electronic signature page.",
-  "status": "verified",
-  "verify_count": 3,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://*.letsign.com/sign/:contract_id",
     "https://letsign.com/sign/:contract_id"
@@ -25,12 +25,8 @@
         "fill",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 3,
-      "fingerprint": {
-        "tag": "input",
-        "role": "textbox"
-      }
+      "status": "draft",
+      "verify_count": 0
     },
     "confirm_sign_btn": {
       "description": "Final contract signing confirmation button.",
@@ -52,8 +48,8 @@
         "click",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 3
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

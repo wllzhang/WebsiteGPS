@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "GitHub Issue Detail",
   "description": "Issue discussion thread page.",
-  "status": "verified",
-  "verify_count": 4,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://github.com/:owner/:repo/issues/:issue_number",
     "https://www.github.com/:owner/:repo/issues/:issue_number"
@@ -25,14 +25,8 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 4,
-      "fingerprint": {
-        "stableAttrs": {
-          "data-testid": "issue-title"
-        },
-        "tag": "div"
-      }
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

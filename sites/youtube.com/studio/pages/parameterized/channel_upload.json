@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "YouTube Studio Channel & Upload Dialog",
   "description": "Studio channel page hosting the ytcp-uploads-dialog modal with Details, Show more, altered-content disclosure, and tags.",
-  "status": "verified",
-  "verify_count": 5,
+  "status": "draft",
+  "verify_count": 0,
   "url_patterns": [
     "https://studio.youtube.com/channel/:channel_id/videos/:tab?",
     "https://studio.youtube.com/channel/:channel_id"
@@ -22,20 +22,27 @@
       "locators": {
         "next_step_btn": {
           "description": "Next wizard step button inside ytcp-uploads-dialog (#next-button).",
-          "primary": { "type": "css", "selector": "ytcp-uploads-dialog #next-button" },
-          "allow_methods": ["click", "wait"],
-          "status": "verified"
+          "primary": {
+            "type": "css",
+            "selector": "ytcp-uploads-dialog #next-button"
+          },
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "draft"
         },
         "publish_btn": {
           "description": "Final Save/Publish button inside ytcp-uploads-dialog (#done-button; caller decides whether to close as draft or publish).",
-          "primary": { "type": "css", "selector": "ytcp-uploads-dialog #done-button" },
-          "allow_methods": ["click", "wait"],
-          "status": "verified",
-          "fingerprint": {
-            "tag": "ytcp-button",
-            "role": "button",
-            "id": "done-button"
-          }
+          "primary": {
+            "type": "css",
+            "selector": "ytcp-uploads-dialog #done-button"
+          },
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "draft"
         }
       }
     }
@@ -46,92 +53,165 @@
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "en": ["Create"], "zh": ["创建"], "ja": ["作成"] }
+        "name": {
+          "en": [
+            "Create"
+          ],
+          "zh": [
+            "创建"
+          ],
+          "ja": [
+            "作成"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5,
-      "fingerprint": {
-        "tag": "ytcp-button",
-        "role": "button",
-        "text": "Create",
-        "ariaName": "Create",
-        "lang": "en"
-      }
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "upload_videos_menu_item": {
       "description": "Upload videos item inside the Create dropdown menu (#text-item-0).",
-      "primary": { "type": "css", "selector": "#text-item-0, ytcp-text-menu tp-yt-paper-item" },
-      "depends_on": ["create_btn"],
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": "#text-item-0, ytcp-text-menu tp-yt-paper-item"
+      },
+      "depends_on": [
+        "create_btn"
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "upload_file_input": {
       "description": "File input inside ytcp-uploads-dialog accepting MP4 video files.",
-      "primary": { "type": "css", "selector": "ytcp-uploads-dialog input[type='file'][name='Filedata']" },
-      "depends_on": ["upload_videos_menu_item"],
-      "allow_methods": ["upload"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": "ytcp-uploads-dialog input[type='file'][name='Filedata']"
+      },
+      "depends_on": [
+        "upload_videos_menu_item"
+      ],
+      "allow_methods": [
+        "upload"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "title_textbox": {
       "description": "Details step title textbox (max 100 chars; clear auto-filled filename first).",
-      "primary": { "type": "css", "selector": "#title-textarea #textbox" },
-      "allow_methods": ["fill", "focus", "read"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": "#title-textarea #textbox"
+      },
+      "allow_methods": [
+        "fill",
+        "focus",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "description_textbox": {
       "description": "Details step video description textbox (#description-textarea #textbox).",
-      "primary": { "type": "css", "selector": "#description-textarea #textbox" },
-      "allow_methods": ["fill", "rich_fill", "focus"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": "#description-textarea #textbox"
+      },
+      "allow_methods": [
+        "fill",
+        "rich_fill",
+        "focus"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "not_made_for_kids_radio": {
       "description": "Audience selection radio: No, it is not made for kids.",
-      "primary": { "type": "css", "selector": "tp-yt-paper-radio-button[name='VIDEO_MADE_FOR_KIDS_NOT_MFK']" },
-      "allow_methods": ["check", "click"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": "tp-yt-paper-radio-button[name='VIDEO_MADE_FOR_KIDS_NOT_MFK']"
+      },
+      "allow_methods": [
+        "check",
+        "click"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "show_more_toggle": {
       "description": "Show more toggle expanding altered-content disclosure and #tags-container.",
-      "primary": { "type": "css", "selector": "ytcp-uploads-details #toggle-button" },
-      "allow_methods": ["click"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "ytcp-uploads-details #toggle-button"
+      },
+      "allow_methods": [
+        "click"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "altered_content_yes_radio": {
       "description": "Altered or synthetic content Yes radio (requires show_more_toggle first).",
-      "primary": { "type": "css", "selector": "tp-yt-paper-radio-button[name='VIDEO_ALTERED_CONTENT_YES']" },
-      "depends_on": ["show_more_toggle"],
-      "allow_methods": ["check", "click"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "tp-yt-paper-radio-button[name='VIDEO_ALTERED_CONTENT_YES']"
+      },
+      "depends_on": [
+        "show_more_toggle"
+      ],
+      "allow_methods": [
+        "check",
+        "click"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "tags_input": {
       "description": "Tag chip input inside #tags-container (max 10 tags, requires show_more_toggle first).",
-      "primary": { "type": "css", "selector": "#tags-container #text-input" },
-      "depends_on": ["show_more_toggle"],
-      "allow_methods": ["fill", "press"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "#tags-container #text-input"
+      },
+      "depends_on": [
+        "show_more_toggle"
+      ],
+      "allow_methods": [
+        "fill",
+        "press"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "thumbnail_file_input": {
       "description": "Custom thumbnail upload input inside ytcp-thumbnail-uploader.",
-      "primary": { "type": "css", "selector": "ytcp-thumbnail-uploader #file-loader, #file-loader" },
-      "allow_methods": ["upload"],
-      "status": "verified",
-      "verify_count": 4
+      "primary": {
+        "type": "css",
+        "selector": "ytcp-thumbnail-uploader #file-loader, #file-loader"
+      },
+      "allow_methods": [
+        "upload"
+      ],
+      "status": "draft",
+      "verify_count": 0
     },
     "close_dialog_btn": {
       "description": "Close upload dialog button preserving the auto-saved draft without publishing.",
-      "primary": { "type": "css", "selector": "ytcp-uploads-dialog #close-button, #ytcp-uploads-dialog-close-button" },
-      "allow_methods": ["click", "wait"],
-      "status": "verified",
-      "verify_count": 5
+      "primary": {
+        "type": "css",
+        "selector": "ytcp-uploads-dialog #close-button, #ytcp-uploads-dialog-close-button"
+      },
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

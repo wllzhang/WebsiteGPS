@@ -5,13 +5,21 @@
   "subapp": "www",
   "title": "Bilibili Main Web",
   "description": "Public Bilibili web surface for reading video metadata, tags, stats, and search results.",
-  "domains": ["www.bilibili.com", "bilibili.com"],
-  "path_prefixes": ["/"],
-  "auth_redirect_hosts": ["passport.bilibili.com"],
+  "domains": [
+    "www.bilibili.com",
+    "bilibili.com"
+  ],
+  "path_prefixes": [
+    "/"
+  ],
+  "auth_redirect_hosts": [
+    "passport.bilibili.com"
+  ],
   "default_locale": "zh-CN",
-  "supported_locales": ["zh-CN"],
-  "status": "verified",
-  "health_score": 0.96,
+  "supported_locales": [
+    "zh-CN"
+  ],
+  "status": "draft",
   "pages": [
     {
       "id": "video_detail",
@@ -22,7 +30,7 @@
         "https://bilibili.com/video/:bvid"
       ],
       "description": "Public Bilibili video watch page carrying window.__INITIAL_STATE__.videoData.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -31,7 +39,7 @@
       "path": "capabilities/read_video/capability.json",
       "title": "Read Bilibili Video Metadata",
       "description": "Extracts video title, UP author, description, duration, and stats from window.__INITIAL_STATE__ with DOM fallback.",
-      "status": "verified"
+      "status": "draft"
     }
   ],
   "updated_at": "2026-12-14T00:00:00Z"
