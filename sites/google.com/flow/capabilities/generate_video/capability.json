@@ -96,6 +96,7 @@
           "upload_media_btn",
           "add_to_prompt_btn",
           "asset_picker_listbox",
+          "flow_agent_panel_close_btn",
           "flow_agent_toggle_btn",
           "generate_btn",
           "generated_video_thumbnail",

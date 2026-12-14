@@ -1,0 +1,21 @@
+name: WebsiteGPS macOS Compatibility
+
+on:
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify-macos:
+    name: Verify (macos-latest · Node 22)
+    uses: ./.github/workflows/verify-reusable.yml
+    with:
+      os: macos-latest
+      node: 22
