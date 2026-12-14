@@ -2,7 +2,7 @@
 
 > **状态**：**v2.0 Source-Verified**（已基于 `references/repos/` 16 个开源仓库源码拆解 + 4 个本地生产仓压测完成升级，详见 [reference-study.md](./reference-study.md)）  
 > **更新日期**：2026-12-14  
-> **品牌 / 仓库 / Skill 名**：**WebsiteGPS** / **`websitegps`**（无连字符，本地仓 `D:\code_spaces\websitegps`）  
+> **品牌 / 仓库 / Skill 名**：**WebsiteGPS** / **`websitegps`**（GitHub：`wllzhang/WebsiteGPS`）  
 > **一句话定位**：**AI 浏览器的开源高精导航仪（GPS for Browser Agents）**——独立于具体浏览器与模型；命中地图时极省/0-Token 直达，网站改版时自动重新规划路线（自愈回写），陌生网站也能靠浏览器内降噪外挂低 Token 跑通并沉淀新地图。
 
 ---
@@ -113,7 +113,7 @@
 - **02 · 自愈与缓存（5 仓）**：`healenium-{tree-comparing,web,backend,selector-imitator}`（动态分母归一化修复、负面黑名单、DOM 同一性校验、避开正则/哈希类污染）、`stagehand` v4.5（严格回放隔离 `selfHeal:false`、`%var%` 剥离、共识阈值、网络静默等待）。
 - **03 · 目录与适配器（4 仓）**：`OpenCLI`（证实放弃 YAML、中文站 closed shadowRoot/Pinia/Fiber 实操、`COMPOUND_INFO`、5 类错误码与 fail-closed manifest）、`browserbase-skills`（只读 Skill 目录、`0700`/`0600` 权限、两遍路径模板化）、`unbrowse`（版本化严格 Schema、`fell_back`/`retry_policy`、验证门控）、`actionbook`（3 级渐进披露、`depends_on`/`allow_methods`/`health_score`）。
 - **04 · 轨迹蒸馏与标准（4 仓）**：`Trace2Skill`（Lean Path、冻结快照原子补丁 + 跨文件配对 + 回滚）、`agent-workflow-memory`（`scroll/noop` 清洗、避开全量覆盖坑）、`SkillWeaver`（动态数字 `(\d+)` 泛化、静态检查、`draft→verified` 零自愈晋升门控）、W3C `webmcp`（精确 `document.modelContext`、4 注解、声明式表单与防注入安全模型）。
-- **本地 4 项生产资产**：`creator-publish`、`novel-studio`、`agent-capabilities/skills/google-flow`、`ego-browser`（严格只抽离纯网站地图知识，剥离个人业务胶水）。
+- **真实高频业务场景压测**：创作者多端发布/巡检工作流、双端读写 + 跨域名电子签约工作流、同源 API 直通与通用浏览器驱动实测（严格只抽离纯网站地图知识，剥离任何私有业务逻辑）。
 
 ---
 

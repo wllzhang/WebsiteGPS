@@ -1,0 +1,23 @@
+name: Site Map Drift / Broken Locator
+description: Report a website UI redesign or locator failure on a mapped site
+labels: ["site-map", "drift"]
+body:
+  - type: input
+    id: site_id
+    attributes:
+      label: Site & Capability ID
+      placeholder: "e.g. douyin.com/creator#publish_video"
+    validations:
+      required: true
+  - type: textarea
+    id: failure
+    attributes:
+      label: Observed Failure (Redacted)
+      description: Paste the redacted `window.__gps.audit()` output or CLI error code (`AUTH_REQUIRED`, `EMPTY_RESULT`, etc.). Do NOT include cookies, tokens, or personal account data.
+    validations:
+      required: true
+  - type: textarea
+    id: browser
+    attributes:
+      label: Browser Driver & Locale
+      placeholder: "e.g. Playwright / Chrome DevTools / zh-CN"

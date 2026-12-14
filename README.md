@@ -1,20 +1,20 @@
 # WebsiteGPS (`websitegps`)
 
-**Open-source high-precision GPS for AI Browser Agents** — browser-agnostic, model-agnostic, zero runtime dependencies.
+**JIT deterministic navigation, 0-token self-healing priors, and in-page DOM radar for AI Browser Agents** — browser-agnostic, model-agnostic, zero runtime dependencies.
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [Specification](SPEC.md) | [Agent Skill](SKILL.md) | [Contributing](CONTRIBUTING.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [Specification](SPEC.md) | [Agent Skill](SKILL.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md)
 
 ---
 
 ## Why WebsiteGPS?
 
-Browser agents waste thousands of tokens re-discovering the same buttons, struggle with Shadow DOM / iframes / hashed CSS classes, and break silently whenever a website ships a minor UI redesign.
+General-purpose A11y and vision browser agents excel at **cold-path exploration** on unfamiliar websites, but on **high-frequency, high-consequence workflows** (multi-step publishing, analytics dashboards, e-signing, webmail), re-reading raw DOM or screenshots on every turn wastes thousands of tokens, struggles with Shadow DOM / iframes / hashed CSS classes, and compounds per-step error rates.
 
-WebsiteGPS solves both sides of web automation:
+WebsiteGPS acts as a **JIT deterministic acceleration & self-healing layer** alongside your existing browser agent (Playwright MCP, Chrome DevTools MCP, Puppeteer, `agent-browser`, or `ego-browser`):
 
-1. **Mapped Sites → O(1) Routing & Minimal-Token Execution**: Look up any URL by its real root domain (`eTLD+1`), strip locale prefixes, and follow a deterministic **6-strategy fallback chain** (`webmcp_native → page_state → page_fetch → page_bridge → dom_extract → slot_workflow`).
-2. **Redesigned Pages → 0-Token In-Page Self-Healing**: `core/dom_radar.js` heals broken selectors locally inside the browser via Dynamic Denominator Normalization + `ancestorSig` LCS + Top1–Top2 margin guards (normal `≥ 0.65 / 0.08`, cross-locale `≥ 0.78 / 0.10`), persisting verified heals only after post-action `verify` into your private `~/.websitegps/` overlay (`0700`/`0600`) while keeping installed skill folders strictly read-only.
-3. **Unmapped Sites → Low-Token Exploration & Trajectory Distillation**: Inject `core/dom_radar.js` for multi-root Shadow DOM / `<slot>` / iframe compression (**90%+ token reduction**), action-coupled delta diffs (`{ withDiff: true }`), and compile clean Lean Path trajectories into validated `draft → verified` site maps (`core/compiler.mjs`).
+1. **Hot Paths (Mapped Sites) → O(1) Routing & Deterministic Execution**: Look up any URL by its real root domain (`eTLD+1`), strip locale prefixes, and follow a deterministic **6-strategy fallback chain** (`webmcp_native → page_state → page_fetch → page_bridge → dom_extract → slot_workflow`) with typed `AUTH_REQUIRED` / `SECURITY_BLOCK` / `outcome: "unknown"` guardrails.
+2. **UI Drift (Redesigned Pages) → 0-Token In-Page Self-Healing + Vision Bridge**: `core/dom_radar.js` heals drifted selectors locally inside the browser via Dynamic Denominator Normalization + `ancestorSig` LCS + Top1–Top2 margin guards (normal `≥ 0.65 / 0.08`, cross-locale `≥ 0.78 / 0.10`), persisting verified heals only after post-action `verify` into your private `~/.websitegps/` overlay (`0700`/`0600`). When a page undergoes a structural overhaul, `window.__gps.showOverlay()` renders Set-of-Marks badges tied directly to the live `e0..eN` RefBook so multimodal vision models can step in seamlessly.
+3. **Cold Paths (Unmapped Sites) → Low-Token Radar, Passive API Shape Tap & Distillation**: Inject `core/dom_radar.js` for multi-root Shadow DOM / `<slot>` / iframe compression (**90%+ token reduction**), action-coupled delta diffs (`{ withDiff: true }`), and passive `netTapStart()` JSON shape inference to discover `page_fetch` endpoints without dumping raw payloads—then compile clean Lean Path trajectories into validated `draft → verified` site maps (`core/compiler.mjs`).
 
 ---
 
@@ -82,26 +82,30 @@ Top Sites (Tokens Saved):
 ## Quick Start (Node >= 20, Zero Runtime Dependencies)
 
 ```bash
-# 1. Inspect progressive 3-tier site registry
+git clone https://github.com/wllzhang/WebsiteGPS.git
+cd WebsiteGPS
+
+# 1. Inspect progressive 3-tier site registry (no npm install required)
 node core/cli.mjs list
 node core/cli.mjs list --site fanqienovel.com
 node core/cli.mjs inspect douyin.com/creator/publish_video
 
 # 2. Match a live browser URL (O(1) eTLD+1 + locale strip + workspace overlay merge)
-node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --compact
 
-# 3. Install devDependencies (happy-dom only) and run tests, validator, and doctor
+# 3. Install devDependencies (happy-dom only) and run tests, validator, doctor & benchmark
 npm ci
 npm test
 npm run validate
 npm run doctor
+npm run benchmark:ci
 
 # 4. Distill a new site exploration JSONL trace into a validated draft -> verified map
 node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id submit_item
 node core/cli.mjs promote --site example.org --capability submit_item --replay replay.json --write-registry
 ```
 
-### Browser Integration (Playwright / `ego-browser` / `agent-browser` / CDP)
+### Browser Integration (Playwright / Chrome DevTools MCP / Puppeteer / `agent-browser` / `ego-browser`)
 Evaluate `core/dom_radar.js` once in any browser tab to attach `window.__gps` (mounted non-enumerably so `Object.keys(window)` stays clean):
 
 ```js
@@ -110,10 +114,14 @@ window.__gps.audit(page.locators, { selfHeal: false });        // Isolated prima
 window.__gps.audit(page.locators);                             // 0-token fingerprint self-healing (when live fingerprints exist)
 window.__gps.snapshot({ maxTokens: 1200 });                    // Tiered compression + modal scoping + password masking
 
+// Hybrid vision fallback & passive same-origin API discovery:
+window.__gps.showOverlay();                                    // Set-of-Marks badges aligned with e0..eN (hideOverlay() to clear)
+window.__gps.netTapStart();                                    // Passive fetch/XHR tap -> netTapDump() yields redacted JSON shapes
+
 // Strict / high-risk platforms: read-only aiming + native input via core/human_motion.mjs
 window.__gps.setReadOnly(true);
 const aimed = window.__gps.aim(page.locators);                 // Exact viewport rects for native drivers
-window.__gps.dispose();                                        // Clean unmount with zero window trace
+window.__gps.dispose();                                        // Clean unmount: removes overlay, restores fetch/XHR, zero window trace
 ```
 
 ### Optional Non-Intrusive Slices (Cross-Platform & Driver-Agnostic)

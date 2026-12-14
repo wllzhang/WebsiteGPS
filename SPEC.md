@@ -125,6 +125,8 @@ Defined formally in `schemas/locators.schema.json`:
 
 ### 4.4 Public `window.__gps` API Surface & Execution Boundary
 - Observation & Resolution: `snapshot(opts)`, `find(query, opts)`, `diff(baseline, opts)`, `resolveLocator(spec, opts)`, `resolveRef(ref, expectedEpoch)`, `getClickPoint(target)`
+- Hybrid Visual Fallback (Set-of-Marks): `showOverlay(opts)`, `hideOverlay()` — renders temporary `pointer-events: none` viewport badges matching the live `e0..eN` `WeakRef` RefBook (including Shadow DOM and same-origin iframes) without mutating target elements; filtered out from `snapshot()` and `probeFloatingFeedback()`, and auto-cleaned by `dispose()`
+- Passive Network Tap & JSON Shape Discovery: `inferShape(value, opts)`, `netTapStart(opts)`, `netTapDump(opts)`, `netTapStop()` — opt-in passive `fetch`/`XHR` tap returning redacted URLs and compact JSON path→type shape maps (`shapeOnly: true` by default, zero raw payload dump) to accelerate `page_fetch` endpoint discovery; `netTapStop()` and `dispose()` restore original globals cleanly
 - Fingerprinting, Coordinate Aiming & 0-Token Healing: `fingerprint(targetOrSelector)`, `scoreCandidate(savedFp, candFp, opts)`, `audit(locators, opts)`, `aim(locators, opts)` (returns exact viewport `rect` per matched/healed locator)
 - Stealth Lifecycle & Read-Only Guard: `setReadOnly(flag)`, `isReadOnly()`, `dispose()`
 - Generic Synthetic Interaction Atoms (all support `{ withDiff: true }`; blocked with `READ_ONLY_MODE` + `rect` when `setReadOnly(true)` is active):
@@ -137,7 +139,7 @@ Defined formally in `schemas/locators.schema.json`:
 
 **Synthetic vs. Native Execution Boundary**:
 - **Low-risk sites & offline tests**: Calling `dom_radar.js` synthetic atoms (`setControlledValue`, `fillRichParagraphs`, `dispatchMouseSequence`) directly is convenient and self-contained.
-- **Strict / high-risk platforms**: Enable `window.__gps.setReadOnly(true)`, locate controls via `window.__gps.aim(page.locators)`, call `window.__gps.dispose()`, and hand the viewport `rect`s to the host browser driver (Ego Lite / Playwright / Puppeteer / CDP / OS GUI driver) via optional `core/human_motion.mjs` (`createMotionDriver`) so all interactions fire as native `isTrusted: true` input events.
+- **Strict / high-risk platforms**: Enable `window.__gps.setReadOnly(true)`, locate controls via `window.__gps.aim(page.locators)`, call `window.__gps.dispose()`, and hand the viewport `rect`s to the host browser driver (Playwright / Puppeteer / Chrome DevTools / `ego-browser` / OS GUI driver) via optional `core/human_motion.mjs` (`createMotionDriver`) so all interactions fire as native `isTrusted: true` input events.
 
 ### 4.5 Optional Non-Intrusive Cross-Platform Slices
 - **`core/env_probe.js` & `core/env_guard.mjs` (`cli.mjs env-check`)**: Zero-DOM-mutation, zero-`window`-footprint read-only browser environment diagnostic IIFE + cross-OS/cross-browser risk evaluator (`clean` / `warn` / `critical`) checking `navigator.webdriver`, CDP console leaks, automation globals, enumerable `__gps` leaks, headless UA/UA-CH, tab visibility/focus, software WebGL, and regional locale/proxy alignment (Windows taskbar checks never false-positive on macOS/Linux).

@@ -1,9 +1,18 @@
 {
   "name": "websitegps",
-  "version": "0.1.0-alpha.0",
-  "description": "GPS for Browser Agents: self-healing web capability priors and zero-dependency in-page DOM radar.",
+  "version": "0.1.0",
+  "description": "JIT deterministic navigation, self-healing web capability priors, and zero-dependency in-page DOM radar for AI browser agents.",
   "type": "module",
   "license": "MIT",
+  "author": "wllzhang",
+  "homepage": "https://github.com/wllzhang/WebsiteGPS#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wllzhang/WebsiteGPS.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wllzhang/WebsiteGPS/issues"
+  },
   "engines": {
     "node": ">=20.0.0"
   },

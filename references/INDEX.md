@@ -44,8 +44,8 @@
 | :--- | :--- | ---: | :--- | :--- |
 | `webmcp` | `webmachinelearning/webmcp` | 5.1k | `1fb314b` | W3C WebMCP (`document.modelContext.registerTool`), tool schemas, annotations & prompt-injection guardrails |
 
-## Local Production Assets (Outside This Repo)
+## Real-World Stress-Test Workloads
 
-- `D:\code_spaces\creator-publish` — 12+ platform write/draft & read/reach adapters, `evalAllRoots` Shadow DOM/iframe traversal, `submit_verify.mjs`
-- `D:\code_spaces\novel-studio` — Fanqie dual-side (`reader` vs `writer`) + cross-domain `letsign` contract signing
-- `D:\code_spaces\agent-capabilities\skills\google-flow` — `flow.google.com` Direct Fast Path (`page_fetch` → UI fallback)
+- Multi-platform creator authoring & analytics portals (Shadow DOM / `<wujie-app>` / iframe traversal, post-action floating-feedback verification)
+- Dual-portal reading/writing & cross-domain e-signing handoff (`$ref` cross-site capability chaining)
+- Same-origin `page_fetch` fast-path with UI fallback

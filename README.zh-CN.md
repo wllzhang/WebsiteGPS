@@ -1,20 +1,20 @@
 # WebsiteGPS (`websitegps`)
 
-**AI 浏览器的开源高精导航仪（GPS for Browser Agents）**——浏览器中立、模型中立、零运行时依赖。
+**AI 浏览器的开源 JIT 确定性导航、0-Token 自愈先验与页内降噪雷达**——浏览器中立、模型中立、零运行时依赖。
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [完整技术规范](SPEC.md) | [Agent Skill 入口](SKILL.md) | [贡献指南](CONTRIBUTING.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | [完整技术规范](SPEC.md) | [Agent Skill 入口](SKILL.md) | [贡献指南](CONTRIBUTING.md) | [安全政策](SECURITY.md)
 
 ---
 
 ## 为什么需要 WebsiteGPS？
 
-现有的浏览器 Agent 每次打开熟悉网站都要重新吞下整页 DOM 消耗数千 Token，遇到 Shadow DOM、iframe、哈希 CSS 类名极易失明，一旦网站小改版就全线崩盘。
+通用 A11y / 视觉浏览器 Agent 擅长**冷路径临时探索**陌生网站；但到了**高频、多步、高后果**的真实生产任务（多端创作者后台发布、数据巡检、电子签约、网页邮箱），每轮重吞整页 DOM 或截图既烧掉数千 Token，又极易在 Shadow DOM / iframe / 哈希类名和串行步骤上累加失误率。
 
-WebsiteGPS 用同一套零依赖开源底座同时解决三类场景：
+WebsiteGPS 定位为已有浏览器 Agent（Playwright MCP、Chrome DevTools MCP、Puppeteer、`agent-browser`、`ego-browser`）的 **JIT 确定性加速与自愈层**：
 
-1. **命中已收录地图 → O(1) 路由 + 极省/0-Token 直达**：直接按地址栏真实根域名（`eTLD+1`）定位切片，自动剥离多语言路径，按 **6 级策略降级链**执行（`webmcp_native → page_state → page_fetch → page_bridge → dom_extract → slot_workflow`）。
-2. **网站改版 → 浏览器内 0-Token 自动重新规划路线（自愈回写）**：`core/dom_radar.js` 基于动态分母归一化 + `ancestorSig` LCS + Top1–Top2 Margin 护栏（常规 `≥ 0.65 / 0.08`，跨语言 `≥ 0.78 / 0.10`）原地完成 0-Token 自愈；仅在动作后 `verify` 通过且满足实时 DOM 唯一性检验后，写入你的私密用户工作区覆盖层（`~/.websitegps/overlays/`，`0700`/`0600`），**绝不污染只读 Skill 目录**。
-3. **陌生网站 → 低 Token 探索并自动沉淀新地图**：注入单文件纯 JS `core/dom_radar.js` 穿透 Shadow DOM / `<slot>` / 同源 iframe（**90%+ Token 压缩率**）并附带动作耦合增量 Diff（`{ withDiff: true }`）；跑通后由 `core/compiler.mjs` 经 Lean Path 去噪、两遍路径模板化、动态数字 `(\d+)` 泛化与原子回滚编译为 `draft` 地图，零自愈干净复跑后晋升 `verified`。
+1. **热路径（命中已收录地图）→ O(1) 路由 + 确定性直达**：直接按地址栏真实根域名（`eTLD+1`）定位切片，自动剥离多语言路径，按 **6 级策略降级链**执行（`webmcp_native → page_state → page_fetch → page_bridge → dom_extract → slot_workflow`），内置 `AUTH_REQUIRED` / `SECURITY_BLOCK` / `outcome: "unknown"` 防误操作护栏。
+2. **UI 漂移（网站改版）→ 浏览器内 0-Token 自愈 + 视觉桥接兜底**：`core/dom_radar.js` 基于动态分母归一化 + `ancestorSig` LCS + Top1–Top2 Margin 护栏（常规 `≥ 0.65 / 0.08`，跨语言 `≥ 0.78 / 0.10`）原地完成 0-Token 自愈，仅在动作后 `verify` 通过后写入私密工作区覆盖层（`~/.websitegps/overlays/`，`0700`/`0600`）。遇到彻底重构或视觉歧义时，调用 `window.__gps.showOverlay()` 即可一键叠加与 `e0..eN` RefBook 对齐的 Set-of-Marks 编号框，无缝交由多模态视觉模型兜底。
+3. **冷路径（陌生网站）→ 低 Token 雷达、被动 API 结构嗅探与轨迹蒸馏**：注入单文件纯 JS `core/dom_radar.js` 穿透 Shadow DOM / `<slot>` / 同源 iframe（**90%+ Token 压缩率**），配合动作耦合增量 Diff（`{ withDiff: true }`）与可选被动网络嗅探 `netTapStart()`（自动输出脱敏 URL 与精简 JSON Shape 摘要，不吐原始大响应），跑通后由 `core/compiler.mjs` 经 Lean Path 去噪与原子回滚编译为 `draft` 地图，零自愈干净复跑后晋升 `verified`。
 
 ---
 
@@ -82,26 +82,30 @@ Top Sites (Tokens Saved):
 ## 5 分钟快速上手（Node >= 20，零运行时依赖）
 
 ```bash
-# 1. 3 级渐进式浏览站点目录（省上下文）
+git clone https://github.com/wllzhang/WebsiteGPS.git
+cd WebsiteGPS
+
+# 1. 3 级渐进式浏览站点目录（无需 npm install 即可直接跑）
 node core/cli.mjs list
 node core/cli.mjs list --site fanqienovel.com
 node core/cli.mjs inspect douyin.com/creator/publish_video
 
 # 2. 按浏览器 URL O(1) 匹配地图（自动剥离语言前缀 + 合并本地自愈覆盖层）
-node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --compact
 
-# 3. 安装仅开发依赖（happy-dom）并运行全套离线测试、Schema/脱敏门控校验与环境体检
+# 3. 安装仅开发依赖（happy-dom）并运行全套离线测试、Schema/脱敏门控、体检与基准评测
 npm ci
 npm test
 npm run validate
 npm run doctor
+npm run benchmark:ci
 
 # 4. 将陌生网站探索 JSONL 轨迹编译为 draft 地图，零自愈复跑后晋升 verified
 node core/cli.mjs compile --trace ~/.websitegps/traces/new-site.jsonl --cap-id submit_item
 node core/cli.mjs promote --site example.org --capability submit_item --replay replay.json --write-registry
 ```
 
-### 跨浏览器通用接入（Playwright / `ego-browser` / `agent-browser` / CDP）
+### 跨浏览器通用接入（Playwright / Chrome DevTools MCP / Puppeteer / `agent-browser` / `ego-browser`）
 在任意浏览器标签页中评估一次 `core/dom_radar.js` 即可挂载 `window.__gps`（默认不可枚举挂载，不污染 `Object.keys(window)`）：
 
 ```js
@@ -110,10 +114,14 @@ window.__gps.audit(page.locators, { selfHeal: false });             // 隔离回
 window.__gps.audit(page.locators);                                  // 0-Token 指纹自愈（在已采集真实指纹的控件上触发）
 window.__gps.snapshot({ maxTokens: 1200 });                         // 分层 Token 压缩 + 弹窗收窄 + 密码脱敏
 
+// 视觉兜底与被动同源 API 结构发现：
+window.__gps.showOverlay();                                         // 叠加与 e0..eN 对齐的 Set-of-Marks 截图标注（hideOverlay() 清除）
+window.__gps.netTapStart();                                         // 被动记录 fetch/XHR -> netTapDump() 输出脱敏 URL 与精简 JSON Shape
+
 // 强风控平台推荐：只读瞄准 + 用完即卸 + 交给宿主通过 core/human_motion.mjs 原生输入
 window.__gps.setReadOnly(true);
 const aimed = window.__gps.aim(page.locators);                      // 输出精确视口坐标 rect
-window.__gps.dispose();                                             // 卸载 window.__gps，页面零残留
+window.__gps.dispose();                                             // 卸载 window.__gps（同步清除标注、恢复 fetch/XHR，页面零残留）
 ```
 
 ### 可选无侵入切片（跨 OS / 跨浏览器驱动）

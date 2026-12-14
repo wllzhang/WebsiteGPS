@@ -632,6 +632,7 @@
       const nt = domGet(node, 'nodeType');
       if (nt === 1) {
         if (seen.has(node)) return;
+        if (getAttr(node, 'data-gps-overlay') === '1') return;
         const tag = getTag(node);
         if (SKIP_TAGS.has(tag)) return;
         seen.add(node);
@@ -3427,7 +3428,438 @@
     }
   }
 
-  // ── 13. Expose window.__gps ───────────────────────────────────────────────
+  // ── 13. Visual Ref Overlay (Set-of-Marks Hybrid Vision Fallback) ──────────
+  const VISUAL_OVERLAY_ID = '__gps_visual_ref_overlay';
+  const OVERLAY_PALETTE = [
+    { stroke: '#e11d48', fill: 'rgba(225,29,72,0.08)' },
+    { stroke: '#2563eb', fill: 'rgba(37,99,235,0.08)' },
+    { stroke: '#059669', fill: 'rgba(5,150,105,0.08)' },
+    { stroke: '#d97706', fill: 'rgba(217,119,6,0.08)' },
+    { stroke: '#7c3aed', fill: 'rgba(124,58,237,0.08)' },
+  ];
+
+  function hideOverlay() {
+    const doc = global.document;
+    if (!doc) return false;
+    try {
+      const existing = domCall(doc, 'getElementById', VISUAL_OVERLAY_ID);
+      if (existing && domGet(existing, 'parentNode')) {
+        domCall(domGet(existing, 'parentNode'), 'removeChild', existing);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function showOverlay(opts) {
+    const options = opts || {};
+    const doc = global.document;
+    if (!doc) return { ok: false, annotated: 0, truncated: false, refs: [] };
+    const host = domGet(doc, 'documentElement') || domGet(doc, 'body');
+    if (!host) return { ok: false, annotated: 0, truncated: false, refs: [] };
+
+    hideOverlay();
+
+    // Auto-populate RefBook if empty so callers can invoke showOverlay() in one step
+    if (refToEl.size === 0 && !Array.isArray(options.refs) && options.autoSnapshot !== false) {
+      snapshot({
+        interactiveOnly: options.interactiveOnly !== false,
+        maxTokens: options.maxTokens || 2400,
+        root_hint: options.root_hint,
+        ignoreModal: options.ignoreModal,
+      });
+    }
+
+    const maxRefs = Math.max(1, Math.min(Number(options.maxRefs) || 120, 500));
+    const filterSet = Array.isArray(options.refs)
+      ? new Set(options.refs.map((r) => (String(r).startsWith('@') ? String(r).slice(1) : String(r))))
+      : null;
+
+    const vw = Number(global.innerWidth) || 1280;
+    const vh = Number(global.innerHeight) || 800;
+    const styleCache = new Map();
+    const entries = [];
+
+    refToEl.forEach((wr, refKey) => {
+      if (filterSet && !filterSet.has(refKey)) return;
+      const el = wr && typeof wr.deref === 'function' ? wr.deref() : null;
+      if (!el || !isElementNode(el)) return;
+      if (getAttr(el, 'data-gps-overlay') === '1') return;
+      if (domGet(el, 'isConnected') === false) return;
+      const rect = getViewportRect(el, styleCache);
+      const inViewport =
+        rect.width >= 2 &&
+        rect.height >= 2 &&
+        rect.bottom >= 0 &&
+        rect.right >= 0 &&
+        rect.top <= vh &&
+        rect.left <= vw;
+      if (!inViewport && !options.includeZeroRect) return;
+      const num = parseInt(refKey.slice(1), 10);
+      entries.push({ ref: refKey, num: Number.isFinite(num) ? num : 0, rect });
+    });
+
+    entries.sort((a, b) => a.num - b.num);
+    const truncated = entries.length > maxRefs;
+    const chosen = entries.slice(0, maxRefs);
+
+    const overlay = domCall(doc, 'createElement', 'div');
+    domCall(overlay, 'setAttribute', 'id', VISUAL_OVERLAY_ID);
+    domCall(overlay, 'setAttribute', 'aria-hidden', 'true');
+    domCall(overlay, 'setAttribute', 'data-gps-overlay', '1');
+    Object.assign(overlay.style, {
+      position: 'fixed',
+      inset: '0',
+      zIndex: '2147483647',
+      pointerEvents: 'none',
+      fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+    });
+
+    const rendered = [];
+    for (let i = 0; i < chosen.length; i++) {
+      const item = chosen[i];
+      const colors = OVERLAY_PALETTE[i % OVERLAY_PALETTE.length];
+      const left = Math.max(0, Math.min(vw - 1, item.rect.left));
+      const top = Math.max(0, Math.min(vh - 1, item.rect.top));
+      const right = Math.max(0, Math.min(vw, item.rect.right));
+      const bottom = Math.max(0, Math.min(vh, item.rect.bottom));
+      const width = Math.max(2, right - left);
+      const height = Math.max(2, bottom - top);
+
+      const box = domCall(doc, 'createElement', 'div');
+      domCall(box, 'setAttribute', 'data-gps-overlay', '1');
+      domCall(box, 'setAttribute', 'data-gps-box', item.ref);
+      Object.assign(box.style, {
+        position: 'fixed',
+        left: left + 'px',
+        top: top + 'px',
+        width: width + 'px',
+        height: height + 'px',
+        border: '2px solid ' + colors.stroke,
+        borderRadius: '4px',
+        boxSizing: 'border-box',
+        boxShadow: '0 0 0 1px rgba(255,255,255,.9)',
+        background: colors.fill,
+      });
+
+      const badge = domCall(doc, 'createElement', 'div');
+      domCall(badge, 'setAttribute', 'data-gps-overlay', '1');
+      domCall(badge, 'setAttribute', 'data-gps-badge', item.ref);
+      badge.textContent = item.ref;
+      Object.assign(badge.style, {
+        position: 'fixed',
+        left: left + 'px',
+        top: Math.max(0, top - 18) + 'px',
+        minWidth: '20px',
+        height: '18px',
+        padding: '0 4px',
+        borderRadius: '999px',
+        border: '1px solid rgba(255,255,255,.95)',
+        background: colors.stroke,
+        color: '#ffffff',
+        fontSize: '11px',
+        fontWeight: '700',
+        lineHeight: '18px',
+        textAlign: 'center',
+      });
+
+      domCall(overlay, 'appendChild', box);
+      domCall(overlay, 'appendChild', badge);
+      rendered.push({
+        ref: item.ref,
+        rect: { left: Math.round(left), top: Math.round(top), width: Math.round(width), height: Math.round(height) },
+      });
+    }
+
+    domCall(host, 'appendChild', overlay);
+    return {
+      ok: true,
+      epochId,
+      annotated: rendered.length,
+      truncated,
+      refs: rendered,
+    };
+  }
+
+  // ── 14. Page-Side Passive Network Tap + JSON Shape Inference ──────────────
+  const SENSITIVE_QUERY_KEY_RE = /^(token|access_token|refresh_token|id_token|sid|session|session_id|sessionid|cookie|auth|authorization|key|api_key|apikey|secret|password|pwd|sig|sign|signature|csrf|xsrf|_csrf|ticket|credential|credentials|st|skey|p_skey|uin)$/i;
+
+  function isSafeJsonIdent(key) {
+    return /^[A-Za-z_$][\w$]*$/.test(key);
+  }
+
+  function inferShape(value, opts) {
+    const options = opts || {};
+    const maxDepth = options.maxDepth !== undefined ? options.maxDepth : 6;
+    const maxBytes = options.maxBytes !== undefined ? options.maxBytes : 2048;
+    const sampleStringLen = options.sampleStringLen !== undefined ? options.sampleStringLen : 80;
+
+    const out = {};
+    let bytes = 2;
+    let truncated = false;
+
+    function add(pathStr, desc) {
+      if (truncated) return false;
+      const entryBytes = JSON.stringify(pathStr).length + JSON.stringify(desc).length + 2;
+      if (bytes + entryBytes > maxBytes) {
+        out['(truncated)'] = 'reached ' + maxBytes + 'B budget';
+        truncated = true;
+        return false;
+      }
+      out[pathStr] = desc;
+      bytes += entryBytes;
+      return true;
+    }
+
+    function walk(node, pathStr, depth, seenObjs) {
+      if (truncated) return;
+      if (node === null) {
+        add(pathStr, 'null');
+        return;
+      }
+      const t = typeof node;
+      if (t === 'string') {
+        add(pathStr, node.length > sampleStringLen ? 'string(len=' + node.length + ')' : 'string');
+        return;
+      }
+      if (t === 'number' || t === 'boolean' || t === 'undefined' || t === 'bigint' || t === 'symbol' || t === 'function') {
+        add(pathStr, t);
+        return;
+      }
+      if (seenObjs.has(node)) {
+        add(pathStr, '(circular)');
+        return;
+      }
+      seenObjs.add(node);
+      if (Array.isArray(node)) {
+        if (node.length === 0) {
+          add(pathStr, 'array(0)');
+          return;
+        }
+        if (depth >= maxDepth) {
+          add(pathStr, 'array(' + node.length + ')');
+          return;
+        }
+        if (!add(pathStr, 'array(' + node.length + ')')) return;
+        walk(node[0], pathStr + '[0]', depth + 1, seenObjs);
+        return;
+      }
+      const keys = Object.keys(node);
+      if (keys.length === 0) {
+        add(pathStr, 'object(empty)');
+        return;
+      }
+      if (depth >= maxDepth) {
+        add(pathStr, 'object(keys=' + keys.length + ')');
+        return;
+      }
+      if (!add(pathStr, 'object')) return;
+      for (let i = 0; i < keys.length; i++) {
+        if (truncated) return;
+        const k = keys[i];
+        const childPath = isSafeJsonIdent(k) ? pathStr + '.' + k : pathStr + '[' + JSON.stringify(k) + ']';
+        walk(node[k], childPath, depth + 1, seenObjs);
+      }
+    }
+
+    walk(value, '$', 0, new Set());
+    return out;
+  }
+
+  function sanitizeTapUrl(rawUrl) {
+    if (!rawUrl) return '';
+    try {
+      const base = global.location && global.location.href ? global.location.href : 'https://placeholder.invalid/';
+      const u = new URL(String(rawUrl), base);
+      u.username = '';
+      u.password = '';
+      const params = Array.from(u.searchParams.keys());
+      for (let i = 0; i < params.length; i++) {
+        const k = params[i];
+        if (SENSITIVE_QUERY_KEY_RE.test(k)) {
+          u.searchParams.set(k, '<redacted>');
+        }
+      }
+      return u.origin === 'https://placeholder.invalid' ? u.pathname + u.search + u.hash : u.toString();
+    } catch (_) {
+      return String(rawUrl).slice(0, 300);
+    }
+  }
+
+  let netTapState = null;
+
+  function recordNetTapEntry(url, method, status, contentType, text, cfg) {
+    if (!netTapState) return;
+    const ct = String(contentType || '').toLowerCase();
+    const isJsonLike = ct.includes('json') || /^\s*[\[{]/.test(String(text || '').slice(0, 32));
+    const isTextLike = isJsonLike || ct.includes('text') || ct.includes('javascript') || ct.includes('xml');
+    if (!isTextLike) return;
+
+    const fullSize = text ? text.length : 0;
+    let parsedJson = null;
+    let shape = null;
+    if (text && isJsonLike && fullSize <= cfg.maxParseBytes) {
+      try {
+        parsedJson = JSON.parse(text);
+        shape = inferShape(parsedJson, cfg.shapeOpts);
+      } catch (_) {}
+    }
+
+    const entry = {
+      url: sanitizeTapUrl(url),
+      method: String(method || 'GET').toUpperCase(),
+      status: Number(status) || 0,
+      contentType: ct.split(';')[0].trim(),
+      isJson: shape !== null,
+      size: fullSize,
+      timestamp: Date.now(),
+    };
+    if (shape !== null) {
+      entry.shape = shape;
+    }
+    if (cfg.includeBody && text) {
+      const trunc = fullSize > cfg.maxBodyBytes;
+      entry.body = trunc ? text.slice(0, cfg.maxBodyBytes) : parsedJson !== null ? parsedJson : text;
+      if (trunc) {
+        entry.bodyTruncated = true;
+        entry.bodyFullSize = fullSize;
+      }
+    }
+
+    if (netTapState.entries.length >= cfg.maxEntries) {
+      netTapState.entries.shift();
+      netTapState.dropped += 1;
+    }
+    netTapState.entries.push(entry);
+  }
+
+  function netTapStart(opts) {
+    const options = opts || {};
+    if (netTapState && netTapState.active) {
+      return { ok: true, alreadyActive: true, captured: netTapState.entries.length };
+    }
+
+    const cfg = {
+      maxEntries: Math.max(1, Math.min(Number(options.maxEntries) || 100, 500)),
+      maxParseBytes: Math.max(1024, Math.min(Number(options.maxParseBytes) || 1048576, 4194304)),
+      maxBodyBytes: Math.max(256, Math.min(Number(options.maxBodyBytes) || 65536, 1048576)),
+      includeBody: Boolean(options.includeBody),
+      shapeOpts: options.shapeOpts || {},
+    };
+
+    const origFetch = typeof global.fetch === 'function' ? global.fetch : null;
+    const XHR = global.XMLHttpRequest;
+    const xhrProto = XHR && XHR.prototype ? XHR.prototype : null;
+    const origXhrOpen = xhrProto && typeof xhrProto.open === 'function' ? xhrProto.open : null;
+    const origXhrSend = xhrProto && typeof xhrProto.send === 'function' ? xhrProto.send : null;
+
+    netTapState = {
+      active: true,
+      cfg,
+      entries: [],
+      dropped: 0,
+      origFetch,
+      xhrProto,
+      origXhrOpen,
+      origXhrSend,
+    };
+
+    if (origFetch) {
+      global.fetch = async function gpsTappedFetch() {
+        const reqArg = arguments[0];
+        const initArg = arguments[1];
+        const reqUrl = typeof reqArg === 'string' ? reqArg : reqArg && reqArg.url ? reqArg.url : String(reqArg || '');
+        const reqMethod = (initArg && initArg.method) || (reqArg && reqArg.method) || 'GET';
+        const res = await origFetch.apply(this, arguments);
+        try {
+          if (res && typeof res.clone === 'function') {
+            const ct = res.headers && typeof res.headers.get === 'function' ? res.headers.get('content-type') || '' : '';
+            const cloned = res.clone();
+            cloned
+              .text()
+              .then((t) => recordNetTapEntry(res.url || reqUrl, reqMethod, res.status, ct, t, cfg))
+              .catch(() => {});
+          }
+        } catch (_) {}
+        return res;
+      };
+    }
+
+    if (xhrProto && origXhrOpen && origXhrSend) {
+      xhrProto.open = function gpsTappedXhrOpen(method, url) {
+        try {
+          this.__gpsTapMethod = method;
+          this.__gpsTapUrl = url;
+        } catch (_) {}
+        return origXhrOpen.apply(this, arguments);
+      };
+      xhrProto.send = function gpsTappedXhrSend() {
+        const xhr = this;
+        try {
+          xhr.addEventListener('load', function onGpsXhrLoad() {
+            try {
+              const ct = typeof xhr.getResponseHeader === 'function' ? xhr.getResponseHeader('content-type') || '' : '';
+              const txt = typeof xhr.responseText === 'string' ? xhr.responseText : '';
+              recordNetTapEntry(xhr.responseURL || xhr.__gpsTapUrl || '', xhr.__gpsTapMethod || 'GET', xhr.status, ct, txt, cfg);
+            } catch (_) {}
+          });
+        } catch (_) {}
+        return origXhrSend.apply(this, arguments);
+      };
+    }
+
+    return { ok: true, alreadyActive: false, captured: 0 };
+  }
+
+  function netTapStop() {
+    if (!netTapState) return { ok: true, wasActive: false };
+    const st = netTapState;
+    netTapState = null;
+    try {
+      if (st.origFetch) global.fetch = st.origFetch;
+    } catch (_) {}
+    try {
+      if (st.xhrProto && st.origXhrOpen) st.xhrProto.open = st.origXhrOpen;
+      if (st.xhrProto && st.origXhrSend) st.xhrProto.send = st.origXhrSend;
+    } catch (_) {}
+    return { ok: true, wasActive: st.active, captured: st.entries.length };
+  }
+
+  function netTapDump(opts) {
+    const options = opts || {};
+    if (!netTapState) {
+      return { active: false, count: 0, dropped: 0, entries: [] };
+    }
+    let list = netTapState.entries.slice();
+    if (options.urlIncludes) {
+      const needle = String(options.urlIncludes).toLowerCase();
+      list = list.filter((e) => e.url.toLowerCase().includes(needle));
+    }
+    if (options.method) {
+      const m = String(options.method).toUpperCase();
+      list = list.filter((e) => e.method === m);
+    }
+    if (options.onlyJson) {
+      list = list.filter((e) => e.isJson);
+    }
+    if (options.shapeOnly !== false) {
+      list = list.map((e) => {
+        const copy = Object.assign({}, e);
+        delete copy.body;
+        delete copy.bodyTruncated;
+        delete copy.bodyFullSize;
+        return copy;
+      });
+    }
+    const dropped = netTapState.dropped;
+    if (options.clear) {
+      netTapState.entries = [];
+      netTapState.dropped = 0;
+    }
+    return { active: netTapState.active, count: list.length, dropped, entries: list };
+  }
+
+  // ── 15. Expose window.__gps ───────────────────────────────────────────────
   const api = {
     version: VERSION,
     get epochId() {
@@ -3449,6 +3881,14 @@
     snapshot,
     find,
     diff,
+    // Visual Ref Overlay (Set-of-Marks hybrid vision fallback)
+    showOverlay,
+    hideOverlay,
+    // Passive Page-Side Network Tap & JSON Shape Inference
+    inferShape,
+    netTapStart,
+    netTapStop,
+    netTapDump,
     // 0-Token Fingerprinting & Self-Healing
     fingerprint,
     scoreCandidate,
@@ -3460,6 +3900,8 @@
     setReadOnly,
     isReadOnly,
     dispose() {
+      hideOverlay();
+      netTapStop();
       resetEpoch();
       readOnlyMode = false;
       try {

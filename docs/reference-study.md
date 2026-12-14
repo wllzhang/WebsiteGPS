@@ -1,7 +1,7 @@
 # WebsiteGPS Reference Source-Code Study Report
 
 > **Date**: 2026-12-14  
-> **Scope**: Direct source-code audit of **16 cloned open-source repositories** (`references/repos/*`, see [INDEX.md](../references/INDEX.md)) plus **4 local production codebases** (`creator-publish`, `novel-studio`, `google-flow`, `ego-browser`).  
+> **Scope**: Direct source-code audit of **16 open-source repositories** (`references/repos/*`, see [INDEX.md](../references/INDEX.md)) plus real-world browser automation workloads across multi-platform creator portals, cross-domain e-signing, and direct in-page API workflows.  
 > **Purpose**: Ground every architectural decision of WebsiteGPS (`master-plan.md` v2.0) in verified implementation facts, exact formulas, and real failure modes rather than README marketing claims.
 
 ---

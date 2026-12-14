@@ -5,11 +5,11 @@ description: Browser-agnostic, model-agnostic GPS navigation and self-healing ca
 
 # WebsiteGPS (`websitegps`)
 
-**GPS for Browser Agents** — works with any browser tool (`ego-browser`, Playwright, `agent-browser`, Chrome DevTools) and any LLM.
+**JIT Deterministic Navigation & Self-Healing Layer for Browser Agents** — works with any browser driver (Playwright, Chrome DevTools MCP, Puppeteer, `agent-browser`, `ego-browser`) and any LLM.
 
-- **Hit a mapped site** → O(1) root-domain match, minimal/0-token direct execution via verified priors.
-- **Hit a redesigned page** → 0-token local DOM fingerprint self-healing inside the page, verified write-back to your private user workspace overlay (`~/.websitegps/`).
-- **Hit an unmapped site** → inject `core/dom_radar.js` for multi-root Shadow DOM / `<slot>` / iframe compression (85%+ token reduction), action-coupled delta diffs, and trajectory distillation into new verified maps.
+- **Hot path (mapped sites)** → O(1) root-domain match, minimal/0-token deterministic execution via verified priors and 6-strategy fallback.
+- **UI drift (redesigned pages)** → 0-token local DOM fingerprint self-healing inside the page, verified write-back to your private workspace overlay (`~/.websitegps/`), plus optional `showOverlay()` Set-of-Marks visual fallback for drastic layout overhauls.
+- **Cold path (unmapped sites)** → inject `core/dom_radar.js` for multi-root Shadow DOM / `<slot>` / iframe compression (85%+ token reduction), passive `netTapStart()` JSON shape API discovery, action-coupled delta diffs, and trajectory distillation into new verified maps.
 
 ---
 
@@ -59,8 +59,10 @@ await window.__gps.probeWebMCP();
 window.__gps.audit(page.locators, { selfHeal: false });
 window.__gps.audit(page.locators);
 
-// 3. Zero-prior compressed observation (multi-root Shadow/<slot>/iframe, tiered maxTokens, modal scoping, password masking)
+// 3. Zero-prior compressed observation + optional Set-of-Marks visual fallback & passive API shape tap
 window.__gps.snapshot({ maxTokens: 1200, interactiveOnly: false });
+window.__gps.showOverlay();   // Temporary e0..eN viewport badges for multimodal vision fallback (hideOverlay() to remove)
+window.__gps.netTapStart();   // Passive fetch/XHR tap -> netTapDump() returns redacted URLs + compact JSON shapes (no raw payload bloat)
 
 // 4. Low-risk synthetic interaction atoms (convenient for simple sites / offline tests; support { withDiff: true }):
 window.__gps.find({ role: "button", text: "暂存离开" });
@@ -76,7 +78,7 @@ const aimed = window.__gps.aim(page.locators);
 window.__gps.dispose();
 ```
 
-> **Optional Non-Intrusive Environment & Human Motion Slices**: Before acting on strict platforms, evaluate `core/env_probe.js` (zero DOM mutation, zero `window` footprint) and check risks via `node core/cli.mjs env-check --signals signals.json --report` (or `core/env_guard.mjs`). Feed `aim()` rects into `core/human_motion.mjs` (`createMotionDriver`) so your host browser driver (Ego Lite / Playwright / Puppeteer / CDP) executes native `isTrusted: true` Bezier mouse moves, whole-notch wheel scrolling, and natural typing cadences.
+> **Optional Non-Intrusive Environment & Human Motion Slices**: Before acting on strict platforms, evaluate `core/env_probe.js` (zero DOM mutation, zero `window` footprint) and check risks via `node core/cli.mjs env-check --signals signals.json --report` (or `core/env_guard.mjs`). Feed `aim()` rects into `core/human_motion.mjs` (`createMotionDriver`) so your host browser driver (Playwright / Puppeteer / CDP / `ego-browser`) executes native `isTrusted: true` Bezier mouse moves, whole-notch wheel scrolling, and natural typing cadences.
 
 ### Step 3 — Execute the 6-Strategy Fallback Ladder
 
