@@ -19,6 +19,29 @@
   "bin": {
     "websitegps": "./core/cli.mjs"
   },
+  "exports": {
+    ".": "./core/matcher.mjs",
+    "./matcher": "./core/matcher.mjs",
+    "./radar": "./core/radar_loader.mjs",
+    "./healer": "./core/healer.mjs",
+    "./stats": "./core/stats.mjs",
+    "./validator": "./core/validator.mjs",
+    "./compiler": "./core/compiler.mjs",
+    "./env-guard": "./core/env_guard.mjs",
+    "./human-motion": "./core/human_motion.mjs",
+    "./cli": "./core/cli.mjs"
+  },
+  "files": [
+    "core/",
+    "schemas/",
+    "sites/",
+    "SKILL.md",
+    "SPEC.md",
+    "INSTALL.md",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
   "scripts": {
     "validate": "node ./core/cli.mjs validate",
     "validate:registry": "node ./core/cli.mjs validate --write-registry",

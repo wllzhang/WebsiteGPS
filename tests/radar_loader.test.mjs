@@ -1,9 +1,15 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { Window } from 'happy-dom';
 import { getRadarPath, getRadarSource, getRadarStats, minifyBrowserJs } from '../core/radar_loader.mjs';
 import { runCli } from '../core/cli.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
 
 describe('core/radar_loader.mjs (Zero-Dependency Driver Loader & ASI-Safe Minifier)', () => {
   it('preserves strings, template literals with nested expressions, regex literals, and ASI semantics', () => {
@@ -128,5 +134,17 @@ describe('core/radar_loader.mjs (Zero-Dependency Driver Loader & ASI-Safe Minifi
     assert.equal(doc.exitCode, 0);
     assert.ok(doc.envelope.data.checks.dom_radar_minified_bytes > 0);
     assert.ok(doc.envelope.data.checks.dom_radar_minify_savings_pct >= 25);
+  });
+
+  it('package.json maintains zero runtime dependencies, valid exports map, and clean npm files whitelist', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
+    assert.equal(pkg.dependencies, undefined, 'Zero runtime dependencies hard constraint');
+    assert.ok(Array.isArray(pkg.files) && pkg.files.includes('core/') && pkg.files.includes('sites/'));
+    assert.equal(pkg.files.includes('tests/'), false, 'tests/ must not be published in npm files whitelist');
+    assert.ok(pkg.exports && typeof pkg.exports === 'object');
+    for (const [subpath, target] of Object.entries(pkg.exports)) {
+      const absTarget = path.resolve(REPO_ROOT, target);
+      assert.ok(fs.existsSync(absTarget), `Export "${subpath}" -> "${target}" must exist on disk`);
+    }
   });
 });
