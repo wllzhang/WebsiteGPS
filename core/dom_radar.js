@@ -2392,6 +2392,17 @@
       num += 0.20 * clsSim;
     }
     const sim = den > 0 ? num / den : 0;
+    // Prevent unrelated generic containers (e.g. div.cdk-overlay-pane vs div.header-row)
+    // with completely disjoint semantic classes from inflating ancestorLCS above the 0.45 match floor.
+    if (
+      (a.tag === 'div' || a.tag === 'span' || a.tag === 'section') &&
+      a.tag === b.tag &&
+      clsSim === 0 &&
+      !(a.id && b.id && a.id === b.id) &&
+      !(a.role && b.role && a.role === b.role)
+    ) {
+      return 0.25;
+    }
     // Require meaningful structural similarity (prevent unrelated divs matching just on tag)
     if (a.tag === b.tag && !a.role && !b.role && !a.id && !b.id && clsSim === null) {
       return 0.5; // bare tag-only container gets moderate credit
@@ -2743,6 +2754,52 @@
     return !knownLangs.has(dl);
   }
 
+  function serializeViewportRect(rect) {
+    if (!rect || typeof rect !== 'object') return rect;
+    const rawFrames = Array.isArray(rect.frames) ? rect.frames : [];
+    const safeFrames = rawFrames.map((fe) => {
+      if (typeof fe === 'string') return fe;
+      const tag = getTag(fe) || 'iframe';
+      const id = getAttr(fe, 'id');
+      const name = getAttr(fe, 'name');
+      return id ? tag + '#' + id : name ? tag + '[name="' + name + '"]' : tag;
+    });
+    return {
+      left: rect.left,
+      top: rect.top,
+      right: rect.right,
+      bottom: rect.bottom,
+      width: rect.width,
+      height: rect.height,
+      x: rect.x,
+      y: rect.y,
+      inView: rect.inView,
+      frames: safeFrames,
+      hasBox: rect.hasBox,
+    };
+  }
+
+  const OVERLAY_CLASS_RE =
+    /^(?:cdk-overlay-container|cdk-overlay-pane|cdk-overlay-popover|ant-modal|ant-popover|ant-dropdown|el-dialog|el-popover|arco-modal|arco-popover|modal-dialog|popover)$/i;
+  const OVERLAY_TAG_RE = /(?:^dialog$|-(?:popover|dialog|modal)(?:-|$))/i;
+  const OVERLAY_ROLES = new Set(['dialog', 'alertdialog', 'menu', 'listbox']);
+
+  function hasOverlayAncestor(ancSig) {
+    if (!Array.isArray(ancSig) || !ancSig.length) return false;
+    for (let i = 0; i < ancSig.length; i++) {
+      const a = ancSig[i];
+      if (!a || typeof a !== 'object') continue;
+      if (a.role && OVERLAY_ROLES.has(a.role)) return true;
+      if (a.tag && OVERLAY_TAG_RE.test(a.tag)) return true;
+      if (Array.isArray(a.semanticClasses)) {
+        for (let c = 0; c < a.semanticClasses.length; c++) {
+          if (OVERLAY_CLASS_RE.test(a.semanticClasses[c])) return true;
+        }
+      }
+    }
+    return false;
+  }
+
   function auditSingleLocator(name, spec, opts) {
     const options = opts || {};
     const resolved = resolveLocator(spec, options);
@@ -2756,7 +2813,7 @@
         matches_count: resolved.matches.length,
       };
       if (options.includeRect && resolved.el) {
-        okRes.rect = getViewportRect(resolved.el);
+        okRes.rect = serializeViewportRect(getViewportRect(resolved.el));
       }
       return okRes;
     }
@@ -2806,12 +2863,15 @@
     const threshold = crossLocale ? 0.78 : 0.65;
     const minMargin = crossLocale ? 0.10 : 0.08;
 
+    const savedInOverlay = hasOverlayAncestor(spec.fingerprint.ancestorSig);
     const scored = [];
     for (let i = 0; i < entries.length; i++) {
       const el = entries[i];
       const candFp = fingerprint(el);
       if (!candFp) continue;
       if (isCandidateRejected(el, candFp, spec.rejected)) continue;
+      // Overlay layer boundary: an unopened popover/modal/menu locator must never cross-heal onto page chrome.
+      if (savedInOverlay && !hasOverlayAncestor(candFp.ancestorSig)) continue;
       // Fast structural pre-filter: must share either tag or role or stable attr to avoid noise
       const s = scoreCandidate(spec.fingerprint, candFp, { mode });
       scored.push({ el, fp: candFp, score: s.score, activeWeight: s.activeWeight, breakdown: s.breakdown });
@@ -2886,7 +2946,7 @@
       },
     };
     if (options.includeRect) {
-      res.rect = getViewportRect(top1.el);
+      res.rect = serializeViewportRect(getViewportRect(top1.el));
     }
     if (crossLocale && docLang && (top1.fp.ariaName || top1.fp.text)) {
       res.locale_hint = {
@@ -2986,6 +3046,13 @@
     const strVal = value == null ? '' : String(value);
 
     const prevVal = domGet(el, 'value');
+    if (!opts || opts.focus !== false) {
+      try {
+        if (typeof el.focus === 'function') {
+          el.focus({ preventScroll: true });
+        }
+      } catch (_) {}
+    }
     let setter = null;
     try {
       const proto =
@@ -3013,7 +3080,14 @@
 
     try {
       const InputEv = win.InputEvent || win.Event;
-      el.dispatchEvent(new InputEv('input', { bubbles: true, composed: true, data: strVal }));
+      el.dispatchEvent(
+        new InputEv('input', {
+          bubbles: true,
+          composed: true,
+          data: strVal,
+          inputType: strVal ? 'insertText' : 'deleteContentBackward',
+        })
+      );
     } catch (_) {
       el.dispatchEvent(new win.Event('input', { bubbles: true, composed: true }));
     }
@@ -3034,6 +3108,67 @@
     const lines = Array.isArray(paragraphsOrText)
       ? paragraphsOrText.map((p) => String(p == null ? '' : p))
       : String(paragraphsOrText == null ? '' : paragraphsOrText).split(/\r?\n/);
+    const fullText = lines.join('\n');
+
+    // Editor-native insertion path (ProseMirror / Tiptap / Lexical / Slate / Angular contenteditable):
+    // Prefer Selection + execCommand('insertText') when supported so framework EditorState transactions fire
+    // and dependent submit buttons enable cleanly. Fall back to structured <p> DOM replacement if unavailable.
+    const ceAttr = getAttr(el, 'contenteditable');
+    const isEditable =
+      ceAttr === '' || (ceAttr && ceAttr.toLowerCase() === 'true') || Boolean(domGet(el, 'isContentEditable'));
+    const preferDom = opts && opts.strategy === 'dom';
+    if (
+      !preferDom &&
+      isEditable &&
+      doc &&
+      typeof doc.execCommand === 'function' &&
+      typeof doc.createRange === 'function' &&
+      win &&
+      typeof win.getSelection === 'function'
+    ) {
+      try {
+        if (typeof el.focus === 'function') {
+          el.focus({ preventScroll: true });
+        }
+        const range = doc.createRange();
+        range.selectNodeContents(el);
+        const sel = win.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        let inserted = false;
+        if (fullText === '') {
+          inserted = Boolean(doc.execCommand('delete', false, null));
+        } else {
+          inserted = Boolean(doc.execCommand('insertText', false, fullText));
+        }
+        const actualText = cleanText(domGet(el, 'textContent') || '');
+        const expectedText = cleanText(fullText);
+        if (inserted && actualText === expectedText) {
+          el.dispatchEvent(new win.Event('change', { bubbles: true, composed: true }));
+          return maybeAttachDiff(
+            { ok: true, ref: assignRef(el), paragraphs: lines.length, method: 'execCommand' },
+            opts
+          );
+        }
+      } catch (_) {}
+    }
+
+    // Spec-ordered fallback for headless DOMs or editors where execCommand is unavailable:
+    // dispatch beforeinput before mutating children, then input + change.
+    const InputEv = win.InputEvent || win.Event;
+    try {
+      el.dispatchEvent(
+        new InputEv('beforeinput', {
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+          data: fullText,
+          inputType: fullText ? 'insertReplacementText' : 'deleteContentBackward',
+        })
+      );
+    } catch (_) {}
 
     // Clear existing children safely without innerHTML XSS parsing
     while (domGet(el, 'firstChild')) {
@@ -3051,15 +3186,20 @@
     }
 
     try {
-      const InputEv = win.InputEvent || win.Event;
-      el.dispatchEvent(new InputEv('beforeinput', { bubbles: true, composed: true, cancelable: true }));
-      el.dispatchEvent(new InputEv('input', { bubbles: true, composed: true }));
+      el.dispatchEvent(
+        new InputEv('input', {
+          bubbles: true,
+          composed: true,
+          data: fullText,
+          inputType: fullText ? 'insertReplacementText' : 'deleteContentBackward',
+        })
+      );
     } catch (_) {
       el.dispatchEvent(new win.Event('input', { bubbles: true, composed: true }));
     }
     el.dispatchEvent(new win.Event('change', { bubbles: true, composed: true }));
 
-    return maybeAttachDiff({ ok: true, ref: assignRef(el), paragraphs: lines.length }, opts);
+    return maybeAttachDiff({ ok: true, ref: assignRef(el), paragraphs: lines.length, method: 'dom' }, opts);
   }
 
   function dispatchMouseSequence(target, opts) {
@@ -3098,6 +3238,16 @@
     return maybeAttachDiff({ ok: true, ref: assignRef(el), point: { x: rect.x, y: rect.y } }, opts);
   }
 
+  const UI_DISABLED_CLASS_RE =
+    /(?:^|\s)(?:arco-btn-disabled|byte-btn-disabled|ant-btn-disabled|el-button--disabled|mat-mdc-button-disabled|is-disabled)(?:\s|$)/;
+
+  function isControlDisabled(el) {
+    if (!el) return true;
+    if (domGet(el, 'disabled') || getAttr(el, 'aria-disabled') === 'true') return true;
+    const cls = typeof domGet(el, 'className') === 'string' ? domGet(el, 'className') : getAttr(el, 'class') || '';
+    return UI_DISABLED_CLASS_RE.test(cls);
+  }
+
   function waitEnabled(targetOrLocator, opts) {
     const options = opts || {};
     const timeoutMs = options.timeoutMs !== undefined ? options.timeoutMs : 5000;
@@ -3109,8 +3259,7 @@
         const el = resolveTargetEl(targetOrLocator, options);
         const styleCache = new Map();
         if (el && isElementVisible(el, styleCache)) {
-          const disabled = Boolean(domGet(el, 'disabled') || getAttr(el, 'aria-disabled') === 'true');
-          if (!disabled) {
+          if (!isControlDisabled(el)) {
             resolve(maybeAttachDiff({ ok: true, ref: assignRef(el), elapsedMs: Date.now() - start }, options));
             return;
           }

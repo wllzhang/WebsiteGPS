@@ -21,6 +21,53 @@
     return m ? Number.parseInt(m[1], 10) : null;
   }
 
+  function parseDurationSeconds(text) {
+    const cleaned = cleanText(text);
+    const secMatch = cleaned.match(/(\d+)\s*(?:sec(?:onds?)?\b|s\b|秒)/i);
+    if (secMatch) return Number.parseInt(secMatch[1], 10);
+    const tcMatch = cleaned.match(/\b(\d{2}):(\d{2})(?::(\d{2}))?\b/);
+    if (tcMatch) {
+      const a = Number.parseInt(tcMatch[1], 10);
+      const b = Number.parseInt(tcMatch[2], 10);
+      // Flow timecode on asset_edit uses MM:SS:FF (e.g. '00:06:00' for 6 seconds)
+      return a * 60 + b;
+    }
+    return null;
+  }
+
+  function extractTileMeta(tileEl) {
+    if (!tileEl) return { title: '', isGenerated: false, progressPct: null };
+    const raw = cleanText(tileEl.textContent || '');
+    const icons = Array.from(tileEl.querySelectorAll('mat-icon')).map((ic) => cleanText(ic.textContent));
+    const hasRedo = icons.some((t) => /^redo$/i.test(t)) || /\bredo\b/i.test(raw);
+    const pctMatch = raw.match(/(\d{1,3})%/);
+    const progressPct = pctMatch ? Number.parseInt(pctMatch[1], 10) : null;
+    // Collect non-icon text so Material icon ligatures (favorite, redo, more_vert, image, play_circle)
+    // concatenated without spaces do not pollute the tile title.
+    const parts = [];
+    const walk = (node) => {
+      if (!node) return;
+      if (node.nodeType === 3) {
+        const t = cleanText(node.data || '');
+        if (t) parts.push(t);
+        return;
+      }
+      if (node.nodeType === 1) {
+        const tag = String(node.tagName || '').toLowerCase();
+        if (tag === 'mat-icon') return;
+        const kids = node.childNodes || [];
+        for (let i = 0; i < kids.length; i++) walk(kids[i]);
+      }
+    };
+    walk(tileEl);
+    const stripped = cleanText(parts.join(' '))
+      .replace(/\b\d{1,3}%\b/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 140);
+    return { title: stripped, isGenerated: hasRedo, progressPct };
+  }
+
   function findEditHref(tileEl) {
     if (!tileEl) return null;
     const inner = tileEl.querySelector('a[href*="/edit/"]');
@@ -73,10 +120,11 @@
     const videoCanvasEl = document.querySelector('flow-scene-editor-canvas video.video-canvas, flow-scene-builder video');
     const editorShellEl = document.querySelector('flow-scene-builder, flow-editor-dispatcher, flow-editor-header');
     const promptBoxEl = document.querySelector('flow-prompt-box');
+    const agentPanelEl = document.querySelector('flow-agent-panel');
     const projectPageEl = document.querySelector('flow-project-page, flow-image-tile, flow-video-tile');
 
     const isAssetEdit = Boolean(editId || videoCanvasEl || editorShellEl);
-    const isProjectCanvas = !isAssetEdit && Boolean(promptBoxEl || projectPageEl);
+    const isProjectCanvas = !isAssetEdit && Boolean(promptBoxEl || agentPanelEl || projectPageEl);
 
     if (!isAssetEdit && !isProjectCanvas) {
       return {
@@ -93,6 +141,17 @@
 
     const settingsBtn = document.querySelector('flow-prompt-box button.settings-trigger-button');
     const settingsSummary = settingsBtn ? cleanText(settingsBtn.textContent) : '';
+    const agentSwitchEl = document.querySelector(
+      'flow-prompt-box flow-agent-mode-switch button, flow-prompt-box button.switch'
+    );
+    const flowAgentOpen = Boolean(agentPanelEl);
+    const flowAgentEnabled = Boolean(
+      flowAgentOpen ||
+        (agentSwitchEl &&
+          (agentSwitchEl.classList.contains('checked') ||
+            agentSwitchEl.getAttribute('aria-checked') === 'true' ||
+            agentSwitchEl.getAttribute('aria-pressed') === 'true'))
+    );
 
     const creditEl = document.querySelector('.cdk-overlay-pane span.credit-cost-label, span.credit-cost-label');
     const creditPreviewText = creditEl ? cleanText(creditEl.textContent) : '';
@@ -110,11 +169,17 @@
         const img = tile.querySelector('img.image, img');
         const editHref = findEditHref(tile);
         if (editHref) seenEditHrefs.add(editHref);
+        const meta = extractTileMeta(tile);
         assets.push({
           kind: 'image',
           media_id: (img && img.getAttribute('data-media-id')) || tile.getAttribute('data-media-id') || null,
           thumbnail_src: (img && (img.getAttribute('src') || img.src)) || '',
           alt: (img && img.getAttribute('alt')) || '',
+          title: meta.title,
+          is_generated: meta.isGenerated,
+          progress_pct: meta.progressPct,
+          natural_width: (img && Number(img.naturalWidth)) || 0,
+          natural_height: (img && Number(img.naturalHeight)) || 0,
           has_play_icon: false,
           edit_href: editHref,
         });
@@ -127,11 +192,17 @@
         const hasPlayIcon = icons.some((ic) => /play_circle|play_arrow/i.test(cleanText(ic.textContent)));
         const editHref = findEditHref(tile);
         if (editHref) seenEditHrefs.add(editHref);
+        const meta = extractTileMeta(tile);
         assets.push({
           kind: 'video',
           media_id: (img && img.getAttribute('data-media-id')) || tile.getAttribute('data-media-id') || null,
           thumbnail_src: (img && (img.getAttribute('src') || img.src)) || '',
           alt: (img && img.getAttribute('alt')) || '',
+          title: meta.title,
+          is_generated: meta.isGenerated || hasPlayIcon,
+          progress_pct: meta.progressPct,
+          natural_width: (img && Number(img.naturalWidth)) || 0,
+          natural_height: (img && Number(img.naturalHeight)) || 0,
           has_play_icon: hasPlayIcon,
           edit_href: editHref,
         });
@@ -172,9 +243,13 @@
           credits: parseCreditInteger(label),
         }));
 
+      const videoSrc = (videoCanvasEl && (videoCanvasEl.getAttribute('src') || videoCanvasEl.currentSrc)) || '';
+      const durationLabel = durationEl ? cleanText(durationEl.textContent) : '';
       activeVideo = {
-        src: (videoCanvasEl && (videoCanvasEl.getAttribute('src') || videoCanvasEl.currentSrc)) || '',
-        duration_label: durationEl ? cleanText(durationEl.textContent) : '',
+        src: videoSrc,
+        video_ready: Boolean(videoSrc),
+        duration_label: durationLabel,
+        duration_seconds: parseDurationSeconds(durationLabel),
         prompt_text: promptEl ? cleanText(promptEl.textContent) : '',
         upscale_options: menuItems,
       };
@@ -182,6 +257,9 @@
 
     const totalImages = imageTiles.length;
     const totalVideos = videoTiles.length;
+    const durationSeconds = isAssetEdit
+      ? activeVideo?.duration_seconds ?? null
+      : parseDurationSeconds(settingsSummary);
 
     return {
       ok: true,
@@ -192,7 +270,10 @@
         page_kind: isAssetEdit ? 'asset_edit' : 'project_canvas',
         project_id: projectId,
         edit_id: editId,
+        flow_agent_open: flowAgentOpen,
+        flow_agent_enabled: flowAgentEnabled,
         settings_summary: settingsSummary,
+        duration_seconds: durationSeconds,
         credit_preview_text: creditPreviewText,
         credit_cost: creditCost,
         asset_counts: {

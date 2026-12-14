@@ -68,10 +68,10 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     assert.equal(projectCanvas.wait_ready.locator, 'prompt_input');
     assert.equal(assetEdit.wait_ready.locator, 'video_player');
 
-    // Verify all 41 live-captured fingerprints are sanitized and free of hash classes / volatile CDK counters
+    // Verify all 42 live-captured fingerprints are sanitized and free of hash classes / volatile CDK counters
     const pcLocs = Object.entries(projectCanvas.locators);
     const aeLocs = Object.entries(assetEdit.locators);
-    assert.equal(pcLocs.length, 30);
+    assert.equal(pcLocs.length, 31);
     assert.equal(aeLocs.length, 11);
 
     for (const [pageName, entries] of [
@@ -595,7 +595,10 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     assert.equal(res2.data.project_id, 'proj-alpha-99');
     assert.equal(res2.data.edit_id, 'vid-edit-01');
     assert.equal(res2.data.active_video.src, 'https://flow-content.google/video/vid-edit-01');
+    assert.equal(res2.data.active_video.video_ready, true);
     assert.equal(res2.data.active_video.duration_label, 'Total duration: 00:08:00');
+    assert.equal(res2.data.active_video.duration_seconds, 8);
+    assert.equal(res2.data.duration_seconds, 8);
     assert.equal(res2.data.active_video.prompt_text, 'Neon rain reflections in Tokyo alley');
     assert.equal(res2.data.active_video.upscale_options.length, 3);
     assert.deepEqual(JSON.parse(JSON.stringify(res2.data.active_video.upscale_options[2])), {
@@ -603,6 +606,59 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
       credits: 50,
     });
     w2.close();
+
+    // 2b. Flow Agent side-panel open + Flow Agent toggle enabled + generated vs uploaded tile distinction + async video_ready=false
+    const wAgent = new Window({ url: 'https://flow.google.com/project/proj-agent-01' });
+    wAgent.document.documentElement.lang = 'zh-CN';
+    wAgent.document.body.innerHTML = `
+      <flow-project-page>
+        <flow-image-tile>
+          <img class="image" data-media-id="gen-01" alt="显示用户图片的图块" src="https://flow.google.com/asb/gen-01" />
+          <mat-icon>favorite</mat-icon><mat-icon>redo</mat-icon><span>Kittens reaching for treats 100%</span>
+        </flow-image-tile>
+        <flow-image-tile>
+          <img class="image" data-media-id="ref-01" alt="显示用户图片的图块" src="https://flow.google.com/asb/ref-01" />
+          <mat-icon>favorite</mat-icon><span>uu_v4_master.png</span>
+        </flow-image-tile>
+        <flow-agent-panel>
+          <div class="agent-panel-header">
+            <div class="header-right">
+              <button aria-label="打开会话历史记录">forum</button>
+              <button aria-label="智能体设置">settings_2</button>
+              <button aria-label="关闭">right_panel_close</button>
+            </div>
+          </div>
+        </flow-agent-panel>
+      </flow-project-page>
+    `;
+    wAgent.eval(RADAR_SRC);
+    wAgent.eval(INSPECT_RUNNER_SRC);
+    const resAgent = wAgent.__gpsRunners['google.com/flow/inspect_project'].inspectProject();
+    assert.equal(resAgent.ok, true);
+    assert.equal(resAgent.data.page_kind, 'project_canvas');
+    assert.equal(resAgent.data.flow_agent_open, true);
+    assert.equal(resAgent.data.flow_agent_enabled, true);
+    assert.equal(resAgent.data.assets[0].is_generated, true);
+    assert.equal(resAgent.data.assets[0].progress_pct, 100);
+    assert.equal(resAgent.data.assets[1].is_generated, false);
+    assert.equal(resAgent.data.assets[1].title, 'uu_v4_master.png');
+    const closeLoc = readFlowJson('pages/parameterized/project_canvas.json').locators.flow_agent_panel_close_btn;
+    assert.equal(wAgent.__gps.resolveLocator(closeLoc).found, true);
+    wAgent.__gps.dispose();
+    wAgent.close();
+
+    // 2c. Asset edit before Angular hydrates <video src> -> video_ready: false
+    const wHydrating = new Window({ url: 'https://flow.google.com/project/proj-alpha-99/edit/vid-edit-02' });
+    wHydrating.document.body.innerHTML = `
+      <flow-scene-builder>
+        <flow-scene-editor-canvas><video class="video-canvas"></video></flow-scene-editor-canvas>
+      </flow-scene-builder>
+    `;
+    wHydrating.eval(INSPECT_RUNNER_SRC);
+    const resHydrating = wHydrating.__gpsRunners['google.com/flow/inspect_project'].inspectProject();
+    assert.equal(resHydrating.ok, true);
+    assert.equal(resHydrating.data.active_video.video_ready, false);
+    wHydrating.close();
 
     // 3. Auth wall -> AUTH_REQUIRED
     const wAuth = new Window({ url: 'https://accounts.google.com/v3/signin/identifier' });
