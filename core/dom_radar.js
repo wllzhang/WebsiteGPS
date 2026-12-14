@@ -3442,6 +3442,132 @@
     return UI_DISABLED_CLASS_RE.test(cls);
   }
 
+  function selectOption(target, valueOrLabel, opts) {
+    const el = resolveTargetEl(target, opts);
+    if (!el) return maybeAttachDiff({ ok: false, error: 'TARGET_NOT_FOUND' }, opts);
+    if (isBlockedByReadOnly(opts)) {
+      return maybeAttachDiff(
+        { ok: false, error: 'READ_ONLY_MODE', ref: assignRef(el), rect: serializeViewportRect(getViewportRect(el)) },
+        opts
+      );
+    }
+
+    const wanted = String(valueOrLabel == null ? '' : valueOrLabel).trim();
+    const wantedLower = wanted.toLowerCase();
+    const tag = getTag(el);
+    const win = getOwnerWin(el);
+
+    if (tag === 'select') {
+      const optionsList = Array.from(domCall(el, 'querySelectorAll', 'option') || []);
+      let matched =
+        optionsList.find((o) => !domGet(o, 'disabled') && String(domGet(o, 'value') ?? '') === wanted) ||
+        optionsList.find((o) => !domGet(o, 'disabled') && cleanText(domGet(o, 'textContent') || '') === wanted) ||
+        optionsList.find((o) => !domGet(o, 'disabled') && cleanText(getAttr(o, 'label') || '') === wanted);
+      if (!matched && opts && opts.caseInsensitive !== false) {
+        matched = optionsList.find(
+          (o) =>
+            !domGet(o, 'disabled') &&
+            (String(domGet(o, 'value') ?? '').toLowerCase() === wantedLower ||
+              cleanText(domGet(o, 'textContent') || '').toLowerCase() === wantedLower)
+        );
+      }
+      if (!matched) {
+        return maybeAttachDiff({ ok: false, error: 'OPTION_NOT_FOUND', ref: assignRef(el), wanted }, opts);
+      }
+      const nextVal = String(domGet(matched, 'value') ?? '');
+      let setter = null;
+      try {
+        const desc = win.HTMLSelectElement && Object.getOwnPropertyDescriptor(win.HTMLSelectElement.prototype, 'value');
+        setter = desc && desc.set;
+      } catch (_) {}
+      if (setter) setter.call(el, nextVal);
+      else el.value = nextVal;
+      el.dispatchEvent(new win.Event('input', { bubbles: true, composed: true }));
+      el.dispatchEvent(new win.Event('change', { bubbles: true, composed: true }));
+      return maybeAttachDiff(
+        {
+          ok: true,
+          ref: assignRef(el),
+          value: nextVal,
+          label: cleanText(domGet(matched, 'textContent') || getAttr(matched, 'label') || ''),
+        },
+        opts
+      );
+    }
+
+    // Custom ARIA listbox / menu / radiogroup container
+    const styleCache = new Map();
+    const items = Array.from(
+      domCall(el, 'querySelectorAll', '[role="option"], [role="menuitem"], [role="menuitemradio"], [role="radio"]') || []
+    ).filter((item) => isElementVisible(item, styleCache) && !isControlDisabled(item));
+    let matchedItem =
+      items.find((o) => (getAttr(o, 'data-value') || getAttr(o, 'value') || '') === wanted) ||
+      items.find((o) => cleanText(domGet(o, 'textContent') || '') === wanted) ||
+      items.find((o) => cleanText(getAttr(o, 'aria-label') || '') === wanted);
+    if (!matchedItem && (!opts || opts.caseInsensitive !== false)) {
+      matchedItem = items.find(
+        (o) =>
+          cleanText(domGet(o, 'textContent') || '').toLowerCase() === wantedLower ||
+          cleanText(getAttr(o, 'aria-label') || '').toLowerCase() === wantedLower
+      );
+    }
+    if (!matchedItem) {
+      return maybeAttachDiff({ ok: false, error: 'OPTION_NOT_FOUND', ref: assignRef(el), wanted }, opts);
+    }
+    const clickRes = dispatchMouseSequence(matchedItem, opts);
+    return Object.assign({}, clickRes, {
+      label: cleanText(domGet(matchedItem, 'textContent') || getAttr(matchedItem, 'aria-label') || ''),
+    });
+  }
+
+  function waitVisible(targetOrLocator, opts) {
+    const options = opts || {};
+    const timeoutMs = options.timeoutMs !== undefined ? options.timeoutMs : 5000;
+    const intervalMs = options.intervalMs !== undefined ? options.intervalMs : 50;
+    const start = Date.now();
+
+    return new Promise((resolve) => {
+      function check() {
+        const el = resolveTargetEl(targetOrLocator, options);
+        const styleCache = new Map();
+        if (el && isElementVisible(el, styleCache)) {
+          resolve(maybeAttachDiff({ ok: true, ref: assignRef(el), elapsedMs: Date.now() - start }, options));
+          return;
+        }
+        if (Date.now() - start >= timeoutMs) {
+          resolve(maybeAttachDiff({ ok: false, error: 'TIMEOUT', elapsedMs: Date.now() - start }, options));
+          return;
+        }
+        setTimeout(check, intervalMs);
+      }
+      check();
+    });
+  }
+
+  function waitGone(targetOrLocator, opts) {
+    const options = opts || {};
+    const timeoutMs = options.timeoutMs !== undefined ? options.timeoutMs : 5000;
+    const intervalMs = options.intervalMs !== undefined ? options.intervalMs : 50;
+    const start = Date.now();
+
+    return new Promise((resolve) => {
+      function check() {
+        const el = resolveTargetEl(targetOrLocator, options);
+        const styleCache = new Map();
+        if (!el || !isElementVisible(el, styleCache)) {
+          resolve(maybeAttachDiff({ ok: true, elapsedMs: Date.now() - start }, options));
+          return;
+        }
+        if (Date.now() - start >= timeoutMs) {
+          resolve(maybeAttachDiff({ ok: false, error: 'TIMEOUT', elapsedMs: Date.now() - start }, options));
+          return;
+        }
+        setTimeout(check, intervalMs);
+      }
+      check();
+    });
+  }
+
   function waitEnabled(targetOrLocator, opts) {
     const options = opts || {};
     const timeoutMs = options.timeoutMs !== undefined ? options.timeoutMs : 5000;
@@ -4257,7 +4383,10 @@
     // Generic Page Interaction Atoms
     setControlledValue,
     fillRichParagraphs,
+    selectOption,
     dispatchMouseSequence,
+    waitVisible,
+    waitGone,
     waitEnabled,
     probeFloatingFeedback,
     // W3C WebMCP

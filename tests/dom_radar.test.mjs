@@ -623,6 +623,71 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     win.close();
   });
 
+  it('selectOption, waitVisible, and waitGone handle native <select>, ARIA menus, read-only guard, and async transitions', async () => {
+    const { win, doc, gps } = createRadarEnv(`
+      <main>
+        <select id="ratio-select">
+          <option value="16:9">Landscape (16:9)</option>
+          <option value="9:16">Portrait (9:16)</option>
+          <option value="1:1" disabled>Disabled Square</option>
+        </select>
+        <div id="aria-menu" role="menu">
+          <div id="opt-a" role="menuitemradio" data-value="fast">Fast Mode</div>
+          <div id="opt-b" role="menuitemradio" data-value="quality">High Quality</div>
+        </div>
+        <div id="spinner">Loading...</div>
+        <button id="late-btn" type="button" style="display:none">Ready Now</button>
+      </main>
+    `);
+
+    // 1. Native <select> by value and by label; disabled option rejected
+    let changedVal = null;
+    doc.getElementById('ratio-select').addEventListener('change', (ev) => {
+      changedVal = ev.target.value;
+    });
+    const selVal = gps.selectOption('#ratio-select', '9:16');
+    assert.equal(selVal.ok, true);
+    assert.equal(selVal.value, '9:16');
+    assert.equal(changedVal, '9:16');
+
+    const selLabel = gps.selectOption('#ratio-select', 'Landscape (16:9)');
+    assert.equal(selLabel.ok, true);
+    assert.equal(selLabel.value, '16:9');
+
+    const selDisabled = gps.selectOption('#ratio-select', '1:1');
+    assert.equal(selDisabled.ok, false);
+    assert.equal(selDisabled.error, 'OPTION_NOT_FOUND');
+
+    // 2. ARIA menu option selection & read-only guard
+    let clickedOpt = null;
+    doc.getElementById('opt-b').addEventListener('click', () => {
+      clickedOpt = 'opt-b';
+    });
+    gps.setReadOnly(true);
+    const blocked = gps.selectOption('#aria-menu', 'High Quality');
+    assert.equal(blocked.ok, false);
+    assert.equal(blocked.error, 'READ_ONLY_MODE');
+    gps.setReadOnly(false);
+
+    const ariaRes = gps.selectOption('#aria-menu', 'High Quality');
+    assert.equal(ariaRes.ok, true);
+    assert.equal(clickedOpt, 'opt-b');
+
+    // 3. waitVisible & waitGone
+    setTimeout(() => {
+      doc.getElementById('late-btn').style.display = 'inline-block';
+      doc.getElementById('spinner').style.display = 'none';
+    }, 25);
+    const [visRes, goneRes] = await Promise.all([
+      gps.waitVisible('#late-btn', { timeoutMs: 1000, intervalMs: 10 }),
+      gps.waitGone('#spinner', { timeoutMs: 1000, intervalMs: 10 }),
+    ]);
+    assert.equal(visRes.ok, true);
+    assert.equal(goneRes.ok, true);
+
+    win.close();
+  });
+
   it('probes W3C WebMCP strictly via document.modelContext (never navigator) + declarative <form toolname>', async () => {
     const { win, doc, gps } = createRadarEnv(`
       <form toolname="search-books" tooldescription="Search catalog by title and genre" toolautosubmit>
