@@ -145,6 +145,9 @@ node core/cli.mjs promote --site example.org --capability submit_item --replay r
 > - **`--selectors` 与 `--slots <a,b>`（`match`）**：支持逐级按需展开定位器（优先级 `--include-fingerprints` > `--full` > `--selectors` > 默认精简）。`--selectors` 剥离说明文案、统计字段与指纹，仅保留运行时定位器与结构字段（`primary`、`fallbacks`、`i18n`、`root_hint`、`allow_methods`、`depends_on`、`modes`、`overlays`、`has_fingerprint`）；大页面预算紧张时建议直接加 `--slots <a,b>`（自动隐含 `--selectors`），跨 `locators` / `modes` / `overlays` 仅返回所需槽位。
 
 ### 跨浏览器通用接入（Playwright / Chrome DevTools MCP / Puppeteer / `agent-browser` / `ego-browser`）
+
+> **推荐搭配浏览器：** WebsiteGPS 保持浏览器中立，日常使用推荐搭配 **[Ego Lite](https://lite.ego.app/)**（`ego-browser`）浏览器，可无缝复用已登录会话并与 Agent 顺畅协作。
+
 在任意浏览器标签页中评估一次 `core/dom_radar.js` 即可挂载 `window.__gps`（默认不可枚举挂载，不污染 `Object.keys(window)`）：
 
 ```js

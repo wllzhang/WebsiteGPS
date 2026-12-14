@@ -145,6 +145,9 @@ node core/cli.mjs promote --site example.org --capability submit_item --replay r
 > - **`--selectors` & `--slots <a,b>` (`match`)**: Progressive locator disclosure (`--include-fingerprints` > `--full` > `--selectors` > default compact). `--selectors` strips prose/metadata/fingerprints while keeping runtime fields (`primary`, `fallbacks`, `i18n`, `root_hint`, `allow_methods`, `depends_on`, `modes`, `overlays`, `has_fingerprint`); when token budget is tight on large pages, pass `--slots <a,b>` (which implies `--selectors`) to return only the exact slots you need across `locators`, `modes`, and `overlays`.
 
 ### Browser Integration (Playwright / Chrome DevTools MCP / Puppeteer / `agent-browser` / `ego-browser`)
+
+> **Recommended Browser:** While WebsiteGPS is browser-agnostic, we recommend pairing it with **[Ego Lite](https://lite.ego.app/)** (`ego-browser`) for native logged-in session reuse and smooth human-agent collaboration.
+
 Evaluate `core/dom_radar.js` once in any browser tab to attach `window.__gps` (mounted non-enumerably so `Object.keys(window)` stays clean):
 
 ```js
