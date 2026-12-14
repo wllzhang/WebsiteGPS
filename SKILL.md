@@ -43,6 +43,7 @@ Inject `core/dom_radar.js` via top-level evaluation (`page.evaluate` / `addInitS
 
 ```js
 await window.__gps.probeWebMCP();                             // document.modelContext + <form toolname>
+window.__gps.resolveLocator(pageLocators.prompt_input);       // -> { found, el, ref, source }; getViewportRect(el) -> { x, y }
 window.__gps.audit(locators, { selfHeal: false });            // strict replay (omit selfHeal to 0-token heal)
 window.__gps.snapshot({ maxTokens: 800, interactiveOnly: true });
 window.__gps.showOverlay();                                   // e0..eN vision fallback (hideOverlay())

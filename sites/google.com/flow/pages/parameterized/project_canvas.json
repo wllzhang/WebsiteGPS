@@ -2111,7 +2111,7 @@
       }
     },
     "settings_video_length_slider": {
-      "description": "Video duration range slider inside Settings popover (paired with span.duration-slider-value e.g. '6 Sec').",
+      "description": "Video duration range slider inside Settings popover (paired with span.duration-slider-value e.g. '6 Sec'). Uses 0-indexed step offset from 3s (min='0' -> 3s, max='12' -> 15s; slider value = duration_seconds - 3, e.g. value='3' selects 6s).",
       "primary": {
         "type": "css",
         "selector": ".cdk-overlay-pane .duration-slider-section input.mdc-slider__input[type='range']"
@@ -3174,6 +3174,138 @@
           "y": 0.8932,
           "w": 0.0337,
           "h": 0.043
+        }
+      }
+    },
+    "flow_agent_panel_close_btn": {
+      "description": "Close button in the Flow Agent side-panel header (flow-agent-panel) that dismisses the side panel when a project opens in Flow Agent conversation view and unmounts flow-prompt-box.",
+      "primary": {
+        "type": "css",
+        "selector": "flow-agent-panel .agent-panel-header .header-right button:last-of-type"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "en": [
+                "Close",
+                "Close panel"
+              ],
+              "zh": [
+                "关闭"
+              ],
+              "ja": [
+                "閉じる"
+              ]
+            }
+          },
+          "status": "verified"
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "mat-ripple-loader-class-name": "mat-mdc-button-ripple",
+          "aria-label": "关闭"
+        },
+        "semanticClasses": [
+          "mdc-icon-button",
+          "mat-mdc-icon-button",
+          "mat-mdc-button-base",
+          "mat-mdc-tooltip-trigger",
+          "mat-unthemed",
+          "flow-icon-button-transparent",
+          "flow-button-small",
+          "flow-icon-button-no-touch-target"
+        ],
+        "text": "right_panel_close",
+        "ariaName": "关闭",
+        "anchorLabel": "",
+        "iconSig": "mdc-icon-button__ripple",
+        "siblingIndex": 2,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "flow-project-shell"
+          },
+          {
+            "tag": "flow-project-page"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "page-layout"
+            ]
+          },
+          {
+            "tag": "flow-project-sidenav-container"
+          },
+          {
+            "tag": "mat-sidenav-container",
+            "semanticClasses": [
+              "mat-drawer-container",
+              "mat-sidenav-container",
+              "sidenav",
+              "mat-drawer-transition"
+            ]
+          },
+          {
+            "tag": "mat-sidenav-content",
+            "semanticClasses": [
+              "mat-drawer-content",
+              "mat-sidenav-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "sidenav-content-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "agent-panel-animation-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "agent-panel-wrapper"
+            ]
+          },
+          {
+            "tag": "flow-agent-panel"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "agent-panel-header",
+              "agent-panel-header-unified"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "header-right"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.9596,
+          "y": 0.1246,
+          "w": 0.0239,
+          "h": 0.0487
         }
       }
     },

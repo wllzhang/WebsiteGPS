@@ -448,6 +448,31 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     assert.equal(clickRes.ok, true);
     assert.deepEqual(events, ['mousedown', 'mouseup', 'click']);
 
+    // 5. fillRichParagraphs prefers execCommand('insertText') when supported by contenteditable frameworks (e.g. ProseMirror)
+    const execCalls = [];
+    doc.execCommand = (cmd, _showUi, val) => {
+      execCalls.push({ cmd, val });
+      const editor = doc.getElementById('rich-editor');
+      editor.textContent = val || '';
+      return true;
+    };
+    const pmRes = gps.fillRichParagraphs('#rich-editor', 'ProseMirror native transaction prompt');
+    assert.equal(pmRes.ok, true);
+    assert.equal(pmRes.method, 'execCommand');
+    assert.equal(execCalls.length, 1);
+    assert.equal(execCalls[0].cmd, 'insertText');
+    assert.equal(doc.getElementById('rich-editor').textContent, 'ProseMirror native transaction prompt');
+
+    // 6. waitEnabled respects Angular Material mat-mdc-button-disabled class
+    const matBtn = doc.createElement('button');
+    matBtn.id = 'mat-submit';
+    matBtn.className = 'mdc-icon-button mat-mdc-button-disabled';
+    doc.body.appendChild(matBtn);
+    setTimeout(() => { matBtn.classList.remove('mat-mdc-button-disabled'); }, 25);
+    const matWait = await gps.waitEnabled('#mat-submit', { timeoutMs: 1000, intervalMs: 10 });
+    assert.equal(matWait.ok, true);
+    assert.equal(matBtn.classList.contains('mat-mdc-button-disabled'), false);
+
     win.close();
   });
 

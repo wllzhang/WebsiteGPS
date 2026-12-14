@@ -45,9 +45,24 @@
         "type": "string",
         "description": "Asset edit identifier when on asset_edit (empty string on project_canvas)."
       },
+      "flow_agent_open": {
+        "type": "boolean",
+        "description": "True when flow-agent-panel is mounted open (unmounting flow-prompt-box until closed via flow_agent_panel_close_btn)."
+      },
+      "flow_agent_enabled": {
+        "type": "boolean",
+        "description": "True when Flow Agent panel is open or flow_agent_toggle_btn (button.switch.checked) is active (which hides manual settings_btn summary text)."
+      },
       "settings_summary": {
         "type": "string",
         "description": "Visible summary label from flow-prompt-box button.settings-trigger-button when mounted."
+      },
+      "duration_seconds": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Parsed video clip duration in seconds from settings_summary or asset_edit duration_timecode_label, or null when unavailable."
       },
       "credit_preview_text": {
         "type": "string",
@@ -66,14 +81,14 @@
       },
       "assets": {
         "type": "array",
-        "description": "List of extracted image and video asset descriptors (kind, media_id, thumbnail_src, alt, has_play_icon, edit_href)."
+        "description": "List of extracted image and video asset descriptors (kind, media_id, thumbnail_src, alt, title, is_generated, progress_pct, natural_width, natural_height, has_play_icon, edit_href)."
       },
       "active_video": {
         "type": [
           "object",
           "null"
         ],
-        "description": "Video player src, duration label, prompt text, and visible upscale menu options when on asset_edit."
+        "description": "Video player src, video_ready flag, duration label/seconds, prompt text, and visible upscale menu options when on asset_edit."
       }
     },
     "required": [

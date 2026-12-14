@@ -382,4 +382,70 @@ describe('0-Token Self-Healing Mutation Regression & Cross-Locale Margin Guard',
     assert.equal(blacklistedRes.results.save.status, 'broken');
     e2.win.close();
   });
+
+  it('blocks false-positive cross-locale healing of unopened overlay/popover locators onto page-chrome controls', () => {
+    // Reproduces live Google Flow zh-CN bug: asset_picker_search_input (inside cdk-overlay-pane > flow-add-menu-popover-content)
+    // must NEVER cross-heal onto the top header flow-search-bar input.search-input when the popover is closed!
+    const eOpen = mountPage(
+      `
+      <div class="cdk-overlay-container">
+        <div class="cdk-overlay-popover">
+          <div class="cdk-overlay-pane">
+            <flow-add-menu-popover-content>
+              <div class="search-wrapper">
+                <input type="text" class="asset-search-input" aria-label="Search assets" />
+              </div>
+            </flow-add-menu-popover-content>
+          </div>
+        </div>
+      </div>
+      `,
+      'en'
+    );
+    const savedFp = eOpen.gps.fingerprint('flow-add-menu-popover-content input.asset-search-input');
+    eOpen.win.close();
+
+    // Closed canvas in zh-CN: popover unmounted, only header search bar exists
+    const eClosed = mountPage(
+      `
+      <main id="main-content" class="aisandbox-content">
+        <flow-project-shell>
+          <flow-project-page>
+            <div class="page-layout">
+              <flow-tile-view-header>
+                <header class="header-base header-desktop">
+                  <div class="header-desktop-main-row">
+                    <div class="header-center-container">
+                      <flow-search-bar class="search-bar-container">
+                        <div class="search-input-container">
+                          <input type="text" class="search-input" aria-label="搜索" />
+                        </div>
+                      </flow-search-bar>
+                    </div>
+                  </div>
+                </header>
+              </flow-tile-view-header>
+            </div>
+          </flow-project-page>
+        </flow-project-shell>
+      </main>
+      `,
+      'zh-CN'
+    );
+
+    const auditRes = eClosed.gps.audit({
+      asset_picker_search_input: {
+        description: 'Search input inside Asset Picker popover',
+        primary: { type: 'css', selector: 'flow-add-menu-popover-content input.asset-search-input' },
+        depends_on: ['add_media_btn'],
+        fingerprint: savedFp,
+      },
+    });
+    assert.equal(
+      auditRes.results.asset_picker_search_input.status,
+      'broken',
+      `Unopened overlay input MUST NOT cross-heal onto header search bar: ${JSON.stringify(auditRes.results.asset_picker_search_input)}`
+    );
+    eClosed.win.close();
+  });
 });
