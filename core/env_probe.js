@@ -87,8 +87,13 @@
   var gpsPresent = false;
   var gpsEnumerableLeak = false;
   try {
-    gpsPresent = Object.prototype.hasOwnProperty.call(win, '__gps');
-    gpsEnumerableLeak = Object.prototype.propertyIsEnumerable.call(win, '__gps');
+    var gpsDesc = Object.getOwnPropertyDescriptor(win, '__gps');
+    gpsPresent = Boolean(gpsDesc) || Object.prototype.hasOwnProperty.call(win, '__gps');
+    gpsEnumerableLeak = Boolean(
+      (gpsDesc && gpsDesc.enumerable) ||
+      Object.prototype.propertyIsEnumerable.call(win, '__gps') ||
+      (gpsPresent && Object.keys(win).indexOf('__gps') !== -1)
+    );
   } catch (_) {}
 
   // 3. Engine classification & UA / UA-CH consistency
