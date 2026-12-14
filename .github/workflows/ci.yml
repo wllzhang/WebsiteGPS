@@ -11,11 +11,12 @@ permissions:
 
 jobs:
   verify:
-    name: Verify (Node ${{ matrix.node }})
-    runs-on: ubuntu-latest
+    name: Verify (${{ matrix.os }} · Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
         node: [20, 22]
 
     steps:
@@ -31,6 +32,10 @@ jobs:
       - name: Install dev dependencies
         run: npm ci
 
+      - name: Verify executable CLI shebang and LF line endings (POSIX)
+        if: runner.os != 'Windows'
+        run: ./core/cli.mjs --help > /dev/null
+
       - name: Run offline unit, mutation, compiler, and dogfooding test suite
         run: npm test
 
@@ -45,3 +50,6 @@ jobs:
 
       - name: Enforce reproducible benchmark gates (>=85% compression, >=85% healing, 0% mis-click)
         run: npm run benchmark:ci
+
+      - name: Verify read-only skill bundle builds cleanly
+        run: npm run skill:bundle

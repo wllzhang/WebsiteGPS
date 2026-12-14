@@ -1,0 +1,21 @@
+# Enforce consistent LF line endings across macOS, Linux, and Windows.
+# Prevents CRLF shebang breakage (#!/usr/bin/env node\r) when publishing or cloning from Windows.
+* text=auto eol=lf
+
+*.mjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.sh text eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
