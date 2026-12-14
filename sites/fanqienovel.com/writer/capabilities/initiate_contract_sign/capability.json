@@ -2,7 +2,7 @@
   "v": 1,
   "id": "initiate_contract_sign",
   "title": "Initiate Electronic Contract Signing",
-  "description": "Starts electronic short-story contract application from /main/writer/short-sign (Arco Table icon-only action) and hands off signing to letsign.com.",
+  "description": "Two-phase short-story contract workflow on /main/writer/short-sign: Phase 1 (live-verified) submits contract application via apply_drawer (sign_status 2->3 '评估中'); Phase 2 (pending sign_status=4 live verification) hands off signing to letsign.com.",
   "status": "draft",
   "verify_count": 0,
   "guide": "GUIDE.md",
@@ -36,15 +36,27 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Navigate to /main/writer/short-sign (or click short_manage_sign_mgmt_btn from /main/writer/short-manage), locate the target work row inside short_sign_table, trigger the icon-only apply_contract_btn (.short-sign-table-action), and hand off pending signing to letsign.com.",
+      "description": "Phase 1 (apply, live-verified): locate the target 可申请签约 row (sign_status=2) in short_sign_table, click row-scoped apply_contract_btn to open apply_drawer (.arco-drawer), and submit via apply_drawer_confirm_btn ('确定') -> sign_status=3 ('评估中'). Phase 2 (handoff, pending sign_status=4): click row-scoped pending_sign_btn (.serial-icon-general_sign) to open letsign.com#/capabilities/sign_contract.",
       "slots": {
         "required": [
           "short_sign_table"
         ],
         "optional": [
+          "writer_nav_brand",
+          "muye_header",
+          "muye_header_nav",
           "writer_header_user",
           "short_manage_sign_mgmt_btn",
           "apply_contract_btn",
+          "apply_contract_icon_svg",
+          "apply_drawer_container",
+          "apply_drawer_footer",
+          "apply_drawer_confirm_btn",
+          "apply_drawer_cancel_btn",
+          "apply_drawer_close_icon",
+          "action_none_evaluating_cell",
+          "signed_contract_download_icon",
+          "short_sign_pagination",
           "pending_sign_btn"
         ]
       }
@@ -52,31 +64,44 @@
   ],
   "modes": [
     "ready_handoff",
+    "submit",
     "checkpoint"
   ],
   "checkpoints": [
     {
+      "id": "editorial_review_wait",
+      "kind": "custom",
+      "description": "After Phase 1 submission (sign_status 2->3, '评估中'), Fanqie requires asynchronous editorial approval before transitioning to sign_status=4 ('待签约') and exposing the letsign.com handoff."
+    },
+    {
       "id": "contract_otp",
       "kind": "otp_required",
-      "description": "SMS verification code required during third-party contract signing on letsign.com."
+      "description": "SMS verification codes required during Phase 2 third-party contract signing on letsign.com."
     }
   ],
   "handoffs": [
     {
       "$ref": "letsign.com#/capabilities/sign_contract",
-      "trigger": "redirect_to_letsign",
-      "description": "Continue legally binding electronic contract signing on letsign.com."
+      "trigger": "sign_status_4_redirect_to_letsign",
+      "description": "Phase 2: after editorial review approves (sign_status=4, '待签约'), clicking pending_sign_btn opens legally binding electronic contract signing on letsign.com."
     }
   ],
   "retry_policy": "never",
   "risk_control": {
     "max_retries": 0,
     "cooldown_ms": 10000,
-    "notes": "Legally binding contract flow; never auto-retry without re-checking contract status in /main/writer/short-sign."
+    "notes": "Legally binding contract flow; never auto-retry without re-checking sign_status via /main/writer/short-sign or GET /api/author/short_article/list/v0/."
   },
   "verify": {
-    "description": "Browser opens the contract application / letsign.com signing flow or /main/writer/short-sign reflects updated contract status.",
-    "strategy": "url_change"
+    "description": "Phase 1 (sign_status 2->3): target row transitions to '评估中' with action_none_evaluating_cell ('.short-sign-table-action-none', '-') and GET /api/author/short_article/list/v0/ returns sign_status=3 ('编辑评估中，请耐心等待'). Phase 2 (sign_status 4->letsign): clicking pending_sign_btn navigates to letsign.com#/capabilities/sign_contract.",
+    "strategy": "dom_state",
+    "locator": "action_none_evaluating_cell",
+    "expected_text": {
+      "zh": [
+        "评估中",
+        "-"
+      ]
+    }
   },
-  "updated_at": "2026-12-14T07:50:00Z"
+  "updated_at": "2026-12-14T08:15:00Z"
 }

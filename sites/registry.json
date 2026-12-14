@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T07:57:15.377Z",
+  "generated_at": "2026-12-14T08:14:48.872Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -826,7 +826,7 @@
         "site_id": "fanqienovel.com/writer",
         "id": "initiate_contract_sign",
         "title": "Initiate Electronic Contract Signing",
-        "description": "Starts electronic short-story contract application from /main/writer/short-sign (Arco Table icon-only action) and hands off signing to letsign.com.",
+        "description": "Two-phase short-story contract workflow on /main/writer/short-sign: Phase 1 (live-verified) submits contract application via apply_drawer (sign_status 2->3 '评估中'); Phase 2 (pending sign_status=4 live verification) hands off signing to letsign.com.",
         "status": "draft",
         "strategies": [
           "slot_workflow"
@@ -839,6 +839,7 @@
         },
         "modes": [
           "ready_handoff",
+          "submit",
           "checkpoint"
         ],
         "default_mode": null,

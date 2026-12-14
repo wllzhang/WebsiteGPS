@@ -5,17 +5,26 @@
   "description": "Shared Arco/Byte writer console shell locators for auth check and floating toast feedback.",
   "locators": {
     "writer_nav_brand": {
-      "description": "Writer console navigation landmark confirming authenticated session.",
+      "description": "Writer console header navigation landmark (.muye-header / .muye-header-nav; rendered as plain divs without ARIA role='navigation' on /main/writer/short-sign).",
       "primary": {
-        "type": "role_name",
-        "role": "navigation"
+        "type": "css",
+        "selector": ".muye-header, .muye-header-nav"
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "navigation"
+          },
+          "status": "legacy"
+        }
+      ],
       "allow_methods": [
         "wait",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1
     },
     "arco_toast": {
       "description": "Arco/Byte floating toast notification used to detect rate limits, validation errors, or save receipts.",
@@ -81,5 +90,5 @@
       }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T08:15:00Z"
 }
