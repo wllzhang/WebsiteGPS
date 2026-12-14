@@ -14,8 +14,56 @@
         "wait",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "nav",
+        "role": "navigation",
+        "stableAttrs": {
+          "aria-label": "智能创作"
+        },
+        "semanticClasses": [
+          "ai-navigation-vbIsTx"
+        ],
+        "text": "首页AI分身随变世界书造世界AI工坊",
+        "ariaName": "智能创作",
+        "anchorLabel": "",
+        "iconSig": "douyin-creator-master-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "new_layout_1"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "root"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-box",
+              "new_layout_1"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "zh-cn",
+        "bboxNorm": {
+          "x": 0.3954,
+          "y": 0.0147,
+          "w": 0.2092,
+          "h": 0.0413
+        }
+      }
     },
     "resume_stash_banner": {
       "description": "Top banner on /content/upload indicating a suspended draft is persisted and resumable.",
@@ -73,5 +121,5 @@
       }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

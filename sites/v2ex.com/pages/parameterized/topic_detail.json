@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "V2EX Topic Detail",
   "description": "V2EX thread page containing .header h1, .topic_content, and .reply_content items.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://www.v2ex.com/t/:topic_id",
     "https://v2ex.com/t/:topic_id"
@@ -25,8 +25,61 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "h1",
+        "role": "heading",
+        "stableAttrs": {},
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body"
+          },
+          {
+            "tag": "div",
+            "id": "Wrapper",
+            "semanticClasses": [
+              "Night"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "Main"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "header"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.124,
+          "y": 0.2534,
+          "w": 0.5365,
+          "h": 0.0887
+        }
+      }
     },
     "topic_body": {
       "description": "Topic body markdown container (.topic_content).",
@@ -37,8 +90,63 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "topic_content"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body"
+          },
+          {
+            "tag": "div",
+            "id": "Wrapper",
+            "semanticClasses": [
+              "Night"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "Main"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cell"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.124,
+          "y": 0.6144,
+          "w": 0.5365,
+          "h": 1
+        }
+      }
     },
     "reply_items": {
       "description": "Reply body elements (.reply_content).",
@@ -49,9 +157,83 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "reply_content"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 2,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "body"
+          },
+          {
+            "tag": "div",
+            "id": "Wrapper",
+            "semanticClasses": [
+              "Night"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "Main"
+          },
+          {
+            "tag": "div",
+            "id": "topic-replies"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box",
+              "reply-threads",
+              "reply-threads-off"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "r_1",
+            "semanticClasses": [
+              "cell"
+            ]
+          },
+          {
+            "tag": "table"
+          },
+          {
+            "tag": "tbody"
+          },
+          {
+            "tag": "tr"
+          },
+          {
+            "tag": "td"
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.1655,
+          "y": 1,
+          "w": 0.495,
+          "h": 0.1655
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

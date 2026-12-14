@@ -3,8 +3,8 @@
   "id": "read_question_or_article",
   "title": "Read Zhihu Question or Article",
   "description": "Extracts clean question title and answers (or Zhuanlan article body) via structured DOM extraction.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "question_detail",
@@ -65,5 +65,5 @@
     "description": "Non-empty title and at least one content block extracted.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

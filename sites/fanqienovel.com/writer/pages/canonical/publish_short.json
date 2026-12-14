@@ -9,8 +9,10 @@
   "url_patterns": [
     "https://fanqienovel.com/main/writer/publish-short",
     "https://fanqienovel.com/main/writer/publish-short/",
+    "https://fanqienovel.com/main/writer/publish-short/:draft_id",
     "https://www.fanqienovel.com/main/writer/publish-short",
-    "https://www.fanqienovel.com/main/writer/publish-short/"
+    "https://www.fanqienovel.com/main/writer/publish-short/",
+    "https://www.fanqienovel.com/main/writer/publish-short/:draft_id"
   ],
   "wait_ready": {
     "locator": "story_title_input",
@@ -18,18 +20,119 @@
   },
   "locators": {
     "story_title_input": {
-      "description": "Controlled input for short-story title.",
+      "description": "Controlled textarea or input for short-story title.",
       "primary": {
         "type": "css",
-        "selector": "input[placeholder*='标题'], input[name='title']"
+        "selector": "textarea[placeholder*='短故事名称'], textarea[placeholder*='标题'], input[placeholder*='标题'], input[name='title']"
       },
       "allow_methods": [
         "fill",
         "focus",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "textarea",
+        "role": "textbox",
+        "stableAttrs": {
+          "spellcheck": "false",
+          "placeholder": "请输入短故事名称"
+        },
+        "semanticClasses": [
+          "byte-textarea",
+          "serial-textarea"
+        ],
+        "text": "",
+        "ariaName": "请输入短故事名称",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "immersive-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "publish-short",
+              "arco-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "publish-short-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor",
+              "publish-short-editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-editor-container",
+              "notranslate"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-editor-container-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-editor-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-editor-title",
+              "free",
+              "font-size-16"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-editor-title-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-editor-title-right"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-editor-free-title"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3356,
+          "y": 0.1942,
+          "w": 0.3204,
+          "h": 0.0472
+        }
+      }
     },
     "story_body_editor": {
       "description": "ProseMirror contenteditable body editor for short-story paragraphs.",
@@ -42,8 +145,109 @@
         "focus",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "textbox",
+        "stableAttrs": {
+          "contenteditable": "true",
+          "translate": "no",
+          "spellcheck": "false"
+        },
+        "semanticClasses": [
+          "ProseMirror",
+          "payNode-helper-content"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "0/25",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "serial-theme",
+              "dark"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "immersive-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "publish-short",
+              "arco-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "publish-short-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor",
+              "publish-short-editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-editor-container",
+              "notranslate"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-editor-container-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-editor-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "syl-editor-container",
+              "font-size-16",
+              "indent-2"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "syl-editor"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3356,
+          "y": 0.2467,
+          "w": 0.3204,
+          "h": 0.6201
+        }
+      }
     },
     "cover_file_input": {
       "description": "Optional cover image upload input.",
@@ -76,8 +280,77 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "data-apm-action": "core_chain_short_story_save_draft",
+          "type": "button"
+        },
+        "semanticClasses": [
+          "arco-btn",
+          "arco-btn-secondary",
+          "arco-btn-size-default",
+          "arco-btn-shape-square",
+          "short-publish-save-draft-btn"
+        ],
+        "text": "存草稿",
+        "ariaName": "存草稿",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "serial-theme",
+              "dark"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "immersive-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "publish-short",
+              "arco-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "publish-short-header"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "publish-short-header-right"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.9117,
+          "y": 0.0205,
+          "w": 0.0366,
+          "h": 0.0472
+        }
+      }
     },
     "submit_publish_btn": {
       "description": "Publish short story button opening confirmation modal.",
@@ -102,5 +375,5 @@
       "verify_count": 0
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

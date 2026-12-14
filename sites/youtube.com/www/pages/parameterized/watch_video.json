@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "YouTube Watch Page",
   "description": "Video watch page exposing ytInitialPlayerResponse and visible ytd-watch-metadata elements.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://www.youtube.com/watch?v=:video_id",
     "https://youtube.com/watch?v=:video_id"
@@ -25,8 +25,130 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "h1",
+        "role": "heading",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "style-scope",
+          "ytd-watch-metadata"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "content",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-app"
+            ]
+          },
+          {
+            "tag": "ytd-page-manager",
+            "id": "page-manager",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-app"
+            ]
+          },
+          {
+            "tag": "ytd-watch-flexy",
+            "role": "main",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-page-manager",
+              "watch-root-element",
+              "hide-skeleton"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "columns",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-flexy"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "primary",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-flexy"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "primary-inner",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-flexy"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "below",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-flexy"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box",
+              "style-scope",
+              "ytd-watch-flexy"
+            ]
+          },
+          {
+            "tag": "ytd-watch-metadata",
+            "semanticClasses": [
+              "watch-active-metadata",
+              "style-scope",
+              "ytd-watch-flexy"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "above-the-fold",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-metadata"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "title-row",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-metadata"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "title",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-metadata"
+            ]
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.1197,
+          "y": 0.9298,
+          "w": 0.399,
+          "h": 0.0551
+        }
+      }
     },
     "channel_name": {
       "description": "Channel author link inside ytd-channel-name.",
@@ -37,9 +159,133 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {
+          "spellcheck": "false"
+        },
+        "semanticClasses": [
+          "yt-simple-endpoint",
+          "style-scope",
+          "yt-formatted-string"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "below",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-flexy"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box",
+              "style-scope",
+              "ytd-watch-flexy"
+            ]
+          },
+          {
+            "tag": "ytd-watch-metadata",
+            "semanticClasses": [
+              "watch-active-metadata",
+              "style-scope",
+              "ytd-watch-flexy"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "above-the-fold",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-metadata"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "top-row",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-metadata"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "owner",
+            "semanticClasses": [
+              "item",
+              "style-scope",
+              "ytd-watch-metadata"
+            ]
+          },
+          {
+            "tag": "ytd-video-owner-renderer",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-watch-metadata"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "upload-info",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-video-owner-renderer"
+            ]
+          },
+          {
+            "tag": "ytd-channel-name",
+            "id": "channel-name",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-video-owner-renderer"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "container",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-channel-name"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "text-container",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-channel-name"
+            ]
+          },
+          {
+            "tag": "yt-formatted-string",
+            "id": "text",
+            "semanticClasses": [
+              "style-scope",
+              "ytd-channel-name",
+              "complex-string"
+            ]
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.1495,
+          "y": 1,
+          "w": 0.0463,
+          "h": 0.0433
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

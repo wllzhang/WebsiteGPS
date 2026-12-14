@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "Fanqie Reader Rank Board",
   "description": "Category ranking board listing popular books and category filters.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://fanqienovel.com/rank",
     "https://www.fanqienovel.com/rank",
@@ -26,9 +26,73 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "rank-book-item"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 20,
+        "ancestorSig": [
+          {
+            "tag": "body"
+          },
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye",
+              "muye-rank"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-rank-main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-rank"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-rank-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-rank-book-list"
+            ]
+          }
+        ],
+        "lang": "zh",
+        "bboxNorm": {
+          "x": 0.3493,
+          "y": 0.286,
+          "w": 0.3753,
+          "h": 0.2467
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

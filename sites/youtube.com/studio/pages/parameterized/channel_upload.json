@@ -69,8 +69,115 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "aria-label": "Create",
+          "aria-disabled": "false",
+          "tabindex": "0"
+        },
+        "semanticClasses": [
+          "ytcpButtonShapeImplHost",
+          "ytcpButtonShapeImpl--outline",
+          "ytcpButtonShapeImpl--mono",
+          "ytcpButtonShapeImpl--size-m",
+          "ytcpButtonShapeImpl--icon-leading",
+          "ytcpButtonShapeImpl--enable-backdrop-filter-experiment"
+        ],
+        "text": "Create",
+        "ariaName": "Create",
+        "anchorLabel": "",
+        "iconSig": "yt-icon-shape",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "id": "html-body"
+          },
+          {
+            "tag": "ytcp-app"
+          },
+          {
+            "tag": "ytcp-entity-page",
+            "id": "entity-page",
+            "semanticClasses": [
+              "loaded",
+              "style-scope",
+              "ytcp-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "entity-page-layout",
+            "semanticClasses": [
+              "ytcpEntityPageLayout",
+              "ytcpEntityPageLayoutFirstLoad"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "main-container",
+            "semanticClasses": [
+              "ytcpEntityPageMainContainer"
+            ]
+          },
+          {
+            "tag": "ytcp-header",
+            "semanticClasses": [
+              "ytcpAppHeaderHost",
+              "ytcpEntityPageHeader",
+              "ytcpAppHeaderUnified"
+            ]
+          },
+          {
+            "tag": "header",
+            "semanticClasses": [
+              "ytcpAppHeaderHeader",
+              "ytcpAppHeaderFirstLoad",
+              "ytcpAppHeaderSearchVisible"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ytcpAppHeaderRightSection"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ytcpAppHeaderRightSectionContent"
+            ]
+          },
+          {
+            "tag": "ytcp-button",
+            "semanticClasses": [
+              "ytcpAppHeaderCreateIcon"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "style-scope",
+              "ytcp-button"
+            ]
+          },
+          {
+            "tag": "ytcp-button-shape"
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.9028,
+          "y": 0.0269,
+          "w": 0.0551,
+          "h": 0.0709
+        }
+      }
     },
     "upload_videos_menu_item": {
       "description": "Upload videos item inside the Create dropdown menu (#text-item-0).",
@@ -214,5 +321,5 @@
       "verify_count": 0
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

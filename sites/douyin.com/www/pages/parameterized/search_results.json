@@ -26,8 +26,119 @@
         "press",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "data-e2e": "searchbar-input",
+          "maxlength": "100",
+          "placeholder": "搜索你感兴趣的内容",
+          "type": "text"
+        },
+        "semanticClasses": [
+          "st2xnJtZ"
+        ],
+        "text": "",
+        "ariaName": "搜索你感兴趣的内容",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "douyin-right-container",
+            "semanticClasses": [
+              "hPjwjoGh",
+              "stYZPvuq"
+            ]
+          },
+          {
+            "tag": "pace-island"
+          },
+          {
+            "tag": "div",
+            "id": "douyin-header",
+            "semanticClasses": [
+              "EexPxRCK",
+              "KbS5u1xJ",
+              "dfc9ncoC",
+              "ShNAV5iJ",
+              "mJKDQtcu"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "Rr56zkD1"
+            ]
+          },
+          {
+            "tag": "header",
+            "semanticClasses": [
+              "NaWpJ20W"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "cjeyI4Ky"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "NeYeh54v",
+              "lRFgiPdH",
+              "JicJIzr0"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "khbqOfnm"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "Ow9NEgJH"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "QSoEc32i",
+              "r93Su0FH",
+              "ttPSMPMe"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "zJtEQV6E",
+              "sCTX2ddh",
+              "fiCBehRA",
+              "MHsbLvCs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "e87TTjIw"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3515,
+          "y": 0.0168,
+          "w": 0.2806,
+          "h": 0.0766
+        }
+      }
     },
     "result_cards": {
       "description": "Rendered video search result cards.",
@@ -42,5 +153,5 @@
       "verify_count": 0
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

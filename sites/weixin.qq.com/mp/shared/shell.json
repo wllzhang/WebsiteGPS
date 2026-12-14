@@ -7,15 +7,61 @@
     "mp_sidebar": {
       "description": "Official Account console navigation sidebar.",
       "primary": {
-        "type": "role_name",
-        "role": "navigation"
+        "type": "css",
+        "selector": "#js_mp_sidemenu, .weui-desktop-layout__side-menu, [role='navigation']"
       },
       "allow_methods": [
         "wait",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "weui-desktop-layout__side",
+          "weui-desktop-layout__side-menu"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "weui-desktop-icon-info",
+        "siblingIndex": 2,
+        "siblingCount": 4,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "zh_CN",
+              "weui-desktop-page_base"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "body",
+            "semanticClasses": [
+              "mp-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_container_box",
+            "semanticClasses": [
+              "weui-desktop-layout",
+              "weui-desktop-layout_global"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0,
+          "y": 0,
+          "w": 0.0995,
+          "h": 0.9997
+        }
+      }
     },
     "mp_toast": {
       "description": "Floating WeUI toast banner showing draft save confirmation or validation alerts.",
@@ -31,5 +77,5 @@
       "verify_count": 0
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

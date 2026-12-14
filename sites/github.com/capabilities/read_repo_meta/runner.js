@@ -15,8 +15,8 @@
   }
 
   function readRepoMeta(args = {}) {
-    const starsEl = document.querySelector('#repo-stars-counter-star');
-    const forksEl = document.querySelector('#repo-network-counter');
+    const starsEl = document.querySelector('#repo-stars-counter-star, button[aria-label^="Star "], a[href$="/stargazers"]');
+    const forksEl = document.querySelector('#repo-network-counter, a[href$="/forks"]');
     const aboutEl = document.querySelector('.BorderGrid-cell p.f4, [data-testid="repo-description"]');
     const readmeEl = document.querySelector('article.markdown-body');
     const titleLink = document.querySelector('strong[itemprop="name"] a, #repository-container-header strong a');
@@ -62,6 +62,14 @@
       .map((a) => String(a.textContent || '').trim())
       .filter(Boolean);
 
+    const rawStars = starsEl ? String(starsEl.getAttribute('title') || starsEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    const starsMatch = rawStars.match(/\(([^)]+)\)/) || rawStars.match(/([\d.,]+[kKmM]?)/);
+    const stars = starsMatch ? starsMatch[1] : rawStars;
+
+    const rawForks = forksEl ? String(forksEl.getAttribute('title') || forksEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    const forksMatch = rawForks.match(/([\d.,]+[kKmM]?)/);
+    const forks = forksMatch ? forksMatch[1] : rawForks;
+
     return {
       ok: true,
       strategy_used: 'dom_extract',
@@ -70,8 +78,8 @@
       data: {
         full_name: fullName,
         description,
-        stars: starsEl ? String(starsEl.getAttribute('title') || starsEl.textContent || '').trim() : '',
-        forks: forksEl ? String(forksEl.getAttribute('title') || forksEl.textContent || '').trim() : '',
+        stars,
+        forks,
         topics,
       },
     };

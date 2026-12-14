@@ -3,8 +3,8 @@
   "id": "read_topic",
   "title": "Read V2EX Topic",
   "description": "Reads structured V2EX topic title, body, and top replies via clean DOM selectors.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "topic_detail"
@@ -74,5 +74,5 @@
     "description": "Non-empty topic title extracted cleanly.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

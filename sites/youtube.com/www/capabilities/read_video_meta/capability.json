@@ -3,8 +3,8 @@
   "id": "read_video_meta",
   "title": "Read YouTube Video Metadata",
   "description": "Reads structured video title, channel name, description, view count, and duration seconds from ytInitialPlayerResponse with DOM fallback.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "watch_video"
@@ -88,5 +88,5 @@
     "description": "Extracted payload contains a non-empty video title.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

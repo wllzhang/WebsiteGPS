@@ -3,8 +3,8 @@
   "id": "read_book_meta",
   "title": "Read Book Metadata",
   "description": "Extracts book title, author, synopsis, word count, and chapter count from hydration state or DOM.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "book_detail"
@@ -92,5 +92,5 @@
     "description": "Extracted payload contains a non-empty book title.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

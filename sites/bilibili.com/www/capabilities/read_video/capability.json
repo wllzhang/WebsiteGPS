@@ -3,8 +3,8 @@
   "id": "read_video",
   "title": "Read Bilibili Video Metadata",
   "description": "Reads structured video title, UP author, description, view/like stats, and bvid from window.__INITIAL_STATE__ with DOM fallback.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "video_detail"
@@ -92,5 +92,5 @@
     "description": "Extracted payload contains a non-empty video title.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

@@ -26,8 +26,102 @@
         "focus",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "textbox",
+        "stableAttrs": {
+          "aria-autocomplete": "list",
+          "aria-controls": "typeaheadDropdownWrapped-2",
+          "aria-describedby": "placeholder-3o4o2",
+          "aria-label": "帖子文本",
+          "aria-multiline": "true",
+          "contenteditable": "true",
+          "data-testid": "tweetTextarea_0",
+          "role": "textbox",
+          "spellcheck": "true",
+          "tabindex": "0",
+          "no-focustrapview-refocus": "true"
+        },
+        "semanticClasses": [
+          "notranslate",
+          "public-DraftEditor-content"
+        ],
+        "text": "",
+        "ariaName": "帖子文本",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-deolkf",
+              "r-bcqeeo",
+              "r-bnwqim"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-bcqeeo"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "false",
+              "draftjs-styles_0"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-deolkf",
+              "r-homxoj"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "DraftEditor-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "DraftEditor-editorContainer"
+            ]
+          }
+        ],
+        "lang": "zh",
+        "bboxNorm": {
+          "x": 0.3529,
+          "y": 0.2113,
+          "w": 0.325,
+          "h": 0.2078
+        }
+      }
     },
     "media_file_input": {
       "description": "Media file input inside modal [role='dialog'] accepting <=4 images or 1 MP4/MOV video.",
@@ -38,8 +132,85 @@
       "allow_methods": [
         "upload"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "accept": "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime",
+          "data-testid": "fileInput",
+          "tabindex": "-1",
+          "type": "file"
+        },
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-gtdqiz"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "nav",
+            "role": "navigation"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "role": "tablist",
+            "semanticClasses": [
+              "r-lltvgl"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "presentation"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-sdzlij"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-godvqt"
+            ]
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "zh",
+        "bboxNorm": {
+          "x": 0.3176,
+          "y": 0.6137,
+          "w": 0.0001,
+          "h": 0.0002
+        }
+      }
     },
     "close_composer_btn": {
       "description": "Modal close button triggering the Save/Discard draft confirmation sheet.",
@@ -51,8 +222,84 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "aria-label": "关闭",
+          "role": "button",
+          "data-testid": "app-bar-close",
+          "type": "button"
+        },
+        "semanticClasses": [
+          "r-sdzlij",
+          "r-lrvibr"
+        ],
+        "text": "",
+        "ariaName": "关闭",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "role": "group"
+          },
+          {
+            "tag": "div",
+            "role": "dialog",
+            "semanticClasses": [
+              "r-htvplk"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-gtdqiz"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-bnwqim"
+            ]
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "zh",
+        "bboxNorm": {
+          "x": 0.3164,
+          "y": 0.0684,
+          "w": 0.0227,
+          "h": 0.0779
+        }
+      }
     },
     "confirm_save_draft_btn": {
       "description": "Confirmation sheet Save button persisting the unsent draft.",
@@ -80,9 +327,85 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "aria-disabled": "true",
+          "role": "button",
+          "tabindex": "-1",
+          "data-testid": "tweetButton",
+          "type": "button"
+        },
+        "semanticClasses": [
+          "r-sdzlij",
+          "r-lrvibr",
+          "r-icoktb"
+        ],
+        "text": "发帖",
+        "ariaName": "发帖",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-slzeqm"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-gtdqiz"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-icoktb"
+            ]
+          }
+        ],
+        "lang": "zh",
+        "bboxNorm": {
+          "x": 0.6392,
+          "y": 0.5749,
+          "w": 0.0397,
+          "h": 0.0779
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

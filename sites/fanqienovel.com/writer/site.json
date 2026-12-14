@@ -32,8 +32,10 @@
       "url_patterns": [
         "https://fanqienovel.com/main/writer/publish-short",
         "https://fanqienovel.com/main/writer/publish-short/",
+        "https://fanqienovel.com/main/writer/publish-short/:draft_id",
         "https://www.fanqienovel.com/main/writer/publish-short",
-        "https://www.fanqienovel.com/main/writer/publish-short/"
+        "https://www.fanqienovel.com/main/writer/publish-short/",
+        "https://www.fanqienovel.com/main/writer/publish-short/:draft_id"
       ],
       "description": "Short-story creation and publish form with title, ProseMirror body, category, cover, and trial ratio.",
       "status": "draft"

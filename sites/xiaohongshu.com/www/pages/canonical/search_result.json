@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "Xiaohongshu Search Results",
   "description": "Keyword search feed displaying note cards on www.xiaohongshu.com.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://www.xiaohongshu.com/search_result",
     "https://xiaohongshu.com/search_result",
@@ -27,9 +27,96 @@
         "read",
         "click"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "section",
+        "role": "generic",
+        "stableAttrs": {
+          "data-width": "759",
+          "data-height": "1011",
+          "data-index": "0",
+          "data-note-id": "6b1f4e750000000025038378"
+        },
+        "semanticClasses": [
+          "note-item"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "like_b",
+        "siblingIndex": 0,
+        "siblingCount": 22,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "global",
+            "semanticClasses": [
+              "layout",
+              "ai-layout",
+              "limit"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "with-side-bar",
+              "main-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "feeds-page"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "search-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "search-layout__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "feeds-container"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.1179,
+          "y": 0.2835,
+          "w": 0.157,
+          "h": 0.885
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

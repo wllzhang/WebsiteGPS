@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T02:26:48.913Z",
+  "generated_at": "2026-12-14T02:50:08.127Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -25,7 +25,7 @@
           "www"
         ],
         "capability_count": 2,
-        "health_score": null
+        "health_score": 1
       },
       {
         "root_domain": "douyin.com",
@@ -45,14 +45,14 @@
           "writer"
         ],
         "capability_count": 3,
-        "health_score": null
+        "health_score": 1
       },
       {
         "root_domain": "github.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": null
+        "health_score": 1
       },
       {
         "root_domain": "google.com",
@@ -76,14 +76,14 @@
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": null
+        "health_score": 1
       },
       {
         "root_domain": "v2ex.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": null
+        "health_score": 1
       },
       {
         "root_domain": "weixin.qq.com",
@@ -125,7 +125,7 @@
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": null
+        "health_score": 1
       },
       {
         "root_domain": "youtube.com",
@@ -135,14 +135,14 @@
           "www"
         ],
         "capability_count": 2,
-        "health_score": null
+        "health_score": 1
       },
       {
         "root_domain": "zhihu.com",
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": null
+        "health_score": 1
       }
     ],
     "subapps": [
@@ -206,8 +206,8 @@
         "auth_redirect_hosts": [
           "passport.bilibili.com"
         ],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 1,
         "capability_ids": [
           "read_video"
@@ -275,8 +275,8 @@
           "sso.toutiao.com",
           "passport.fanqienovel.com"
         ],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 2,
         "capability_ids": [
           "read_book_meta"
@@ -321,8 +321,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 2,
         "capability_ids": [
           "read_repo_meta"
@@ -410,8 +410,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 1,
         "capability_ids": [
           "read_thread"
@@ -431,8 +431,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 1,
         "capability_ids": [
           "read_topic"
@@ -601,8 +601,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 1,
         "capability_ids": [
           "read_stock_quote"
@@ -646,8 +646,8 @@
         "auth_redirect_hosts": [
           "accounts.google.com"
         ],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 1,
         "capability_ids": [
           "read_video_meta"
@@ -671,8 +671,8 @@
           "passport.zhihu.com",
           "www.zhihu.com"
         ],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 2,
         "capability_ids": [
           "read_question_or_article"
@@ -733,7 +733,7 @@
         "id": "read_video",
         "title": "Read Bilibili Video Metadata",
         "description": "Reads structured video title, UP author, description, view/like stats, and bvid from window.__INITIAL_STATE__ with DOM fallback.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "page_state",
           "dom_extract"
@@ -802,7 +802,7 @@
         "id": "read_book_meta",
         "title": "Read Book Metadata",
         "description": "Extracts book title, author, synopsis, word count, and chapter count from hydration state or DOM.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "page_state",
           "dom_extract"
@@ -872,7 +872,7 @@
         "id": "read_repo_meta",
         "title": "Read GitHub Repository Metadata",
         "description": "Extracts owner/repo, description, stars, forks, and topics from a GitHub repository overview page.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "dom_extract"
         ],
@@ -965,7 +965,7 @@
         "id": "read_thread",
         "title": "Read Reddit Thread",
         "description": "Reads structured Reddit post title, subreddit, body, and top comments via same-origin .json fetch or shreddit DOM extraction.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "page_fetch",
           "dom_extract"
@@ -988,7 +988,7 @@
         "id": "read_topic",
         "title": "Read V2EX Topic",
         "description": "Reads structured V2EX topic title, body, and top replies via clean DOM selectors.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "dom_extract"
         ],
@@ -1176,7 +1176,7 @@
         "id": "read_stock_quote",
         "title": "Read Xueqiu Stock Quote",
         "description": "Reads stock name, symbol, and real-time quote via authenticated Xueqiu quote endpoint with rendered DOM fallback.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "page_fetch",
           "dom_extract"
@@ -1223,7 +1223,7 @@
         "id": "read_video_meta",
         "title": "Read YouTube Video Metadata",
         "description": "Reads structured video title, channel name, description, view count, and duration seconds from ytInitialPlayerResponse with DOM fallback.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "page_state",
           "dom_extract"
@@ -1246,7 +1246,7 @@
         "id": "read_question_or_article",
         "title": "Read Zhihu Question or Article",
         "description": "Extracts clean question title and answers (or Zhuanlan article body) via structured DOM extraction.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "dom_extract"
         ],

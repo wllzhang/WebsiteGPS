@@ -6,12 +6,10 @@
   "root_hint": "shadow:wujie-app",
   "locators": {
     "channels_avatar": {
-      "description": "Creator account avatar confirming logged-in Channels session inside wujie-app.",
-      "root_hint": "shadow:wujie-app",
+      "description": "Creator account avatar confirming logged-in Channels session.",
       "primary": {
         "type": "css",
-        "selector": ".finder-avatar, [data-testid='channels-avatar']",
-        "root_hint": "shadow:wujie-app"
+        "selector": "img.avatar, .finder-avatar, [data-testid='channels-avatar']"
       },
       "allow_methods": [
         "wait",

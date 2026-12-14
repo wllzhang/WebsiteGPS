@@ -54,8 +54,101 @@
       "allow_methods": [
         "upload"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "multiple": "multiple",
+          "type": "file"
+        },
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "york_videoup_wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-comp-container"
+            ]
+          },
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-entrance"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-body-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-upload",
+              "upload"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-upload-wrapper"
+            ]
+          }
+        ],
+        "lang": "zh-CN"
+      }
     },
     "upload_area": {
       "description": "Visible video upload dropzone container (.bcc-upload-wrapper div.upload-area) for waitForFileChooser clicks.",
@@ -67,8 +160,106 @@
         "click",
         "upload"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "upload-area"
+        ],
+        "text": "点击上传或将视频拖拽到此区域 上传视频",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "videoup-icon-upload_icon_cloud",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "york_videoup_wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-comp-container"
+            ]
+          },
+          {
+            "tag": "micro-app",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "micro-app-body",
+            "id": "video-up",
+            "semanticClasses": [
+              "micro-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "video-up-app",
+            "semanticClasses": [
+              "video-up-app"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-entrance"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-body-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "upload-wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-upload",
+              "upload"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bcc-upload-wrapper"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.3262,
+          "y": 0.4692,
+          "w": 0.4394,
+          "h": 0.6693
+        }
+      }
     },
     "title_input": {
       "description": "Video title input (max 80 chars).",
@@ -234,5 +425,5 @@
       "verify_count": 0
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

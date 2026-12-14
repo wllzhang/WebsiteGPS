@@ -3,8 +3,8 @@
   "id": "read_stock_quote",
   "title": "Read Xueqiu Stock Quote",
   "description": "Reads stock name, symbol, and real-time quote via authenticated Xueqiu quote endpoint with rendered DOM fallback.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "stock_detail"
@@ -80,5 +80,5 @@
     "description": "Non-empty stock name and price extracted.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

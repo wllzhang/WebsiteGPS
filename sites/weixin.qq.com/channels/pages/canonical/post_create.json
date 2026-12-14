@@ -89,8 +89,113 @@
         "fill",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "type": "text",
+          "placeholder": "填写短标题有机会获得更多流量"
+        },
+        "semanticClasses": [
+          "weui-desktop-form__input"
+        ],
+        "text": "",
+        "ariaName": "填写短标题有机会获得更多流量",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-view",
+              "router-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-create-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body-wrap",
+              "post-create"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-card",
+              "finder-card-flex"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-edit-wrap",
+              "material-edit-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item",
+              "cell-center"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item-body",
+              "short-title-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-short-title-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "input",
+              "weui-desktop-form__input-area"
+            ]
+          },
+          {
+            "tag": "span",
+            "semanticClasses": [
+              "weui-desktop-form__input-wrp"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.523,
+          "y": 0.5241,
+          "w": 0.2328,
+          "h": 0.059
+        }
+      }
     },
     "caption_editor": {
       "description": "Description and #topic editor inside wujie-app shadowRoot (Space converts #tag into <span class='hl topic'>).",
@@ -105,8 +210,111 @@
         "focus",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "textbox",
+        "stableAttrs": {
+          "data-placeholder": "添加描述"
+        },
+        "semanticClasses": [
+          "input-editor"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "视频描述",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "container-wrap",
+            "semanticClasses": [
+              "container-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-center"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-view",
+              "router-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-create-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body-wrap",
+              "post-create"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-card",
+              "finder-card-flex"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-edit-wrap",
+              "material-edit-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item",
+              "flex-start"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-desc-box"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.5276,
+          "y": 0.2867,
+          "w": 0.2278,
+          "h": 0.0649
+        }
+      }
     },
     "original_checkbox": {
       "description": "Original content declaration checkbox inside wujie-app shadowRoot.",
@@ -137,8 +345,111 @@
         "check",
         "click"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "checkbox",
+        "stableAttrs": {
+          "type": "checkbox"
+        },
+        "semanticClasses": [
+          "ant-checkbox-input"
+        ],
+        "text": "",
+        "ariaName": "声明后，作品将展示原创标记，有机会获得广告收入。",
+        "anchorLabel": "声明后，作品将展示原创标记，有机会获得广告收入。",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-view",
+              "router-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-create-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body-wrap",
+              "post-create"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-card",
+              "finder-card-flex"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-edit-wrap",
+              "material-edit-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item",
+              "cell-center",
+              "post-with-link"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-item-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "declare-original-checkbox"
+            ]
+          },
+          {
+            "tag": "label",
+            "semanticClasses": [
+              "ant-checkbox-wrapper"
+            ]
+          },
+          {
+            "tag": "span",
+            "semanticClasses": [
+              "ant-checkbox"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.523,
+          "y": 1,
+          "w": 0.0069,
+          "h": 0.0236
+        }
+      }
     },
     "save_draft_btn": {
       "description": "Enabled Save Draft button inside wujie-app shadowRoot.",
@@ -160,8 +471,111 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "type": "button"
+        },
+        "semanticClasses": [
+          "weui-desktop-btn",
+          "weui-desktop-btn_default",
+          "weui-desktop-btn_disabled"
+        ],
+        "text": "保存草稿",
+        "ariaName": "保存草稿",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-center"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-view",
+              "router-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-create-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body-wrap",
+              "post-create"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-card",
+              "finder-card-flex"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-edit-wrap",
+              "material-edit-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-btns"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-popover__wrp"
+            ]
+          },
+          {
+            "tag": "span",
+            "semanticClasses": [
+              "weui-desktop-popover__target"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-btn_wrp"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.5876,
+          "y": 1,
+          "w": 0.0515,
+          "h": 0.059
+        }
+      }
     },
     "publish_btn": {
       "description": "Final Publish button (发表) inside wujie-app shadowRoot (caller decides whether to save draft or publish).",
@@ -183,9 +597,113 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "type": "button"
+        },
+        "semanticClasses": [
+          "weui-desktop-btn",
+          "weui-desktop-btn_primary",
+          "weui-desktop-btn_disabled"
+        ],
+        "text": "发表",
+        "ariaName": "发表",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-center"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-view",
+              "router-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-create-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body-wrap",
+              "post-create"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-card",
+              "finder-card-flex"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-edit-wrap",
+              "material-edit-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "form-btns"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-popover__wrp",
+              "pure-text-popover"
+            ]
+          },
+          {
+            "tag": "span",
+            "semanticClasses": [
+              "weui-desktop-popover__target"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-btn_wrp"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.7042,
+          "y": 1,
+          "w": 0.0515,
+          "h": 0.059
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

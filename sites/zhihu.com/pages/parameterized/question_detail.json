@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "Zhihu Question Detail",
   "description": "Question page containing h1.QuestionHeader-title and .RichContent-inner answer bodies.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://www.zhihu.com/question/:question_id",
     "https://zhihu.com/question/:question_id",
@@ -27,8 +27,81 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "h1",
+        "role": "heading",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "QuestionHeader-title"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body"
+          },
+          {
+            "tag": "div",
+            "id": "root"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "header",
+            "role": "banner",
+            "semanticClasses": [
+              "AppHeader"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "PageHeader"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "QuestionHeader-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "QuestionHeader-main"
+            ]
+          }
+        ],
+        "lang": "zh",
+        "bboxNorm": {
+          "x": 0.2355,
+          "y": 0.1516,
+          "w": 0.3856,
+          "h": 0.063
+        }
+      }
     },
     "answer_contents": {
       "description": "Rendered rich answer bodies.",
@@ -39,9 +112,98 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "RichContent-inner",
+          "RichContent-inner--collapsed"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "id": "QuestionAnswers-answers",
+            "semanticClasses": [
+              "QuestionAnswers-answers"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "Card",
+              "AnswersNavWrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ListShortcut"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "List"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "role": "list",
+            "semanticClasses": [
+              "css-0"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "List-item"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ContentItem",
+              "AnswerItem"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "RichContent",
+              "RichContent--unescapable"
+            ]
+          },
+          {
+            "tag": "span"
+          }
+        ],
+        "lang": "zh",
+        "bboxNorm": {
+          "x": 0.2212,
+          "y": 0.9075,
+          "w": 0.3741,
+          "h": 0.7874
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

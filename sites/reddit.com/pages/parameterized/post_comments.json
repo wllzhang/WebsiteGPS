@@ -4,8 +4,8 @@
   "kind": "parameterized",
   "title": "Reddit Thread & Comments",
   "description": "Reddit post discussion page supporting both modern shreddit web components and old.reddit.com.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://www.reddit.com/r/:subreddit/comments/:post_id/:slug?",
     "https://reddit.com/r/:subreddit/comments/:post_id/:slug?",
@@ -26,8 +26,130 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "h1",
+        "role": "heading",
+        "stableAttrs": {
+          "slot": "title",
+          "aria-describedby": "feed-post-credit-bar-t3_100000",
+          "dir": "auto"
+        },
+        "semanticClasses": [
+          "text-neutral-content-strong",
+          "m-0",
+          "font-semibold",
+          "text-18",
+          "xs:text-24",
+          "mb-xs",
+          "px-md",
+          "xs:px-0"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body"
+          },
+          {
+            "tag": "shreddit-app",
+            "semanticClasses": [
+              "overflow-visible",
+              "pt-[var(--page-y-padding)]",
+              "nd-visible"
+            ]
+          },
+          {
+            "tag": "devvit-wrapper"
+          },
+          {
+            "tag": "slot"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "grid-container",
+              "theme-rpl",
+              "grid",
+              "flex-nav-expanded"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "subgrid-container",
+            "semanticClasses": [
+              "subgrid-container",
+              "m:col-start-2",
+              "box-border",
+              "flex",
+              "flex-col",
+              "order-2"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-container",
+              "gap-lg",
+              "w-full",
+              "flex-1",
+              "grid",
+              "place-content-between"
+            ]
+          },
+          {
+            "tag": "main",
+            "id": "main-content",
+            "semanticClasses": [
+              "main",
+              "w-full",
+              "min-w-0",
+              "xs:pb-xl"
+            ]
+          },
+          {
+            "tag": "shreddit-post",
+            "semanticClasses": [
+              "block",
+              "xs:mt-xs",
+              "xs:-mx-xs",
+              "xs:px-xs",
+              "xs:rounded-4",
+              "pt-xs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "flex"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "flex",
+              "flex-col",
+              "grow",
+              "max-w-full"
+            ]
+          },
+          {
+            "tag": "slot"
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.2899,
+          "y": 0.2194,
+          "w": 0.3769,
+          "h": 0.0991
+        }
+      }
     },
     "comment_nodes": {
       "description": "Rendered comment items in the thread.",
@@ -38,9 +160,131 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "shreddit-comment",
+        "role": "generic",
+        "stableAttrs": {
+          "created": "2012-09-17T01:56:37.284000+0000",
+          "author": "alienth",
+          "thingid": "t1_c6972ox",
+          "depth": "0",
+          "comment-position": "0",
+          "comment-parent-positions": "[]",
+          "ai-declarations": "[]",
+          "permalink": "/r/trees/comments/100000/comment/c6972ox/",
+          "reload-url": "/svc/shreddit/comment/t1_c6972ox?depth=0&subredditName=trees",
+          "score": "49",
+          "postid": "t3_100000",
+          "content-type": "text",
+          "arialabel": "Comment from alienth 14 years ago",
+          "award-count": "0",
+          "aria-hidden": "false"
+        },
+        "semanticClasses": [
+          "relative",
+          "[contain:style]",
+          "col-start-2"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "uncollapse-icon",
+        "siblingIndex": 0,
+        "siblingCount": 5,
+        "ancestorSig": [
+          {
+            "tag": "body"
+          },
+          {
+            "tag": "shreddit-app",
+            "semanticClasses": [
+              "overflow-visible",
+              "pt-[var(--page-y-padding)]",
+              "nd-visible"
+            ]
+          },
+          {
+            "tag": "devvit-wrapper"
+          },
+          {
+            "tag": "slot"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "grid-container",
+              "theme-rpl",
+              "grid",
+              "flex-nav-expanded"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "subgrid-container",
+            "semanticClasses": [
+              "subgrid-container",
+              "m:col-start-2",
+              "box-border",
+              "flex",
+              "flex-col",
+              "order-2"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-container",
+              "gap-lg",
+              "w-full",
+              "flex-1",
+              "grid",
+              "place-content-between"
+            ]
+          },
+          {
+            "tag": "main",
+            "id": "main-content",
+            "semanticClasses": [
+              "main",
+              "w-full",
+              "min-w-0",
+              "xs:pb-xl"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "shreddit-comment-tree",
+            "id": "comment-tree",
+            "semanticClasses": [
+              "block",
+              "mt-sm"
+            ]
+          },
+          {
+            "tag": "section",
+            "semanticClasses": [
+              "flex",
+              "flex-col",
+              "px-md",
+              "xs:px-0",
+              "gap-md",
+              "relative"
+            ]
+          }
+        ],
+        "lang": "en",
+        "bboxNorm": {
+          "x": 0.2899,
+          "y": 1,
+          "w": 0.3769,
+          "h": 1
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }

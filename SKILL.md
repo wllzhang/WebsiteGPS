@@ -45,7 +45,7 @@ node core/cli.mjs inspect douyin.com/creator/publish_video
 
 ### Step 2 — Inject Browser-Neutral `core/dom_radar.js`
 
-Evaluate the contents of `core/dom_radar.js` in the active browser tab (via your browser tool's `eval` / `addInitScript` / CDP `Runtime.evaluate`). It is idempotent, zero-dependency, DOM-clobbering-safe, and exposes `window.__gps`:
+Evaluate the contents of `core/dom_radar.js` in the active browser tab via **top-level CDP/driver script evaluation** (e.g., `page.evaluate(scriptSource)` or `addInitScript` — avoid nested `(0, eval)(scriptSource)` inside a callback, which strict CSP `unsafe-eval` and Trusted Types on GitHub, Reddit, and YouTube will block). It is idempotent, zero-dependency, DOM-clobbering-safe, and exposes `window.__gps`:
 
 ```js
 // 1. Check native W3C WebMCP tools + declarative <form toolname>

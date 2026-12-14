@@ -3,8 +3,8 @@
   "id": "read_thread",
   "title": "Read Reddit Thread",
   "description": "Reads structured Reddit post title, subreddit, body, and top comments via same-origin .json fetch or shreddit DOM extraction.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "post_comments"
@@ -90,5 +90,5 @@
     "description": "Non-empty post title extracted cleanly.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T02:50:00Z"
 }
