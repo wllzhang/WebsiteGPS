@@ -4,11 +4,12 @@
   "root_domain": "weixin.qq.com",
   "subapp": "mp",
   "title": "WeChat Official Account Console (MP)",
-  "description": "WeChat Official Account backend for rich-text article drafting, originality declaration, comment toggling, AI disclosure, and scheduled handoff.",
+  "description": "Verified WeChat Official Account console for pure-browser rich-text article drafting, direct local inline/cover CDN image uploads, isolated dual-ProseMirror editing, originality/comment/AI settings, and Draft Box verification.",
   "domains": [
     "mp.weixin.qq.com"
   ],
   "path_prefixes": [
+    "/",
     "/cgi-bin"
   ],
   "auth_redirect_hosts": [],
@@ -16,43 +17,57 @@
   "supported_locales": [
     "zh-CN"
   ],
-  "status": "draft",
+  "status": "verified",
+  "health_score": 0.96,
   "shared": [
     "shared/shell.json"
   ],
   "pages": [
     {
+      "id": "mp_home",
+      "kind": "canonical",
+      "path": "pages/canonical/mp_home.json",
+      "url_patterns": [
+        "https://mp.weixin.qq.com/",
+        "https://mp.weixin.qq.com/cgi-bin/home"
+      ],
+      "description": "Official Account root and home dashboard hosting the new-creation \"文章\" entry.",
+      "status": "verified"
+    },
+    {
       "id": "article_editor",
       "kind": "parameterized",
       "path": "pages/parameterized/article_editor.json",
       "url_patterns": [
+        "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit&appmsgid=:appmsgid",
+        "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit",
         "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&appmsgid=:appmsgid",
         "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit&appmsgid=:appmsgid",
         "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit"
       ],
-      "description": "Official Account rich-text article draft editor with originality, comment, creation-source, and publish-settings overlays.",
-      "status": "draft"
+      "description": "Official Account ProseMirror v2 article draft editor with isolated title/body surfaces, inline/cover image uploaders, and originality/comment/AI overlays.",
+      "status": "verified"
     },
     {
       "id": "draft_box",
       "kind": "canonical",
       "path": "pages/canonical/draft_box.json",
       "url_patterns": [
-        "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_list",
-        "https://mp.weixin.qq.com/cgi-bin/home"
+        "https://mp.weixin.qq.com/cgi-bin/appmsg?type=77&action=list_card",
+        "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_list"
       ],
-      "description": "Official Account home and draft list manager.",
-      "status": "draft"
+      "description": "Official Account Draft Box listing saved .weui-desktop-card articles.",
+      "status": "verified"
     }
   ],
   "capabilities": [
     {
       "id": "publish_article",
       "path": "capabilities/publish_article/capability.json",
-      "title": "Save WeChat MP Article Draft",
-      "description": "Configures title, HTML body, originality, comments, optional AI disclosure or scheduled handoff, and saves draft without triggering mass send.",
-      "status": "draft"
+      "title": "Publish or Draft WeChat MP Article",
+      "description": "Pure-browser MP authoring flow: uploads local inline & cover images to mmbiz.qpic.cn, fills isolated title/body/digest, configures originality/comments/AI source, and exposes draft and publish exits.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T10:00:00Z"
 }

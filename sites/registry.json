@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T09:02:01.587Z",
+  "generated_at": "2026-12-14T10:06:46.719Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -94,7 +94,7 @@
           "mp"
         ],
         "capability_count": 3,
-        "health_score": null
+        "health_score": 0.96
       },
       {
         "root_domain": "x.com",
@@ -111,7 +111,7 @@
           "www"
         ],
         "capability_count": 2,
-        "health_score": null
+        "health_score": 0.96
       },
       {
         "root_domain": "ximalaya.com",
@@ -485,17 +485,18 @@
         "root_domain": "weixin.qq.com",
         "subapp": "mp",
         "title": "WeChat Official Account Console (MP)",
-        "description": "WeChat Official Account backend for rich-text article drafting, originality declaration, comment toggling, AI disclosure, and scheduled handoff.",
+        "description": "Verified WeChat Official Account console for pure-browser rich-text article drafting, direct local inline/cover CDN image uploads, isolated dual-ProseMirror editing, originality/comment/AI settings, and Draft Box verification.",
         "domains": [
           "mp.weixin.qq.com"
         ],
         "path_prefixes": [
+          "/",
           "/cgi-bin"
         ],
         "auth_redirect_hosts": [],
-        "status": "draft",
-        "health_score": null,
-        "page_count": 2,
+        "status": "verified",
+        "health_score": 0.96,
+        "page_count": 3,
         "capability_ids": [
           "publish_article"
         ]
@@ -529,7 +530,7 @@
         "root_domain": "xiaohongshu.com",
         "subapp": "creator",
         "title": "Xiaohongshu Creator Platform",
-        "description": "Creator workbench supporting image-carousel and video drafting with closed-shadowRoot page_bridge and 1-retry risk-control discipline.",
+        "description": "Verified creator workbench supporting two-stage pre-upload tab switching, lazy-mounted TipTap/#topic drafting, anchored .d-select controls, closed-shadowRoot <xhs-publish-btn> AX exits, and draft drawer verification.",
         "domains": [
           "creator.xiaohongshu.com"
         ],
@@ -537,8 +538,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 0.96,
         "page_count": 1,
         "capability_ids": [
           "publish_note"
@@ -1105,8 +1106,8 @@
         "site_id": "weixin.qq.com/mp",
         "id": "publish_article",
         "title": "Publish or Draft WeChat MP Article",
-        "description": "Maps WeChat Official Account editor controls (title, body, author, originality, #js_claim_source_area AI disclosure) and both save_draft_btn and publish_btn exits.",
-        "status": "draft",
+        "description": "Verified pure-browser WeChat Official Account authoring workflow: Home entry -> ProseMirror v2 isolated title/body, direct local inline & cover image uploads to mmbiz.qpic.cn, digest/originality/comment/AI controls, draft verification, and optional publish exit.",
+        "status": "verified",
         "strategies": [
           "slot_workflow"
         ],
@@ -1153,8 +1154,8 @@
         "site_id": "xiaohongshu.com/creator",
         "id": "publish_note",
         "title": "Publish or Draft Xiaohongshu Note",
-        "description": "Maps Xiaohongshu creator publish controls (images/video upload, weighted title, TipTap editor/#topics, originality, content type select) and both ARIA exits inside <xhs-publish-btn>.",
-        "status": "draft",
+        "description": "Two-stage Xiaohongshu creator map: visible pre-upload mode tab switch (filtering off-screen clone), lazy-mounted post-upload TipTap/#topicBtn/originality/anchored .d-select controls, draft box verification, and closed-shadow <xhs-publish-btn> AX exits.",
+        "status": "verified",
         "strategies": [
           "page_bridge",
           "slot_workflow"

@@ -136,9 +136,9 @@ window.__gps.dispose();                                             // 卸载 wi
 | `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | 0.96 |
 | `reddit.com` | 单端平铺 | *(平铺)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
 | `v2ex.com` | 单端平铺 | *(平铺)* | `read_topic` | `dom_extract` | 1.00 |
-| `weixin.qq.com` | 多端二级 | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `publish_article` | `dom_extract`, `slot_workflow` | — |
+| `weixin.qq.com` | 多端二级 | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `publish_article` | `dom_extract`, `slot_workflow` | 0.96 |
 | `x.com` | 单端平铺 | *(平铺)* | `publish_post` | `slot_workflow` | — |
-| `xiaohongshu.com` | 多端二级 | `creator/`, `www/` | `publish_note`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | — |
+| `xiaohongshu.com` | 多端二级 | `creator/`, `www/` | `publish_note`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | 0.96 |
 | `ximalaya.com` | 单端平铺 | *(平铺)* | `publish_audio` | `slot_workflow` | — |
 | `xueqiu.com` | 单端平铺 | *(平铺)* | `read_stock_quote` | `page_fetch`, `dom_extract` | 1.00 |
 | `youtube.com` | 多端二级 | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |

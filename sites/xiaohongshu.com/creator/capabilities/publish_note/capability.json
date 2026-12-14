@@ -2,9 +2,9 @@
   "v": 1,
   "id": "publish_note",
   "title": "Publish or Draft Xiaohongshu Note",
-  "description": "Maps Xiaohongshu creator publish controls (images/video upload, weighted title, TipTap editor/#topics, originality, content type select) and both ARIA exits inside <xhs-publish-btn>.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Two-stage Xiaohongshu creator map: visible pre-upload mode tab switch (filtering off-screen clone), lazy-mounted post-upload TipTap/#topicBtn/originality/anchored .d-select controls, draft box verification, and closed-shadow <xhs-publish-btn> AX exits.",
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "publish_note"
@@ -20,35 +20,43 @@
     "properties": {
       "images": {
         "type": "array",
-        "description": "Image file paths for carousel mode (mutually exclusive with video)."
+        "description": "Image file paths for carousel mode (mutually exclusive with video; uploaded via image_file_input / add_more_img_input)."
       },
       "video": {
         "type": "string",
-        "description": "MP4 video file path for video mode (mutually exclusive with images)."
+        "description": "MP4 video file path for video mode (mutually exclusive with images; uploaded via video_file_input)."
       },
       "cover": {
         "type": "string",
-        "description": "Optional custom cover image path."
+        "description": "Optional custom cover image path (video mode cover_edit_entry)."
       },
       "title": {
         "type": "string",
-        "description": "Note headline title respecting platform weighted length counter."
+        "description": "Note headline title respecting platform weighted 20-unit counter (note_title_input)."
       },
       "body": {
         "type": "string",
-        "description": "Optional caption text preserving paragraphs."
+        "description": "Optional caption text preserving paragraphs in TipTap editor (note_body_editor)."
       },
       "topics": {
         "type": "array",
-        "description": "Topic strings matched via .tippy-content suggestions into <a class='tiptap-topic'>."
+        "description": "Topic keywords inserted via #topicBtn and bound by clicking .tippy-content suggestions into <a class=\"tiptap-topic\">."
       },
       "original": {
         "type": "boolean",
-        "description": "Declare originality (default true)."
+        "description": "Declare originality via .original-wrapper .d-switch -> .originalContainer modal."
       },
       "ai_generated": {
         "type": "boolean",
-        "description": "When true, marks AI-synthesized disclosure under content type declaration."
+        "description": "When true, marks AI-synthesized disclosure under content_type_select (添加内容类型声明)."
+      },
+      "location": {
+        "type": "string",
+        "description": "Optional location selection via location_select (添加地点)."
+      },
+      "visibility": {
+        "type": "string",
+        "description": "Optional visibility setting via visibility_select (公开可见 / 仅自己可见 / 仅互关好友可见)."
       }
     },
     "required": [
@@ -59,7 +67,7 @@
   "strategies": [
     {
       "type": "page_bridge",
-      "description": "Probe Vue 3 Pinia store auth state, <xhs-publish-btn> closed-shadow host readiness, and TipTap topic tags before executing actions.",
+      "description": "Probe post-upload editor readiness (<xhs-publish-btn> closed-shadow host, title/TipTap editor, bound a.tiptap-topic tags) and optional Vue Pinia store (live creator pages currently expose has_pinia=false and degrade cleanly to DOM-only match_level=\"stable\"; pre-upload returns EMPTY_RESULT).",
       "bridge_target": {
         "framework": "vue_pinia",
         "selector": "#app",
@@ -74,21 +82,36 @@
     },
     {
       "type": "slot_workflow",
-      "description": "Upload media and fill title, TipTap body, and optional originality/content-type controls; caller chooses whether to click save_draft_role_btn or publish_btn.",
+      "description": "Switch visible mode tab, upload media to mount secondary editor (?from=tab_switch), fill title/body/#topics and optional controls; caller chooses AX exit save_draft_role_btn (暂存离开) or publish_btn (发布) inside closed shadow <xhs-publish-btn>.",
       "slots": {
         "required": [
+          "tab_image_text",
+          "image_file_input",
           "note_title_input",
           "note_body_editor"
         ],
         "optional": [
+          "tab_video",
+          "video_file_input",
+          "add_more_img_input",
+          "cover_edit_entry",
+          "topic_btn",
+          "topic_tippy_container",
+          "topic_tippy_item",
+          "original_wrapper",
           "original_switch",
+          "original_modal_container",
           "original_modal_checkbox",
           "original_confirm_btn",
+          "content_type_select",
+          "location_select",
+          "visibility_select",
           "dismiss_guide_btn",
           "publish_btn_host",
-          "publish_btn",
           "save_draft_role_btn",
-          "content_type_select"
+          "publish_btn",
+          "draft_box_entry_btn",
+          "draft_box_card_item"
         ]
       }
     }
@@ -120,13 +143,14 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 5000,
-    "notes": "Check the 100-item draft quota before retrying; caller decides whether to save draft or publish."
+    "notes": "Check the 100-item draft quota and 草稿箱(<N>) drawer before retrying; caller decides whether to save draft or publish."
   },
   "verify": {
-    "description": "Floating feedback confirms draft persisted (暂存成功 / 草稿已保存) without hitting the 100-draft quota limit.",
-    "strategy": "floating_feedback",
+    "description": "After clicking AX role:button[name=\"暂存离开\"] inside closed shadow <xhs-publish-btn>, page returns to upload surface with incremented 草稿箱(<N>) badge and draft drawer (.d-drawer.draft-drawer / .d-modal) lists the saved .draft-title-text card.",
+    "strategy": "dom_state",
+    "locator": "draft_box_entry_btn",
     "exclude_editable": true,
     "timeout_ms": 15000
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T10:00:00Z"
 }

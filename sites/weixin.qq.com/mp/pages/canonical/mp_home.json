@@ -1,0 +1,170 @@
+{
+  "v": 1,
+  "id": "mp_home",
+  "kind": "canonical",
+  "title": "WeChat MP Console Home Dashboard",
+  "description": "Official Account landing root (https://mp.weixin.qq.com/) and home dashboard (/cgi-bin/home) hosting the new-creation menu (.new-creation__menu-item \"文章\" opening the ProseMirror v2 editor in a popup tab).",
+  "status": "verified",
+  "verify_count": 1,
+  "url_patterns": [
+    "https://mp.weixin.qq.com/",
+    "https://mp.weixin.qq.com/cgi-bin/home"
+  ],
+  "auth_check": {
+    "logged_out_locator": ".login_frame, [data-testid='mp-qr-login']"
+  },
+  "wait_ready": {
+    "locator": "home_new_article_entry",
+    "timeout_ms": 12000
+  },
+  "locators": {
+    "home_new_article_entry": {
+      "description": "Home dashboard new-creation \"文章\" card (.new-creation__menu-item); clicking opens the ProseMirror v2 article editor in a new popup tab (/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit&isNew=1&type=77&createType=0).",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": {
+          "zh": [
+            "文章"
+          ],
+          "en": [
+            "Article"
+          ]
+        },
+        "exact": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "text_bounds",
+            "text": {
+              "zh": [
+                "文章"
+              ],
+              "en": [
+                "Article"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": false,
+            "tag": "div",
+            "bounds": {
+              "min_width": 40,
+              "min_height": 40
+            }
+          },
+          "status": "verified",
+          "hits": 1
+        },
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".new-creation__menu .new-creation__menu-item"
+          },
+          "status": "probation"
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "new-creation__menu-item"
+        ],
+        "text": "文章",
+        "ariaName": "文章",
+        "anchorLabel": "",
+        "iconSig": "new-creation__icon",
+        "siblingIndex": 1,
+        "siblingCount": 8,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "zh_CN",
+              "weui-desktop-page_base"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "body",
+            "semanticClasses": [
+              "mp-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_container_box",
+            "semanticClasses": [
+              "weui-desktop-layout",
+              "weui-desktop-layout_global"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_mp_main_content",
+            "semanticClasses": [
+              "weui-desktop-layout__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main_bd_new"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-panel"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-panel__bd"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "new-creation__menu"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.1835,
+          "y": 0.7355,
+          "w": 0.1024,
+          "h": 0.2034
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T10:00:00Z"
+}

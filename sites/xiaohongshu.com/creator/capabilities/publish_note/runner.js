@@ -1,9 +1,12 @@
 /**
  * Pure browser-native page_bridge runner for xiaohongshu.com/creator/publish_note.
  *
- * Verified against live Xiaohongshu creator pages (2026-12):
- *  - Inspects Vue 3 Pinia store registry (`#app.__vue_app__.config.globalProperties.$pinia._s`)
- *    for login/session state and optional verified store actions (per OpenCLI pinia-helpers).
+ * Verified against live Xiaohongshu creator pages (2026-12 Wave 2A):
+ *  - Pre-upload landing (/publish/publish) has 0/8 form locators mounted and returns EMPTY_RESULT
+ *    until media upload triggers the lazy-mounted editor (?from=tab_switch).
+ *  - Live creator pages currently expose `has_pinia: false` (`store_ids: []`), so this bridge
+ *    degrades cleanly to DOM-only `match_level: "stable"` while still honoring Pinia auth state
+ *    when present.
  *  - Probes live `<xhs-publish-btn>` closed-shadowRoot host presence and clickable
  *    `.tiptap.ProseMirror a.tiptap-topic` tags so callers can verify editor readiness before
  *    triggering `role:button[name="暂存离开"]` via native browser accessibility click.

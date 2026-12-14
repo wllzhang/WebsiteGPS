@@ -4,7 +4,7 @@
   "root_domain": "xiaohongshu.com",
   "subapp": "creator",
   "title": "Xiaohongshu Creator Platform",
-  "description": "Creator workbench supporting image-carousel and video drafting with closed-shadowRoot page_bridge and 1-retry risk-control discipline.",
+  "description": "Verified creator workbench supporting two-stage pre-upload tab switching, lazy-mounted TipTap/#topic drafting, anchored .d-select controls, closed-shadowRoot <xhs-publish-btn> AX exits, and draft drawer verification.",
   "domains": [
     "creator.xiaohongshu.com"
   ],
@@ -16,27 +16,29 @@
   "supported_locales": [
     "zh-CN"
   ],
-  "status": "draft",
+  "status": "verified",
+  "health_score": 0.96,
   "pages": [
     {
       "id": "publish_note",
       "kind": "canonical",
       "path": "pages/canonical/publish_note.json",
       "url_patterns": [
-        "https://creator.xiaohongshu.com/publish/publish"
+        "https://creator.xiaohongshu.com/publish/publish",
+        "https://creator.xiaohongshu.com/publish/publish?from=tab_switch"
       ],
-      "description": "Dual-mode image-carousel and video note publish editor hosting closed-shadowRoot <xhs-publish-btn>.",
-      "status": "draft"
+      "description": "Two-stage image-carousel and video note publish editor hosting pre-upload mode tabs, lazy-mounted secondary form, and closed-shadowRoot <xhs-publish-btn>.",
+      "status": "verified"
     }
   ],
   "capabilities": [
     {
       "id": "publish_note",
       "path": "capabilities/publish_note/capability.json",
-      "title": "Save Xiaohongshu Note Draft",
-      "description": "Uploads images or video, fills title/body/.tippy-content topics, sets originality/AI disclosure, and triggers save draft via page_bridge or slot fallback.",
-      "status": "draft"
+      "title": "Publish or Draft Xiaohongshu Note",
+      "description": "Switches visible mode tab, uploads media to mount secondary editor, fills title/body/#topicBtn/.tippy-content topics, originality/anchored selects, and exposes closed-shadow AX draft/publish exits.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T10:00:00Z"
 }

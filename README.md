@@ -136,9 +136,9 @@ window.__gps.dispose();                                        // Clean unmount 
 | `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | 0.96 |
 | `reddit.com` | flat | *(flat)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
 | `v2ex.com` | flat | *(flat)* | `read_topic` | `dom_extract` | 1.00 |
-| `weixin.qq.com` | multi-app | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `publish_article` | `dom_extract`, `slot_workflow` | — |
+| `weixin.qq.com` | multi-app | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `publish_article` | `dom_extract`, `slot_workflow` | 0.96 |
 | `x.com` | flat | *(flat)* | `publish_post` | `slot_workflow` | — |
-| `xiaohongshu.com` | multi-app | `creator/`, `www/` | `publish_note`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | — |
+| `xiaohongshu.com` | multi-app | `creator/`, `www/` | `publish_note`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | 0.96 |
 | `ximalaya.com` | flat | *(flat)* | `publish_audio` | `slot_workflow` | — |
 | `xueqiu.com` | flat | *(flat)* | `read_stock_quote` | `page_fetch`, `dom_extract` | 1.00 |
 | `youtube.com` | multi-app | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |

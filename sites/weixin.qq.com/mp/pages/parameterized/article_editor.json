@@ -3,10 +3,12 @@
   "id": "article_editor",
   "kind": "parameterized",
   "title": "WeChat MP Article Draft Editor",
-  "description": "MP rich-text editor with originality modal, AI creation source declaration (#js_claim_source_area), and save-draft action bar.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "ProseMirror v2 rich-text editor with strictly isolated title (#js_title_main .ProseMirror) vs body (#ueditor_0 .ProseMirror), direct local inline & cover image uploaders, originality/comment/AI-source controls, and draft/publish exits.",
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
+    "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit&appmsgid=:appmsgid",
+    "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit",
     "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&appmsgid=:appmsgid",
     "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit&appmsgid=:appmsgid",
     "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit"
@@ -19,6 +21,817 @@
     "timeout_ms": 15000
   },
   "overlays": {
+    "cover_picker_modal": {
+      "description": "Cover image picker dialog (\"选择图片\", .weui-desktop-dialog_img-picker); multiple pre-mounted hidden .weui-desktop-dialog nodes exist in DOM, so always filter visible dialogs (display!==\"none\" && rect.inView && rect.width>200).",
+      "kind": "modal",
+      "detect_locator": ".weui-desktop-dialog_img-picker .weui-desktop-dialog",
+      "locators": {
+        "cover_picker_dialog": {
+          "description": "Visible cover image picker .weui-desktop-dialog inside .weui-desktop-dialog_img-picker.",
+          "primary": {
+            "type": "css",
+            "selector": ".weui-desktop-dialog_img-picker .weui-desktop-dialog"
+          },
+          "allow_methods": [
+            "wait",
+            "read"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "div",
+            "role": "generic",
+            "stableAttrs": {},
+            "semanticClasses": [
+              "weui-desktop-dialog"
+            ],
+            "text": "",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "weui-desktop-icon-info",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "body",
+                "semanticClasses": [
+                  "zh_CN",
+                  "weui-desktop-page_simple",
+                  "page_appmsg_new",
+                  "weui-desktop-web1",
+                  "screen_small"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "body",
+                "semanticClasses": [
+                  "mp-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout",
+                  "weui-desktop-layout_global"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main__area"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "js_main_inner",
+                  "weui-desktop-layout__main__inner"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "vue_app",
+                "semanticClasses": []
+              },
+              {
+                "tag": "mp-image-product-dialog",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__wrp",
+                  "weui-desktop-dialog_img-picker"
+                ]
+              }
+            ],
+            "lang": "",
+            "bboxNorm": {
+              "x": 0.2415,
+              "y": 0.0438,
+              "w": 0.5106,
+              "h": 0.9452
+            }
+          }
+        },
+        "cover_picker_local_file_input": {
+          "description": "Local cover image file input inside the visible image picker dialog (.js_upload_btn_container input[type=\"file\"]).",
+          "primary": {
+            "type": "css",
+            "selector": ".weui-desktop-dialog_img-picker .js_upload_btn_container input[type='file'], .weui-desktop-dialog_img-picker input[type='file']"
+          },
+          "allow_methods": [
+            "upload"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "input",
+            "role": "textbox",
+            "stableAttrs": {
+              "type": "file",
+              "multiple": "multiple",
+              "accept": "image/bmp, image/png, image/jpeg, image/jpg, image/gif, image/webp"
+            },
+            "semanticClasses": [],
+            "text": "",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__wrp",
+                  "weui-desktop-dialog_img-picker"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__bd"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-step__panel"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-img-picker",
+                  "weui-desktop-grid"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-grid__item"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-img-picker__list__area"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-global-mod",
+                  "weui-desktop-media-global-bar"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-global__extra"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-upload",
+                  "weui-desktop-upload_global-media"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "js_upload_btn_container",
+                  "weui-desktop-upload-input__wrp",
+                  "webuploader-container"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": []
+              }
+            ],
+            "lang": ""
+          }
+        },
+        "cover_picker_next_btn": {
+          "description": "Primary \"下一步\" button advancing from image picker to the cover crop modal.",
+          "primary": {
+            "type": "css",
+            "selector": ".weui-desktop-dialog_img-picker .weui-desktop-dialog__ft button.weui-desktop-btn_primary"
+          },
+          "fallbacks": [
+            {
+              "locator": {
+                "type": "role_name",
+                "role": "button",
+                "name": {
+                  "zh": [
+                    "下一步"
+                  ],
+                  "en": [
+                    "Next"
+                  ]
+                }
+              },
+              "status": "verified",
+              "hits": 1
+            }
+          ],
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "button",
+            "role": "button",
+            "stableAttrs": {
+              "type": "button"
+            },
+            "semanticClasses": [
+              "weui-desktop-btn",
+              "weui-desktop-btn_primary"
+            ],
+            "text": "下一步",
+            "ariaName": "下一步",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "id": "body",
+                "semanticClasses": [
+                  "mp-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout",
+                  "weui-desktop-layout_global"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main__area"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "js_main_inner",
+                  "weui-desktop-layout__main__inner"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "vue_app",
+                "semanticClasses": []
+              },
+              {
+                "tag": "mp-image-product-dialog",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__wrp",
+                  "weui-desktop-dialog_img-picker"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__ft"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-btn_wrp"
+                ]
+              }
+            ],
+            "lang": "",
+            "bboxNorm": {
+              "x": 0.4415,
+              "y": 0.9144,
+              "w": 0.0511,
+              "h": 0.0394
+            }
+          }
+        }
+      }
+    },
+    "cover_crop_modal": {
+      "description": "Cover crop confirmation modal (\"编辑封面\", .cover-edit-dialog); filter visible .weui-desktop-dialog (width>200).",
+      "kind": "modal",
+      "detect_locator": ".cover-edit-dialog .weui-desktop-dialog",
+      "locators": {
+        "cover_crop_dialog": {
+          "description": "Visible cover crop .weui-desktop-dialog inside .cover-edit-dialog.",
+          "primary": {
+            "type": "css",
+            "selector": ".cover-edit-dialog .weui-desktop-dialog"
+          },
+          "allow_methods": [
+            "wait",
+            "read"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "div",
+            "role": "generic",
+            "stableAttrs": {},
+            "semanticClasses": [
+              "weui-desktop-dialog"
+            ],
+            "text": "",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "body",
+                "semanticClasses": [
+                  "zh_CN",
+                  "weui-desktop-page_simple",
+                  "page_appmsg_new",
+                  "weui-desktop-web1",
+                  "screen_small"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "body",
+                "semanticClasses": [
+                  "mp-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout",
+                  "weui-desktop-layout_global"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main__area"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "js_main_inner",
+                  "weui-desktop-layout__main__inner"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "vue_app",
+                "semanticClasses": []
+              },
+              {
+                "tag": "mp-image-product-dialog",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__wrp",
+                  "cover-edit-dialog"
+                ]
+              }
+            ],
+            "lang": "",
+            "bboxNorm": {
+              "x": 0.2591,
+              "y": 0.0473,
+              "w": 0.4787,
+              "h": 0.9061
+            }
+          }
+        },
+        "cover_crop_confirm_btn": {
+          "description": "Primary \"确认\" button inside the cover crop modal applying the mmbiz.qpic.cn cover preview.",
+          "primary": {
+            "type": "css",
+            "selector": ".cover-edit-dialog .weui-desktop-dialog__ft button.weui-desktop-btn_primary"
+          },
+          "fallbacks": [
+            {
+              "locator": {
+                "type": "role_name",
+                "role": "button",
+                "name": {
+                  "zh": [
+                    "确认"
+                  ],
+                  "en": [
+                    "Confirm"
+                  ]
+                }
+              },
+              "status": "verified",
+              "hits": 1
+            }
+          ],
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "button",
+            "role": "button",
+            "stableAttrs": {
+              "type": "button"
+            },
+            "semanticClasses": [
+              "weui-desktop-btn",
+              "weui-desktop-btn_primary"
+            ],
+            "text": "确认",
+            "ariaName": "确认",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "id": "body",
+                "semanticClasses": [
+                  "mp-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout",
+                  "weui-desktop-layout_global"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main__area"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "js_main_inner",
+                  "weui-desktop-layout__main__inner"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "vue_app",
+                "semanticClasses": []
+              },
+              {
+                "tag": "mp-image-product-dialog",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__wrp",
+                  "cover-edit-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__ft"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-btn_wrp"
+                ]
+              }
+            ],
+            "lang": "",
+            "bboxNorm": {
+              "x": 0.5043,
+              "y": 0.8787,
+              "w": 0.0511,
+              "h": 0.0394
+            }
+          }
+        }
+      }
+    },
+    "original_modal": {
+      "description": "Originality declaration modal (\"原创\", .claim__original-dialog); NEVER click the center of the agreement <label> (contains nested <a> link that spawns a popup tab) — click the checkbox input/icon directly or check input.checked before clicking 确定.",
+      "kind": "modal",
+      "detect_locator": ".claim__original-dialog .weui-desktop-dialog, .original_dialog .weui-desktop-dialog",
+      "locators": {
+        "original_modal_dialog": {
+          "description": "Visible originality declaration .weui-desktop-dialog inside .claim__original-dialog.",
+          "primary": {
+            "type": "css",
+            "selector": ".claim__original-dialog .weui-desktop-dialog, .original_dialog .weui-desktop-dialog"
+          },
+          "allow_methods": [
+            "wait",
+            "read"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "div",
+            "role": "generic",
+            "stableAttrs": {},
+            "semanticClasses": [
+              "weui-desktop-dialog"
+            ],
+            "text": "",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "icon-wenhao",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "body",
+                "semanticClasses": [
+                  "zh_CN",
+                  "weui-desktop-page_simple",
+                  "page_appmsg_new",
+                  "weui-desktop-web1",
+                  "screen_small"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "body",
+                "semanticClasses": [
+                  "mp-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout",
+                  "weui-desktop-layout_global"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main__area"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "js_main_inner",
+                  "weui-desktop-layout__main__inner"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "vue_app",
+                "semanticClasses": []
+              },
+              {
+                "tag": "mp-image-product-dialog",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "claim__original-dialog",
+                  "original_dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__wrp"
+                ]
+              }
+            ],
+            "lang": "",
+            "bboxNorm": {
+              "x": 0.3069,
+              "y": 0.155,
+              "w": 0.383,
+              "h": 0.6907
+            }
+          }
+        },
+        "original_modal_confirm_btn": {
+          "description": "Primary \"确定\" button inside the originality declaration modal.",
+          "primary": {
+            "type": "css",
+            "selector": ".claim__original-dialog .weui-desktop-dialog__ft button.weui-desktop-btn_primary, .original_dialog button.weui-desktop-btn_primary"
+          },
+          "fallbacks": [
+            {
+              "locator": {
+                "type": "role_name",
+                "role": "button",
+                "name": {
+                  "zh": [
+                    "确定"
+                  ],
+                  "en": [
+                    "OK",
+                    "Confirm"
+                  ]
+                }
+              },
+              "status": "verified",
+              "hits": 1
+            }
+          ],
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "button",
+            "role": "button",
+            "stableAttrs": {
+              "type": "button"
+            },
+            "semanticClasses": [
+              "weui-desktop-btn",
+              "weui-desktop-btn_primary"
+            ],
+            "text": "确定",
+            "ariaName": "确定",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout",
+                  "weui-desktop-layout_global"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-layout__main__area"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "js_main_inner",
+                  "weui-desktop-layout__main__inner"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "vue_app",
+                "semanticClasses": []
+              },
+              {
+                "tag": "mp-image-product-dialog",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "claim__original-dialog",
+                  "original_dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__wrp"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-dialog__ft"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "weui-desktop-btn_wrp"
+                ]
+              }
+            ],
+            "lang": "",
+            "bboxNorm": {
+              "x": 0.4424,
+              "y": 0.771,
+              "w": 0.0511,
+              "h": 0.0394
+            }
+          }
+        }
+      }
+    },
     "publish_settings_modal": {
       "description": "Publish settings dialog allowing mass-notify toggle and scheduled time configuration while stopping before final publish.",
       "kind": "modal",
@@ -59,35 +872,442 @@
   },
   "locators": {
     "article_title_input": {
-      "description": "Article title input field.",
+      "description": "Article title ProseMirror editor (#js_title_main .ProseMirror, backed by textarea#title, max 64 chars); strictly isolated from #ueditor_0 body ProseMirror.",
       "primary": {
         "type": "css",
-        "selector": "#title, input[placeholder*='请在这里输入标题']"
+        "selector": "#js_title_main .ProseMirror[contenteditable='true'], #js_title_main .ProseMirror"
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".title-editor__input .ProseMirror[contenteditable='true'], #title, input[placeholder*='请在这里输入标题']"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "rejected": [
+        {
+          "selector": "#ueditor_0 .ProseMirror",
+          "reason": "Article body ProseMirror editor (#1 in DOM) inside #ueditor_0; never target body when filling title."
+        },
+        {
+          "selector": ".mock-iframe-body .ProseMirror",
+          "reason": "Article body ProseMirror surface inside .mock-iframe-body; isolated from #js_title_main title editor."
+        }
+      ],
       "allow_methods": [
         "fill",
+        "rich_fill",
         "read",
         "focus"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "textbox",
+        "stableAttrs": {
+          "contenteditable": "true",
+          "translate": "no",
+          "data-placeholder": "请在这里输入标题"
+        },
+        "semanticClasses": [
+          "ProseMirror"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "js_appmsg_editor",
+            "semanticClasses": [
+              "appmsg_editor_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "appmsg_content",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "id": "js_ueditor",
+            "semanticClasses": [
+              "appmsg_edit_item",
+              "content_edit"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_editor",
+            "semanticClasses": [
+              "edui_editor_wrp",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "edui1",
+            "semanticClasses": [
+              "edui-editor",
+              "edui-editor-v",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_title_main",
+            "semanticClasses": [
+              "js_title_main",
+              "appmsg_edit_item",
+              "title",
+              "frm_textarea_box",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "title-editor-overlay"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "title-editor__input"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.366,
+          "y": 0,
+          "w": 0.3075,
+          "h": 0.0657
+        }
+      }
     },
-    "article_body_editor": {
-      "description": "Rich-text article body editor (ProseMirror / UEditor contenteditable surface).",
+    "article_title_textarea_backing": {
+      "description": "Backing <textarea id=\"title\" name=\"title\" max-length=\"64\"> synchronized with #js_title_main .ProseMirror.",
       "primary": {
         "type": "css",
-        "selector": ".ProseMirror[contenteditable='true'], #edui1_iframeholder [contenteditable='true'], [role='textbox'][contenteditable='true']"
+        "selector": "#js_title_main textarea#title, textarea.js_article_title[name='title']"
       },
+      "allow_methods": [
+        "read",
+        "fill"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "textarea",
+        "role": "textbox",
+        "stableAttrs": {
+          "type": "text",
+          "placeholder": "请在这里输入标题",
+          "name": "title",
+          "max-length": "64"
+        },
+        "semanticClasses": [
+          "frm_input",
+          "js_title",
+          "js_counter",
+          "js_field",
+          "js_article_title",
+          "edui-default"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__bd",
+              "main_bd"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_appmsg_editor",
+            "semanticClasses": [
+              "appmsg_editor_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "appmsg_content",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "id": "js_ueditor",
+            "semanticClasses": [
+              "appmsg_edit_item",
+              "content_edit"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_editor",
+            "semanticClasses": [
+              "edui_editor_wrp",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "edui1",
+            "semanticClasses": [
+              "edui-editor",
+              "edui-editor-v",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_title_main",
+            "semanticClasses": [
+              "js_title_main",
+              "appmsg_edit_item",
+              "title",
+              "frm_textarea_box",
+              "edui-default",
+              "with_counter"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.366,
+          "y": 0.2124,
+          "w": 0.3075,
+          "h": 0
+        }
+      }
+    },
+    "article_body_editor": {
+      "description": "Rich-text article body ProseMirror editor strictly scoped to #ueditor_0 .ProseMirror[contenteditable=\"true\"] (NEVER bare .ProseMirror which collides with #js_title_main title editor #0; filter trailing img.ProseMirror-separator when counting images).",
+      "primary": {
+        "type": "css",
+        "selector": "#ueditor_0 .ProseMirror[contenteditable='true'], #ueditor_0 .ProseMirror"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".mock-iframe-body .ProseMirror[contenteditable='true']"
+          },
+          "status": "verified",
+          "hits": 1
+        },
+        {
+          "locator": {
+            "type": "css",
+            "selector": "#edui1_iframeholder [contenteditable='true']"
+          },
+          "status": "legacy"
+        }
+      ],
+      "rejected": [
+        {
+          "selector": "#js_title_main .ProseMirror",
+          "reason": "Title ProseMirror editor (#0 in DOM); unscoped .ProseMirror silently pastes article body into title!"
+        },
+        {
+          "selector": ".title-editor__input .ProseMirror",
+          "reason": "Title editor overlay ProseMirror surface; must never match article_body_editor."
+        },
+        {
+          "selector": "[data-placeholder='请在这里输入标题']",
+          "reason": "Title placeholder identifies title ProseMirror, never article body."
+        }
+      ],
       "allow_methods": [
         "rich_fill",
         "focus",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "textbox",
+        "stableAttrs": {
+          "contenteditable": "true",
+          "translate": "no"
+        },
+        "semanticClasses": [
+          "ProseMirror",
+          "ProseMirror-focused"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "js_ueditor",
+            "semanticClasses": [
+              "appmsg_edit_item",
+              "content_edit"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_editor",
+            "semanticClasses": [
+              "edui_editor_wrp",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "edui1",
+            "semanticClasses": [
+              "edui-editor",
+              "edui-editor-v",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "js_editor_area",
+              "editor_area",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "edui1_iframeholder",
+            "semanticClasses": [
+              "edui-editor-iframeholder",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "editor-v-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "id": "ueditor_0",
+            "semanticClasses": [
+              "mock-iframe"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mock-iframe-document"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mock-iframe-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "view",
+              "rich_media_content",
+              "autoTypeSetting24psection"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3638,
+          "y": 0,
+          "w": 0.3117,
+          "h": 1
+        }
+      }
     },
     "author_input": {
-      "description": "Optional article author input field.",
+      "description": "Optional article author input field (#author, max-length 8).",
       "primary": {
         "type": "css",
         "selector": "#author, input[placeholder*='请输入作者']"
@@ -96,32 +1316,1120 @@
         "fill",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
-    },
-    "original_declare_btn": {
-      "description": "Original content declaration entry control.",
-      "primary": {
-        "type": "role_name",
-        "role": "button",
-        "name": {
-          "zh": [
-            "声明原创",
-            "未声明"
-          ],
-          "en": [
-            "Declare Original"
-          ]
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "type": "text",
+          "placeholder": "请输入作者",
+          "name": "author",
+          "max-length": "8",
+          "autocomplete": "off"
+        },
+        "semanticClasses": [
+          "frm_input",
+          "js_author",
+          "js_counter",
+          "js_field",
+          "edui-default"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 5,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__bd",
+              "main_bd"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_appmsg_editor",
+            "semanticClasses": [
+              "appmsg_editor_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "appmsg_content",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "id": "js_ueditor",
+            "semanticClasses": [
+              "appmsg_edit_item",
+              "content_edit"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_editor",
+            "semanticClasses": [
+              "edui_editor_wrp",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "edui1",
+            "semanticClasses": [
+              "edui-editor",
+              "edui-editor-v",
+              "edui-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_author_area",
+            "semanticClasses": [
+              "js_author_container",
+              "js_reprint_hide",
+              "appmsg_edit_item",
+              "author",
+              "frm_input_box",
+              "author_select_pop_wrp"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.366,
+          "y": 0.2563,
+          "w": 0.3075,
+          "h": 0.0241
         }
+      }
+    },
+    "digest_textarea": {
+      "description": "Article digest/summary textarea (#js_description, name=\"digest\", max-length 120).",
+      "primary": {
+        "type": "css",
+        "selector": "#js_description, textarea[name='digest']"
       },
       "allow_methods": [
-        "click"
+        "fill",
+        "read",
+        "focus"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "textarea",
+        "role": "textbox",
+        "stableAttrs": {
+          "placeholder": "选填，不填写则默认抓取正文开头部分文字，摘要会在转发卡片展示。",
+          "name": "digest",
+          "max-length": "120"
+        },
+        "semanticClasses": [
+          "frm_textarea",
+          "js_desc",
+          "js_counter",
+          "js_field"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_appmsg_editor",
+            "semanticClasses": [
+              "appmsg_editor_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "article_setting_area",
+            "semanticClasses": [
+              "appsmg-editor__after-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_cover_description_area",
+            "semanticClasses": [
+              "appmsg-editor__setting-group",
+              "setting-group__cover_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "setting-group__content",
+              "setting-group__content_main"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_description_area",
+            "semanticClasses": [
+              "setting-group__abstract",
+              "js_desc_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "id": "js_description_span",
+            "semanticClasses": [
+              "frm_textarea_box",
+              "with_counter",
+              "counter_in",
+              "append",
+              "count"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.5005,
+          "y": 0.9807,
+          "w": 0.1639,
+          "h": 0.069
+        }
+      }
+    },
+    "toolbar_insert_image_dropdown": {
+      "description": "Editor toolbar image insertion menu item (#js_editor_insertimage) housing local upload, library, scan, and AI options.",
+      "primary": {
+        "type": "css",
+        "selector": "#js_editor_insertimage, li.tpl_item_dropdown.jsInsertIcon.img"
+      },
+      "allow_methods": [
+        "hover",
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "li",
+        "role": "listitem",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "tpl_item",
+          "tpl_item_dropdown",
+          "jsInsertIcon",
+          "img"
+        ],
+        "text": "图片 本地上传 从图片库选择 微信扫码上传 AI 配图",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "zh_CN",
+              "weui-desktop-page_simple",
+              "page_appmsg_new",
+              "weui-desktop-web1",
+              "screen_small"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "header",
+            "semanticClasses": [
+              "mp-head"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-head"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-head__inner",
+              "js_header_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "media_header_wrap",
+              "js_header_wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_media_list_box",
+            "semanticClasses": [
+              "media_list_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "media_list_box_inner"
+            ]
+          },
+          {
+            "tag": "ul",
+            "id": "js_media_list",
+            "semanticClasses": [
+              "tpl_list"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.2712,
+          "y": 0.0099,
+          "w": 0.0277,
+          "h": 0.0394
+        }
+      }
+    },
+    "toolbar_local_image_file_input": {
+      "description": "Direct local inline image file input (#js_editor_insertimage input[type=\"file\"], multiple=true) uploading directly to mmbiz.qpic.cn CDN inside #ueditor_0 .ProseMirror (zero HTTP API / zero IP whitelist; count uploaded images via img:not(.ProseMirror-separator)).",
+      "primary": {
+        "type": "css",
+        "selector": "#js_editor_insertimage input[type='file'], #js_editor_insertimage ul.tpl_dropdown_menu input[type='file']"
+      },
+      "allow_methods": [
+        "upload"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "type": "file",
+          "name": "file",
+          "accept": "image/gif,image/jpeg,image/jpg,image/png,image/svg,image/webp",
+          "multiple": "multiple"
+        },
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "zh_CN",
+              "weui-desktop-page_simple",
+              "page_appmsg_new",
+              "weui-desktop-web1",
+              "screen_small"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "header",
+            "semanticClasses": [
+              "mp-head"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-head"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-head__inner",
+              "js_header_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "media_header_wrap",
+              "js_header_wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_media_list_box",
+            "semanticClasses": [
+              "media_list_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "media_list_box_inner"
+            ]
+          },
+          {
+            "tag": "ul",
+            "id": "js_media_list",
+            "semanticClasses": [
+              "tpl_list"
+            ]
+          },
+          {
+            "tag": "li",
+            "id": "js_editor_insertimage",
+            "semanticClasses": [
+              "tpl_item",
+              "tpl_item_dropdown",
+              "jsInsertIcon",
+              "img"
+            ]
+          },
+          {
+            "tag": "ul",
+            "semanticClasses": [
+              "tpl_dropdown_menu",
+              "js_img_dropdown_menu"
+            ]
+          },
+          {
+            "tag": "li",
+            "semanticClasses": [
+              "tpl_dropdown_menu_item"
+            ]
+          }
+        ],
+        "lang": ""
+      }
+    },
+    "cover_area_trigger": {
+      "description": "Cover preview & hover trigger area (#js_cover_area / .setting-group__cover_primary); hover reveals cover_option_from_library.",
+      "primary": {
+        "type": "css",
+        "selector": "#js_cover_area, .setting-group__cover.setting-group__cover_primary"
+      },
+      "allow_methods": [
+        "hover",
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "setting-group__cover",
+          "setting-group__cover_primary"
+        ],
+        "text": "拖拽或选择封面 默认首图为封面",
+        "ariaName": "",
+        "anchorLabel": "封面和摘要",
+        "iconSig": "icon20_common",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "js_main_inner",
+              "weui-desktop-layout__main__inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__bd",
+              "main_bd"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_appmsg_editor",
+            "semanticClasses": [
+              "appmsg_editor_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "article_setting_area",
+            "semanticClasses": [
+              "appsmg-editor__after-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_cover_description_area",
+            "semanticClasses": [
+              "appmsg-editor__setting-group",
+              "setting-group__cover_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "setting-group__content",
+              "setting-group__content_main"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.366,
+          "y": 0.4443,
+          "w": 0.126,
+          "h": 0.1117
+        }
+      }
+    },
+    "cover_option_from_library": {
+      "description": "Cover hover popover link \"从图片库选择\" (.js_imagedialog) opening cover_picker_modal.",
+      "primary": {
+        "type": "css",
+        "selector": "#js_cover_null a.js_imagedialog, a.pop-opr__button.js_imagedialog"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "link",
+            "name": {
+              "zh": [
+                "从图片库选择"
+              ],
+              "en": [
+                "Choose from Library"
+              ]
+            }
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "depends_on": [
+        "cover_area_trigger"
+      ],
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {
+          "href": "javascript:;"
+        },
+        "semanticClasses": [
+          "pop-opr__button",
+          "js_imagedialog"
+        ],
+        "text": "从图片库选择",
+        "ariaName": "从图片库选择",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_appmsg_editor",
+            "semanticClasses": [
+              "appmsg_editor_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "article_setting_area",
+            "semanticClasses": [
+              "appsmg-editor__after-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_cover_description_area",
+            "semanticClasses": [
+              "appmsg-editor__setting-group",
+              "setting-group__cover_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "setting-group__content",
+              "setting-group__content_main"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_cover_area",
+            "semanticClasses": [
+              "setting-group__cover",
+              "setting-group__cover_primary"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_cover_null",
+            "semanticClasses": [
+              "pop-opr__group",
+              "pop-opr__group-select-cover",
+              "js_cover_null_pop",
+              "js_cover_opr"
+            ]
+          },
+          {
+            "tag": "ul",
+            "semanticClasses": [
+              "pop-opr__list"
+            ]
+          },
+          {
+            "tag": "li",
+            "semanticClasses": [
+              "pop-opr__item"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3981,
+          "y": 0.5553,
+          "w": 0.0617,
+          "h": 0.0464
+        }
+      }
+    },
+    "original_declare_btn": {
+      "description": "Original content declaration trigger (.js_unset_original_title / .js_original_apply.js_edit_ori — rendered as non-button div[role=checkbox], NOT role:button); opens original_modal where checkbox input/icon must be clicked directly (never <label> center containing nested <a>).",
+      "primary": {
+        "type": "css",
+        "selector": ".js_unset_original_title, .js_original_apply.js_edit_ori"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "#js_original .js_original_apply, #js_original .setting-group__switch"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "checkbox",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "setting-group__switch",
+          "js_original_apply",
+          "js_edit_ori"
+        ],
+        "text": "未声明",
+        "ariaName": "未声明",
+        "anchorLabel": "",
+        "iconSig": "read-more__icon__more-inactive",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "js_main_inner",
+              "weui-desktop-layout__main__inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__bd",
+              "main_bd"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_appmsg_editor",
+            "semanticClasses": [
+              "appmsg_editor_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "article_setting_area",
+            "semanticClasses": [
+              "appsmg-editor__after-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg-editor__setting-group-box-list"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_original_box",
+            "semanticClasses": [
+              "appmsg-editor__setting-group-box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_original",
+            "semanticClasses": [
+              "appmsg-editor__setting-group",
+              "origined__setting-group",
+              "js_original_apply_cell"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "setting-group__content",
+              "origined__area-new",
+              "js_original_type"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.6341,
+          "y": 0.5305,
+          "w": 0.0287,
+          "h": 0.0245
+        }
+      }
+    },
+    "comment_area": {
+      "description": "Comment & interaction setting row (#js_comment_and_fansmsg_area / .js_interaction_cell).",
+      "primary": {
+        "type": "css",
+        "selector": "#js_comment_and_fansmsg_area, .appmsg-editor__setting-group.js_interaction_cell"
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "appmsg-editor__setting-group",
+          "js_interaction_cell"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "read-more__icon__more",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "js_main_inner",
+              "weui-desktop-layout__main__inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__bd",
+              "main_bd"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_appmsg_editor",
+            "semanticClasses": [
+              "appmsg_editor_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "article_setting_area",
+            "semanticClasses": [
+              "appsmg-editor__after-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg-editor__setting-group-box-list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg-editor__setting-group-box"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3766,
+          "y": 0.6555,
+          "w": 0.2862,
+          "h": 0.0683
+        }
+      }
+    },
+    "comment_switch_input": {
+      "description": "Comment toggle checkbox input inside #js_comment_and_fansmsg_area (default checked=true).",
+      "primary": {
+        "type": "css",
+        "selector": "#js_comment_and_fansmsg_area input.weui-desktop-switch__input, input.weui-desktop-switch__input.js_interaction_setting"
+      },
+      "depends_on": [
+        "comment_area"
+      ],
+      "allow_methods": [
+        "check",
+        "uncheck",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "checkbox",
+        "stableAttrs": {
+          "type": "checkbox"
+        },
+        "semanticClasses": [
+          "weui-desktop-switch__input",
+          "js_interaction_setting"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__bd",
+              "main_bd"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_appmsg_editor",
+            "semanticClasses": [
+              "appmsg_editor_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "article_setting_area",
+            "semanticClasses": [
+              "appsmg-editor__after-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg-editor__setting-group-box-list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg-editor__setting-group-box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_comment_and_fansmsg_area",
+            "semanticClasses": [
+              "appmsg-editor__setting-group",
+              "js_interaction_cell"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "setting-group__content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "setting-group__switch",
+              "js_interaction"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0,
+          "y": 0.6826,
+          "w": 0.0069,
+          "h": 0.0142
+        }
+      }
     },
     "claim_source_area": {
-      "description": "Creation source declaration trigger area (for AI-generated content disclosure).",
+      "description": "Creation source declaration trigger area (#js_claim_source_area, for AI-generated content disclosure).",
       "primary": {
         "type": "css",
         "selector": "#js_claim_source_area"
@@ -130,11 +2438,115 @@
         "click",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "setting-group__checkbox-item"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "js_tipsIcon",
+        "siblingIndex": 4,
+        "siblingCount": 12,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "js_main_inner",
+              "weui-desktop-layout__main__inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__bd",
+              "main_bd"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_appmsg_editor",
+            "semanticClasses": [
+              "appmsg_editor_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_editor_inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "article_setting_area",
+            "semanticClasses": [
+              "appsmg-editor__after-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg-editor__setting-group",
+              "appmsg-editor__setting-group-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "setting-group__content",
+              "setting-group__checkbox-wrp"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.366,
+          "y": 0.8222,
+          "w": 0.3075,
+          "h": 0.0245
+        }
+      }
     },
     "save_draft_btn": {
-      "description": "Save article as draft button (#js_submit button, 保存为草稿; NEVER click .mass_send).",
+      "description": "Save article as draft button (#js_submit button, 保存为草稿; strictly isolated from #js_send button.mass_send).",
       "primary": {
         "type": "role_name",
         "role": "button",
@@ -154,18 +2566,138 @@
             "type": "css",
             "selector": "#js_submit button"
           },
-          "status": "probation"
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "rejected": [
+        {
+          "selector": "#js_send button",
+          "reason": "Terminal publish/mass_send button (发表); never confuse with save draft (#js_submit button)."
+        },
+        {
+          "selector": "button.mass_send",
+          "reason": "Terminal publish/mass_send button."
         }
       ],
       "allow_methods": [
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "type": "button"
+        },
+        "semanticClasses": [],
+        "text": "保存为草稿",
+        "ariaName": "保存为草稿",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "body",
+            "semanticClasses": [
+              "mp-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout",
+              "weui-desktop-layout_global"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "js_main_inner",
+              "weui-desktop-layout__main__inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__bd",
+              "main_bd"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "bottom_main",
+            "semanticClasses": [
+              "tool_area_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_button_area",
+            "semanticClasses": [
+              "js_bot_bar",
+              "tool_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "tool_bar"
+            ]
+          },
+          {
+            "tag": "span",
+            "id": "js_submit",
+            "semanticClasses": [
+              "btn",
+              "btn_input",
+              "btn_primary",
+              "r"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.5447,
+          "y": 0.9459,
+          "w": 0.0511,
+          "h": 0.0372
+        }
+      }
     },
     "publish_btn": {
-      "description": "Publish / Mass-send trigger button (发表 / 群发; caller decides whether to save draft, configure settings, or publish).",
+      "description": "Publish / Mass-send trigger button (#js_send button.mass_send, 发表 / 群发; terminal action in slots.optional — caller decides whether to save draft or publish).",
       "primary": {
         "type": "role_name",
         "role": "button",
@@ -183,18 +2715,136 @@
         {
           "locator": {
             "type": "css",
-            "selector": "#js_send button, .mass_send button"
+            "selector": "#js_send button, button.mass_send"
           },
-          "status": "probation"
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "rejected": [
+        {
+          "selector": "#js_submit button",
+          "reason": "Save draft button (保存为草稿); distinct from terminal publish button."
         }
       ],
       "allow_methods": [
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "type": "button"
+        },
+        "semanticClasses": [
+          "mass_send"
+        ],
+        "text": "发表",
+        "ariaName": "发表",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "body",
+            "semanticClasses": [
+              "mp-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout",
+              "weui-desktop-layout_global"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "js_main_inner",
+              "weui-desktop-layout__main__inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "weui-desktop-layout__main__bd",
+              "main_bd"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "appmsg_edit_box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "editor_pannel",
+            "semanticClasses": [
+              "appmsg_edit_mod",
+              "primary",
+              "appmsg_input_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "bottom_main",
+            "semanticClasses": [
+              "tool_area_wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "js_button_area",
+            "semanticClasses": [
+              "js_bot_bar",
+              "tool_area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "tool_bar"
+            ]
+          },
+          {
+            "tag": "span",
+            "id": "js_send",
+            "semanticClasses": [
+              "btn",
+              "btn_input",
+              "btn_default",
+              "r"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.6617,
+          "y": 0.9459,
+          "w": 0.0521,
+          "h": 0.0372
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T10:00:00Z"
 }

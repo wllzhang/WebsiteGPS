@@ -2,11 +2,12 @@
   "v": 1,
   "id": "publish_article",
   "title": "Publish or Draft WeChat MP Article",
-  "description": "Maps WeChat Official Account editor controls (title, body, author, originality, #js_claim_source_area AI disclosure) and both save_draft_btn and publish_btn exits.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Verified pure-browser WeChat Official Account authoring workflow: Home entry -> ProseMirror v2 isolated title/body, direct local inline & cover image uploads to mmbiz.qpic.cn, digest/originality/comment/AI controls, draft verification, and optional publish exit.",
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
+    "mp_home",
     "article_editor",
     "draft_box"
   ],
@@ -21,19 +22,35 @@
     "properties": {
       "title": {
         "type": "string",
-        "description": "Article headline title (max 64 chars)."
+        "description": "Article headline title filled in #js_title_main .ProseMirror (max 64 chars)."
       },
       "html": {
         "type": "string",
-        "description": "Article body HTML with mmbiz CDN image URLs."
+        "description": "Article body HTML pasted into #ueditor_0 .ProseMirror (referencing live mmbiz.qpic.cn CDN URLs)."
       },
       "author": {
         "type": "string",
-        "description": "Optional author display name."
+        "description": "Optional author display name (#author, max 8 chars)."
+      },
+      "digest": {
+        "type": "string",
+        "description": "Optional article summary/digest (#js_description, max 120 chars)."
+      },
+      "inline_images": {
+        "type": "array",
+        "description": "Optional local image file paths uploaded via #js_editor_insertimage input[type=\"file\"] to obtain live mmbiz.qpic.cn CDN URLs."
+      },
+      "cover_image": {
+        "type": "string",
+        "description": "Optional local cover image path uploaded via #js_cover_area -> .js_imagedialog -> cover picker & crop modals."
       },
       "original": {
         "type": "boolean",
-        "description": "Declare text originality (default true)."
+        "description": "Declare originality via .js_unset_original_title -> .claim__original-dialog modal."
+      },
+      "allow_comments": {
+        "type": "boolean",
+        "description": "Enable/disable reader comments via #js_comment_and_fansmsg_area switch (default checked=true)."
       },
       "ai_generated": {
         "type": "boolean",
@@ -49,19 +66,37 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Fill article title/body and optional author, originality, or creation-source controls; caller chooses whether to click save_draft_btn or open publish_btn settings.",
+      "description": "Open editor from mp_home, upload inline images/cover directly via browser file inputs, fill isolated title/body/digest and optional settings; caller chooses save_draft_btn (保存为草稿) or publish_btn (发表).",
       "slots": {
         "required": [
           "article_title_input",
           "article_body_editor"
         ],
         "optional": [
+          "home_new_article_entry",
+          "sidebar_draft_box_link",
+          "article_title_textarea_backing",
           "author_input",
+          "digest_textarea",
+          "toolbar_insert_image_dropdown",
+          "toolbar_local_image_file_input",
+          "cover_area_trigger",
+          "cover_option_from_library",
+          "cover_picker_dialog",
+          "cover_picker_local_file_input",
+          "cover_picker_next_btn",
+          "cover_crop_dialog",
+          "cover_crop_confirm_btn",
           "original_declare_btn",
+          "original_modal_dialog",
+          "original_modal_confirm_btn",
+          "comment_area",
+          "comment_switch_input",
           "claim_source_area",
           "mass_notify_switch",
+          "save_draft_btn",
           "publish_btn",
-          "save_draft_btn"
+          "draft_cards"
         ]
       }
     }
@@ -79,6 +114,12 @@
         "kind": "max_chars",
         "limit": 64,
         "description": "WeChat Official Account article title must not exceed 64 characters."
+      },
+      {
+        "field": "digest",
+        "kind": "max_chars",
+        "limit": 120,
+        "description": "WeChat Official Account article digest (#js_description) must not exceed 120 characters."
       }
     ]
   },
@@ -86,14 +127,23 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 3000,
-    "notes": "Check draft box before retrying to avoid duplicates; caller decides whether to save draft or proceed to publish."
+    "notes": "Check Draft Box (/cgi-bin/appmsg?type=77&action=list_card) before retrying to avoid duplicate drafts; caller decides whether to save draft or proceed to publish."
   },
   "verify": {
-    "description": "Floating WeUI toast confirms draft saved (已保存) without validation errors.",
+    "description": "Visible status/toast confirms \"已保存\" (ignoring hidden .weui-desktop-tips like \"自动保存\"), URL transitions from appmsg_edit_v2&isNew=1 to appmsg_edit&action=edit&appmsgid=<ID>, and Draft Box renders .weui-desktop-card.",
     "strategy": "floating_feedback",
     "locator": "mp_toast",
+    "expected_text": {
+      "zh": [
+        "已保存",
+        "保存成功"
+      ],
+      "en": [
+        "Saved"
+      ]
+    },
     "exclude_editable": true,
-    "timeout_ms": 12000
+    "timeout_ms": 15000
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T10:00:00Z"
 }
