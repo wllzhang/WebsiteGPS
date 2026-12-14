@@ -1,32 +1,43 @@
-# WebsiteGPS (`websitegps`)
+<div align="center">
 
-**AI 浏览器的开源 JIT 确定性导航、0-Token 自愈先验与页内降噪雷达**——浏览器中立、模型中立、零运行时依赖。
+# 🧭 WebsiteGPS
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [完整技术规范](SPEC.md) | [Agent Skill 入口](SKILL.md) | [贡献指南](CONTRIBUTING.md) | [安全政策](SECURITY.md)
+### ⚡ 省 Token · ⏱️ 省时间 · 💰 省费用
+
+**AI 浏览器 Agent 的开源 JIT 确定性导航、0-Token 自愈先验与页内降噪雷达**  
+*浏览器中立 · 模型中立 · 零运行时依赖*
+
+[![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
+[![Zero Dependencies](https://img.shields.io/badge/Zero_Runtime_Deps-0-brightgreen)](package.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [完整技术规范](SPEC.md) · [Agent Skill 入口](SKILL.md) · [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md)
+
+</div>
 
 ---
 
-## 为什么需要 WebsiteGPS？
+## 🎯 为什么需要 WebsiteGPS？
 
-通用 A11y / 视觉浏览器 Agent 擅长**冷路径临时探索**陌生网站；但到了**高频、多步、高后果**的真实生产任务（多端创作者后台发布、数据巡检、电子签约、网页邮箱），每轮重吞整页 DOM 或截图既烧掉数千 Token，又极易在 Shadow DOM / iframe / 哈希类名和串行步骤上累加失误率。
+通用 A11y / 视觉浏览器 Agent 擅长**冷路径临时探索**陌生网站；但到了**高频、多步、高后果**的真实生产任务（多端创作者后台发布、数据巡检、电子签约、网页邮箱），每轮重吞整页 DOM 或截图不仅**白烧数千 Token、拉高费用**，还会因为多轮 LLM 推理往返与反复试错**拖慢到分钟级耗时**，且极易在 Shadow DOM / iframe / 哈希类名和串行步骤上累加失误率。
 
-WebsiteGPS 定位为已有浏览器 Agent（Playwright MCP、Chrome DevTools MCP、Puppeteer、`agent-browser`、`ego-browser`）的 **JIT 确定性加速与自愈层**：
+WebsiteGPS 定位为已有浏览器 Agent（Playwright MCP、Chrome DevTools MCP、Puppeteer、`agent-browser`、`ego-browser`）的 **JIT 确定性加速与自愈层**——**既省 Token、省费用，更大幅省时间**（砍掉多轮整页快照与盲试往返，把分钟级摸索压成秒级确定性直达）：
 
 1. **热路径（命中已收录地图）→ O(1) 路由 + 确定性直达**：直接按地址栏真实根域名（`eTLD+1`）定位切片，自动剥离多语言路径，按 **6 级策略降级链**执行（`webmcp_native → page_state → page_fetch → page_bridge → dom_extract → slot_workflow`），内置 `AUTH_REQUIRED` / `SECURITY_BLOCK` / `outcome: "unknown"` 防误操作护栏。
 2. **UI 漂移（网站改版）→ 浏览器内 0-Token 自愈 + 视觉桥接兜底**：`core/dom_radar.js` 基于动态分母归一化 + `ancestorSig` LCS + Top1–Top2 Margin 护栏（常规 `≥ 0.65 / 0.08`，跨语言 `≥ 0.78 / 0.10`）原地完成 0-Token 自愈，仅在动作后 `verify` 通过后写入私密工作区覆盖层（`~/.websitegps/overlays/`，`0700`/`0600`）。遇到彻底重构或视觉歧义时，调用 `window.__gps.showOverlay()` 即可一键叠加与 `e0..eN` RefBook 对齐的 Set-of-Marks 编号框，无缝交由多模态视觉模型兜底。
 3. **冷路径（陌生网站）→ 低 Token 雷达、被动 API 结构嗅探与轨迹蒸馏**：注入单文件纯 JS `core/dom_radar.js` 穿透 Shadow DOM / `<slot>` / 同源 iframe（**90%+ Token 压缩率**），配合动作耦合增量 Diff（`{ withDiff: true }`）与可选被动网络嗅探 `netTapStart()`（自动输出脱敏 URL 与精简 JSON Shape 摘要，不吐原始大响应），跑通后由 `core/compiler.mjs` 经 Lean Path 去噪与原子回滚编译为 `draft` 地图，零自愈干净复跑后晋升 `verified`。
 
-### 启发式路由与 Token 边界
+### 启发式路由：Token 与耗时边界
 
 并非所有页面都该预加载完整站点先验——对简单短任务而言，重先验本身就是冗余开销。WebsiteGPS 明确划出三条执行路径的真实边界（详见 [SKILL.md](SKILL.md)）：
 
-- **`direct_fast_path`（`runner.js` / `webmcp_native` / `page_state` / `page_fetch` / `page_bridge`）**：直连页面 API 或原生 WebMCP 工具，跳过 `GUIDE.md` 与 DOM 快照，实现 **~0 DOM Token** 与秒级执行。
-- **`guided_ui`（复杂多步后台、Shadow DOM、多标签与弹窗/强约束表单）**：通过默认精简的 `match`（~400 Token）加单次 `inspect` 投入约 **~1.5k Token 先验**，避免多轮整页快照与重试雪球导致的 10 倍上下文膨胀。
-- **`light_radar`（1–3 步简单页面或未收录站点）**：跳过先验文档，直接用 `core/dom_radar.js` 压缩快照与 `{ withDiff: true }` 增量 Diff 保持轻量。
+- **`direct_fast_path`（`runner.js` / `webmcp_native` / `page_state` / `page_fetch` / `page_bridge`）**：直连页面 API 或原生 WebMCP 工具，跳过 `GUIDE.md` 与 DOM 快照，实现 **~0 DOM Token 与秒级执行**。
+- **`guided_ui`（复杂多步后台、Shadow DOM、多标签与弹窗/强约束表单）**：通过默认精简的 `match`（~400 Token）加单次 `inspect` 投入约 **~1.5k Token 先验**，避免多轮整页快照、LLM 往返耗时与重试雪球导致的 10 倍上下文膨胀。
+- **`light_radar`（1–3 步简单页面或未收录站点）**：跳过先验文档，直接用 `core/dom_radar.js` 压缩快照与 `{ withDiff: true }` 增量 Diff 保持轻快。
 
 ---
 
-## 架构总览
+## 🏗️ 架构总览
 
 ```mermaid
 flowchart LR
@@ -37,34 +48,34 @@ flowchart LR
   R -- "主锚点失效" --> H["0-Token 本地指纹自愈 (动态分母 + Margin 护栏)"]
   H -- "Verify 通过" --> W["core/healer.mjs -> ~/.websitegps/overlays/ (0700/0600)"]
   R -- "新站轨迹" --> C["core/compiler.mjs (Lean Path -> Draft -> 零自愈晋升 Verified)"]
-  S --> T["core/stats.mjs (本地省钱小票账本)"]
+  S --> T["core/stats.mjs (本地效能账本：省 Token / 省时间 / 省费用)"]
 ```
 
 ### 三件套各司其职
 - **`GUIDE.md`**：人/AI 精简避坑手册、前置条件、可选终点与验收口径。
-- **`*.json`**：严格 Draft 2020-12 版本化（`v: 1`、`additionalProperties: false`）纯数据：URL 路由、4 类高鲁棒定位原语（`role_name` / `anchored` / `text_bounds` / `css`）、W3C WebMCP 4 布尔注解、字数/Emoji/互斥约束与指纹。
+- **`*.json`**：结构化地图数据（带版本 `v: 1` 与严格 JSON Schema 校验，自动拦截拼写错误与未知字段）——声明 URL 路由、4 类高鲁棒定位原语（`role_name` / `anchored` / `text_bounds` / `css`）、W3C WebMCP 权限注解、字数/Emoji/互斥约束与元素指纹。
 - **`runner.js`** *（可选）*：纯浏览器原生零依赖 JS，专治 `page_state`、`page_fetch` 与 `page_bridge`（Vue Pinia / React Fiber / closed shadowRoot 宿主方法）。
 
 ---
 
-## 可复现离线基准评测
+## 📊 可复现离线基准评测
 
 在本地直接执行 `npm ci && npm run benchmark` 即可 100% 复现以下实测指标（基于离线 Happy-DOM 实跑 `core/dom_radar.js`、`core/matcher.mjs` 与正式 `sites/` 地图）：
 
-| 基准项 | 基线 | WebsiteGPS | 实测提升 / 结果 | CI 门控 |
-| :--- | ---: | ---: | ---: | :---: |
-| 复杂 Shadow DOM 列表页（40 张噪声卡片） | 6,157 tok | 403 tok | **93.45% 压缩** | >= 85% |
-| 创作者工作台（零先验 `dom_radar` 快照） | 1,370 tok | 127 tok | **90.73% 压缩** | — |
-| 创作者工作台（命中地图先验 Audit） | 1,370 tok | 86 tok | **93.72% 压缩** | — |
-| 动作耦合增量 Diff（`{ withDiff: true }`） | 127 tok | 16 tok | **较全量快照再省 87.4%** | — |
-| 0-Token 本地 DOM 突变自愈 | 4 项突变 | 4/4 命中 | **100%**（100% 实时唯一性） | >= 85% |
-| 跨语言歧义同级按钮防护（`zh → ja`） | 1 组歧义按钮 | 0 误点（`ambiguous_margin`） | **0% 误点率** | = 0% |
+| 评测场景 | 原始基线 | WebsiteGPS | 实测结果 | CI 门控 |
+| :--- | ---: | ---: | :--- | :---: |
+| 🧩 复杂 Shadow DOM 列表（40 张噪声卡片） | 6,157 tok | **403 tok** | **↓ 93.45% Token** | ✅ ≥ 85% |
+| 📡 创作者工作台（零先验 `dom_radar` 快照） | 1,346 tok | **529 tok** | **↓ 60.70% Token** | — |
+| 🗺️ 创作者工作台（命中地图先验 Audit） | 1,346 tok | **86 tok** | **↓ 93.61% Token** | — |
+| ⚡ 动作耦合增量 Diff（`withDiff: true`） | 529 tok | **16 tok** | **↓ 96.98% vs 全量快照** | — |
+| 🩹 0-Token 本地 DOM 突变自愈 | 4 项突变 | **4 / 4 命中** | **100% 自愈**（零误配） | ✅ ≥ 85% |
+| 🛡️ 跨语言歧义同级按钮防护（`zh → ja`） | 1 组歧义对 | **0 误点** | **0% 误点**（`ambiguous_margin`） | ✅ = 0% |
 
 > `npm test` 中的 20 项完整 DOM 突变回归测试进一步验证了 **100%（20/20）** 本地 0-Token 自愈命中率与 **0%（0/4）** 跨语言歧义误点率。
 
-### 离线实测省钱小票样例（`npm run benchmark` / `node core/cli.mjs stats --receipt`）
+### 🧾 离线实测效能小票样例（省 Token · 省时间 · 省费用）
 
-_离线基准小票仅统计实测 Token 节省（因未模拟线上网络与 LLM 往返耗时，`Time Saved` 为 `0.0s`）；线上真实运行可通过 `node core/cli.mjs stats --record ...` 记录实际耗时。_
+_通过 `npm run benchmark` 或 `node core/cli.mjs stats --receipt` 查看。离线基准仅统计实测 Token 节省（因未模拟线上网络与 LLM 往返耗时，`Time Saved` 显示 `0.0s`）；线上真实执行时通过 `node core/cli.mjs stats --record ...` 会同步累计节省的真实耗时与费用。_
 
 ```text
 ========================================
@@ -72,22 +83,22 @@ _离线基准小票仅统计实测 Token 节省（因未模拟线上网络与 LL
 ========================================
 Runs Recorded   : 3 (ok: 3, heals: 1)
 Map Hit Rate    : 66.7%
-Baseline Tokens : 8,410
-Actual Tokens   : 727
-Tokens Saved    : 7,683 (91.36%)
+Baseline Tokens : 8,372
+Actual Tokens   : 712
+Tokens Saved    : 7,660 (91.5%)
 Time Saved      : 0.0s
 Est. Cost Saved : $0.0230 (@ $3/1M)
 ----------------------------------------
 Top Sites (Tokens Saved):
   - creator.example.com: 5,754
-  - douyin.com/creator: 1,284
-  - weixin.qq.com/channels: 645
+  - douyin.com/creator: 1,260
+  - weixin.qq.com/channels: 646
 ========================================
 ```
 
 ---
 
-## 5 分钟快速上手（Node >= 20，零运行时依赖）
+## 🚀 5 分钟快速上手（Node >= 20，零运行时依赖）
 
 ```bash
 git clone https://github.com/wllzhang/WebsiteGPS.git
@@ -139,35 +150,35 @@ window.__gps.dispose();                                             // 卸载 wi
 
 ---
 
-## 冷启动站点覆盖与健康度矩阵
+## 🗺️ 冷启动站点覆盖与健康度矩阵
 
 <!-- websitegps:matrix:start -->
-| 根域名 (`eTLD+1`) | 目录形态 | 子应用切片 | 能力列表 | 策略阶梯 | 健康分 |
-| :--- | :---: | :--- | :--- | :--- | :---: |
-| `amazon.com` | 多端二级 | `kdp/` | `publish_ebook` | `slot_workflow` | — |
-| `bilibili.com` | 多端二级 | `member/`, `www/` | `publish_video`, `read_creator_analytics`, `read_video` | `slot_workflow`, `page_fetch`, `dom_extract`, `page_state` | 0.98 |
-| `douyin.com` | 多端二级 | `creator/`, `www/` | `publish_video`, `read_creator_analytics`, `search_videos` | `slot_workflow`, `page_fetch`, `dom_extract` | 0.98 |
-| `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.97 |
-| `github.com` | 单端平铺 | *(平铺)* | `read_repo_meta` | `dom_extract` | 1.00 |
-| `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `generate_video`, `inspect_project`, `upscale_video`, `compose_email` | `slot_workflow`, `dom_extract` | 0.95 |
-| `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | 0.96 |
-| `qq.com` | 多端二级 | `mail/` | `compose_email` | `slot_workflow` | 0.97 |
-| `reddit.com` | 单端平铺 | *(平铺)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
-| `v2ex.com` | 单端平铺 | *(平铺)* | `read_topic` | `dom_extract` | 1.00 |
-| `weixin.qq.com` | 多端二级 | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `read_creator_analytics`, `publish_article`, `read_creator_analytics` | `dom_extract`, `slot_workflow`, `page_fetch`, `page_state` | 0.98 |
-| `x.com` | 单端平铺 | *(平铺)* | `publish_post` | `slot_workflow` | — |
-| `xiaohongshu.com` | 多端二级 | `creator/`, `www/` | `publish_note`, `read_creator_analytics`, `read_note` | `page_bridge`, `slot_workflow`, `page_fetch`, `dom_extract`, `page_state` | 0.98 |
-| `ximalaya.com` | 单端平铺 | *(平铺)* | `publish_audio` | `slot_workflow` | — |
-| `xueqiu.com` | 单端平铺 | *(平铺)* | `read_stock_quote` | `page_fetch`, `dom_extract` | 1.00 |
-| `youtube.com` | 多端二级 | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
-| `zhihu.com` | 单端平铺 | *(平铺)* | `read_question_or_article` | `dom_extract` | 1.00 |
+| 站点 (`eTLD+1`) | 子应用与能力 | 策略阶梯 | 状态 / 健康分 |
+| :--- | :--- | :--- | :---: |
+| **amazon.com** | **kdp/** `publish_ebook` | `slot_workflow` | 🟡 草案 |
+| **bilibili.com** | **member/** `publish_video`, `read_creator_analytics`<br>**www/** `read_video` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **douyin.com** | **creator/** `publish_video`, `read_creator_analytics`<br>**www/** `search_videos` | `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **fanqienovel.com** | **reader/** `read_book_meta`<br>**writer/** `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.97 |
+| **github.com** | `read_repo_meta` | `dom_extract` | 🟢 1.00 |
+| **google.com** | **flow/** `generate_image`, `generate_video`, `inspect_project`, `upscale_video`<br>**mail/** `compose_email` *(草案)* | `dom_extract` · `slot_workflow` | 🟢 0.95 |
+| **letsign.com** | `sign_contract` | `slot_workflow` | 🟢 0.96 |
+| **qq.com** | **mail/** `compose_email` | `slot_workflow` | 🟢 0.97 |
+| **reddit.com** | `read_thread` | `page_fetch` · `dom_extract` | 🟢 1.00 |
+| **v2ex.com** | `read_topic` | `dom_extract` | 🟢 1.00 |
+| **weixin.qq.com** | **article/** `read_article`<br>**channels/** `publish_post`, `read_creator_analytics`<br>**mp/** `publish_article`, `read_creator_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **x.com** | `publish_post` | `slot_workflow` | 🟡 草案 |
+| **xiaohongshu.com** | **creator/** `publish_note`, `read_creator_analytics`<br>**www/** `read_note` | `page_state` · `page_fetch` · `page_bridge` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **ximalaya.com** | `publish_audio` | `slot_workflow` | 🟡 草案 |
+| **xueqiu.com** | `read_stock_quote` | `page_fetch` · `dom_extract` | 🟢 1.00 |
+| **youtube.com** | **studio/** `publish_video` *(草案)*<br>**www/** `read_video_meta` | `page_state` · `dom_extract` · `slot_workflow` | 🟢 1.00 |
+| **zhihu.com** | `read_question_or_article` | `dom_extract` | 🟢 1.00 |
 
-> 自动编译自 `sites/registry.json`：共 **17** 个根域名 / **25** 个子应用切片 / **36** 项能力（全部通过 Schema + 脱敏校验）。
+> 自动编译自 `sites/registry.json`：共 **17** 个根域名 / **25** 个子应用切片 / **36** 项能力（**31** 项已验证 · **5** 项草案，100% 通过 Schema 与脱敏校验）。
 <!-- websitegps:matrix:end -->
 
 ---
 
-## 安全、隐私与使用者主导策略
+## 🔒 安全、隐私与使用者主导策略
 
 - **只读技能目录铁律**：`core/healer.mjs`、`core/trace.mjs` 与 `core/compiler.mjs` 拒绝修改受保护的技能安装目录（`.skills-manager`、`.gemini/config/skills`、`node_modules`），所有运行时数据以 `0700`/`0600` 权限写入用户工作区 `~/.websitegps/`。
 - **Fail-Closed 静态脱敏扫描（`core/validator.mjs`）**：100% 阻断 JWT、Cookie、Bearer/Basic 头、Session 凭据、API Key、私钥、手机号、个人邮箱、本机用户路径以及 CAPTCHA/反爬绕过黑产模式（`SECURITY_BLOCK`，退出码 `78`）。
@@ -175,6 +186,6 @@ window.__gps.dispose();                                             // 卸载 wi
 
 ---
 
-## 开源协议
+## 📄 开源协议
 
 MIT License — 详见 [LICENSE](LICENSE)。

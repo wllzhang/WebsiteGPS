@@ -1,32 +1,43 @@
-# WebsiteGPS (`websitegps`)
+<div align="center">
 
-**JIT deterministic navigation, 0-token self-healing priors, and in-page DOM radar for AI Browser Agents** — browser-agnostic, model-agnostic, zero runtime dependencies.
+# 🧭 WebsiteGPS
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [Specification](SPEC.md) | [Agent Skill](SKILL.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md)
+### ⚡ Save Tokens · ⏱️ Save Time · 💰 Save Cost
+
+**JIT deterministic navigation, 0-token self-healing priors, and in-page DOM radar for AI Browser Agents**  
+*Browser-agnostic · Model-agnostic · Zero runtime dependencies*
+
+[![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
+[![Zero Dependencies](https://img.shields.io/badge/Zero_Runtime_Deps-0-brightgreen)](package.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+[English](README.md) · [简体中文](README.zh-CN.md) · [Specification](SPEC.md) · [Agent Skill](SKILL.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+</div>
 
 ---
 
-## Why WebsiteGPS?
+## 🎯 Why WebsiteGPS?
 
-General-purpose A11y and vision browser agents excel at **cold-path exploration** on unfamiliar websites, but on **high-frequency, high-consequence workflows** (multi-step publishing, analytics dashboards, e-signing, webmail), re-reading raw DOM or screenshots on every turn wastes thousands of tokens, struggles with Shadow DOM / iframes / hashed CSS classes, and compounds per-step error rates.
+General-purpose A11y and vision browser agents excel at **cold-path exploration** on unfamiliar websites, but on **high-frequency, high-consequence workflows** (multi-step publishing, analytics dashboards, e-signing, webmail), re-reading raw DOM or screenshots on every turn **burns thousands of tokens, inflates cost, and stretches tasks into minutes** of repeated LLM round-trips and retries—while struggling with Shadow DOM / iframes / hashed CSS classes and compounding per-step error rates.
 
-WebsiteGPS acts as a **JIT deterministic acceleration & self-healing layer** alongside your existing browser agent (Playwright MCP, Chrome DevTools MCP, Puppeteer, `agent-browser`, or `ego-browser`):
+WebsiteGPS acts as a **JIT deterministic acceleration & self-healing layer** alongside your existing browser agent (Playwright MCP, Chrome DevTools MCP, Puppeteer, `agent-browser`, or `ego-browser`) — **saving tokens, wall-clock time, and API cost** by replacing multi-round DOM trial-and-error with seconds-level deterministic execution:
 
 1. **Hot Paths (Mapped Sites) → O(1) Routing & Deterministic Execution**: Look up any URL by its real root domain (`eTLD+1`), strip locale prefixes, and follow a deterministic **6-strategy fallback chain** (`webmcp_native → page_state → page_fetch → page_bridge → dom_extract → slot_workflow`) with typed `AUTH_REQUIRED` / `SECURITY_BLOCK` / `outcome: "unknown"` guardrails.
 2. **UI Drift (Redesigned Pages) → 0-Token In-Page Self-Healing + Vision Bridge**: `core/dom_radar.js` heals drifted selectors locally inside the browser via Dynamic Denominator Normalization + `ancestorSig` LCS + Top1–Top2 margin guards (normal `≥ 0.65 / 0.08`, cross-locale `≥ 0.78 / 0.10`), persisting verified heals only after post-action `verify` into your private `~/.websitegps/` overlay (`0700`/`0600`). When a page undergoes a structural overhaul, `window.__gps.showOverlay()` renders Set-of-Marks badges tied directly to the live `e0..eN` RefBook so multimodal vision models can step in seamlessly.
 3. **Cold Paths (Unmapped Sites) → Low-Token Radar, Passive API Shape Tap & Distillation**: Inject `core/dom_radar.js` for multi-root Shadow DOM / `<slot>` / iframe compression (**90%+ token reduction**), action-coupled delta diffs (`{ withDiff: true }`), and passive `netTapStart()` JSON shape inference to discover `page_fetch` endpoints without dumping raw payloads—then compile clean Lean Path trajectories into validated `draft → verified` site maps (`core/compiler.mjs`).
 
-### Heuristic Routing & Token Economics
+### Heuristic Routing: Token & Latency Economics
 
 Loading heavy site priors on every page is counterproductive for trivial tasks. WebsiteGPS draws an honest routing boundary across three execution paths (see [SKILL.md](SKILL.md)):
 
-- **`direct_fast_path` (`runner.js` / `webmcp_native` / `page_state` / `page_fetch` / `page_bridge`)**: Runs directly in page context or via native WebMCP for **~0 DOM tokens** and seconds-level execution, skipping `GUIDE.md` and DOM snapshots entirely.
-- **`guided_ui` (complex multi-step portals, Shadow DOM, multi-tab workflows, overlays)**: Pays a single compact prior (`match` default ~400 tokens + one `inspect`, ~1.5k tokens total) upfront to avoid 10x multi-round full-DOM snapshot and retry snowballing.
-- **`light_radar` (simple 1–3 step pages or unmapped sites)**: Skips prior docs altogether and stays lean via `core/dom_radar.js` compressed snapshots and `{ withDiff: true }` incremental deltas.
+- **`direct_fast_path` (`runner.js` / `webmcp_native` / `page_state` / `page_fetch` / `page_bridge`)**: Runs directly in page context or via native WebMCP for **~0 DOM tokens and seconds-level execution**, skipping `GUIDE.md` and DOM snapshots entirely.
+- **`guided_ui` (complex multi-step portals, Shadow DOM, multi-tab workflows, overlays)**: Pays a single compact prior (`match` default ~400 tokens + one `inspect`, ~1.5k tokens total) upfront to avoid 10x multi-round full-DOM snapshot, LLM round-trip latency, and retry snowballing.
+- **`light_radar` (simple 1–3 step pages or unmapped sites)**: Skips prior docs altogether and stays lean and fast via `core/dom_radar.js` compressed snapshots and `{ withDiff: true }` incremental deltas.
 
 ---
 
-## Architecture Overview
+## 🏗️ Architecture Overview
 
 ```mermaid
 flowchart LR
@@ -37,34 +48,34 @@ flowchart LR
   R -- "Stale Locator" --> H["0-Token Local Fingerprint Self-Heal (Dynamic Denominator + Margin Guard)"]
   H -- "Post-Verify Passed" --> W["core/healer.mjs -> ~/.websitegps/overlays/ (0700/0600)"]
   R -- "New Site Trace" --> C["core/compiler.mjs (Lean Path -> Draft -> Zero-Recovery Promote)"]
-  S --> T["core/stats.mjs (Local Token Savings Receipt)"]
+  S --> T["core/stats.mjs (Local Token, Time & Cost Receipt)"]
 ```
 
 ### Three-Artifact Separation
 - **`GUIDE.md`**: concise human/agent operational caveats, quirks, endpoints, and verification rules.
-- **`*.json`**: strict Draft 2020-12 versioned (`v: 1`, `additionalProperties: false`) declarative data — routes, 4 robust locator primitives (`role_name`, `anchored`, `text_bounds`, `css`), W3C WebMCP 4 annotations (`readOnlyHint`, `untrustedContentHint`, `consequentialHint`, `debugging`), constraints, and fingerprints.
+- **`*.json`**: strictly schema-validated declarative map data (`v: 1`, unknown or misspelled fields rejected via JSON Schema) — URL routes, 4 robust locator primitives (`role_name`, `anchored`, `text_bounds`, `css`), W3C WebMCP 4 annotations (`readOnlyHint`, `untrustedContentHint`, `consequentialHint`, `debugging`), form constraints, and element fingerprints.
 - **`runner.js`** *(optional)*: pure zero-dependency browser-native JS for `page_state`, `page_fetch`, and `page_bridge` (Vue Pinia / React Fiber / closed shadowRoot host methods).
 
 ---
 
-## Reproducible Benchmarks
+## 📊 Reproducible Benchmarks
 
 Run `npm ci && npm run benchmark` locally to reproduce every number below (offline Happy-DOM against real `core/dom_radar.js`, `core/matcher.mjs`, and `sites/`):
 
-| Benchmark | Baseline | WebsiteGPS | Improvement / Result | CI Gate |
-| :--- | ---: | ---: | ---: | :---: |
-| Complex Shadow DOM Feed (40 noisy cards) | 6,157 tok | 403 tok | **93.45% reduction** | >= 85% |
-| Creator Workbench (Zero-Prior Radar) | 1,370 tok | 127 tok | **90.73% reduction** | — |
-| Creator Workbench (Mapped Prior Audit) | 1,370 tok | 86 tok | **93.72% reduction** | — |
-| Action-Coupled Delta Diff (`{ withDiff: true }`) | 127 tok | 16 tok | **87.4% vs full snapshot** | — |
-| 0-Token DOM Mutation Self-Healing | 4 mutations | 4/4 healed | **100%** (100% live identity) | >= 85% |
-| Cross-Locale Ambiguous Sibling Guard (`zh → ja`) | 1 ambiguous pair | 0 mis-clicks (`ambiguous_margin`) | **0% mis-click** | = 0% |
+| Scenario | Baseline | WebsiteGPS | Measured Result | CI Gate |
+| :--- | ---: | ---: | :--- | :---: |
+| 🧩 Complex Shadow DOM Feed (40 noisy cards) | 6,157 tok | **403 tok** | **−93.45% tokens** | ✅ ≥ 85% |
+| 📡 Creator Workbench (Zero-Prior Radar) | 1,346 tok | **529 tok** | **−60.70% tokens** | — |
+| 🗺️ Creator Workbench (Mapped Prior Audit) | 1,346 tok | **86 tok** | **−93.61% tokens** | — |
+| ⚡ Action-Coupled Delta Diff (`withDiff: true`) | 529 tok | **16 tok** | **−96.98% vs full snapshot** | — |
+| 🩹 0-Token DOM Mutation Self-Healing | 4 mutations | **4 / 4 healed** | **100% healed** (100% live identity) | ✅ ≥ 85% |
+| 🛡️ Cross-Locale Ambiguous Sibling Guard (`zh → ja`) | 1 pair | **0 mis-clicks** | **0% mis-click** (`ambiguous_margin`) | ✅ = 0% |
 
 > Full 20-mutation regression suite (`npm test`) additionally verifies **100% (20/20)** local self-healing hit rate and **0% (0/4)** cross-locale sibling mis-clicks.
 
-### Sample Offline Token Savings Receipt (`npm run benchmark` / `node core/cli.mjs stats --receipt`)
+### 🧾 Sample Offline Efficiency Receipt (Tokens, Time & Cost Saved)
 
-_Offline benchmark receipt reports measured token savings (`Time Saved: 0.0s` since live network/LLM latency is not simulated); live runs record wall-clock latency via `node core/cli.mjs stats --record ...`._
+_Run `npm run benchmark` or `node core/cli.mjs stats --receipt`. Offline benchmarks measure token savings only (`Time Saved: 0.0s` since live network/LLM round-trip latency is not simulated); live runs record real wall-clock seconds saved via `node core/cli.mjs stats --record ...`._
 
 ```text
 ========================================
@@ -72,22 +83,22 @@ _Offline benchmark receipt reports measured token savings (`Time Saved: 0.0s` si
 ========================================
 Runs Recorded   : 3 (ok: 3, heals: 1)
 Map Hit Rate    : 66.7%
-Baseline Tokens : 8,410
-Actual Tokens   : 727
-Tokens Saved    : 7,683 (91.36%)
+Baseline Tokens : 8,372
+Actual Tokens   : 712
+Tokens Saved    : 7,660 (91.5%)
 Time Saved      : 0.0s
 Est. Cost Saved : $0.0230 (@ $3/1M)
 ----------------------------------------
 Top Sites (Tokens Saved):
   - creator.example.com: 5,754
-  - douyin.com/creator: 1,284
-  - weixin.qq.com/channels: 645
+  - douyin.com/creator: 1,260
+  - weixin.qq.com/channels: 646
 ========================================
 ```
 
 ---
 
-## Quick Start (Node >= 20, Zero Runtime Dependencies)
+## 🚀 Quick Start (Node >= 20, Zero Runtime Dependencies)
 
 ```bash
 git clone https://github.com/wllzhang/WebsiteGPS.git
@@ -139,35 +150,35 @@ window.__gps.dispose();                                        // Clean unmount:
 
 ---
 
-## Cold-Start Site Coverage Matrix
+## 🗺️ Cold-Start Site Coverage Matrix
 
 <!-- websitegps:matrix:start -->
-| Root Domain (`eTLD+1`) | Layout | Subapps | Capabilities | Strategies | Health |
-| :--- | :---: | :--- | :--- | :--- | :---: |
-| `amazon.com` | multi-app | `kdp/` | `publish_ebook` | `slot_workflow` | — |
-| `bilibili.com` | multi-app | `member/`, `www/` | `publish_video`, `read_creator_analytics`, `read_video` | `slot_workflow`, `page_fetch`, `dom_extract`, `page_state` | 0.98 |
-| `douyin.com` | multi-app | `creator/`, `www/` | `publish_video`, `read_creator_analytics`, `search_videos` | `slot_workflow`, `page_fetch`, `dom_extract` | 0.98 |
-| `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.97 |
-| `github.com` | flat | *(flat)* | `read_repo_meta` | `dom_extract` | 1.00 |
-| `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `generate_video`, `inspect_project`, `upscale_video`, `compose_email` | `slot_workflow`, `dom_extract` | 0.95 |
-| `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | 0.96 |
-| `qq.com` | multi-app | `mail/` | `compose_email` | `slot_workflow` | 0.97 |
-| `reddit.com` | flat | *(flat)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
-| `v2ex.com` | flat | *(flat)* | `read_topic` | `dom_extract` | 1.00 |
-| `weixin.qq.com` | multi-app | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `read_creator_analytics`, `publish_article`, `read_creator_analytics` | `dom_extract`, `slot_workflow`, `page_fetch`, `page_state` | 0.98 |
-| `x.com` | flat | *(flat)* | `publish_post` | `slot_workflow` | — |
-| `xiaohongshu.com` | multi-app | `creator/`, `www/` | `publish_note`, `read_creator_analytics`, `read_note` | `page_bridge`, `slot_workflow`, `page_fetch`, `dom_extract`, `page_state` | 0.98 |
-| `ximalaya.com` | flat | *(flat)* | `publish_audio` | `slot_workflow` | — |
-| `xueqiu.com` | flat | *(flat)* | `read_stock_quote` | `page_fetch`, `dom_extract` | 1.00 |
-| `youtube.com` | multi-app | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
-| `zhihu.com` | flat | *(flat)* | `read_question_or_article` | `dom_extract` | 1.00 |
+| Site (`eTLD+1`) | Slices & Capabilities | Strategies | Status / Health |
+| :--- | :--- | :--- | :---: |
+| **amazon.com** | **kdp/** `publish_ebook` | `slot_workflow` | 🟡 Draft |
+| **bilibili.com** | **member/** `publish_video`, `read_creator_analytics`<br>**www/** `read_video` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **douyin.com** | **creator/** `publish_video`, `read_creator_analytics`<br>**www/** `search_videos` | `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **fanqienovel.com** | **reader/** `read_book_meta`<br>**writer/** `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.97 |
+| **github.com** | `read_repo_meta` | `dom_extract` | 🟢 1.00 |
+| **google.com** | **flow/** `generate_image`, `generate_video`, `inspect_project`, `upscale_video`<br>**mail/** `compose_email` *(draft)* | `dom_extract` · `slot_workflow` | 🟢 0.95 |
+| **letsign.com** | `sign_contract` | `slot_workflow` | 🟢 0.96 |
+| **qq.com** | **mail/** `compose_email` | `slot_workflow` | 🟢 0.97 |
+| **reddit.com** | `read_thread` | `page_fetch` · `dom_extract` | 🟢 1.00 |
+| **v2ex.com** | `read_topic` | `dom_extract` | 🟢 1.00 |
+| **weixin.qq.com** | **article/** `read_article`<br>**channels/** `publish_post`, `read_creator_analytics`<br>**mp/** `publish_article`, `read_creator_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **x.com** | `publish_post` | `slot_workflow` | 🟡 Draft |
+| **xiaohongshu.com** | **creator/** `publish_note`, `read_creator_analytics`<br>**www/** `read_note` | `page_state` · `page_fetch` · `page_bridge` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **ximalaya.com** | `publish_audio` | `slot_workflow` | 🟡 Draft |
+| **xueqiu.com** | `read_stock_quote` | `page_fetch` · `dom_extract` | 🟢 1.00 |
+| **youtube.com** | **studio/** `publish_video` *(draft)*<br>**www/** `read_video_meta` | `page_state` · `dom_extract` · `slot_workflow` | 🟢 1.00 |
+| **zhihu.com** | `read_question_or_article` | `dom_extract` | 🟢 1.00 |
 
-> Auto-generated from `sites/registry.json`: **17** root domains / **25** site slices / **36** capabilities (100% schema & security validated).
+> Auto-generated from `sites/registry.json`: **17** root domains / **25** site slices / **36** capabilities (**31** verified · **5** draft, 100% schema & security validated).
 <!-- websitegps:matrix:end -->
 
 ---
 
-## Security & Privacy Guarantees
+## 🔒 Security & Privacy Guarantees
 
 - **Read-Only Installed Skill Protection**: `core/healer.mjs`, `core/trace.mjs`, and `core/compiler.mjs` refuse to mutate protected skill trees (`.skills-manager`, `.gemini/config/skills`, `node_modules`) and lock user workspace files (`~/.websitegps/`) to `0700`/`0600`.
 - **Fail-Closed Static Security Scanner (`core/validator.mjs`)**: 100% blocks embedded JWTs, cookies, Bearer/Basic auth headers, session tokens, API keys, private keys, mobile numbers, personal emails, personal filesystem paths, and CAPTCHA/anti-bot bypass patterns (`SECURITY_BLOCK`, exit `78`).
@@ -175,6 +186,6 @@ window.__gps.dispose();                                        // Clean unmount:
 
 ---
 
-## License
+## 📄 License
 
 MIT — see [LICENSE](LICENSE).

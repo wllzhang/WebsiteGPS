@@ -42,6 +42,15 @@ function parseArgs(argv) {
   return flags;
 }
 
+const STRATEGY_ORDER = [
+  'webmcp_native',
+  'page_state',
+  'page_fetch',
+  'page_bridge',
+  'dom_extract',
+  'slot_workflow',
+];
+
 function escapeInlineCode(val) {
   const cleaned = String(val ?? '')
     .replace(/[\r\n]+/g, ' ')
@@ -51,15 +60,36 @@ function escapeInlineCode(val) {
   return `\`${cleaned}\``;
 }
 
+function escapeMdLabel(val) {
+  return String(val ?? '')
+    .replace(/[\r\n]+/g, ' ')
+    .replace(/\|/g, '\\|')
+    .trim();
+}
+
+function sortStrategies(strategies) {
+  return Array.from(new Set(strategies)).sort((a, b) => {
+    const ia = STRATEGY_ORDER.indexOf(a);
+    const ib = STRATEGY_ORDER.indexOf(b);
+    if (ia >= 0 && ib >= 0) return ia - ib;
+    if (ia >= 0) return -1;
+    if (ib >= 0) return 1;
+    return a.localeCompare(b);
+  });
+}
+
 export function renderSiteMatrix(registry, opts = {}) {
   const locale = opts.locale === 'zh' ? 'zh' : 'en';
   const sites = (registry && registry.tiers && registry.tiers.sites) || [];
   const subapps = (registry && registry.tiers && registry.tiers.subapps) || [];
   const caps = (registry && registry.tiers && registry.tiers.capabilities) || [];
 
+  const capsBySiteId = new Map();
   const capsByRoot = new Map();
   for (const c of caps) {
     if (!c || typeof c.site_id !== 'string') continue;
+    if (!capsBySiteId.has(c.site_id)) capsBySiteId.set(c.site_id, []);
+    capsBySiteId.get(c.site_id).push(c);
     const root = c.site_id.split('/')[0];
     if (!capsByRoot.has(root)) capsByRoot.set(root, []);
     capsByRoot.get(root).push(c);
@@ -67,43 +97,69 @@ export function renderSiteMatrix(registry, opts = {}) {
 
   const header =
     locale === 'zh'
-      ? '| 根域名 (`eTLD+1`) | 目录形态 | 子应用切片 | 能力列表 | 策略阶梯 | 健康分 |'
-      : '| Root Domain (`eTLD+1`) | Layout | Subapps | Capabilities | Strategies | Health |';
+      ? '| 站点 (`eTLD+1`) | 子应用与能力 | 策略阶梯 | 状态 / 健康分 |'
+      : '| Site (`eTLD+1`) | Slices & Capabilities | Strategies | Status / Health |';
 
-  const lines = [header, '| :--- | :---: | :--- | :--- | :--- | :---: |'];
+  const lines = [header, '| :--- | :--- | :--- | :---: |'];
 
   for (const site of sites) {
     const root = site.root_domain;
     const siteCaps = capsByRoot.get(root) || [];
-    const layoutLabel =
-      locale === 'zh'
-        ? site.layout === 'multi_app'
-          ? '多端二级'
-          : '单端平铺'
-        : site.layout === 'multi_app'
-          ? 'multi-app'
-          : 'flat';
+    const hasVerified = siteCaps.some((c) => c.status === 'verified');
+    const draftTag = locale === 'zh' ? ' *(草案)*' : ' *(draft)*';
 
-    const subLabel =
-      site.subapps && site.subapps.length
-        ? site.subapps.map((s) => escapeInlineCode(`${s}/`)).join(', ')
-        : locale === 'zh'
-          ? '*(平铺)*'
-          : '*(flat)*';
+    let capCell = '—';
+    if (site.layout === 'multi_app' && Array.isArray(site.subapps) && site.subapps.length > 0) {
+      const sliceLines = [];
+      const seenSiteIds = new Set();
+      for (const sub of site.subapps) {
+        const siteId = `${root}/${sub}`;
+        seenSiteIds.add(siteId);
+        const subCaps = capsBySiteId.get(siteId) || [];
+        if (subCaps.length === 0) continue;
+        const capList = subCaps.map((c) => escapeInlineCode(c.id)).join(', ');
+        const subAllDraft = subCaps.every((c) => c.status !== 'verified');
+        const suffix = hasVerified && subAllDraft ? draftTag : '';
+        sliceLines.push(`**${escapeMdLabel(sub)}/** ${capList}${suffix}`);
+      }
+      for (const c of siteCaps) {
+        if (!seenSiteIds.has(c.site_id)) {
+          seenSiteIds.add(c.site_id);
+          const subCaps = capsBySiteId.get(c.site_id) || [];
+          const capList = subCaps.map((x) => escapeInlineCode(x.id)).join(', ');
+          const subName = c.site_id.includes('/') ? `${c.site_id.split('/').slice(1).join('/')}/` : '';
+          sliceLines.push(subName ? `**${escapeMdLabel(subName)}** ${capList}` : capList);
+        }
+      }
+      capCell = sliceLines.length ? sliceLines.join('<br>') : '—';
+    } else if (siteCaps.length > 0) {
+      capCell = siteCaps
+        .map((c) => `${escapeInlineCode(c.id)}${hasVerified && c.status !== 'verified' ? draftTag : ''}`)
+        .join(', ');
+    }
 
-    const capLabel = siteCaps.length ? siteCaps.map((c) => escapeInlineCode(c.id)).join(', ') : '—';
-    const strategies = Array.from(new Set(siteCaps.flatMap((c) => c.strategies || [])));
-    const stratLabel = strategies.length ? strategies.map((s) => escapeInlineCode(s)).join(', ') : '—';
-    const health = typeof site.health_score === 'number' ? site.health_score.toFixed(2) : '—';
+    const strategies = sortStrategies(siteCaps.flatMap((c) => c.strategies || []));
+    const stratLabel = strategies.length ? strategies.map((s) => escapeInlineCode(s)).join(' · ') : '—';
 
-    lines.push(`| ${escapeInlineCode(root)} | ${layoutLabel} | ${subLabel} | ${capLabel} | ${stratLabel} | ${health} |`);
+    let statusCell;
+    if (typeof site.health_score === 'number') {
+      statusCell = `🟢 ${site.health_score.toFixed(2)}`;
+    } else if (hasVerified) {
+      statusCell = locale === 'zh' ? '🟢 已验证' : '🟢 Verified';
+    } else {
+      statusCell = locale === 'zh' ? '🟡 草案' : '🟡 Draft';
+    }
+
+    lines.push(`| **${escapeMdLabel(root)}** | ${capCell} | ${stratLabel} | ${statusCell} |`);
   }
 
   const summary = registry.summary || { sites: sites.length, subapps: subapps.length, capabilities: caps.length };
+  const verifiedCaps = caps.filter((c) => c.status === 'verified').length;
+  const draftCaps = caps.length - verifiedCaps;
   const footer =
     locale === 'zh'
-      ? `\n\n> 自动编译自 \`sites/registry.json\`：共 **${summary.sites}** 个根域名 / **${summary.subapps}** 个子应用切片 / **${summary.capabilities}** 项能力（全部通过 Schema + 脱敏校验）。`
-      : `\n\n> Auto-generated from \`sites/registry.json\`: **${summary.sites}** root domains / **${summary.subapps}** site slices / **${summary.capabilities}** capabilities (100% schema & security validated).`;
+      ? `\n\n> 自动编译自 \`sites/registry.json\`：共 **${summary.sites}** 个根域名 / **${summary.subapps}** 个子应用切片 / **${summary.capabilities}** 项能力（**${verifiedCaps}** 项已验证 · **${draftCaps}** 项草案，100% 通过 Schema 与脱敏校验）。`
+      : `\n\n> Auto-generated from \`sites/registry.json\`: **${summary.sites}** root domains / **${summary.subapps}** site slices / **${summary.capabilities}** capabilities (**${verifiedCaps}** verified · **${draftCaps}** draft, 100% schema & security validated).`;
 
   return lines.join('\n') + footer;
 }

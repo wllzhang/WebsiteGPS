@@ -46,9 +46,13 @@ test('Benchmark Suite, Matrix Generator & CLI Doctor Diagnostics', async (t) => 
       const reg = JSON.parse(fs.readFileSync(path.join(SITES_DIR, 'registry.json'), 'utf8'));
       const enTable = renderSiteMatrix(reg, { locale: 'en' });
       const zhTable = renderSiteMatrix(reg, { locale: 'zh' });
-      assert.ok(enTable.includes('| `fanqienovel.com` | multi-app |'));
-      assert.ok(zhTable.includes('| `fanqienovel.com` | 多端二级 |'));
+      assert.ok(enTable.includes('| **fanqienovel.com** | **reader/** `read_book_meta`<br>**writer/**'));
+      assert.ok(zhTable.includes('| **fanqienovel.com** | **reader/** `read_book_meta`<br>**writer/**'));
+      assert.ok(enTable.includes('| 🟢 0.97 |'));
+      assert.ok(enTable.includes('| 🟡 Draft |'));
+      assert.ok(zhTable.includes('| 🟡 草案 |'));
       assert.ok(enTable.includes('**17** root domains'));
+      assert.ok(zhTable.includes('**17** 个根域名'));
 
       // CRLF preservation check + earlier prose mention of end marker must not break replacement
       const enFile = path.join(tmp, 'README.md');
