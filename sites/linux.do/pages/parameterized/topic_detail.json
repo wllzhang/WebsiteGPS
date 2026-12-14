@@ -1,0 +1,461 @@
+{
+  "v": 1,
+  "id": "topic_detail",
+  "kind": "parameterized",
+  "title": "LINUX DO Topic Detail",
+  "description": "Discourse topic page displaying headline, category badge, tag pills, and rendered .cooked post bodies.",
+  "status": "verified",
+  "verify_count": 2,
+  "url_patterns": [
+    "https://linux.do/t/:slug/:topic_id(\\d+)/:post_number(\\d+)?",
+    "https://linux.do/t/:topic_id(\\d+)/:post_number(\\d+)?",
+    "https://www.linux.do/t/:slug/:topic_id(\\d+)/:post_number(\\d+)?",
+    "https://www.linux.do/t/:topic_id(\\d+)/:post_number(\\d+)?"
+  ],
+  "wait_ready": {
+    "locator": "topic_title",
+    "timeout_ms": 12000
+  },
+  "locators": {
+    "topic_title": {
+      "description": "Main topic headline link inside #topic-title.",
+      "primary": {
+        "type": "css",
+        "selector": "#topic-title h1 a.fancy-title, #topic-title .fancy-title"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "fancy-title"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "chat-enabled",
+              "uc-enable-composer-redesign",
+              "uc-enable-main-outlet-grid-layout-change",
+              "uc-enable-new-checkbox-style",
+              "uc-floating-dismiss-topics-on-mobile",
+              "uc-modernize-foundation-theme"
+            ]
+          },
+          {
+            "tag": "section",
+            "id": "main",
+            "semanticClasses": [
+              "ember-application"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "discourse-root",
+              "ember-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "main",
+            "id": "main-outlet-wrapper",
+            "semanticClasses": [
+              "wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "main-outlet"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "regular",
+              "ember-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "topic-title",
+            "semanticClasses": [
+              "container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "title-wrapper"
+            ]
+          },
+          {
+            "tag": "h1"
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.2207,
+          "y": 0.1959,
+          "w": 0.2187,
+          "h": 0.0546
+        }
+      }
+    },
+    "topic_posts": {
+      "description": "Rendered .cooked post body blocks across the topic stream.",
+      "primary": {
+        "type": "css",
+        "selector": ".topic-post article[data-post-id] .cooked"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "cooked"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "tag",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "main-outlet"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "regular",
+              "ember-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container",
+              "posts"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "row"
+            ]
+          },
+          {
+            "tag": "section",
+            "id": "topic",
+            "semanticClasses": [
+              "topic-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "posts-wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post-stream"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "topic-post",
+              "clearfix",
+              "post--sticky-avatar",
+              "sticky-avatar",
+              "post--topic-owner",
+              "topic-owner"
+            ]
+          },
+          {
+            "tag": "article",
+            "id": "post_1",
+            "semanticClasses": [
+              "boxed",
+              "onscreen-post"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post__row",
+              "row"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post__body",
+              "topic-body",
+              "clearfix"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "post__regular",
+              "regular",
+              "post__contents",
+              "contents"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.255,
+          "y": 0.3767,
+          "w": 0.5364,
+          "h": 1
+        }
+      }
+    },
+    "topic_category": {
+      "description": "Topic category badge text inside #topic-title.",
+      "primary": {
+        "type": "css",
+        "selector": "#topic-title .badge-category__name"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "generic",
+        "stableAttrs": {
+          "dir": "auto"
+        },
+        "semanticClasses": [
+          "badge-category__name"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "chat-enabled",
+              "uc-enable-composer-redesign",
+              "uc-enable-main-outlet-grid-layout-change",
+              "uc-enable-new-checkbox-style",
+              "uc-floating-dismiss-topics-on-mobile",
+              "uc-modernize-foundation-theme"
+            ]
+          },
+          {
+            "tag": "section",
+            "id": "main",
+            "semanticClasses": [
+              "ember-application"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "discourse-root",
+              "ember-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "main",
+            "id": "main-outlet-wrapper",
+            "semanticClasses": [
+              "wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "main-outlet"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "regular",
+              "ember-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "topic-title",
+            "semanticClasses": [
+              "container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "title-wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "topic-category"
+            ]
+          },
+          {
+            "tag": "a",
+            "semanticClasses": [
+              "badge-category__wrapper"
+            ]
+          },
+          {
+            "tag": "span",
+            "semanticClasses": [
+              "badge-category",
+              "--style-icon"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.2323,
+          "y": 0.2536,
+          "w": 0.0435,
+          "h": 0.0313
+        }
+      }
+    },
+    "topic_tags": {
+      "description": "Topic tag badge links inside #topic-title.",
+      "primary": {
+        "type": "css",
+        "selector": "#topic-title .discourse-tag"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "discourse-tag",
+          "box",
+          "discourse-tag--tag-icons-style"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "bullhorn",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "section",
+            "id": "main",
+            "semanticClasses": [
+              "ember-application"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "discourse-root",
+              "ember-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "main",
+            "id": "main-outlet-wrapper",
+            "semanticClasses": [
+              "wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "main-outlet"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "regular",
+              "ember-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "topic-title",
+            "semanticClasses": [
+              "container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "title-wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "topic-category"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "topic-header-extra"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "list-tags"
+            ]
+          },
+          {
+            "tag": "ul",
+            "semanticClasses": [
+              "discourse-tags"
+            ]
+          },
+          {
+            "tag": "li"
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.2821,
+          "y": 0.2504,
+          "w": 0.0482,
+          "h": 0.0377
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T15:52:21.457Z"
+}

@@ -12,18 +12,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const SITES_DIR = path.join(REPO_ROOT, 'sites');
 
-test('Complete 17-Domain / 25-Subapp Atlas Verification', async (t) => {
-  await t.test('validates all 17 root domains, 25 subapps, 36 capabilities with synced url_patterns and non-empty GUIDE.md', () => {
+test('Complete 18-Domain / 26-Subapp Atlas Verification', async (t) => {
+  await t.test('validates all 18 root domains, 26 subapps, 38 capabilities with synced url_patterns and non-empty GUIDE.md', () => {
     const val = validateSites({ repoRoot: REPO_ROOT, sitesDir: SITES_DIR });
     assert.equal(val.ok, true, JSON.stringify(val.errors, null, 2));
     assert.equal(val.securityViolations.length, 0);
     assert.equal(val.warnings.length, 0, JSON.stringify(val.warnings, null, 2));
-    assert.equal(val.registry.summary.sites, 17);
-    assert.equal(val.registry.summary.subapps, 25);
-    assert.equal(val.registry.summary.capabilities, 36);
+    assert.equal(val.registry.summary.sites, 18);
+    assert.equal(val.registry.summary.subapps, 26);
+    assert.equal(val.registry.summary.capabilities, 38);
 
     const all = discoverAllSites(SITES_DIR);
-    assert.equal(all.length, 25);
+    assert.equal(all.length, 26);
     for (const { dir, site } of all) {
       // Every page's site.json url_patterns must match its page file
       for (const pMeta of site.pages) {
@@ -50,17 +50,17 @@ test('Complete 17-Domain / 25-Subapp Atlas Verification', async (t) => {
     // Tier-1 CLI progressive disclosure truncates >10 root domains by default and supports --limit=20
     const defaultList = runCli(['list', '--sites-dir', SITES_DIR]);
     assert.equal(defaultList.exitCode, 0);
-    assert.equal(defaultList.envelope.data.total, 17);
+    assert.equal(defaultList.envelope.data.total, 18);
     assert.equal(defaultList.envelope.data.returned, 5);
-    assert.match(defaultList.envelope.data.truncated_note, /\.\.\. 12 more/);
+    assert.match(defaultList.envelope.data.truncated_note, /\.\.\. 13 more/);
 
     const fullList = runCli(['list', '--sites-dir', SITES_DIR, '--limit', '20']);
     assert.equal(fullList.exitCode, 0);
-    assert.equal(fullList.envelope.data.returned, 17);
+    assert.equal(fullList.envelope.data.returned, 18);
     assert.equal(fullList.envelope.data.truncated_note, null);
   });
 
-  await t.test('routes sample URLs across all 24 subapps with exact param extraction', () => {
+  await t.test('routes sample URLs across all 26 subapps with exact param extraction', () => {
     const routingCases = [
       ['https://fanqienovel.com/page/7123456', 'fanqienovel.com/reader', 'book_detail', { book_id: '7123456' }],
       ['https://fanqienovel.com/main/writer/publish-short/', 'fanqienovel.com/writer', 'publish_short', {}],
@@ -87,6 +87,8 @@ test('Complete 17-Domain / 25-Subapp Atlas Verification', async (t) => {
       ['https://www.reddit.com/r/MachineLearning/comments/1abc2d/websitegps_release/', 'reddit.com', 'post_comments', { subreddit: 'MachineLearning', post_id: '1abc2d', slug: 'websitegps_release' }],
       ['https://github.com/octocat/hello-world/issues/42', 'github.com', 'issue_detail', { owner: 'octocat', repo: 'hello-world', issue_number: '42' }],
       ['https://www.v2ex.com/t/1042001', 'v2ex.com', 'topic_detail', { topic_id: '1042001' }],
+      ['https://linux.do/t/topic/1776670', 'linux.do', 'topic_detail', { slug: 'topic', topic_id: '1776670' }],
+      ['https://linux.do/latest', 'linux.do', 'forum_home', {}],
     ];
 
     for (const [url, expectedSite, expectedPage, expectedParams] of routingCases) {

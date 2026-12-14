@@ -51,8 +51,9 @@ test('Benchmark Suite, Matrix Generator & CLI Doctor Diagnostics', async (t) => 
       assert.ok(enTable.includes('| 🟢 0.97 |'));
       assert.ok(enTable.includes('| 🟡 Draft |'));
       assert.ok(zhTable.includes('| 🟡 草案 |'));
-      assert.ok(enTable.includes('**17** root domains'));
-      assert.ok(zhTable.includes('**17** 个根域名'));
+      assert.ok(enTable.includes('| **linux.do** |'));
+      assert.ok(enTable.includes('**18** root domains'));
+      assert.ok(zhTable.includes('**18** 个根域名'));
 
       // CRLF preservation check + earlier prose mention of end marker must not break replacement
       const enFile = path.join(tmp, 'README.md');
