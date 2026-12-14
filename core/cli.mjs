@@ -498,6 +498,32 @@ function slimMatchForCli(res, flags, sitesDir, requestedSlots = null) {
       page.missing_slots = missing;
     }
   }
+  if (mode === 'selectors') {
+    const slimPage = {
+      id: page.id,
+      kind: page.kind,
+      ...(page.root_hint ? { root_hint: page.root_hint } : {}),
+      ...(page.params && Object.keys(page.params).length ? { params: page.params } : {}),
+      overlayApplied: Boolean(page.overlayApplied),
+      ...(page.wait_ready ? { wait_ready: page.wait_ready } : {}),
+      locators: page.locators || {},
+      ...(page.modes && Object.keys(page.modes).length ? { modes: page.modes } : {}),
+      ...(page.overlays && Object.keys(page.overlays).length ? { overlays: page.overlays } : {}),
+      ...(page.missing_slots ? { missing_slots: page.missing_slots } : {}),
+    };
+    return {
+      matched: res.matched,
+      site: res.site ? { id: res.site.id, status: res.site.status, dir: res.site.dir } : null,
+      locale: res.locale,
+      route_hint,
+      page: slimPage,
+      capabilities: (res.capabilities || []).map((c) => ({
+        id: c.id,
+        status: c.status,
+        path: c.path,
+      })),
+    };
+  }
   return { ...res, route_hint, page };
 }
 

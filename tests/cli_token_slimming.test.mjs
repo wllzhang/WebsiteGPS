@@ -295,6 +295,12 @@ describe('Workstream C · CLI Token Slimming (compact JSON, --pretty, --selector
       assert.deepEqual(modal.locators.confirm_btn.depends_on, ['title_input']);
       assert.equal(modal.locators.confirm_btn.has_fingerprint, true);
       assert.equal(modal.locators.confirm_btn.description, undefined);
+
+      // Envelope itself is slimmed (matching compact mode's lean site/capabilities shape, omitting prose)
+      assert.equal(res.envelope.data.page.description, undefined);
+      assert.equal(res.envelope.data.capabilities[0].description, undefined);
+      assert.deepEqual(Object.keys(res.envelope.data.capabilities[0]).sort(), ['id', 'path', 'status']);
+      assert.deepEqual(Object.keys(res.envelope.data.site).sort(), ['dir', 'id', 'status']);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
