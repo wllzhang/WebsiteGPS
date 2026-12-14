@@ -2,11 +2,12 @@
   "v": 1,
   "id": "initiate_contract_sign",
   "title": "Initiate Electronic Contract Signing",
-  "description": "Starts electronic book contract application from short-manage and hands off signing to letsign.com.",
+  "description": "Starts electronic short-story contract application from /main/writer/short-sign (Arco Table icon-only action) and hands off signing to letsign.com.",
   "status": "draft",
   "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
+    "short_sign",
     "short_manage",
     {
       "$ref": "letsign.com#/pages/contract_sign",
@@ -24,7 +25,7 @@
     "properties": {
       "book_title": {
         "type": "string",
-        "description": "Target work title visible in the short-manage list."
+        "description": "Target work title visible in short_sign_table on /main/writer/short-sign."
       }
     },
     "required": [
@@ -35,12 +36,15 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Locate eligible or pending-sign work row in short-manage and trigger contract drawer or letsign.com redirect.",
+      "description": "Navigate to /main/writer/short-sign (or click short_manage_sign_mgmt_btn from /main/writer/short-manage), locate the target work row inside short_sign_table, trigger the icon-only apply_contract_btn (.short-sign-table-action), and hand off pending signing to letsign.com.",
       "slots": {
         "required": [
-          "apply_contract_btn"
+          "short_sign_table"
         ],
         "optional": [
+          "writer_header_user",
+          "short_manage_sign_mgmt_btn",
+          "apply_contract_btn",
           "pending_sign_btn"
         ]
       }
@@ -68,11 +72,11 @@
   "risk_control": {
     "max_retries": 0,
     "cooldown_ms": 10000,
-    "notes": "Legally binding contract flow; never auto-retry without re-checking status in short-manage."
+    "notes": "Legally binding contract flow; never auto-retry without re-checking contract status in /main/writer/short-sign."
   },
   "verify": {
-    "description": "Browser redirects to letsign.com signing flow or short-manage reflects updated contract status.",
+    "description": "Browser opens the contract application / letsign.com signing flow or /main/writer/short-sign reflects updated contract status.",
     "strategy": "url_change"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T07:50:00Z"
 }

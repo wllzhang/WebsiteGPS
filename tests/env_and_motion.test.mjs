@@ -554,7 +554,7 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
     let pageCount = 0;
     let capCount = 0;
     const terminalSlots = new Set([
-      'save_draft_btn', 'save_draft_role_btn', 'submit_publish_btn', 'publish_btn',
+      'save_draft_btn', 'save_draft_role_btn', 'submit_publish_btn', 'next_step_btn', 'publish_btn',
       'publish_ebook_btn', 'post_btn', 'send_btn', 'close_composer_btn',
       'confirm_save_draft_btn', 'close_dialog_btn', 'generate_btn', 'confirm_sign_btn',
     ]);
@@ -590,7 +590,7 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
       }
     };
     walk(path.resolve('sites'));
-    assert.equal(pageCount, 38);
+    assert.equal(pageCount, 39);
     assert.equal(capCount, 27);
     for (const expected of ['css', 'role_name', 'anchored', 'text_bounds']) {
       assert.ok(primTypes.has(expected), `Expected primitive "${expected}" to be used in production sites/`);

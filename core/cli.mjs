@@ -18,6 +18,20 @@ import { ENV_PROBE_PATH, evaluateEnvSignals, formatEnvReport, getEnvProbeScript 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 
+const BOOLEAN_FLAGS = new Set([
+  'compact',
+  'include-fingerprints',
+  'write-registry',
+  'in-place',
+  'read-only',
+  'print-probe',
+  'raw',
+  'receipt',
+  'report',
+  'strict',
+  'fail-on-block',
+]);
+
 function parseArgs(argv) {
   const positionals = [];
   const flags = {};
@@ -30,7 +44,7 @@ function parseArgs(argv) {
       } else {
         const key = arg.slice(2);
         const next = argv[i + 1];
-        if (next !== undefined && !next.startsWith('--')) {
+        if (!BOOLEAN_FLAGS.has(key) && next !== undefined && !next.startsWith('--')) {
           flags[key] = next;
           i++;
         } else {

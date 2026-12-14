@@ -2,9 +2,9 @@
   "v": 1,
   "id": "publish_short_story",
   "title": "Publish or Draft Fanqie Short Story",
-  "description": "Maps Fanqie short-story editor controls (title, ProseMirror body, optional cover) and both save_draft_btn and submit_publish_btn exits.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Maps Fanqie single-page short-story editor, right-hand config panel (AI, category, lazy cover drawer, trial payline, agreement modal), save_draft_btn, and header next_step_btn modal chain.",
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "publish_short",
@@ -21,15 +21,31 @@
     "properties": {
       "title": {
         "type": "string",
-        "description": "Short story title."
+        "description": "Short story title entered into story_title_input."
       },
       "body": {
         "type": "string",
-        "description": "Plain-text or paragraph-delimited story body."
+        "description": "Plain-text or paragraph-delimited story body filled into story_body_editor (ProseMirror)."
       },
       "cover": {
         "type": "string",
-        "description": "Optional cover image file path to upload."
+        "description": "Optional cover image file path uploaded via cover_config_trigger -> cover_drawer_local_upload_tab -> cover_file_input."
+      },
+      "use_ai": {
+        "type": "boolean",
+        "description": "Optional AI assistance declaration mapped to ai_yes_radio_label / ai_no_radio_label."
+      },
+      "category": {
+        "type": "string",
+        "description": "Optional primary category label selected from category_select_trigger / category_option_item."
+      },
+      "trial_ratio": {
+        "type": "integer",
+        "description": "Optional paid trial reading percentage (15-85, default 75) configured via trial_ratio_btn / trial_payline_selection."
+      },
+      "accept_agreement": {
+        "type": "boolean",
+        "description": "Optional flag to confirm agreement_checkbox_label and the '短故事发布事项' agreement modal."
       }
     },
     "required": [
@@ -41,16 +57,37 @@
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Fill title, ProseMirror body paragraphs, and optional cover; caller chooses whether to stop at ready_handoff, click save_draft_btn, or click submit_publish_btn.",
+      "description": "Fill title, ProseMirror body paragraphs, and optional right-panel config (AI, category, lazy cover drawer, trial payline, agreement modal); caller chooses ready_handoff, save_draft_btn, or next_step_btn submit modal chain.",
       "slots": {
         "required": [
           "story_title_input",
           "story_body_editor"
         ],
         "optional": [
+          "cover_config_trigger",
+          "cover_drawer_local_upload_tab",
           "cover_file_input",
+          "cover_crop_confirm_upload_btn",
+          "cover_drawer_confirm_done_btn",
+          "cover_drawer_close_btn",
+          "cover_preview_img",
+          "ai_yes_radio_label",
+          "ai_no_radio_label",
+          "category_select_trigger",
+          "category_dropdown_popup",
+          "category_option_item",
+          "trial_ratio_btn",
+          "trial_payline_selection",
+          "trial_pay_badge",
+          "agreement_checkbox_input",
+          "agreement_checkbox_label",
+          "agreement_read_agree_btn",
           "save_draft_btn",
-          "submit_publish_btn"
+          "next_step_btn",
+          "content_check_basic_btn",
+          "content_check_continue_btn",
+          "submit_confirm_ok_btn",
+          "publish_success_modal"
         ]
       }
     }
@@ -60,13 +97,21 @@
     "ready_handoff",
     "submit"
   ],
+  "checkpoints": [
+    {
+      "id": "agreement_notice_countdown",
+      "kind": "countdown_confirm",
+      "page_ref": "publish_short",
+      "description": "First click on agreement_checkbox_label on a fresh draft pops the '短故事发布事项' modal where '我已阅读并同意' may require waiting until enabled before checking."
+    }
+  ],
   "constraints": {
     "rules": [
       {
-        "field": "trial",
+        "field": "trial_ratio",
         "kind": "custom",
         "limit": 85,
-        "description": "Trial reading percentage must fall between 15 and 85 (default 75)."
+        "description": "Trial reading percentage must fall between 15 and 85 (default 75); trial_ratio_btn stays disabled until body meets minimum length."
       }
     ]
   },
@@ -74,13 +119,19 @@
   "risk_control": {
     "max_retries": 1,
     "cooldown_ms": 5000,
-    "notes": "Always verify floating toasts via probeFloatingFeedback(exclude_editable=true); caller controls whether to save draft or submit."
+    "notes": "Verify draft receipts via probeFloatingFeedback(exclude_editable=true); verify submit via .publish-short-success-modal and/or read_writer_analytics page_fetch without expecting a URL redirect."
   },
   "verify": {
-    "description": "In draft mode, confirm draft save receipt via floating feedback (excluding ProseMirror editor text); in submit mode, confirm redirect off /publish-short/ or explicit publish success receipt with zero rate-limit toasts.",
-    "strategy": "floating_feedback",
+    "description": "In draft mode, confirm '成功保存至草稿箱' via probeFloatingFeedback(exclude_editable=true). In submit mode, Fanqie stays on /publish-short/:draft_id without URL redirect; confirm publish_success_modal (.publish-short-success-modal, '发布成功') is visible and/or cross-verify via read_writer_analytics page_fetch.",
+    "strategy": "dom_state",
+    "locator": "publish_success_modal",
+    "expected_text": {
+      "zh": [
+        "发布成功"
+      ]
+    },
     "exclude_editable": true,
     "timeout_ms": 15000
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T07:50:00Z"
 }

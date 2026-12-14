@@ -1,0 +1,256 @@
+{
+  "v": 1,
+  "id": "short_sign",
+  "kind": "canonical",
+  "title": "Fanqie Short Story Contract Management",
+  "description": "Dedicated short-story contract signing table (/main/writer/short-sign) rendered with Arco Table and icon-only row action triggers.",
+  "status": "draft",
+  "verify_count": 0,
+  "url_patterns": [
+    "https://fanqienovel.com/main/writer/short-sign",
+    "https://fanqienovel.com/main/writer/short-sign/",
+    "https://www.fanqienovel.com/main/writer/short-sign",
+    "https://www.fanqienovel.com/main/writer/short-sign/"
+  ],
+  "wait_ready": {
+    "locator": "short_sign_table",
+    "timeout_ms": 12000
+  },
+  "locators": {
+    "short_sign_table": {
+      "description": "Arco Table listing short stories and contract status (columns: 短故事名称, 签约状态, 字数, 时间, 操作).",
+      "primary": {
+        "type": "css",
+        "selector": ".arco-table.short-sign-table, .arco-table"
+      },
+      "allow_methods": [
+        "wait",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "arco-table",
+          "arco-table-size-default",
+          "arco-table-hover",
+          "short-sign-table"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "serial-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "serial-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content",
+              "new-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-short-sign"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3417,
+          "y": 0.257,
+          "w": 0.4337,
+          "h": 0.6721
+        }
+      }
+    },
+    "apply_contract_btn": {
+      "description": "Icon-only row action div (.short-sign-table-action.short-sign-table-action--unread) inside tbody tr.arco-table-tr for an eligible short story; has empty innerText.",
+      "primary": {
+        "type": "css",
+        "selector": ".short-sign-table-action"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".short-sign-table-action-wrapper > div"
+          },
+          "status": "verified"
+        },
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "申请签约",
+                "去签约"
+              ],
+              "en": [
+                "Apply Contract"
+              ]
+            }
+          },
+          "status": "legacy"
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "short-sign-table-action",
+          "short-sign-table-action--unread"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "serial-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-spin"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-spin-children"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-content-scroll"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-content-inner"
+            ]
+          },
+          {
+            "tag": "table"
+          },
+          {
+            "tag": "tbody"
+          },
+          {
+            "tag": "tr",
+            "semanticClasses": [
+              "arco-table-tr"
+            ]
+          },
+          {
+            "tag": "td",
+            "semanticClasses": [
+              "arco-table-td"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-table-cell"
+            ]
+          },
+          {
+            "tag": "span",
+            "semanticClasses": [
+              "arco-table-cell-wrap-value"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-sign-table-action-wrapper"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.7379,
+          "y": 0.3152,
+          "w": 0.0094,
+          "h": 0.0201
+        }
+      }
+    },
+    "pending_sign_btn": {
+      "description": "Action control opening the letsign.com electronic contract signing flow for a pending-sign work.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": {
+          "zh": [
+            "立即签约",
+            "签署合同",
+            "去签署"
+          ],
+          "en": [
+            "Sign Contract"
+          ]
+        }
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".short-sign-table-action"
+          },
+          "status": "probation"
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    }
+  },
+  "updated_at": "2026-12-14T07:50:00Z"
+}

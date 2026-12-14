@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T07:35:35.496Z",
+  "generated_at": "2026-12-14T07:57:15.377Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -45,7 +45,7 @@
           "writer"
         ],
         "capability_count": 5,
-        "health_score": 0.86
+        "health_score": 0.94
       },
       {
         "root_domain": "github.com",
@@ -287,7 +287,7 @@
         "root_domain": "fanqienovel.com",
         "subapp": "writer",
         "title": "Fanqie Novel Writer Console",
-        "description": "Author workbench for short-story publishing, chapter drafting, and cross-domain contract signing handoff.",
+        "description": "Author workbench for short-story publishing, analytics, chapter drafting, and cross-domain contract signing handoff.",
         "domains": [
           "fanqienovel.com",
           "www.fanqienovel.com"
@@ -299,9 +299,9 @@
           "sso.toutiao.com",
           "passport.fanqienovel.com"
         ],
-        "status": "draft",
-        "health_score": 0.72,
-        "page_count": 6,
+        "status": "verified",
+        "health_score": 0.88,
+        "page_count": 7,
         "capability_ids": [
           "publish_short_story",
           "initiate_contract_sign",
@@ -826,7 +826,7 @@
         "site_id": "fanqienovel.com/writer",
         "id": "initiate_contract_sign",
         "title": "Initiate Electronic Contract Signing",
-        "description": "Starts electronic book contract application from short-manage and hands off signing to letsign.com.",
+        "description": "Starts electronic short-story contract application from /main/writer/short-sign (Arco Table icon-only action) and hands off signing to letsign.com.",
         "status": "draft",
         "strategies": [
           "slot_workflow"
@@ -849,8 +849,8 @@
         "site_id": "fanqienovel.com/writer",
         "id": "publish_short_story",
         "title": "Publish or Draft Fanqie Short Story",
-        "description": "Maps Fanqie short-story editor controls (title, ProseMirror body, optional cover) and both save_draft_btn and submit_publish_btn exits.",
-        "status": "draft",
+        "description": "Maps Fanqie single-page short-story editor, right-hand config panel (AI, category, lazy cover drawer, trial payline, agreement modal), save_draft_btn, and header next_step_btn modal chain.",
+        "status": "verified",
         "strategies": [
           "slot_workflow"
         ],

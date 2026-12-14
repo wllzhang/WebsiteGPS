@@ -3,9 +3,9 @@
   "id": "short_manage",
   "kind": "canonical",
   "title": "Fanqie Short Story Management List",
-  "description": "Management dashboard displaying published short stories, draft items, and contract signing triggers.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Management dashboard displaying published short stories, draft box, new story entry, and navigation link to /main/writer/short-sign.",
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://fanqienovel.com/main/writer/short-manage",
     "https://fanqienovel.com/main/writer/short-manage/",
@@ -13,55 +13,495 @@
     "https://www.fanqienovel.com/main/writer/short-manage/"
   ],
   "wait_ready": {
-    "locator": "apply_contract_btn",
+    "locator": "short_manage_sign_mgmt_btn",
     "timeout_ms": 12000
   },
+  "auth_check": {
+    "logged_in_locator": "writer_header_user",
+    "redirect_hosts": [
+      "sso.toutiao.com",
+      "passport.fanqienovel.com"
+    ]
+  },
   "locators": {
-    "apply_contract_btn": {
-      "description": "Contract application trigger for an eligible short story row.",
+    "writer_header_user": {
+      "description": "Writer header author badge displaying logged-in pen name for pre-action identity verification.",
       "primary": {
-        "type": "role_name",
-        "role": "button",
-        "name": {
-          "zh": [
-            "申请签约",
-            "去签约"
-          ],
-          "en": [
-            "Apply Contract"
-          ]
-        }
+        "type": "css",
+        "selector": ".muye-header-user"
       },
       "allow_methods": [
-        "click",
+        "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "muye-header-user"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "serial-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-header"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-header-bg"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-header-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-header-content-right"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.7417,
+          "y": 0.0241,
+          "w": 0.0487,
+          "h": 0.0281
+        }
+      }
     },
-    "pending_sign_btn": {
-      "description": "Action button opening the letsign.com electronic signing flow for a pending-sign work.",
+    "short_manage_sign_mgmt_btn": {
+      "description": "Header navigation link ('签约管理') navigating from /main/writer/short-manage to /main/writer/short-sign.",
       "primary": {
         "type": "role_name",
-        "role": "button",
+        "role": "link",
         "name": {
           "zh": [
-            "立即签约",
-            "签署合同",
-            "去签署"
-          ],
-          "en": [
-            "Sign Contract"
+            "签约管理"
           ]
         }
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "a[href*='short-sign']"
+          },
+          "status": "verified"
+        },
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "签约管理"
+              ]
+            }
+          },
+          "status": "verified"
+        }
+      ],
       "allow_methods": [
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {},
+        "semanticClasses": [],
+        "text": "签约管理",
+        "ariaName": "签约管理",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 4,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content",
+              "new-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-short-manage"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "book-manage"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-0",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-article"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-article-header"
+            ]
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.6218,
+          "y": 0.2116,
+          "w": 0.0543,
+          "h": 0.0156
+        }
+      }
+    },
+    "short_manage_draft_box_btn": {
+      "description": "Header navigation link ('草稿箱') opening the short-story draft box.",
+      "primary": {
+        "type": "role_name",
+        "role": "link",
+        "name": {
+          "zh": [
+            "草稿箱"
+          ]
+        }
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "草稿箱"
+              ]
+            }
+          },
+          "status": "verified"
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {},
+        "semanticClasses": [],
+        "text": "草稿箱",
+        "ariaName": "草稿箱",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 2,
+        "siblingCount": 4,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content",
+              "new-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-short-manage"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "book-manage"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-0",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-article"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-article-header"
+            ]
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.6761,
+          "y": 0.2116,
+          "w": 0.0543,
+          "h": 0.0156
+        }
+      }
+    },
+    "short_manage_new_story_btn": {
+      "description": "Header navigation link ('新建短故事') opening /main/writer/publish-short in a new tab.",
+      "primary": {
+        "type": "role_name",
+        "role": "link",
+        "name": {
+          "zh": [
+            "新建短故事"
+          ]
+        }
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "新建短故事"
+              ]
+            }
+          },
+          "status": "verified"
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {
+          "target": "_blank"
+        },
+        "semanticClasses": [],
+        "text": "新建短故事",
+        "ariaName": "新建短故事",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 3,
+        "siblingCount": 4,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content",
+              "new-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-short-manage"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "book-manage"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-0",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-article"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-article-header"
+            ]
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.7304,
+          "y": 0.2116,
+          "w": 0.045,
+          "h": 0.0156
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T07:50:00Z"
 }
