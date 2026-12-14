@@ -579,13 +579,45 @@
     };
   }
 
+  const VISIBLE_OVERLAY_WRAPPER_RE =
+    /(?:^|\s)(?:byte-modal-wrapper|arco-modal-wrapper|byte-drawer-wrapper|arco-drawer-wrapper|ant-modal-wrap|ant-drawer|el-dialog__wrapper|el-overlay)(?:\s|$)/;
+
+  function isVisibleAriaHiddenOverlayAncestor(cur, styleCache) {
+    if (!cur || !isElementNode(cur)) return false;
+    const role = (getAttr(cur, 'role') || '').toLowerCase();
+    const cls = typeof domGet(cur, 'className') === 'string' ? domGet(cur, 'className') : getAttr(cur, 'class') || '';
+    if (role !== 'dialog' && role !== 'alertdialog' && !VISIBLE_OVERLAY_WRAPPER_RE.test(cls)) {
+      return false;
+    }
+    const cs = getStyle(cur, styleCache);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') return false;
+    const rect = getElementRectLocal(cur, styleCache);
+    if (rect.width > 0 && rect.height > 0) return true;
+    const doc = getOwnerDoc(cur);
+    const body = doc ? domGet(doc, 'body') || domGet(doc, 'documentElement') : null;
+    if (body) {
+      const br = domCall(body, 'getBoundingClientRect');
+      if (br && br.width === 0 && br.height === 0) {
+        return cs.width !== '0px' && cs.height !== '0px';
+      }
+    }
+    return false;
+  }
+
   function hasHiddenAncestor(el, styleCache) {
     let cur = el;
     let guard = 0;
     while (cur && guard < MAX_DEPTH) {
       guard++;
       if (isElementNode(cur)) {
-        if (domGet(cur, 'hidden') || getAttr(cur, 'aria-hidden') === 'true') return true;
+        if (domGet(cur, 'hidden')) return true;
+        if (getAttr(cur, 'aria-hidden') === 'true') {
+          // UI kits such as Byte Design / Arco sometimes leave aria-hidden="true" on active,
+          // visually rendered modal/drawer wrappers (.byte-modal-wrapper / .byte-drawer-wrapper).
+          if (cur === el || !isVisibleAriaHiddenOverlayAncestor(cur, styleCache)) {
+            return true;
+          }
+        }
         const cs = getStyle(cur, styleCache);
         if (cs.display === 'none') return true;
       }
@@ -2799,7 +2831,6 @@
     }
     return false;
   }
-
   function auditSingleLocator(name, spec, opts) {
     const options = opts || {};
     const resolved = resolveLocator(spec, options);
