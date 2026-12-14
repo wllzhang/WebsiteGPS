@@ -10,8 +10,10 @@
  *  6. Enforces --allow-removals=N against previous registry.json
  *  7. Compiles 3-tier progressive sites/registry.json (sites -> subapps -> capabilities)
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { SchemaRegistry } from './schema_engine.mjs';
 import { discoverAllSites } from './matcher.mjs';
@@ -533,6 +535,38 @@ export function validateSites(opts = {}) {
             message: `wait_ready.locator "${pageObj.wait_ready.locator}" not found in page locators or shared bundles`,
           });
         }
+
+        // Verify depends_on and mode.trigger_locator references resolve within pageLocKeys
+        const checkDependsOn = (locMap, basePath) => {
+          for (const [locName, spec] of Object.entries(locMap || {})) {
+            if (!spec || !Array.isArray(spec.depends_on)) continue;
+            for (const dep of spec.depends_on) {
+              if (!pageLocKeys.has(dep)) {
+                errors.push({
+                  file: full,
+                  path: `${basePath}.${locName}.depends_on`,
+                  message: `Dangling depends_on locator "${dep}" not found in page locators or shared bundles`,
+                });
+              }
+            }
+          }
+        };
+        checkDependsOn(pageObj.locators, '$.locators');
+        for (const [mKey, m] of Object.entries(pageObj.modes || {})) {
+          if (!m || typeof m !== 'object') continue;
+          if (typeof m.trigger_locator === 'string' && !pageLocKeys.has(m.trigger_locator)) {
+            errors.push({
+              file: full,
+              path: `$.modes.${mKey}.trigger_locator`,
+              message: `Dangling mode trigger_locator "${m.trigger_locator}" not found in page locators or shared bundles`,
+            });
+          }
+          checkDependsOn(m.locators, `$.modes.${mKey}.locators`);
+        }
+        for (const [ovKey, ov] of Object.entries(pageObj.overlays || {})) {
+          if (!ov || typeof ov !== 'object') continue;
+          checkDependsOn(ov.locators, `$.overlays.${ovKey}.locators`);
+        }
       } catch (err) {
         errors.push({ file: full, message: `JSON parse failed: ${err.message}` });
       }
@@ -595,8 +629,19 @@ export function validateSites(opts = {}) {
             }
           }
         }
-        // Verify strategy slot references and runner/entry integrity
+        // Verify explicitly declared guide file exists
         const capDir = path.dirname(full);
+        if (typeof capObj.guide === 'string' && capObj.guide.trim()) {
+          const guidePath = path.join(capDir, capObj.guide);
+          if (!fs.existsSync(guidePath)) {
+            errors.push({
+              file: full,
+              path: '$.guide',
+              message: `Declared guide file "${capObj.guide}" does not exist`,
+            });
+          }
+        }
+        // Verify strategy slot references and runner/entry integrity
         for (let si = 0; si < (capObj.strategies || []).length; si++) {
           const strat = capObj.strategies[si];
           if (strat && strat.slots && !hasCrossSitePageRef) {
@@ -620,15 +665,26 @@ export function validateSites(opts = {}) {
                 path: `$.strategies[${si}].runner`,
                 message: `Declared runner file "${strat.runner}" does not exist`,
               });
-            } else if (strat.entry) {
+            } else {
               const runnerSrc = fs.readFileSync(runnerPath, 'utf8');
-              const entryRe = new RegExp(`\\b${String(strat.entry).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
-              if (!entryRe.test(runnerSrc)) {
+              try {
+                new vm.Script(runnerSrc, { filename: runnerPath });
+              } catch (syntaxErr) {
                 errors.push({
-                  file: full,
-                  path: `$.strategies[${si}].entry`,
-                  message: `Declared runner entry "${strat.entry}" not found in ${strat.runner}`,
+                  file: runnerPath,
+                  path: `$.strategies[${si}].runner`,
+                  message: `Runner JS syntax error: ${syntaxErr.message}`,
                 });
+              }
+              if (strat.entry) {
+                const entryRe = new RegExp(`\\b${String(strat.entry).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+                if (!entryRe.test(runnerSrc)) {
+                  errors.push({
+                    file: full,
+                    path: `$.strategies[${si}].entry`,
+                    message: `Declared runner entry "${strat.entry}" not found in ${strat.runner}`,
+                  });
+                }
               }
             }
           }
@@ -695,8 +751,18 @@ export function validateSites(opts = {}) {
   const ok = errors.length === 0 && securityViolations.length === 0;
 
   if (ok && writeRegistry) {
-    fs.mkdirSync(path.dirname(registryPath), { recursive: true });
-    fs.writeFileSync(registryPath, JSON.stringify(compiledRegistry, null, 2) + '\n', 'utf8');
+    const regDir = path.dirname(registryPath);
+    fs.mkdirSync(regDir, { recursive: true });
+    const tmpReg = path.join(regDir, `.registry.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`);
+    try {
+      fs.writeFileSync(tmpReg, JSON.stringify(compiledRegistry, null, 2) + '\n', 'utf8');
+      fs.renameSync(tmpReg, registryPath);
+    } catch (err) {
+      try {
+        if (fs.existsSync(tmpReg)) fs.unlinkSync(tmpReg);
+      } catch {}
+      throw err;
+    }
   }
 
   return {
