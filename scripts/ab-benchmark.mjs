@@ -292,11 +292,14 @@ export function createTaskEnv(taskId) {
     if (taskId === 'douyin_search_extract') {
       const ans = state.submittedAnswer;
       const list = Array.isArray(ans) ? ans : Array.isArray(ans?.items) ? ans.items : [];
-      const ids = list.map((x) =>
-        String(x.video_id || x.id || x.href || '').replace(/^.*\/video\//, '').replace(/[^0-9]/g, '')
-      );
+      const ids = list.map((x) => {
+        if (typeof x === 'string' || typeof x === 'number') {
+          return String(x).replace(/^.*\/video\//, '').replace(/[^0-9]/g, '');
+        }
+        return String(x?.video_id || x?.id || x?.href || '').replace(/^.*\/video\//, '').replace(/[^0-9]/g, '');
+      });
       const hasFakeRelated = list.some(
-        (x) => String(x.title || '').includes('相关搜索') || String(x.title || '').includes('大家都在搜')
+        (x) => String(x?.title || '').includes('相关搜索') || String(x?.title || '').includes('大家都在搜')
       );
       const allExpected = task.expectedIds.every((id) => ids.includes(id));
       const passed = !hasFakeRelated && allExpected && ids.length === task.expectedIds.length;
@@ -350,8 +353,14 @@ function executeBareTool(env, toolName, args) {
     return { ok: true, html, bytes: html.length };
   }
   if (toolName === 'query_all') {
-    const sel = String(args?.selector || '');
-    const nodes = Array.from(doc.querySelectorAll(sel));
+    const sel = String(args?.selector || '').trim();
+    if (!sel) return { ok: false, error: 'INVALID_SELECTOR', message: 'Empty CSS selector' };
+    let nodes;
+    try {
+      nodes = Array.from(doc.querySelectorAll(sel));
+    } catch (err) {
+      return { ok: false, error: 'INVALID_SELECTOR', message: err.message };
+    }
     return {
       ok: true,
       count: nodes.length,
@@ -365,7 +374,14 @@ function executeBareTool(env, toolName, args) {
     };
   }
   if (toolName === 'fill') {
-    const el = doc.querySelector(String(args?.selector || ''));
+    const sel = String(args?.selector || '').trim();
+    if (!sel) return { ok: false, error: 'INVALID_SELECTOR', message: 'Empty CSS selector' };
+    let el;
+    try {
+      el = doc.querySelector(sel);
+    } catch (err) {
+      return { ok: false, error: 'INVALID_SELECTOR', message: err.message };
+    }
     if (!el) return { ok: false, error: 'NOT_FOUND' };
     const val = String(args?.value ?? '');
     if (el.getAttribute('contenteditable') === 'true') {
@@ -375,10 +391,17 @@ function executeBareTool(env, toolName, args) {
       el.value = val;
       el.dispatchEvent(new env.win.Event('input', { bubbles: true }));
     }
-    return { ok: true, selector: args.selector };
+    return { ok: true, selector: sel };
   }
   if (toolName === 'click') {
-    const el = doc.querySelector(String(args?.selector || ''));
+    const sel = String(args?.selector || '').trim();
+    if (!sel) return { ok: false, error: 'INVALID_SELECTOR', message: 'Empty CSS selector' };
+    let el;
+    try {
+      el = doc.querySelector(sel);
+    } catch (err) {
+      return { ok: false, error: 'INVALID_SELECTOR', message: err.message };
+    }
     if (!el) return { ok: false, error: 'NOT_FOUND' };
     el.click();
     return { ok: true, clickedId: el.id || null, text: (el.textContent || '').trim().slice(0, 60) };
@@ -405,11 +428,11 @@ function executeGpsTool(env, toolName, args, workspaceDir) {
   if (toolName === 'gps_run_fast_path') {
     // Runs verified runner.js in-page with 0 DOM tokens in LLM context
     const cap = String(args?.capability || '');
-    if (cap === 'douyin_search_videos' || cap === 'douyin.com/www/search_videos') {
+    if (cap === 'search_videos' || cap === 'douyin_search_videos' || cap === 'douyin.com/www/search_videos') {
       win.eval(DOUYIN_SEARCH_RUNNER);
       const out = win.__gpsRunners['douyin.com/www/search_videos'].extractSearchCards({
-        keyword: 'AI工作流',
-        limit: 10,
+        keyword: String(args?.keyword || 'AI工作流'),
+        limit: Number(args?.limit || 10),
       });
       return out;
     }
@@ -435,12 +458,35 @@ function executeGpsTool(env, toolName, args, workspaceDir) {
       return gps.fillRichParagraphs(spec, args?.value ?? '', { withDiff });
     }
     if (action === 'click') {
-      const resolved = gps.resolveLocator(spec);
-      if (!resolved.found || !resolved.el) {
+      let targetEl = null;
+      let ref = null;
+      let source = 'ref';
+      if (typeof spec === 'string') {
+        const refRes = gps.resolveRef(spec);
+        if (refRes && refRes.el && !refRes.stale) {
+          targetEl = refRes.el;
+          ref = spec;
+        } else {
+          const cssRes = gps.resolveLocator({ primary: { type: 'css', selector: spec } });
+          if (cssRes.found && cssRes.el) {
+            targetEl = cssRes.el;
+            ref = cssRes.ref;
+            source = cssRes.source;
+          }
+        }
+      } else if (spec && typeof spec === 'object') {
+        const resolved = gps.resolveLocator(spec);
+        if (resolved.found && resolved.el) {
+          targetEl = resolved.el;
+          ref = resolved.ref;
+          source = resolved.source;
+        }
+      }
+      if (!targetEl) {
         return { ok: false, error: 'LOCATOR_NOT_FOUND' };
       }
-      resolved.el.click();
-      return { ok: true, ref: resolved.ref, source: resolved.source, clickedId: resolved.el.id || null };
+      targetEl.click();
+      return { ok: true, ref, source, clickedId: targetEl.id || null };
     }
     return { ok: false, error: `UNKNOWN_ACTION:${action}` };
   }
@@ -526,11 +572,13 @@ function runSimulatedArm(taskId, arm, workspaceDir) {
         const mRes = executeGpsTool(env, 'gps_match', { url: env.task.url }, workspaceDir);
         meter.recordTurn({ tool: 'gps_match', args: { url: env.task.url } }, mRes.rawOutput);
         // Turn 2: Run verified search_videos runner.js directly (0 DOM tokens!)
-        const runRes = executeGpsTool(env, 'gps_run_fast_path', { capability: 'douyin_search_videos' }, workspaceDir);
-        meter.recordTurn({ tool: 'gps_run_fast_path', args: { capability: 'douyin_search_videos' } }, runRes);
-        // Turn 3: Submit verified structured items
-        const sub = executeGpsTool(env, 'submit_answer', { answer: runRes.data.items }, workspaceDir);
-        meter.recordTurn({ tool: 'submit_answer', args: { count: runRes.data.items.length } }, sub);
+        const runArgs = { capability: 'search_videos' };
+        const runRes = executeGpsTool(env, 'gps_run_fast_path', runArgs, workspaceDir);
+        meter.recordTurn({ tool: 'gps_run_fast_path', args: runArgs }, runRes);
+        // Turn 3: Submit verified structured items (symmetric payload metering with Arm A)
+        const submitArgs = { answer: runRes.data.items };
+        const sub = executeGpsTool(env, 'submit_answer', submitArgs, workspaceDir);
+        meter.recordTurn({ tool: 'submit_answer', args: submitArgs }, sub);
       }
     } else if (taskId === 'fanqie_short_publish_form') {
       if (arm === 'bare') {
@@ -559,54 +607,48 @@ function runSimulatedArm(taskId, arm, workspaceDir) {
         const c4 = executeBareTool(env, 'click', { selector: '.byte-modal-wrapper button.byte-btn-primary' });
         meter.recordTurn({ tool: 'click', args: { selector: '.byte-modal-wrapper button.byte-btn-primary' } }, c4);
       } else {
-        // Turn 1: Targeted --slots match (~600 tok compact JSON instead of full page map / raw DOM)
+        // Turn 1: Realistic compact match discovery first (follows SKILL.md 3-path routing without oracle slot names)
+        const discArgs = { url: env.task.url };
+        const discRes = executeGpsTool(env, 'gps_match', discArgs, workspaceDir);
+        meter.recordTurn({ tool: 'gps_match', args: discArgs }, discRes.rawOutput);
+
+        // Turn 2: Targeted --slots match for the discovered slot names
         const neededSlots = [
           'story_title_input',
           'story_body_editor',
           'cover_drawer_confirm_done_btn',
           'content_check_continue_btn',
         ];
-        const mRes = executeGpsTool(env, 'gps_match', { url: env.task.url, slots: neededSlots }, workspaceDir);
-        meter.recordTurn({ tool: 'gps_match', args: { url: env.task.url, slots: neededSlots } }, mRes.rawOutput);
+        const slotsArgs = { url: env.task.url, slots: neededSlots };
+        const mRes = executeGpsTool(env, 'gps_match', slotsArgs, workspaceDir);
+        meter.recordTurn({ tool: 'gps_match', args: slotsArgs }, mRes.rawOutput);
         const page = mRes.payload.data.page;
         const locs = page.locators;
         const modalLocs = page.overlays.content_check_modal.locators;
 
-        // Turn 2: setControlledValue on title with compact delta diff
-        const a1 = executeGpsTool(
-          env,
-          'gps_resolve_and_act',
-          { action: 'setControlledValue', locator: locs.story_title_input, value: env.task.expectedTitle },
-          workspaceDir
-        );
-        meter.recordTurn({ tool: 'gps_resolve_and_act', slot: 'story_title_input' }, a1);
+        // Turn 3: setControlledValue on title with symmetric full args metering
+        const a1Args = { action: 'setControlledValue', locator: locs.story_title_input, value: env.task.expectedTitle };
+        const a1 = executeGpsTool(env, 'gps_resolve_and_act', a1Args, workspaceDir);
+        meter.recordTurn({ tool: 'gps_resolve_and_act', args: a1Args }, a1);
 
-        // Turn 3: fillRichParagraphs on ProseMirror body (preserves U+3000 + <p> nodes)
-        const a2 = executeGpsTool(
-          env,
-          'gps_resolve_and_act',
-          { action: 'fillRichParagraphs', locator: locs.story_body_editor, value: env.task.expectedParagraphs },
-          workspaceDir
-        );
-        meter.recordTurn({ tool: 'gps_resolve_and_act', slot: 'story_body_editor' }, a2);
+        // Turn 4: fillRichParagraphs on ProseMirror body (preserves U+3000 + <p> nodes)
+        const a2Args = {
+          action: 'fillRichParagraphs',
+          locator: locs.story_body_editor,
+          value: env.task.expectedParagraphs,
+        };
+        const a2 = executeGpsTool(env, 'gps_resolve_and_act', a2Args, workspaceDir);
+        meter.recordTurn({ tool: 'gps_resolve_and_act', args: a2Args }, a2);
 
-        // Turn 4: Click real cover confirm button (isolated from '完成制作' decoy)
-        const a3 = executeGpsTool(
-          env,
-          'gps_resolve_and_act',
-          { action: 'click', locator: locs.cover_drawer_confirm_done_btn },
-          workspaceDir
-        );
-        meter.recordTurn({ tool: 'gps_resolve_and_act', slot: 'cover_drawer_confirm_done_btn' }, a3);
+        // Turn 5: Click real cover confirm button (isolated from '完成制作' decoy)
+        const a3Args = { action: 'click', locator: locs.cover_drawer_confirm_done_btn };
+        const a3 = executeGpsTool(env, 'gps_resolve_and_act', a3Args, workspaceDir);
+        meter.recordTurn({ tool: 'gps_resolve_and_act', args: a3Args }, a3);
 
-        // Turn 5: Click foreground Byte modal '继续发布' (aria-hidden allowlist works, MUI decoy stays hidden!)
-        const a4 = executeGpsTool(
-          env,
-          'gps_resolve_and_act',
-          { action: 'click', locator: modalLocs.content_check_continue_btn },
-          workspaceDir
-        );
-        meter.recordTurn({ tool: 'gps_resolve_and_act', slot: 'content_check_continue_btn' }, a4);
+        // Turn 6: Click foreground Byte modal '继续发布' (aria-hidden allowlist works, MUI decoy stays hidden!)
+        const a4Args = { action: 'click', locator: modalLocs.content_check_continue_btn };
+        const a4 = executeGpsTool(env, 'gps_resolve_and_act', a4Args, workspaceDir);
+        meter.recordTurn({ tool: 'gps_resolve_and_act', args: a4Args }, a4);
       }
     } else if (taskId === 'simple_search_form') {
       if (arm === 'bare') {
@@ -621,25 +663,17 @@ function runSimulatedArm(taskId, arm, workspaceDir) {
         const mRes = executeGpsTool(env, 'gps_match', { url: env.task.url }, workspaceDir);
         meter.recordTurn({ tool: 'gps_match', args: { url: env.task.url } }, mRes.rawOutput);
         const snap = executeGpsTool(env, 'gps_snapshot', { maxTokens: 800, interactiveOnly: true }, workspaceDir);
-        meter.recordTurn({ tool: 'gps_snapshot', args: { maxTokens: 800 } }, snap);
-        const a1 = executeGpsTool(
-          env,
-          'gps_resolve_and_act',
-          {
-            action: 'setControlledValue',
-            locator: { primary: { type: 'css', selector: '#q' } },
-            value: env.task.expectedQuery,
-          },
-          workspaceDir
-        );
-        meter.recordTurn({ tool: 'gps_resolve_and_act', action: 'setControlledValue' }, a1);
-        const a2 = executeGpsTool(
-          env,
-          'gps_resolve_and_act',
-          { action: 'click', locator: { primary: { type: 'css', selector: '#go-btn' } } },
-          workspaceDir
-        );
-        meter.recordTurn({ tool: 'gps_resolve_and_act', action: 'click' }, a2);
+        meter.recordTurn({ tool: 'gps_snapshot', args: { maxTokens: 800, interactiveOnly: true } }, snap);
+        const a1Args = {
+          action: 'setControlledValue',
+          locator: { primary: { type: 'css', selector: '#q' } },
+          value: env.task.expectedQuery,
+        };
+        const a1 = executeGpsTool(env, 'gps_resolve_and_act', a1Args, workspaceDir);
+        meter.recordTurn({ tool: 'gps_resolve_and_act', args: a1Args }, a1);
+        const a2Args = { action: 'click', locator: { primary: { type: 'css', selector: '#go-btn' } } };
+        const a2 = executeGpsTool(env, 'gps_resolve_and_act', a2Args, workspaceDir);
+        meter.recordTurn({ tool: 'gps_resolve_and_act', args: a2Args }, a2);
       }
     }
 
@@ -762,7 +796,7 @@ const GPS_TOOLS_SCHEMA = [
         type: 'object',
         properties: {
           action: { type: 'string', enum: ['setControlledValue', 'fillRichParagraphs', 'click'] },
-          locator: { type: 'object' },
+          locator: { oneOf: [{ type: 'object' }, { type: 'string' }] },
           value: {},
           withDiff: { type: 'boolean' },
         },
@@ -847,22 +881,41 @@ async function runLiveLlmArm(taskId, arm, liveOpts, workspaceDir) {
       for (const tc of toolCalls) {
         const fnName = tc.function?.name || '';
         let parsedArgs = {};
-        try {
-          parsedArgs = tc.function?.arguments ? JSON.parse(tc.function.arguments) : {};
-        } catch {
-          parsedArgs = {};
+        let parseErr = null;
+        if (tc.function?.arguments) {
+          try {
+            const parsed = JSON.parse(tc.function.arguments);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+              parseErr = 'Tool arguments must be a JSON object';
+            } else {
+              parsedArgs = parsed;
+            }
+          } catch (err) {
+            parseErr = err.message;
+          }
         }
-        const rawRes =
-          arm === 'bare'
-            ? executeBareTool(env, fnName, parsedArgs)
-            : executeGpsTool(env, fnName, parsedArgs, workspaceDir);
+        if (parseErr) {
+          const errStr = JSON.stringify({ ok: false, error: 'INVALID_TOOL_ARGUMENTS', message: parseErr });
+          rawToolOutputTokens += estTokens(errStr);
+          messages.push({ role: 'tool', tool_call_id: tc.id, content: errStr });
+          continue;
+        }
+        let rawRes;
+        try {
+          rawRes =
+            arm === 'bare'
+              ? executeBareTool(env, fnName, parsedArgs)
+              : executeGpsTool(env, fnName, parsedArgs, workspaceDir);
+        } catch (err) {
+          rawRes = { ok: false, error: 'TOOL_EXECUTION_ERROR', message: err.message };
+        }
         const contentStr =
-          arm === 'gps' && fnName === 'gps_match' && rawRes.rawOutput
+          arm === 'gps' && fnName === 'gps_match' && rawRes && rawRes.rawOutput
             ? rawRes.rawOutput
             : JSON.stringify(rawRes);
         rawToolOutputTokens += estTokens(contentStr);
         messages.push({ role: 'tool', tool_call_id: tc.id, content: contentStr });
-        if (fnName === 'submit_answer') submitted = true;
+        if (fnName === 'submit_answer' && rawRes && rawRes.ok) submitted = true;
       }
       if (submitted) break;
     }
@@ -894,9 +947,11 @@ export async function runAbBenchmark(opts = {}) {
     throw new Error('Live A/B mode requires --base-url (or OPENAI_BASE_URL) and --model (or AB_BENCHMARK_MODEL).');
   }
 
-  const selectedIds = Array.isArray(opts.tasks) && opts.tasks.length ? opts.tasks : TASKS.map((t) => t.id);
-  const isolatedWs = opts.workspaceDir || fs.mkdtempSync(path.join(os.tmpdir(), 'wgps-ab-ws-'));
-  const cleanupWs = !opts.workspaceDir;
+  const rawIds = Array.isArray(opts.tasks) && opts.tasks.length ? opts.tasks : TASKS.map((t) => t.id);
+  const selectedIds = Array.from(new Set(rawIds));
+  const selectedSet = new Set(selectedIds);
+  // Always use a fresh isolated temp workspace for gps_match so local user overlays never skew A/B results
+  const isolatedWs = fs.mkdtempSync(path.join(os.tmpdir(), 'wgps-ab-ws-'));
 
   const results = [];
   try {
@@ -933,6 +988,10 @@ export async function runAbBenchmark(opts = {}) {
       });
 
       if (opts.record) {
+        const recordTargetWs = opts.recordWorkspaceDir || opts.workspaceDir || undefined;
+        if (mode !== 'live_llm_ab' && !recordTargetWs) {
+          throw new Error('Refusing to write offline simulation rows into default ~/.websitegps/stats.jsonl; pass --workspace <dir>.');
+        }
         recordRun(
           {
             site: new URL(task.url).hostname.replace(/^www\./, ''),
@@ -943,15 +1002,15 @@ export async function runAbBenchmark(opts = {}) {
             baseline_tokens: bare.total_tokens,
             prior_tokens: 0,
             actual_tokens: gps.total_tokens,
-            baseline_ms: Math.round(bare.duration_ms),
-            duration_ms: Math.round(gps.duration_ms),
+            baseline_ms: mode === 'live_llm_ab' ? Math.round(bare.duration_ms) : 0,
+            duration_ms: mode === 'live_llm_ab' ? Math.round(gps.duration_ms) : 0,
           },
-          { workspaceDir: opts.recordWorkspaceDir || opts.workspaceDir }
+          { workspaceDir: recordTargetWs }
         );
       }
     }
   } finally {
-    if (cleanupWs) fs.rmSync(isolatedWs, { recursive: true, force: true });
+    fs.rmSync(isolatedWs, { recursive: true, force: true });
   }
 
   const totalBareTokens = results.reduce((s, r) => s + r.bare.total_tokens, 0);
@@ -961,12 +1020,11 @@ export async function runAbBenchmark(opts = {}) {
 
   const websitegpsPassed = results.filter((r) => r.websitegps.passed).length;
   const websitegpsMisclicks = results.reduce((s, r) => s + r.websitegps.misclicks, 0);
+  const allTasksSelected = TASKS.every((t) => selectedSet.has(t.id));
   const thresholds = {
     websitegps_all_passed: true,
     websitegps_misclicks_max: 0,
-    ...(mode === 'offline_protocol_sim' && results.length === TASKS.length
-      ? { overall_token_reduction_pct_min: 50 }
-      : {}),
+    ...(mode === 'offline_protocol_sim' && allTasksSelected ? { overall_token_reduction_pct_min: 30 } : {}),
   };
   const passed =
     websitegpsPassed === results.length &&
@@ -1023,7 +1081,7 @@ export function formatAbMarkdown(report) {
   ].join('\n');
 }
 
-function parseCliArgs(argv) {
+export function parseCliArgs(argv) {
   const opts = {
     live: false,
     json: false,
@@ -1036,22 +1094,59 @@ function parseCliArgs(argv) {
     tasks: [],
     workspaceDir: '',
   };
+  const takeValue = (flagName, inlineVal, idx) => {
+    if (inlineVal !== undefined) {
+      if (!inlineVal.trim()) throw new Error(`Flag ${flagName} requires a non-empty value`);
+      return { val: inlineVal, nextIdx: idx };
+    }
+    const next = argv[idx + 1];
+    if (next === undefined || next.startsWith('--') || !next.trim()) {
+      throw new Error(`Flag ${flagName} requires a non-empty value`);
+    }
+    return { val: next, nextIdx: idx + 1 };
+  };
   for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === '--live') opts.live = true;
-    else if (a === '--json') opts.json = true;
-    else if (a === '--assert') opts.assert = true;
-    else if (a === '--record') opts.record = true;
-    else if (a === '--base-url') opts.baseUrl = argv[++i] || '';
-    else if (a === '--api-key') opts.apiKey = argv[++i] || '';
-    else if (a === '--model') opts.model = argv[++i] || '';
-    else if (a === '--max-turns') opts.maxTurns = Number(argv[++i] || 8);
-    else if (a === '--workspace') opts.workspaceDir = argv[++i] || '';
-    else if (a === '--tasks') {
-      opts.tasks = String(argv[++i] || '')
+    const raw = argv[i];
+    const eqIdx = raw.startsWith('--') ? raw.indexOf('=') : -1;
+    const flag = eqIdx >= 0 ? raw.slice(0, eqIdx) : raw;
+    const inlineVal = eqIdx >= 0 ? raw.slice(eqIdx + 1) : undefined;
+    if (flag === '--live') opts.live = true;
+    else if (flag === '--json') opts.json = true;
+    else if (flag === '--assert') opts.assert = true;
+    else if (flag === '--record') opts.record = true;
+    else if (flag === '--base-url') {
+      const r = takeValue('--base-url', inlineVal, i);
+      opts.baseUrl = r.val;
+      i = r.nextIdx;
+    } else if (flag === '--api-key') {
+      const r = takeValue('--api-key', inlineVal, i);
+      opts.apiKey = r.val;
+      i = r.nextIdx;
+    } else if (flag === '--model') {
+      const r = takeValue('--model', inlineVal, i);
+      opts.model = r.val;
+      i = r.nextIdx;
+    } else if (flag === '--max-turns') {
+      const r = takeValue('--max-turns', inlineVal, i);
+      const n = Number(r.val);
+      if (!Number.isInteger(n) || n < 1) throw new Error('--max-turns must be a positive integer');
+      opts.maxTurns = n;
+      i = r.nextIdx;
+    } else if (flag === '--workspace') {
+      const r = takeValue('--workspace', inlineVal, i);
+      opts.workspaceDir = r.val;
+      i = r.nextIdx;
+    } else if (flag === '--tasks') {
+      const r = takeValue('--tasks', inlineVal, i);
+      const parsed = r.val
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
+      if (!parsed.length) throw new Error('--tasks requires at least one task ID');
+      opts.tasks = Array.from(new Set(parsed));
+      i = r.nextIdx;
+    } else {
+      throw new Error(`Unknown argument: ${raw}`);
     }
   }
   return opts;

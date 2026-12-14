@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { formatAbMarkdown, runAbBenchmark } from '../scripts/ab-benchmark.mjs';
+import { formatAbMarkdown, parseCliArgs, runAbBenchmark } from '../scripts/ab-benchmark.mjs';
 import { readLedger, summarizeStats } from '../core/stats.mjs';
 
 describe('End-to-End Controlled A/B Benchmark Harness (scripts/ab-benchmark.mjs)', () => {
@@ -14,12 +14,12 @@ describe('End-to-End Controlled A/B Benchmark Harness (scripts/ab-benchmark.mjs)
       const report = await runAbBenchmark({ live: false, record: true, workspaceDir: tmpWs });
       assert.equal(report.mode, 'offline_protocol_sim');
       assert.equal(report.passed, true);
-      assert.equal(report.thresholds.overall_token_reduction_pct_min, 50);
+      assert.equal(report.thresholds.overall_token_reduction_pct_min, 30);
       assert.equal(report.summary.tasks, 3);
       assert.equal(report.summary.websitegps_passed, 3);
       assert.equal(report.summary.websitegps_misclicks, 0);
       assert.ok(report.summary.bare_misclicks >= 2, 'Bare arm must trigger real decoy misclicks on Fanqie');
-      assert.ok(report.summary.overall_token_reduction_pct > 40);
+      assert.ok(report.summary.overall_token_reduction_pct >= 30);
 
       const byId = Object.fromEntries(report.results.map((r) => [r.task_id, r]));
       // 1. Retrieval fast path saves >= 80%
@@ -39,14 +39,25 @@ describe('End-to-End Controlled A/B Benchmark Harness (scripts/ab-benchmark.mjs)
         'Simple 1-step unmapped control must honestly report startup overhead'
       );
 
-      // Verify --record wrote 3 real stats_v:2 rows including honest negative overrun on simple_search_form
+      // Verify --record wrote 3 real stats_v:2 rows with 0 simulated CPU ms and honest negative overrun on simple_search_form
       const ledgerRows = readLedger({ workspaceDir: tmpWs });
       assert.equal(ledgerRows.length, 3);
       assert.equal(ledgerRows[2].stats_v, 2);
+      assert.equal(ledgerRows[0].baseline_ms, 0);
+      assert.equal(ledgerRows[0].duration_ms, 0);
       assert.ok(ledgerRows[2].saved_tokens < 0);
       const statsSummary = summarizeStats(ledgerRows);
       assert.equal(statsSummary.ok_runs, 3);
       assert.equal(statsSummary.failed_runs, 0);
+
+      // Offline --record without explicit --workspace refuses to pollute default ~/.websitegps/stats.jsonl
+      await assert.rejects(() => runAbBenchmark({ live: false, record: true }), /Refusing to write offline/);
+
+      // CLI arg parsing validation
+      assert.throws(() => parseCliArgs(['--tasks', '']), /non-empty/);
+      assert.throws(() => parseCliArgs(['--tasks', '--json']), /non-empty/);
+      assert.throws(() => parseCliArgs(['--max-turns', '0']), /positive integer/);
+      assert.deepEqual(parseCliArgs(['--tasks=simple_search_form,simple_search_form']).tasks, ['simple_search_form']);
 
       const md = formatAbMarkdown(report);
       assert.match(md, /WebsiteGPS Controlled A\/B Benchmark Report/);
