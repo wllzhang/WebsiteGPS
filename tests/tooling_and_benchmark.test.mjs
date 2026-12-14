@@ -14,7 +14,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const SITES_DIR = path.join(REPO_ROOT, 'sites');
 
-test('Phase 5A · Benchmark Suite, Matrix Generator & CLI Doctor Diagnostics', async (t) => {
+test('Benchmark Suite, Matrix Generator & CLI Doctor Diagnostics', async (t) => {
   await t.test('reproducible benchmark meets all acceptance gates and exercises cross-locale ambiguous_margin guard', () => {
     const report = runBenchmark();
     assert.equal(report.passed, true);

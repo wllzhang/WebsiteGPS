@@ -121,14 +121,14 @@ function rowHtml({ title, statusText, actionHtml }) {
   `;
 }
 
-test('Wave 1C · Fanqie Short-Sign Drift Fixes, 13 Live Fingerprints & Collision Anti-Regression', async (t) => {
+test('Fanqie Short-Sign Drift Fixes, 13 Live Fingerprints & Collision Anti-Regression', async (t) => {
   await t.test('attaches exact 13 sanitized live fingerprints on short_sign and preserves honest draft lifecycle', () => {
     const signPage = readJson('fanqienovel.com/writer/pages/canonical/short_sign.json');
     const signCap = readJson('fanqienovel.com/writer/capabilities/initiate_contract_sign/capability.json');
     const letsignCap = readJson('letsign.com/capabilities/sign_contract/capability.json');
     const letsignPage = readJson('letsign.com/pages/parameterized/contract_sign.json');
 
-    // Honest lifecycle: promoted to verified (verify_count >= 1) in Wave 1E after live Phase 2 (sign_status=4 -> letsign -> 5) verification
+    // Honest lifecycle: promoted to verified (verify_count >= 1) after live Phase 2 (sign_status=4 -> letsign -> 5) verification
     assert.equal(signPage.status, 'verified');
     assert.ok(signPage.verify_count >= 1);
     assert.equal(signCap.status, 'verified');
@@ -137,7 +137,7 @@ test('Wave 1C · Fanqie Short-Sign Drift Fixes, 13 Live Fingerprints & Collision
     assert.equal(letsignCap.status, 'verified');
     assert.ok(letsignCap.verify_count >= 1);
 
-    // Live-captured letsign.com fingerprints attached in Wave 1E
+    // Live-captured letsign.com fingerprints attached after E2E verification
     const letsignFps = Object.values(letsignPage.locators || {}).filter((l) => Boolean(l.fingerprint));
     assert.ok(letsignFps.length >= 7);
 
@@ -153,7 +153,7 @@ test('Wave 1C · Fanqie Short-Sign Drift Fixes, 13 Live Fingerprints & Collision
       assert.ok(!signCap.strategies[0].slots.required.includes(btn), `${btn} must not be in slots.required`);
     }
 
-    // At least 13 live fingerprints from Wave 1C (10 page-level + 5 apply_drawer overlay after Wave 1E backfill)
+    // At least 13 live fingerprints on short_sign (10 page-level + 5 apply_drawer overlay)
     const pageFps = Object.entries(signPage.locators).filter(([, l]) => Boolean(l.fingerprint));
     const drawerFps = Object.entries(signPage.overlays.apply_drawer.locators).filter(([, l]) => Boolean(l.fingerprint));
     assert.ok(pageFps.length >= 8);

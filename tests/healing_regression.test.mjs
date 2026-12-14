@@ -171,7 +171,7 @@ const MUTATION_CASES = [
   },
 ];
 
-describe('Phase 1 · 0-Token Self-Healing Mutation Regression & Cross-Locale Margin Guard', () => {
+describe('0-Token Self-Healing Mutation Regression & Cross-Locale Margin Guard', () => {
   it('achieves >= 85% 0-token self-healing hit rate across 20 DOM mutations with 100% live identity accuracy', () => {
     let healedCount = 0;
     let wrongHealCount = 0;

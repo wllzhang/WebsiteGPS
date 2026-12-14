@@ -1,7 +1,7 @@
 /**
  * Pure browser-native page_bridge runner for xiaohongshu.com/creator/publish_note.
  *
- * Verified against live Xiaohongshu creator pages (2026-12 Wave 2A):
+ * Verified against live Xiaohongshu creator pages:
  *  - Pre-upload landing (/publish/publish) has 0/8 form locators mounted and returns EMPTY_RESULT
  *    until media upload triggers the lazy-mounted editor (?from=tab_switch).
  *  - Live creator pages currently expose `has_pinia: false` (`store_ids: []`), so this bridge

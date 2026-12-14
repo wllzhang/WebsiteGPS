@@ -1,8 +1,7 @@
 # WebsiteGPS Specification (v1.1)
 
 > **Status**: Active Single Source of Truth (v1.1)  
-> **Schema Version**: `v: 1` (JSON Schema Draft 2020-12)  
-> **Source Alignment**: Grounded in `docs/master-plan.md`, `docs/reference-study.md`, and live browser-agent ergonomics.
+> **Schema Version**: `v: 1` (JSON Schema Draft 2020-12)
 
 WebsiteGPS is a browser-agnostic, model-agnostic navigation and capability-prior specification for AI browser agents. It cleanly separates concise human/agent operational guidance (`GUIDE.md`), strict declarative data (`*.json`), and optional pure browser-native helpers (`runner.js`).
 

@@ -33,7 +33,7 @@ function snapshotTreeDigests(rootDir) {
   return out;
 }
 
-test('Phase 5B · Read-Only Installed Skill Dogfooding (Zero Skill-Tree Pollution)', async (t) => {
+test('Read-Only Installed Skill Dogfooding (Zero Skill-Tree Pollution)', async (t) => {
   await t.test('runs full match -> self-heal -> workspace overlay -> unknown-site compile/promote -> receipt with ZERO mutations inside simulated .skills-manager install', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'websitegps-dogfood-'));
     try {
@@ -62,6 +62,7 @@ test('Phase 5B · Read-Only Installed Skill Dogfooding (Zero Skill-Tree Pollutio
         installedSitesDir,
         '--workspace',
         userWorkspaceDir,
+        '--full',
       ]);
       assert.equal(matchBefore.exitCode, 0);
       assert.equal(matchBefore.envelope.data.page.overlayApplied, false);
@@ -202,6 +203,7 @@ test('Phase 5B · Read-Only Installed Skill Dogfooding (Zero Skill-Tree Pollutio
           installedSitesDir,
           '--workspace',
           userWorkspaceDir,
+          '--full',
         ]);
         assert.equal(matchAfter.exitCode, 0);
         assert.equal(matchAfter.envelope.data.page.overlayApplied, true);

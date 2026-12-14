@@ -16,6 +16,14 @@ WebsiteGPS 定位为已有浏览器 Agent（Playwright MCP、Chrome DevTools MCP
 2. **UI 漂移（网站改版）→ 浏览器内 0-Token 自愈 + 视觉桥接兜底**：`core/dom_radar.js` 基于动态分母归一化 + `ancestorSig` LCS + Top1–Top2 Margin 护栏（常规 `≥ 0.65 / 0.08`，跨语言 `≥ 0.78 / 0.10`）原地完成 0-Token 自愈，仅在动作后 `verify` 通过后写入私密工作区覆盖层（`~/.websitegps/overlays/`，`0700`/`0600`）。遇到彻底重构或视觉歧义时，调用 `window.__gps.showOverlay()` 即可一键叠加与 `e0..eN` RefBook 对齐的 Set-of-Marks 编号框，无缝交由多模态视觉模型兜底。
 3. **冷路径（陌生网站）→ 低 Token 雷达、被动 API 结构嗅探与轨迹蒸馏**：注入单文件纯 JS `core/dom_radar.js` 穿透 Shadow DOM / `<slot>` / 同源 iframe（**90%+ Token 压缩率**），配合动作耦合增量 Diff（`{ withDiff: true }`）与可选被动网络嗅探 `netTapStart()`（自动输出脱敏 URL 与精简 JSON Shape 摘要，不吐原始大响应），跑通后由 `core/compiler.mjs` 经 Lean Path 去噪与原子回滚编译为 `draft` 地图，零自愈干净复跑后晋升 `verified`。
 
+### 启发式路由与 Token 边界
+
+并非所有页面都该预加载完整站点先验——对简单短任务而言，重先验本身就是冗余开销。WebsiteGPS 明确划出三条执行路径的真实边界（详见 [SKILL.md](SKILL.md)）：
+
+- **`direct_fast_path`（`runner.js` / `webmcp_native` / `page_state` / `page_fetch` / `page_bridge`）**：直连页面 API 或原生 WebMCP 工具，跳过 `GUIDE.md` 与 DOM 快照，实现 **~0 DOM Token** 与秒级执行。
+- **`guided_ui`（复杂多步后台、Shadow DOM、多标签与弹窗/强约束表单）**：通过默认精简的 `match`（~400 Token）加单次 `inspect` 投入约 **~1.5k Token 先验**，避免多轮整页快照与重试雪球导致的 10 倍上下文膨胀。
+- **`light_radar`（1–3 步简单页面或未收录站点）**：跳过先验文档，直接用 `core/dom_radar.js` 压缩快照与 `{ withDiff: true }` 增量 Diff 保持轻量。
+
 ---
 
 ## 架构总览
@@ -90,8 +98,9 @@ node core/cli.mjs list
 node core/cli.mjs list --site fanqienovel.com
 node core/cli.mjs inspect douyin.com/creator/publish_video
 
-# 2. 按浏览器 URL O(1) 匹配地图（自动剥离语言前缀 + 合并本地自愈覆盖层）
-node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --compact
+# 2. 按浏览器 URL O(1) 匹配地图（默认精简 ~400 tokens；加 --full 输出完整定位器）
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --full
 
 # 3. 安装仅开发依赖（happy-dom）并运行全套离线测试、Schema/脱敏门控、体检与基准评测
 npm ci

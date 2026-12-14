@@ -628,22 +628,28 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
     );
   });
 
-  it('CLI match strips bulky fingerprints by default, supports --compact & --include-fingerprints, and stats accounts for prior_tokens', async () => {
+  it('CLI match defaults to compact, supports --full & --include-fingerprints, and stats accounts for prior_tokens', async () => {
     const { recordRun, readLedger, summarizeStats, formatReceipt } = await import('../core/stats.mjs');
+
+    const fullNoFpMatch = runCli(['match', 'https://github.com/nodejs/node', '--full']);
+    assert.equal(fullNoFpMatch.exitCode, 0);
+    assert.equal(fullNoFpMatch.envelope.data.page.locators.star_counter.fingerprint, undefined, 'CLI match --full must omit raw fingerprint');
+    assert.equal(fullNoFpMatch.envelope.data.page.locators.star_counter.has_fingerprint, true);
 
     const defMatch = runCli(['match', 'https://github.com/nodejs/node']);
     assert.equal(defMatch.exitCode, 0);
-    assert.equal(defMatch.envelope.data.page.locators.star_counter.fingerprint, undefined, 'default CLI match must omit raw fingerprint');
-    assert.equal(defMatch.envelope.data.page.locators.star_counter.has_fingerprint, true);
+    assert.equal(defMatch.envelope.data.page.locators, undefined, 'default CLI match must return compact payload without full locators');
+    assert.deepEqual(defMatch.envelope.data.page.locator_names, ['star_counter', 'fork_counter', 'readme_article']);
+    assert.ok(defMatch.output.length < fullNoFpMatch.output.length, 'default compact match must be smaller than --full match');
 
     const compactMatch = runCli(['match', 'https://github.com/nodejs/node', '--compact']);
     assert.equal(compactMatch.exitCode, 0);
-    assert.ok(compactMatch.output.length < defMatch.output.length, '--compact must be smaller than default match');
+    assert.ok(compactMatch.output.length < fullNoFpMatch.output.length, '--compact must be smaller than --full match');
     assert.deepEqual(compactMatch.envelope.data.page.locator_names, ['star_counter', 'fork_counter', 'readme_article']);
 
-    const fullMatch = runCli(['match', 'https://github.com/nodejs/node', '--include-fingerprints']);
-    assert.equal(fullMatch.exitCode, 0);
-    assert.ok(fullMatch.envelope.data.page.locators.star_counter.fingerprint, '--include-fingerprints must restore raw fingerprint');
+    const fpMatch = runCli(['match', 'https://github.com/nodejs/node', '--include-fingerprints']);
+    assert.equal(fpMatch.exitCode, 0);
+    assert.ok(fpMatch.envelope.data.page.locators.star_counter.fingerprint, '--include-fingerprints must restore raw fingerprint');
 
     const tmpWs = fs.mkdtempSync(path.join(os.tmpdir(), 'wgps-prior-stats-'));
     try {

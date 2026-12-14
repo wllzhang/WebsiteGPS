@@ -1,6 +1,6 @@
 # Compose or Send QQ Mail Message (`qq.com/mail`)
 
-Top-level Hash-SPA mail workspace (`https://wx.mail.qq.com/home/index`, `0` iframes, `0` shadow roots, native `contenteditable` body editor). Verified live in Wave 4A Draft-Only mode with 32 sanitized `dom_radar.js` fingerprints.
+Top-level Hash-SPA mail workspace (`https://wx.mail.qq.com/home/index`, `0` iframes, `0` shadow roots, native `contenteditable` body editor). Verified live in Draft-Only mode with 32 sanitized `dom_radar.js` fingerprints.
 
 ## Available Exits (`modes`)
 

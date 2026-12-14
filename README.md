@@ -16,6 +16,14 @@ WebsiteGPS acts as a **JIT deterministic acceleration & self-healing layer** alo
 2. **UI Drift (Redesigned Pages) → 0-Token In-Page Self-Healing + Vision Bridge**: `core/dom_radar.js` heals drifted selectors locally inside the browser via Dynamic Denominator Normalization + `ancestorSig` LCS + Top1–Top2 margin guards (normal `≥ 0.65 / 0.08`, cross-locale `≥ 0.78 / 0.10`), persisting verified heals only after post-action `verify` into your private `~/.websitegps/` overlay (`0700`/`0600`). When a page undergoes a structural overhaul, `window.__gps.showOverlay()` renders Set-of-Marks badges tied directly to the live `e0..eN` RefBook so multimodal vision models can step in seamlessly.
 3. **Cold Paths (Unmapped Sites) → Low-Token Radar, Passive API Shape Tap & Distillation**: Inject `core/dom_radar.js` for multi-root Shadow DOM / `<slot>` / iframe compression (**90%+ token reduction**), action-coupled delta diffs (`{ withDiff: true }`), and passive `netTapStart()` JSON shape inference to discover `page_fetch` endpoints without dumping raw payloads—then compile clean Lean Path trajectories into validated `draft → verified` site maps (`core/compiler.mjs`).
 
+### Heuristic Routing & Token Economics
+
+Loading heavy site priors on every page is counterproductive for trivial tasks. WebsiteGPS draws an honest routing boundary across three execution paths (see [SKILL.md](SKILL.md)):
+
+- **`direct_fast_path` (`runner.js` / `webmcp_native` / `page_state` / `page_fetch` / `page_bridge`)**: Runs directly in page context or via native WebMCP for **~0 DOM tokens** and seconds-level execution, skipping `GUIDE.md` and DOM snapshots entirely.
+- **`guided_ui` (complex multi-step portals, Shadow DOM, multi-tab workflows, overlays)**: Pays a single compact prior (`match` default ~400 tokens + one `inspect`, ~1.5k tokens total) upfront to avoid 10x multi-round full-DOM snapshot and retry snowballing.
+- **`light_radar` (simple 1–3 step pages or unmapped sites)**: Skips prior docs altogether and stays lean via `core/dom_radar.js` compressed snapshots and `{ withDiff: true }` incremental deltas.
+
 ---
 
 ## Architecture Overview
@@ -90,8 +98,9 @@ node core/cli.mjs list
 node core/cli.mjs list --site fanqienovel.com
 node core/cli.mjs inspect douyin.com/creator/publish_video
 
-# 2. Match a live browser URL (O(1) eTLD+1 + locale strip + workspace overlay merge)
-node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --compact
+# 2. Match a live browser URL (default compact ~400 tokens; add --full for all locators)
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload"
+node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --full
 
 # 3. Install devDependencies (happy-dom only) and run tests, validator, doctor & benchmark
 npm ci

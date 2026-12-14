@@ -20,6 +20,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 
 const BOOLEAN_FLAGS = new Set([
   'compact',
+  'full',
   'include-fingerprints',
   'write-registry',
   'in-place',
@@ -211,10 +212,138 @@ function stripFingerprintsFromLocators(locators) {
   return out;
 }
 
-function slimMatchForCli(res, flags) {
-  if (!res || !res.page) return res;
+const DIRECT_NON_UI_STRATEGIES = new Set([
+  'webmcp_native',
+  'page_state',
+  'page_fetch',
+  'page_bridge',
+]);
+
+function hasNonEmptyConstraints(constraints) {
+  if (!constraints || typeof constraints !== 'object') return false;
+  if (Array.isArray(constraints)) return constraints.length > 0;
+  return Object.keys(constraints).length > 0;
+}
+
+function resolveMatchedSiteDir(res, sitesDir) {
+  if (res?.site?.dir && typeof res.site.dir === 'string') {
+    return res.site.dir;
+  }
+  if (sitesDir && res?.site?.id) {
+    const parts = String(res.site.id).split('/').filter(Boolean);
+    if (parts.length > 0) {
+      return path.join(sitesDir, ...parts);
+    }
+  }
+  return null;
+}
+
+function computeRouteHint(res, sitesDir) {
+  const siteDir = resolveMatchedSiteDir(res, sitesDir);
+  const directSet = new Set();
+  let hasConstraints = false;
+
+  for (const c of res?.capabilities || []) {
+    if (!c || !c.id) continue;
+    let hasRunner = false;
+    let hasDirectStrategy = false;
+
+    if (siteDir && typeof c.path === 'string' && c.path.trim()) {
+      const capPath = path.join(siteDir, c.path);
+      if (isInsideDir(siteDir, capPath)) {
+        const capDir = path.dirname(capPath);
+        try {
+          const runnerPath = path.join(capDir, 'runner.js');
+          if (fs.existsSync(runnerPath) && fs.statSync(runnerPath).isFile()) {
+            hasRunner = true;
+          }
+        } catch {
+          // Ignore missing/unreadable runner file
+        }
+        try {
+          if (fs.existsSync(capPath) && fs.statSync(capPath).isFile()) {
+            const capObj = JSON.parse(fs.readFileSync(capPath, 'utf8'));
+            if (Array.isArray(capObj?.strategies)) {
+              hasDirectStrategy = capObj.strategies.some(
+                (s) => s && typeof s.type === 'string' && DIRECT_NON_UI_STRATEGIES.has(s.type)
+              );
+            }
+            if (hasNonEmptyConstraints(capObj?.constraints)) {
+              hasConstraints = true;
+            }
+          }
+        } catch {
+          // Ignore missing/unreadable capability JSON
+        }
+      }
+    }
+
+    if (hasRunner || hasDirectStrategy) {
+      directSet.add(c.id);
+    }
+  }
+
+  const direct_capabilities = Array.from(directSet);
+  if (direct_capabilities.length > 0) {
+    return {
+      strategy: 'direct_fast_path',
+      read_guide: false,
+      direct_capabilities,
+      reason: 'Direct non-UI strategy or runner.js available; execute directly (~0 DOM tokens) before falling back to UI.',
+    };
+  }
+
+  let locatorCount = 0;
+  if (res?.page?.locators && typeof res.page.locators === 'object') {
+    locatorCount += Object.keys(res.page.locators).length;
+  }
+  if (res?.page?.modes && typeof res.page.modes === 'object') {
+    for (const m of Object.values(res.page.modes)) {
+      if (m && typeof m === 'object' && m.locators && typeof m.locators === 'object') {
+        locatorCount += Object.keys(m.locators).length;
+      }
+    }
+  }
+  if (res?.page?.overlays && typeof res.page.overlays === 'object') {
+    for (const o of Object.values(res.page.overlays)) {
+      if (o && typeof o === 'object' && o.locators && typeof o.locators === 'object') {
+        locatorCount += Object.keys(o.locators).length;
+      }
+    }
+  }
+
+  const hasRootHint = Boolean(res?.page?.root_hint);
+  const hasOverlays = Boolean(
+    res?.page?.overlays && typeof res.page.overlays === 'object' && Object.keys(res.page.overlays).length > 0
+  );
+  const hasModes = Boolean(
+    res?.page?.modes && typeof res.page.modes === 'object' && Object.keys(res.page.modes).length > 0
+  );
+
+  if (hasRootHint || hasOverlays || hasModes || hasConstraints || locatorCount >= 8) {
+    return {
+      strategy: 'guided_ui',
+      read_guide: true,
+      reason: 'Complex multi-step or encapsulated DOM surface; inspect capability GUIDE.md first to avoid multi-round snapshot/retry snowballing.',
+    };
+  }
+
+  return {
+    strategy: 'light_radar',
+    read_guide: false,
+    reason: 'Simple page surface; skip heavy prior docs and use dom_radar.js snapshot({ maxTokens: 800, interactiveOnly: true }) + { withDiff: true }.',
+  };
+}
+
+function slimMatchForCli(res, flags, sitesDir) {
+  if (!res) return res;
+  const route_hint = computeRouteHint(res, sitesDir);
+  if (!res.page) {
+    return { ...res, route_hint };
+  }
   const includeFp = flags['include-fingerprints'] === true || flags['include-fingerprints'] === 'true';
-  const compact = flags.compact === true || flags.compact === 'true';
+  const full = flags.full === true || flags.full === 'true';
+  const compact = !full && !includeFp;
 
   if (compact) {
     const locNames = Object.keys(res.page.locators || {});
@@ -228,6 +357,7 @@ function slimMatchForCli(res, flags) {
       matched: res.matched,
       site: res.site ? { id: res.site.id, status: res.site.status, dir: res.site.dir } : null,
       locale: res.locale,
+      route_hint,
       page: {
         id: res.page.id,
         kind: res.page.kind,
@@ -245,7 +375,7 @@ function slimMatchForCli(res, flags) {
     };
   }
 
-  if (includeFp) return res;
+  if (includeFp) return { ...res, route_hint };
 
   const page = { ...res.page };
   if (page.locators) page.locators = stripFingerprintsFromLocators(page.locators);
@@ -263,13 +393,16 @@ function slimMatchForCli(res, flags) {
     }
     page.overlays = overlays;
   }
-  return { ...res, page };
+  return { ...res, route_hint, page };
 }
 
 function cmdMatch(args, flags) {
   const url = args[0];
   if (!url) {
-    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Usage: websitegps match <url> [--compact] [--include-fingerprints]');
+    throw new WebsiteGPSError(
+      ERROR_CODES.ARGUMENT_ERROR,
+      'Usage: websitegps match <url> [--full] [--include-fingerprints] [--compact]'
+    );
   }
   const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
   const wsFlag = optionalStringFlag(flags, 'workspace');
@@ -296,10 +429,13 @@ function cmdMatch(args, flags) {
     throw new WebsiteGPSError(
       ERROR_CODES.EMPTY_RESULT,
       `No WebsiteGPS map matched URL: ${url}`,
-      { hint: 'Inject core/dom_radar.js to explore this site with zero prior.', details: res }
+      {
+        hint: 'Use light_radar directly: inject core/dom_radar.js and call snapshot({ maxTokens: 800, interactiveOnly: true }) + { withDiff: true }.',
+        details: res,
+      }
     );
   }
-  return createSuccessEnvelope(slimMatchForCli(res, flags), {
+  return createSuccessEnvelope(slimMatchForCli(res, flags, sitesDir), {
     match_level: res.page ? 'exact' : 'stable',
   });
 }
@@ -739,6 +875,9 @@ export function runCli(argv) {
         envelope = createSuccessEnvelope({
           name: 'websitegps',
           commands: ['list', 'match', 'inspect', 'heal-apply', 'compile', 'promote', 'validate', 'doctor', 'stats', 'env-check'],
+          usage: {
+            match: 'websitegps match <url> [--full] [--include-fingerprints] [--compact]',
+          },
         });
         break;
       default:

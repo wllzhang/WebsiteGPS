@@ -9,7 +9,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const FIXTURE_SITES_DIR = path.join(REPO_ROOT, 'tests', 'fixtures', 'sites');
 
-describe('Phase 0 · Draft 2020-12 Schemas & 5 Benchmark Site Patterns', () => {
+describe('Draft 2020-12 Schemas & 5 Benchmark Site Patterns', () => {
   const registry = loadDefaultSchemaRegistry(REPO_ROOT);
 
   it('validates all 5 benchmark fixture patterns with zero errors and zero warnings', () => {

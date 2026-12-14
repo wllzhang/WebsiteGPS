@@ -297,7 +297,7 @@
   },
   "overlays": {
     "leave_save_confirm": {
-      "description": "Optional legacy leave-page confirmation modal (live UI as of Wave 2B immediately stashes with modalCount=0 and redirects directly to /creator-micro/content/upload?enter_from=publish).",
+      "description": "Optional legacy leave-page confirmation modal (live UI immediately stashes with modalCount=0 and redirects directly to /creator-micro/content/upload?enter_from=publish).",
       "kind": "modal",
       "detect_locator": ".semi-modal, [role='dialog'][aria-modal='true']",
       "locators": {

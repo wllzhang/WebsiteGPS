@@ -21,7 +21,7 @@ const MULTI_PART_SUFFIXES = new Set([
   'qq.com', // Special platform root grouping per WebsiteGPS SPEC (weixin.qq.com -> weixin.qq.com if dir exists, handled via candidate chain!)
 ]);
 
-// Note: weixin.qq.com is explicitly a level-1 root dir in master-plan.md!
+// Note: weixin.qq.com is explicitly a level-1 root dir in SPEC.md.
 // So root-domain lookup checks exact host segments longest-suffix first against existing dirs
 // AND falls back to eTLD+1 extraction.
 

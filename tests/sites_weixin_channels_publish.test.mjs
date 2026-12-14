@@ -49,7 +49,7 @@ function mockRect(el, { left, top, width, height }) {
   el.getBoundingClientRect = () => rect;
 }
 
-test('Wave 2C · WeChat Channels Wujie Engine Fix, 6 Drift Fixes, 40-Fingerprint Backfill & 5/5 Self-Media Verified', async (t) => {
+test('WeChat Channels Wujie Engine Fix, 6 Drift Fixes, 40-Fingerprint Backfill & 5/5 Self-Media Verified', async (t) => {
   await t.test('DRIFT-05: dom_radar.js#getViewportRect skips Wujie 0x0 hidden sandbox iframe clipping while preserving normal visible iframe & genuine 0x0 iframe clipping', async () => {
     const browser = new Browser();
     try {
@@ -430,7 +430,7 @@ test('Wave 2C · WeChat Channels Wujie Engine Fix, 6 Drift Fixes, 40-Fingerprint
     assert.equal(cliLogin.exitCode, EXIT_CODES.AUTH_REQUIRED);
     assert.equal(cliLogin.envelope.error.code, ERROR_CODES.AUTH_REQUIRED);
 
-    // 6. Registry >=18/27 (Wave 4B: >=24/33) verified & all 5/5 self-media creator platforms verified
+    // 6. Registry >=24/33 verified & all 5/5 self-media creator platforms verified
     const allCaps = registry.tiers.capabilities;
     const verifiedCaps = allCaps.filter((c) => c.status === 'verified');
     assert.ok(allCaps.length >= 33);

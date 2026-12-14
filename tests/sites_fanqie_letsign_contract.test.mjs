@@ -106,7 +106,7 @@ function collectAllLocators(pageDoc) {
   return out;
 }
 
-test('Wave 1E · Fanqie Short-Sign Phase 2 & LetSign E2E Backfill, Disambiguation & Verified Promotion', async (t) => {
+test('Fanqie Short-Sign Phase 2 & LetSign E2E Backfill, Disambiguation & Verified Promotion', async (t) => {
   await t.test('promotes both capabilities to verified with 24 new sanitized live fingerprints and 0 hash/security issues', () => {
     const shortSignPage = readJson('fanqienovel.com/writer/pages/canonical/short_sign.json');
     const initCap = readJson('fanqienovel.com/writer/capabilities/initiate_contract_sign/capability.json');
@@ -142,7 +142,7 @@ test('Wave 1E · Fanqie Short-Sign Phase 2 & LetSign E2E Backfill, Disambiguatio
       assert.ok(!letsignCap.strategies[0].slots.required.includes(terminalBtn), `${terminalBtn} must not be in slots.required`);
     }
 
-    // Fingerprint counts: 2 new on short_sign (15 total) + 22 on letsign contract_sign = 24 new Wave 1E fingerprints
+    // Fingerprint counts: 15 on short_sign + 22 on letsign contract_sign
     const shortSignAll = collectAllLocators(shortSignPage);
     const shortSignFps = shortSignAll.filter(([, s]) => Boolean(s.fingerprint));
     assert.equal(shortSignFps.length, 15);

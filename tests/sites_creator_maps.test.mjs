@@ -11,7 +11,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const SITES_DIR = path.join(REPO_ROOT, 'sites');
 const RADAR_SRC = fs.readFileSync(path.join(REPO_ROOT, 'core', 'dom_radar.js'), 'utf8');
 
-test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bilibili, Google Flow/Mail)', async (t) => {
+test('Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bilibili, Google Flow/Mail)', async (t) => {
   await t.test('routes same-host path splits (mp.weixin.qq.com /cgi-bin vs /s), secondary domains (labs.google), and auth redirects', () => {
     const mpEdit = matchUrl('https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&appmsgid=500123', { sitesDir: SITES_DIR });
     assert.equal(mpEdit.site.id, 'weixin.qq.com/mp');

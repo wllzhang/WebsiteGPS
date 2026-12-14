@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Build a clean, zero-bloat runtime skill bundle inside .cache/skill-bundle/
- * so local Skills Manager installs exclude gitignored study repos (references/repos/)
+ * so local Skills Manager installs exclude gitignored local caches
  * and dev-only dependencies (node_modules/).
  */
 import fs from 'node:fs';

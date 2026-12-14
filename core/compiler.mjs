@@ -1,6 +1,6 @@
 /**
  * WebsiteGPS core/compiler.mjs
- * Phase 3 Trajectory-to-Map Distillation Compiler:
+ * Trajectory-to-Map Distillation Compiler:
  *  - Lean Path extraction (via core/trace.mjs)
  *  - Two-pass URL path templatizer (UUID/int/hex/base62/%var%/query + suffix-checked cross-sample :slug)
  *  - Boundary-scoped dynamic number (\d+) generalization (preserves "Web3" and "%item1%")

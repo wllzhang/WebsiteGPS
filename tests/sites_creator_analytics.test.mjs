@@ -49,7 +49,7 @@ function mockRect(el, { left, top, width, height }) {
   el.getBoundingClientRect = () => rect;
 }
 
-test('Wave 3B · 5 Self-Media Platforms read_creator_analytics Maps, 23/32 Verified, auth_redirect_paths & ByteDance 6-Char Hash Detector', async (t) => {
+test('5 Self-Media Platforms read_creator_analytics Maps, 23/32 Verified, auth_redirect_paths & ByteDance 6-Char Hash Detector', async (t) => {
   await t.test('routes all 5 platforms / 14 analytics & companion URLs via CLI match --compact without regressions', () => {
     const cases = [
       // Bilibili (2 analytics routes + ?group=draft non-regression)
@@ -73,7 +73,7 @@ test('Wave 3B · 5 Self-Media Platforms read_creator_analytics Maps, 23/32 Verif
       ['https://mp.weixin.qq.com/', 'weixin.qq.com/mp', 'mp_home', null],
       ['https://mp.weixin.qq.com/cgi-bin/home?t=home/index&lang=zh_CN', 'weixin.qq.com/mp', 'mp_home', null],
       ['https://mp.weixin.qq.com/misc/appmsganalysis?action=report&type=daily_v2&lang=zh_CN', 'weixin.qq.com/mp', 'appmsg_analysis', null],
-      ['https://mp.weixin.qq.com/s/wave3b_public_article', 'weixin.qq.com/article', 'article_detail', null],
+      ['https://mp.weixin.qq.com/s/sample_public_article', 'weixin.qq.com/article', 'article_detail', null],
     ];
 
     for (const [url, expectedSite, expectedPage, expectedRootHint] of cases) {
@@ -306,7 +306,7 @@ test('Wave 3B · 5 Self-Media Platforms read_creator_analytics Maps, 23/32 Verif
     }
   });
 
-  await t.test('dom_radar resolves Wave 3B analytics locators cleanly across Shadow DOM (Channels) and light DOM (Douyin/XHS/Bilibili/MP)', () => {
+  await t.test('dom_radar resolves analytics locators cleanly across Shadow DOM (Channels) and light DOM (Douyin/XHS/Bilibili/MP)', () => {
     // 1. WeChat Channels statistic_post inside shadow:wujie-app
     const chStat = readJson('weixin.qq.com/channels/pages/canonical/statistic_post.json');
     const wCh = new Window({ url: 'https://channels.weixin.qq.com/platform/statistic/post', width: 1280, height: 800 });

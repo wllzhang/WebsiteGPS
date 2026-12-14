@@ -54,13 +54,13 @@ function elByRef(w, ref) {
   return w.__gps.resolveRef(ref).el;
 }
 
-test('Wave 2B · Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerprint Backfill & Verified Promotion', async (t) => {
+test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerprint Backfill & Verified Promotion', async (t) => {
   await t.test('same-host auth_redirect_paths: channels.weixin.qq.com/login.html triggers AUTH_REQUIRED (exit 77) while post/create resolves normally', () => {
     const chSite = readJson('weixin.qq.com/channels/site.json');
     const chCap = readJson('weixin.qq.com/channels/capabilities/publish_post/capability.json');
     const chPage = readJson('weixin.qq.com/channels/pages/canonical/post_create.json');
 
-    // Channels keeps same-host login gate /login.html after Wave 2C verified promotion and Wave 3B analytics expansion
+    // Channels keeps same-host login gate /login.html after verified promotion and analytics expansion
     assert.ok(chSite.auth_redirect_paths.includes('/login.html'));
     assert.equal(chSite.status, 'verified');
     assert.equal(chPage.status, 'verified');
@@ -184,7 +184,7 @@ test('Wave 2B · Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 4
     assert.ok(blStrat.slots.optional.includes('save_draft_btn'));
 
     // Exact honest fingerprint counts:
-    // Douyin: 24 in upload_publish.json + 2 new in shell.json (resume_stash_banner, resume_stash_edit_btn) = 26 Wave 2B (+ existing creator_sidebar = 27)
+    // Douyin: 24 in upload_publish.json + 2 in shell.json (resume_stash_banner, resume_stash_edit_btn) = 26 (+ existing creator_sidebar = 27)
     const dyPageFps = collectAllLocators(dyPage).filter(([, s]) => Boolean(s.fingerprint));
     const dyShellFps = collectAllLocators(dyShell).filter(([, s]) => Boolean(s.fingerprint));
     assert.equal(dyPageFps.length, 24);
@@ -198,7 +198,7 @@ test('Wave 2B · Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 4
     assert.equal(blPage.locators.cover_4_3_tab, undefined);
     assert.equal(blPage.locators.cover_16_9_tab, undefined);
 
-    // Zero security violations & zero hash classes across all Wave 2B touched site files
+    // Zero security violations & zero hash classes across all Douyin & Bilibili creator site files
     const targetFiles = [
       'douyin.com/creator/site.json',
       'douyin.com/creator/shared/shell.json',

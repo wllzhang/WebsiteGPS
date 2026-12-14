@@ -2217,7 +2217,7 @@
       }
     },
     "send_btn": {
-      "description": "Top toolbar primary 发送 button (consequentialHint=true; observe-only in Wave 4A verification; caller decides whether to stop in draft or send).",
+      "description": "Top toolbar primary 发送 button (consequentialHint=true; observe-only during live verification; caller decides whether to stop in draft or send).",
       "primary": {
         "type": "css",
         "selector": ".mail-compose-header .xmail-ui-btn.ui-btn-them-blue-lighten"

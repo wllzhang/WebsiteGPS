@@ -1,6 +1,6 @@
 # WebsiteGPS Test Fixtures Specification
 
-This directory holds offline, zero-PII benchmark site map fixtures covering all 5 canonical architecture patterns required by Phase 0 and Phase 1 verification:
+This directory holds offline, zero-PII benchmark site map fixtures covering all 5 canonical architecture patterns required for schema and engine verification:
 
 1. **`fanqienovel.com/{reader,writer}` + `letsign.com`**: Same-host path-prefix multi-app split (`/main/writer` vs `/`), parameterized `:book_id` routes, cross-site `$ref` handoff to single-app flat `letsign.com`, and `otp_required` checkpoint.
 2. **`douyin.com/{www,creator}`**: Subdomain multi-app split, `anchored` locator primitives, in-page `modes` (`video` vs `image_text`), and rich content `constraints` (`max_chars`, `emoji_weight`, `max_tags`, `mutually_exclusive`).

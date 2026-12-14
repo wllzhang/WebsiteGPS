@@ -26,7 +26,7 @@ function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-test('Phase 3 · Trajectory Trace Format, Lean Path, Compiler & Draft->Verified Promotion Loop', async (t) => {
+test('Trajectory Trace Format, Lean Path, Compiler & Draft->Verified Promotion Loop', async (t) => {
   await t.test('redacts secrets/passwords/%vars%, reads/writes JSONL, and extracts Lean Path cleanly', () => {
     const tmp = makeTempDir('websitegps-trace-');
     try {

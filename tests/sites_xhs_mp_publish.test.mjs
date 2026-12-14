@@ -47,7 +47,7 @@ function mockRect(el, { left, top, width, height }) {
   el.getBoundingClientRect = () => rect;
 }
 
-test('Wave 2A · Xiaohongshu Creator & WeChat MP Drift Fixes, 46-Record Backfill & Verified Promotion', async (t) => {
+test('Xiaohongshu Creator & WeChat MP Drift Fixes, 46-Record Backfill & Verified Promotion', async (t) => {
   await t.test('promotes both capabilities to verified with GPS neutrality, honest fingerprints, and 0 security/hash findings', () => {
     const xhsSite = readJson('xiaohongshu.com/creator/site.json');
     const xhsPage = readJson('xiaohongshu.com/creator/pages/canonical/publish_note.json');

@@ -12,7 +12,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const SITES_DIR = path.join(REPO_ROOT, 'sites');
 
-test('Phase 4B · Complete 17-Domain / 25-Subapp Atlas Verification', async (t) => {
+test('Complete 17-Domain / 25-Subapp Atlas Verification', async (t) => {
   await t.test('validates all 17 root domains, 25 subapps, 33 capabilities with synced url_patterns and non-empty GUIDE.md', () => {
     const val = validateSites({ repoRoot: REPO_ROOT, sitesDir: SITES_DIR });
     assert.equal(val.ok, true, JSON.stringify(val.errors, null, 2));

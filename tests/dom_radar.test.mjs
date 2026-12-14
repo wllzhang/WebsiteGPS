@@ -35,7 +35,7 @@ function mockRect(el, rect) {
   return full;
 }
 
-describe('Phase 1 · core/dom_radar.js Browser-Side Engine', () => {
+describe('core/dom_radar.js Browser-Side Engine', () => {
   it('defends against HTMLFormElement DOM Clobbering via DOM_ACCESS_JS', () => {
     const { doc, gps } = createRadarEnv(`
       <form id="clobbered-form" action="/real-submit" method="post">

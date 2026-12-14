@@ -16,7 +16,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const SITES_DIR = path.join(REPO_ROOT, 'sites');
 const RADAR_SRC = fs.readFileSync(path.join(REPO_ROOT, 'core', 'dom_radar.js'), 'utf8');
 
-test('Phase 2 · SKILL.md, Benchmark Production Maps, Runners & Destructive Self-Heal Drill', async (t) => {
+test('SKILL.md, Benchmark Production Maps, Runners & Destructive Self-Heal Drill', async (t) => {
   await t.test('SKILL.md contains valid frontmatter and enforces core WebsiteGPS contracts', () => {
     const skillMd = fs.readFileSync(path.join(REPO_ROOT, 'SKILL.md'), 'utf8');
     assert.match(skillMd, /^---\r?\nname:\s*websitegps\r?\ndescription:\s*.+/);
@@ -172,7 +172,7 @@ test('Phase 2 · SKILL.md, Benchmark Production Maps, Runners & Destructive Self
   });
 
   await t.test('destructive 3-locator self-heal drill: break primaries -> 0-token heal -> workspace overlay -> 0-token replay + receipt', () => {
-    const tmpWs = fs.mkdtempSync(path.join(os.tmpdir(), 'websitegps-phase2-drill-'));
+    const tmpWs = fs.mkdtempSync(path.join(os.tmpdir(), 'websitegps-e2e-drill-'));
     try {
       const drillScenarios = [
         {

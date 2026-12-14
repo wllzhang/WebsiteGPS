@@ -49,7 +49,7 @@ function mockRect(el, { left, top, width, height }) {
   el.getBoundingClientRect = () => rect;
 }
 
-test('Wave 4B · QQ Mail (qq.com/mail) Hash-SPA Routing, AUTH_REQUIRED, 32-Fingerprint Backfill & 24/33 Verified', async (t) => {
+test('QQ Mail (qq.com/mail) Hash-SPA Routing, AUTH_REQUIRED, 32-Fingerprint Backfill & 24/33 Verified', async (t) => {
   await t.test('routes wx.mail.qq.com entry, inbox, compose, saved draft (?mailid=), and drafts (#/list/4) via CLI match --compact', () => {
     const cases = [
       ['https://wx.mail.qq.com/', 'qq.com/mail', 'home', {}],

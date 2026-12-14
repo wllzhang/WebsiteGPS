@@ -21,7 +21,7 @@ const ANALYTICS_RUNNER_SRC = fs.readFileSync(
   'utf8'
 );
 
-test('Wave 1A · Fanqie Writer Read-Only Capabilities & Zero-Bloat Skill Bundle', async (t) => {
+test('Fanqie Writer Read-Only Capabilities & Zero-Bloat Skill Bundle', async (t) => {
   await t.test('routes Fanqie writer read-only URLs to verified pages', () => {
     const m1 = matchUrl('https://fanqienovel.com/main/writer/inspiration?type=3', { sitesDir: SITES_DIR });
     assert.equal(m1.matched, true);

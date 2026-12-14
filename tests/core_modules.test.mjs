@@ -14,12 +14,13 @@ import { ERROR_CODES, EXIT_CODES } from '../core/errors.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const FIXTURE_SITES_DIR = path.join(REPO_ROOT, 'tests', 'fixtures', 'sites');
+const PROD_SITES_DIR = path.join(REPO_ROOT, 'sites');
 
 function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
 }
 
-describe('Phase 1 · core/matcher.mjs', () => {
+describe('core/matcher.mjs', () => {
   it('extracts eTLD+1 root domains and strips BCP-47 locale path/query segments', () => {
     assert.equal(extractRootDomain('creator.douyin.com'), 'douyin.com');
     assert.equal(extractRootDomain('www.bbc.co.uk'), 'bbc.co.uk');
@@ -89,7 +90,7 @@ describe('Phase 1 · core/matcher.mjs', () => {
   });
 });
 
-describe('Phase 1 · core/healer.mjs', () => {
+describe('core/healer.mjs', () => {
   it('enforces post-verify gate, DOM identity gate, %var% stripping, 2-hit consensus promotion, rejected[] blacklist, and read-only skill protection', () => {
     const existing = {
       description: 'Save Draft Button',
@@ -187,7 +188,7 @@ describe('Phase 1 · core/healer.mjs', () => {
   });
 });
 
-describe('Phase 1 · core/validator.mjs Security, Hash-Class Lint & --allow-removals Gate', () => {
+describe('core/validator.mjs Security, Hash-Class Lint & --allow-removals Gate', () => {
   it('100% blocks all sensitive credential, PII, local-path, and anti-bot abuse test samples', () => {
     const samples = [
       { label: 'JWT', text: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U' },
@@ -285,7 +286,7 @@ describe('Phase 1 · core/validator.mjs Security, Hash-Class Lint & --allow-remo
   });
 });
 
-describe('Phase 1 · core/stats.mjs & core/cli.mjs (6 Commands + 5 Typed Error Codes)', () => {
+describe('core/stats.mjs & core/cli.mjs (6 Commands + 5 Typed Error Codes)', () => {
   it('records ledger entries and renders Token Savings Receipt', () => {
     const ws = makeTempDir('websitegps-stats-');
     try {
@@ -358,20 +359,26 @@ describe('Phase 1 · core/stats.mjs & core/cli.mjs (6 Commands + 5 Typed Error C
     assert.equal(insp.exitCode, EXIT_CODES.SUCCESS);
     assert.equal(insp.envelope.data.capability.id, 'generate_image');
 
-    // Match success
+    // Match success (default compact + route_hint)
     const mOk = runCli(['match', 'https://creator.douyin.com/creator-micro/content/upload', '--sites-dir', FIXTURE_SITES_DIR]);
     assert.equal(mOk.exitCode, EXIT_CODES.SUCCESS);
     assert.equal(mOk.envelope.data.site.id, 'douyin.com/creator');
+    assert.ok(Array.isArray(mOk.envelope.data.page.locator_names));
+    assert.equal(mOk.envelope.data.page.locators, undefined);
+    assert.equal(mOk.envelope.data.route_hint.strategy, 'direct_fast_path');
 
     // Error 1: ARGUMENT_ERROR (exit 2)
     const errArg = runCli(['unknown-subcommand']);
     assert.equal(errArg.exitCode, EXIT_CODES.ARGUMENT_ERROR);
     assert.equal(errArg.envelope.error.code, ERROR_CODES.ARGUMENT_ERROR);
 
-    // Error 2: EMPTY_RESULT (exit 66)
+    // Error 2: EMPTY_RESULT (exit 66) with light_radar hint
     const errEmpty = runCli(['match', 'https://unmapped-site.invalid/foo', '--sites-dir', FIXTURE_SITES_DIR]);
     assert.equal(errEmpty.exitCode, EXIT_CODES.EMPTY_RESULT);
     assert.equal(errEmpty.envelope.error.code, ERROR_CODES.EMPTY_RESULT);
+    assert.ok(errEmpty.envelope.error.hint.includes('light_radar'));
+    assert.ok(errEmpty.envelope.error.hint.includes('maxTokens: 800'));
+    assert.ok(errEmpty.envelope.error.hint.includes('withDiff: true'));
 
     // Error 3: AUTH_REQUIRED (exit 77)
     const errAuth = runCli(['match', 'https://accounts.google.com/signin', '--sites-dir', FIXTURE_SITES_DIR]);
@@ -398,5 +405,90 @@ describe('Phase 1 · core/stats.mjs & core/cli.mjs (6 Commands + 5 Typed Error C
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  });
+
+  it('defaults match to compact output with route_hint, supports --compact/--full/--include-fingerprints, and classifies all 3 route_hint strategies', () => {
+    // 1. Default match on production github.com -> compact + direct_fast_path (via runner.js)
+    const defGh = runCli(['match', 'https://github.com/nodejs/node', '--sites-dir', PROD_SITES_DIR]);
+    assert.equal(defGh.exitCode, EXIT_CODES.SUCCESS, defGh.output);
+    assert.equal(defGh.envelope.data.site.id, 'github.com');
+    assert.ok(Array.isArray(defGh.envelope.data.page.locator_names));
+    assert.ok(defGh.envelope.data.page.locator_names.length > 0);
+    assert.equal(defGh.envelope.data.page.locators, undefined);
+    assert.deepEqual(defGh.envelope.data.route_hint, {
+      strategy: 'direct_fast_path',
+      read_guide: false,
+      direct_capabilities: ['read_repo_meta'],
+      reason: 'Direct non-UI strategy or runner.js available; execute directly (~0 DOM tokens) before falling back to UI.',
+    });
+
+    // 2. --compact remains backwards-compatible alias of default compact output
+    const compactGh = runCli(['match', '--compact', 'https://github.com/nodejs/node', '--sites-dir', PROD_SITES_DIR]);
+    assert.equal(compactGh.exitCode, EXIT_CODES.SUCCESS, compactGh.output);
+    assert.deepEqual(compactGh.envelope.data, defGh.envelope.data);
+
+    // 3. --full (including boolean flag before URL) returns full locators without fingerprints + route_hint
+    const fullGh = runCli(['match', '--full', 'https://github.com/nodejs/node', '--sites-dir', PROD_SITES_DIR]);
+    assert.equal(fullGh.exitCode, EXIT_CODES.SUCCESS, fullGh.output);
+    assert.equal(fullGh.envelope.data.page.locator_names, undefined);
+    assert.equal(typeof fullGh.envelope.data.page.locators, 'object');
+    const fullLocs = Object.values(fullGh.envelope.data.page.locators);
+    assert.ok(fullLocs.length > 0);
+    assert.ok(fullLocs.some((loc) => loc.has_fingerprint === true), 'Expected stripped fingerprint marker in --full mode');
+    assert.ok(fullLocs.every((loc) => loc.fingerprint === undefined), '--full must strip raw fingerprint objects');
+    assert.deepEqual(fullGh.envelope.data.route_hint, defGh.envelope.data.route_hint);
+
+    // 4. --include-fingerprints returns raw fingerprint objects + route_hint
+    const fpGh = runCli(['match', 'https://github.com/nodejs/node', '--include-fingerprints', '--sites-dir', PROD_SITES_DIR]);
+    assert.equal(fpGh.exitCode, EXIT_CODES.SUCCESS, fpGh.output);
+    assert.equal(typeof fpGh.envelope.data.page.locators, 'object');
+    const rawLocs = Object.values(fpGh.envelope.data.page.locators);
+    assert.ok(rawLocs.some((loc) => loc.fingerprint && typeof loc.fingerprint === 'object'), '--include-fingerprints must preserve raw fingerprints');
+    assert.deepEqual(fpGh.envelope.data.route_hint, defGh.envelope.data.route_hint);
+
+    // 5. route_hint direct_fast_path via declarative direct non-UI strategy (page_fetch, no runner.js)
+    const flowMatch = runCli(['match', 'https://flow.google.com/fx/tools/flow/project/p_demo', '--sites-dir', FIXTURE_SITES_DIR]);
+    assert.equal(flowMatch.exitCode, EXIT_CODES.SUCCESS, flowMatch.output);
+    assert.equal(flowMatch.envelope.data.route_hint.strategy, 'direct_fast_path');
+    assert.equal(flowMatch.envelope.data.route_hint.read_guide, false);
+    assert.deepEqual(flowMatch.envelope.data.route_hint.direct_capabilities, ['generate_image']);
+
+    // 6. route_hint guided_ui on production amazon.com/kdp (slot_workflow + constraints + >=8 locators)
+    const kdpMatch = runCli(['match', 'https://kdp.amazon.com/title-setup/kindle/draft_42/details', '--sites-dir', PROD_SITES_DIR]);
+    assert.equal(kdpMatch.exitCode, EXIT_CODES.SUCCESS, kdpMatch.output);
+    assert.deepEqual(kdpMatch.envelope.data.route_hint, {
+      strategy: 'guided_ui',
+      read_guide: true,
+      reason: 'Complex multi-step or encapsulated DOM surface; inspect capability GUIDE.md first to avoid multi-round snapshot/retry snowballing.',
+    });
+
+    // 7. route_hint guided_ui on fixture weixin.qq.com/channels (shadow:wujie-app root_hint + overlays)
+    const wxMatch = runCli(['match', 'https://channels.weixin.qq.com/platform/post/create', '--sites-dir', FIXTURE_SITES_DIR]);
+    assert.equal(wxMatch.exitCode, EXIT_CODES.SUCCESS, wxMatch.output);
+    assert.equal(wxMatch.envelope.data.route_hint.strategy, 'guided_ui');
+    assert.equal(wxMatch.envelope.data.route_hint.read_guide, true);
+
+    // 8. route_hint light_radar on simple fixture pages (douyin.com/www & letsign.com)
+    const dySearch = runCli(['match', 'https://www.douyin.com/search/cats', '--sites-dir', FIXTURE_SITES_DIR]);
+    assert.equal(dySearch.exitCode, EXIT_CODES.SUCCESS, dySearch.output);
+    assert.deepEqual(dySearch.envelope.data.route_hint, {
+      strategy: 'light_radar',
+      read_guide: false,
+      reason: 'Simple page surface; skip heavy prior docs and use dom_radar.js snapshot({ maxTokens: 800, interactiveOnly: true }) + { withDiff: true }.',
+    });
+
+    const letSign = runCli(['match', 'https://sign.letsign.com/sign/ct_2026_01', '--sites-dir', FIXTURE_SITES_DIR]);
+    assert.equal(letSign.exitCode, EXIT_CODES.SUCCESS, letSign.output);
+    assert.equal(letSign.envelope.data.route_hint.strategy, 'light_radar');
+    assert.equal(letSign.envelope.data.route_hint.read_guide, false);
+
+    // 9. Usage string & --help document updated match flags
+    const matchUsage = runCli(['match']);
+    assert.equal(matchUsage.exitCode, EXIT_CODES.ARGUMENT_ERROR);
+    assert.ok(matchUsage.envelope.error.message.includes('websitegps match <url> [--full] [--include-fingerprints] [--compact]'));
+
+    const helpRes = runCli(['--help']);
+    assert.equal(helpRes.exitCode, EXIT_CODES.SUCCESS);
+    assert.equal(helpRes.envelope.data.usage.match, 'websitegps match <url> [--full] [--include-fingerprints] [--compact]');
   });
 });

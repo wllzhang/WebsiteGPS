@@ -16,7 +16,7 @@ function readJson(rel) {
   return JSON.parse(fs.readFileSync(path.join(SITES_DIR, rel), 'utf8'));
 }
 
-test('Wave 1B · Fanqie Writer Publish & Short-Sign Backfill, 26 Fingerprints & Promotion', async (t) => {
+test('Fanqie Writer Publish & Short-Sign Backfill, 26 Fingerprints & Promotion', async (t) => {
   await t.test('routes publish_short, short_manage, and short_sign and enforces honest status & GPS neutrality', () => {
     const mPub = matchUrl('https://fanqienovel.com/main/writer/publish-short/draft_42?enter_from=NEWCHAPTER_1', {
       sitesDir: SITES_DIR,
