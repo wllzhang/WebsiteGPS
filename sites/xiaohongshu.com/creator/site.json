@@ -29,6 +29,47 @@
       ],
       "description": "Two-stage image-carousel and video note publish editor hosting pre-upload mode tabs, lazy-mounted secondary form, and closed-shadowRoot <xhs-publish-btn>.",
       "status": "verified"
+    },
+    {
+      "id": "creator_home",
+      "kind": "canonical",
+      "path": "pages/canonical/creator_home.json",
+      "url_patterns": [
+        "https://creator.xiaohongshu.com/new/home"
+      ],
+      "description": "Verified Xiaohongshu Creator home dashboard (.user-info, .home-card-wrapper, 近7日 KPI cards).",
+      "status": "verified"
+    },
+    {
+      "id": "data_analysis",
+      "kind": "canonical",
+      "path": "pages/canonical/data_analysis.json",
+      "url_patterns": [
+        "https://creator.xiaohongshu.com/statistics/data-analysis"
+      ],
+      "description": "Verified Xiaohongshu per-note data analysis table (table.d-new-table.d-table-fixed).",
+      "status": "verified"
+    },
+    {
+      "id": "inspiration",
+      "kind": "canonical",
+      "path": "pages/canonical/inspiration.json",
+      "url_patterns": [
+        "https://creator.xiaohongshu.com/new/inspiration",
+        "https://creator.xiaohongshu.com/new/inspiration?source=:source"
+      ],
+      "description": "Verified Xiaohongshu inspiration board with 知识 tab (div.d-tabs-header.d-clickable) and .classic-topics-container.",
+      "status": "verified"
+    },
+    {
+      "id": "events",
+      "kind": "canonical",
+      "path": "pages/canonical/events.json",
+      "url_patterns": [
+        "https://creator.xiaohongshu.com/new/events"
+      ],
+      "description": "Verified Xiaohongshu creator activity center (.card-box event cards and 全部活动 tab).",
+      "status": "verified"
     }
   ],
   "capabilities": [
@@ -38,7 +79,18 @@
       "title": "Publish or Draft Xiaohongshu Note",
       "description": "Switches visible mode tab, uploads media to mount secondary editor, fills title/body/#topicBtn/.tippy-content topics, originality/anchored selects, and exposes closed-shadow AX draft/publish exits.",
       "status": "verified"
+    },
+    {
+      "id": "read_creator_analytics",
+      "path": "capabilities/read_creator_analytics/capability.json",
+      "title": "Read Xiaohongshu Creator Analytics",
+      "description": "Reads Xiaohongshu creator profile, account overview, per-note analytics table, inspiration topics (including 知识 category), and official events across 6 same-origin /api/galaxy/* endpoints with zero-hash DOM fallback.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T10:00:00Z"
+  "updated_at": "2026-12-14T12:30:00Z",
+  "auth_redirect_paths": [
+    "/login",
+    "/creator/login"
+  ]
 }

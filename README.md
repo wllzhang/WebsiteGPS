@@ -128,23 +128,23 @@ window.__gps.dispose();                                        // Clean unmount 
 | Root Domain (`eTLD+1`) | Layout | Subapps | Capabilities | Strategies | Health |
 | :--- | :---: | :--- | :--- | :--- | :---: |
 | `amazon.com` | multi-app | `kdp/` | `publish_ebook` | `slot_workflow` | — |
-| `bilibili.com` | multi-app | `member/`, `www/` | `publish_video`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 0.98 |
-| `douyin.com` | multi-app | `creator/`, `www/` | `publish_video`, `search_videos` | `slot_workflow`, `dom_extract` | 0.96 |
+| `bilibili.com` | multi-app | `member/`, `www/` | `publish_video`, `read_creator_analytics`, `read_video` | `slot_workflow`, `page_fetch`, `dom_extract`, `page_state` | 0.98 |
+| `douyin.com` | multi-app | `creator/`, `www/` | `publish_video`, `read_creator_analytics`, `search_videos` | `slot_workflow`, `page_fetch`, `dom_extract` | 0.96 |
 | `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.97 |
 | `github.com` | flat | *(flat)* | `read_repo_meta` | `dom_extract` | 1.00 |
 | `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
 | `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | 0.96 |
 | `reddit.com` | flat | *(flat)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
 | `v2ex.com` | flat | *(flat)* | `read_topic` | `dom_extract` | 1.00 |
-| `weixin.qq.com` | multi-app | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `publish_article` | `dom_extract`, `slot_workflow` | 0.96 |
+| `weixin.qq.com` | multi-app | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `read_creator_analytics`, `publish_article`, `read_creator_analytics` | `dom_extract`, `slot_workflow`, `page_fetch`, `page_state` | 0.96 |
 | `x.com` | flat | *(flat)* | `publish_post` | `slot_workflow` | — |
-| `xiaohongshu.com` | multi-app | `creator/`, `www/` | `publish_note`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | 0.96 |
+| `xiaohongshu.com` | multi-app | `creator/`, `www/` | `publish_note`, `read_creator_analytics`, `read_note` | `page_bridge`, `slot_workflow`, `page_fetch`, `dom_extract`, `page_state` | 0.96 |
 | `ximalaya.com` | flat | *(flat)* | `publish_audio` | `slot_workflow` | — |
 | `xueqiu.com` | flat | *(flat)* | `read_stock_quote` | `page_fetch`, `dom_extract` | 1.00 |
 | `youtube.com` | multi-app | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `zhihu.com` | flat | *(flat)* | `read_question_or_article` | `dom_extract` | 1.00 |
 
-> Auto-generated from `sites/registry.json`: **16** root domains / **24** site slices / **27** capabilities (100% schema & security validated).
+> Auto-generated from `sites/registry.json`: **16** root domains / **24** site slices / **32** capabilities (100% schema & security validated).
 <!-- websitegps:matrix:end -->
 
 ---

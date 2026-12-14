@@ -13,7 +13,8 @@
   ],
   "auth_redirect_hosts": [],
   "auth_redirect_paths": [
-    "/login.html"
+    "/login.html",
+    "/platform/login"
   ],
   "default_locale": "zh-CN",
   "supported_locales": [
@@ -44,6 +45,26 @@
       ],
       "description": "Channels draft box manager for verifying saved drafts (.post-draft-item) and reopening edit sessions.",
       "status": "verified"
+    },
+    {
+      "id": "platform_home",
+      "kind": "canonical",
+      "path": "pages/canonical/platform_home.json",
+      "url_patterns": [
+        "https://channels.weixin.qq.com/platform"
+      ],
+      "description": "Verified Channels studio home (/platform) exposing .account-info, .data-name, and <wujie-app> shadow host.",
+      "status": "verified"
+    },
+    {
+      "id": "statistic_post",
+      "kind": "canonical",
+      "path": "pages/canonical/statistic_post.json",
+      "url_patterns": [
+        "https://channels.weixin.qq.com/platform/statistic/post"
+      ],
+      "description": "Verified Channels post analytics (/platform/statistic/post) inside shadow:wujie-app with 单篇视频 tab and table.ant-table-fixed rows.",
+      "status": "verified"
     }
   ],
   "capabilities": [
@@ -53,7 +74,14 @@
       "title": "Publish or Draft WeChat Channels Post",
       "description": "Traverses wujie-app shadowRoot to upload video/images, edit dual 3:4 & 4:3 covers, fill short title/caption/#topics, set location/originality modal/AI annotation, and verify saved draft.",
       "status": "verified"
+    },
+    {
+      "id": "read_creator_analytics",
+      "path": "capabilities/read_creator_analytics/capability.json",
+      "title": "Read WeChat Channels Creator Analytics",
+      "description": "Penetrates <wujie-app> open shadowRoot via dom_radar.js#getShadowHostDocument to read Channels home overview, switch to the 单篇视频 tab, extract table.ant-table-fixed / tbody tr.ant-table-row per-video stats, and query same-origin auth_data & notification_list APIs.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T11:10:00Z"
+  "updated_at": "2026-12-14T12:30:00Z"
 }

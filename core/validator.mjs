@@ -73,6 +73,74 @@ const SECURITY_RULES = [
 const HASH_CLASS_TOKEN_RE =
   /^(?:css-[a-z0-9]{4,}|sc-[A-Za-z]{5,}|jsx-\d{5,}|_[A-Za-z0-9]{6,}|[A-Za-z0-9_-]+__[A-Za-z0-9_-]+___[A-Za-z0-9]{4,}|[A-Za-z][A-Za-z0-9_-]*[-_][0-9a-f]{6,})$/i;
 
+const COMMON_UPPER_ACRONYMS =
+  /^(?:ID|UI|UX|AI|OS|IO|URL|API|DOM|CSS|SVG|PNG|JPG|GIF|PDF|OTP|SMS|SDK|CTA|SEO|IME|FPS|FAQ|VIP|B2B|C2C)$/;
+
+const COMMON_SHORT_UI_ABBR = new Set([
+  'btn', 'txt', 'img', 'msg', 'src', 'ref', 'cfg', 'ops', 'ctx', 'svg', 'css', 'dom', 'url', 'api', 'nav', 'bar', 'box',
+  'row', 'col', 'tab', 'tag', 'tip', 'top', 'sub', 'mid', 'min', 'max', 'len', 'idx', 'pos', 'num', 'cnt', 'sum', 'fmt',
+  'hdr', 'ftr', 'tgt', 'opt', 'err', 'req', 'res', 'cur', 'new', 'old', 'raw', 'web', 'app', 'dev', 'pro', 'hub', 'lab',
+  'log', 'dir', 'env', 'map', 'set', 'get', 'add', 'del', 'put', 'has', 'can', 'not', 'off', 'pre', 'end', 'key', 'val',
+  'pad', 'gap', 'cls', 'chk', 'sel', 'inp', 'lbl', 'dlg', 'pop', 'ico', 'pic', 'vid', 'aud', 'doc', 'pdf', 'csv', 'xml',
+  'pwd', 'usr', 'uid', 'gid', 'pid', 'sid', 'tid', 'rid', 'aid', 'bid', 'cid', 'did', 'eid', 'fid', 'oid', 'xid', 'act',
+  'alt', 'bg', 'fg', 'hd', 'bd', 'ft', 'wrp', 'ctn', 'itm', 'lst', 'pnl', 'tbl', 'tr', 'td', 'th', 'ul', 'li', 'is', 'in',
+  'on', 'to', 'no', 'by', 'up', 'go', 'my', 're', 'at', 'as', 'or', 'if', 'of', 'ok', 'id', 'ui', 'ux', 'ai', 'ad', 'qa',
+]);
+
+/**
+ * Detects digitless 6-char mixed-case CSS-Modules hash suffixes (e.g. ByteDance
+ * `card-DIeeiS`, `box-DIbwVi`, `wrap-EdbKED`, `item-YnxfqW`, `row-pQJmjk`,
+ * `video-card-sfaSzz`) while preserving TitleCase/camelCase semantic classes
+ * (`Button`, `Header`, `Wrapper`, `Container`, `NavBar`, `isOpen`, `userID`).
+ */
+function isMixedCaseAlpha6Hash(cls) {
+  const m = cls.match(/^[A-Za-z][A-Za-z0-9_-]*-([A-Za-z]{6})$/);
+  if (!m) return false;
+  const suf = m[1];
+  if (!(/[A-Z]/.test(suf) && /[a-z]/.test(suf))) return false;
+  // Standard single-word TitleCase (e.g. Button, Header, Footer, Dialog, Select, Active)
+  if (/^[A-Z][a-z]{5}$/.test(suf)) return false;
+
+  let transitions = 0;
+  for (let i = 1; i < 6; i++) {
+    if ((suf[i] >= 'A' && suf[i] <= 'Z') !== (suf[i - 1] >= 'A' && suf[i - 1] <= 'Z')) {
+      transitions++;
+    }
+  }
+
+  // Ends with uppercase letter (exclude lower + known acronym like userID, getURL, mainUI)
+  if (/[A-Z]$/.test(suf)) {
+    const acMatch = suf.match(/^([a-z]{2,4})([A-Z]{2,4})$/);
+    if (acMatch && COMMON_UPPER_ACRONYMS.test(acMatch[2])) return false;
+    return true;
+  }
+
+  // Contains 2+ consecutive uppercase letters (exclude known acronym + TitleWord like UIView, AIForm)
+  if (/[A-Z]{2}/.test(suf)) {
+    const leadAc = suf.match(/^([A-Z]{2,3})([A-Z][a-z]{2,3})$/);
+    if (leadAc && COMMON_UPPER_ACRONYMS.test(leadAc[1])) return false;
+    return true;
+  }
+
+  // High case-alternation entropy (>= 4 transitions in 6 letters, e.g. vbIsTx)
+  if (transitions >= 4) return true;
+
+  // Lower-transition mixed-case: flag only non-linguistic base52 gibberish segments
+  const parts = suf.split(/(?=[A-Z])/).filter(Boolean);
+  for (const part of parts) {
+    const lp = part.toLowerCase();
+    if (COMMON_SHORT_UI_ABBR.has(lp)) continue;
+    if (part.length >= 2 && !/[aeiouy]/i.test(lp)) return true;
+    if (
+      /[^aeiouy]{3}/i.test(lp) &&
+      !/(?:str|scr|spr|spl|thr|shr|chr|sch|ght|tch|nch|rst|nds|nts|cts|pts|rth|lth|nth)/i.test(lp)
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function isLikelyHashClass(cls) {
   if (!cls) return false;
   if (HASH_CLASS_TOKEN_RE.test(cls)) return true;
@@ -89,6 +157,7 @@ export function isLikelyHashClass(cls) {
       return true;
     }
   }
+  if (isMixedCaseAlpha6Hash(cls)) return true;
   return false;
 }
 

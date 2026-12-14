@@ -31,6 +31,26 @@
       ],
       "description": "Verified Bilibili video submission editor and ?group=draft draft manager frame.",
       "status": "verified"
+    },
+    {
+      "id": "home",
+      "kind": "canonical",
+      "path": "pages/canonical/home.json",
+      "url_patterns": [
+        "https://member.bilibili.com/platform/home"
+      ],
+      "description": "Verified Bilibili Creator Center home dashboard (.data-card, .cc-header, 热门活动 .notice-txt, 创作激励).",
+      "status": "verified"
+    },
+    {
+      "id": "content_manage",
+      "kind": "canonical",
+      "path": "pages/canonical/content_manage.json",
+      "url_patterns": [
+        "https://member.bilibili.com/platform/upload-manager/article"
+      ],
+      "description": "Verified Bilibili content management manuscript list (.article-list_wrap, .article-card, .meta-footer).",
+      "status": "verified"
     }
   ],
   "capabilities": [
@@ -40,8 +60,18 @@
       "title": "Publish or Draft Bilibili Video",
       "description": "Verifies nav session with credentials:\"include\", uploads video, fills title/Quill description/<=10 tags/modal dual covers/unified 创作声明, saves draft with ?group=draft verification, and exposes optional submit exit.",
       "status": "verified"
+    },
+    {
+      "id": "read_creator_analytics",
+      "path": "capabilities/read_creator_analytics/capability.json",
+      "title": "Read Bilibili Creator Analytics",
+      "description": "Reads Bilibili creator identity, home overview totals/daily deltas, paginated manuscript performance stats, and live activity entries (热门活动 / 创作激励) via credentialed page_fetch with DOM fallback.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T10:15:00Z",
-  "health_score": 0.96
+  "updated_at": "2026-12-14T12:30:00Z",
+  "health_score": 0.96,
+  "auth_redirect_paths": [
+    "/login"
+  ]
 }

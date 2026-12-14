@@ -10,7 +10,8 @@
   ],
   "path_prefixes": [
     "/",
-    "/cgi-bin"
+    "/cgi-bin",
+    "/misc"
   ],
   "auth_redirect_hosts": [],
   "default_locale": "zh-CN",
@@ -58,6 +59,16 @@
       ],
       "description": "Official Account Draft Box listing saved .weui-desktop-card articles.",
       "status": "verified"
+    },
+    {
+      "id": "appmsg_analysis",
+      "kind": "canonical",
+      "path": "pages/canonical/appmsg_analysis.json",
+      "url_patterns": [
+        "https://mp.weixin.qq.com/misc/appmsganalysis"
+      ],
+      "description": "Verified Official Account content analysis (/misc/appmsganalysis) hosting #js_mp_main_content, .weui-desktop-tab.content_tab_analysis, .weui-desktop-tag, and .js_msg_trend_chart.",
+      "status": "verified"
     }
   ],
   "capabilities": [
@@ -67,7 +78,17 @@
       "title": "Publish or Draft WeChat MP Article",
       "description": "Pure-browser MP authoring flow: uploads local inline & cover images to mmbiz.qpic.cn, fills isolated title/body/digest, configures originality/comments/AI source, and exposes draft and publish exits.",
       "status": "verified"
+    },
+    {
+      "id": "read_creator_analytics",
+      "path": "capabilities/read_creator_analytics/capability.json",
+      "title": "Read WeChat MP Creator Analytics",
+      "description": "Reads in-memory session context from window.wx (never persisting raw token), queries /cgi-bin/home, /cgi-bin/appmsgpublish, /cgi-bin/mppromotionorder, and /misc/appmsganalysis, with DOM fallback on mp_home and appmsg_analysis.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T10:00:00Z"
+  "updated_at": "2026-12-14T12:30:00Z",
+  "auth_redirect_paths": [
+    "/cgi-bin/loginpage"
+  ]
 }

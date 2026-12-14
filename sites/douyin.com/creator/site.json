@@ -34,6 +34,36 @@
       ],
       "description": "Verified dual-mode upload and publish editor with dual-slot cover studio, checkbox visibility labels, AI disclosure modal, and zero-modal 暂存离开 stash.",
       "status": "verified"
+    },
+    {
+      "id": "home",
+      "kind": "canonical",
+      "path": "pages/canonical/home.json",
+      "url_patterns": [
+        "https://creator.douyin.com/creator-micro/home"
+      ],
+      "description": "Verified Douyin Creator home overview anchored on semantic .douyin-creator-* classes and static metric labels.",
+      "status": "verified"
+    },
+    {
+      "id": "content_manage",
+      "kind": "canonical",
+      "path": "pages/canonical/content_manage.json",
+      "url_patterns": [
+        "https://creator.douyin.com/creator-micro/content/manage"
+      ],
+      "description": "Verified Douyin Creator works management list anchored on hash-free selectors and static retention/engagement labels.",
+      "status": "verified"
+    },
+    {
+      "id": "arithmetic_index",
+      "kind": "canonical",
+      "path": "pages/canonical/arithmetic_index.json",
+      "url_patterns": [
+        "https://creator.douyin.com/creator-micro/creator-count/arithmetic-index"
+      ],
+      "description": "Verified Douyin Arithmetic Index hotspot table (.byted-table-cell-head) and 关键词 tab.",
+      "status": "verified"
     }
   ],
   "capabilities": [
@@ -43,8 +73,19 @@
       "title": "Publish or Stash Douyin Video or Carousel",
       "description": "Uploads media, fills emoji-weighted title, Slate caption/<=5 hashtags, optional dual covers/visibility/AI disclosure, and exposes zero-modal 暂存离开 and 发布 exits.",
       "status": "verified"
+    },
+    {
+      "id": "read_creator_analytics",
+      "path": "capabilities/read_creator_analytics/capability.json",
+      "title": "Read Douyin Creator Analytics",
+      "description": "Reads Douyin creator identity, home 7-day overview, per-work performance metrics (plays, completion rate, 2s bounce rate, fans gained), and Arithmetic Index hotspots/keywords via page_fetch + hash-free dom_extract.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T10:15:00Z",
-  "health_score": 0.96
+  "updated_at": "2026-12-14T12:30:00Z",
+  "health_score": 0.96,
+  "auth_redirect_paths": [
+    "/login",
+    "/creator-micro/login"
+  ]
 }

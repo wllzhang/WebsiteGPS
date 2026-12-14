@@ -1,0 +1,106 @@
+{
+  "v": 1,
+  "id": "read_creator_analytics",
+  "title": "Read WeChat Channels Creator Analytics",
+  "description": "Penetrates <wujie-app> open shadowRoot via dom_radar.js#getShadowHostDocument to read Channels home overview, switch to the 单篇视频 tab, extract table.ant-table-fixed / tbody tr.ant-table-row per-video stats, and query same-origin auth_data & notification_list APIs.",
+  "status": "verified",
+  "verify_count": 1,
+  "guide": "GUIDE.md",
+  "pages": [
+    "platform_home",
+    "statistic_post"
+  ],
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true,
+    "consequentialHint": false,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "include_single_video": {
+        "type": "boolean",
+        "description": "Whether to click 单篇视频 inside shadow:wujie-app and extract per-video rows from table.ant-table-fixed (default true)."
+      },
+      "include_notifications": {
+        "type": "boolean",
+        "description": "Whether to read system and recommendation notices via /cgi-bin/mmfinderassistant-bin/notification/notification_list (default true)."
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "collected_at": {
+        "type": "string",
+        "description": "ISO-8601 collection timestamp."
+      },
+      "identity": {
+        "type": "object",
+        "description": "Channels account overview from .account-info or auth_data."
+      },
+      "overview": {
+        "type": "object",
+        "description": "Home summary metrics (followers, videos, new plays) and post overview."
+      },
+      "single_videos": {
+        "type": "array",
+        "description": "Per-video rows extracted from table.ant-table-fixed > tbody tr.ant-table-row."
+      },
+      "notifications": {
+        "type": "array",
+        "description": "Observed system and recommendation notices from notification_list."
+      }
+    },
+    "required": [
+      "collected_at",
+      "overview"
+    ],
+    "additionalProperties": true
+  },
+  "strategies": [
+    {
+      "type": "dom_extract",
+      "description": "Read top-document .account-info / .data-name on /platform, then traverse shadow:wujie-app via dom_radar.js#getShadowHostDocument on /platform/statistic/post to click li.weui-desktop-tab__nav (单篇视频) and extract table.ant-table-fixed > tbody tr.ant-table-row.",
+      "slots": {
+        "required": [
+          "avatar_anchor",
+          "tab_bar",
+          "single_video_tab",
+          "single_video_table",
+          "single_video_rows"
+        ],
+        "optional": [
+          "wujie_host",
+          "followers_label",
+          "videos_label",
+          "new_plays_label",
+          "col_publish_time",
+          "col_completion_rate",
+          "col_avg_watch_duration"
+        ]
+      }
+    },
+    {
+      "type": "page_fetch",
+      "description": "Read same-origin Channels account metadata and notices via POST /cgi-bin/mmfinderassistant-bin/auth/auth_data, /auth/get_auth_info, and /notification/notification_list.",
+      "endpoint": "/cgi-bin/mmfinderassistant-bin/auth/auth_data",
+      "method": "POST",
+      "fallback_on": [
+        "EMPTY_RESULT",
+        "EVAL_ERROR"
+      ]
+    }
+  ],
+  "modes": [
+    "read"
+  ],
+  "retry_policy": "as_is",
+  "verify": {
+    "description": "Extracted Channels payload contains verified account overview and single-video table rows from shadow:wujie-app.",
+    "strategy": "output_schema"
+  },
+  "updated_at": "2026-12-14T12:30:00Z"
+}

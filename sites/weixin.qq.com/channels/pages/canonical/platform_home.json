@@ -1,0 +1,815 @@
+{
+  "v": 1,
+  "id": "platform_home",
+  "kind": "canonical",
+  "title": "WeChat Channels Platform Home",
+  "description": "Verified WeChat Channels creator studio home (/platform) exposing top-document .account-info / .data-name summary counters and the <wujie-app> micro-frontend shadow host.",
+  "status": "verified",
+  "verify_count": 1,
+  "url_patterns": [
+    "https://channels.weixin.qq.com/platform"
+  ],
+  "wait_ready": {
+    "locator": "avatar_anchor",
+    "timeout_ms": 15000
+  },
+  "auth_check": {
+    "logged_in_locator": "avatar_anchor"
+  },
+  "locators": {
+    "avatar_anchor": {
+      "description": "Bottom-left creator account profile anchor (.account-info) confirming authenticated Channels session.",
+      "primary": {
+        "type": "css",
+        "selector": ".account-info"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "common-menu-item",
+          "account-info",
+          "default"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "__finder-page"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "finder-page",
+              "Home"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "app-body",
+              "fold-sidebar"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "side-bar",
+            "semanticClasses": [
+              "fold"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__wrp",
+              "finder-ui-desktop-menu__flod__wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__footer"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "side-bar-footer"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.0133,
+          "y": 0.8897,
+          "w": 0.0466,
+          "h": 0.0863
+        }
+      }
+    },
+    "wujie_host": {
+      "description": "Micro-frontend <wujie-app> open shadowRoot host mounting Channels analytics sub-apps.",
+      "primary": {
+        "type": "css",
+        "selector": "wujie-app"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "wujie-app",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "wujie_iframe"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "finder-page",
+              "Home"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "app-body",
+              "fold-sidebar"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "container-wrap",
+            "semanticClasses": [
+              "container-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-center"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body-wrap",
+              "container",
+              "router-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "third-line"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": []
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.1006,
+          "y": 0.6625,
+          "w": 0.8661,
+          "h": 1
+        }
+      }
+    },
+    "nav_home_item": {
+      "description": "Sidebar 首页 navigation item (li.finder-ui-desktop-sub-menu__item).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "首页"
+          ],
+          "en": [
+            "Home"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "li.finder-ui-desktop-sub-menu__item"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "li",
+        "role": "listitem",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "finder-ui-desktop-sub-menu__item"
+        ],
+        "text": "首页",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "menu-icon",
+        "siblingIndex": 0,
+        "siblingCount": 8,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "__finder-page"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "finder-page",
+              "Home"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "app-body",
+              "fold-sidebar"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "side-bar",
+            "semanticClasses": [
+              "fold"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__wrp",
+              "finder-ui-desktop-menu__flod__wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__container"
+            ]
+          },
+          {
+            "tag": "ul",
+            "id": "menuBar",
+            "semanticClasses": [
+              "finder-ui-desktop-menu",
+              "finder-ui-desktop-menu_global"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0,
+          "y": 0.1849,
+          "w": 0.0666,
+          "h": 0.0863
+        }
+      }
+    },
+    "followers_label": {
+      "description": "Static 关注者 metric label on Channels platform home.",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "关注者"
+          ],
+          "en": [
+            "Followers"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [],
+        "text": "关注者",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ant-row"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ant-col",
+              "ant-col-12"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-card",
+              "finder-info"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-info-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-content-info"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "second-info"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.2522,
+          "y": 0.2157,
+          "w": 0.0349,
+          "h": 0.0274
+        }
+      }
+    },
+    "videos_label": {
+      "description": "Static 视频 count label on Channels platform home.",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "视频"
+          ],
+          "en": [
+            "Videos"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [],
+        "text": "视频",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ant-row"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ant-col",
+              "ant-col-12"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-card",
+              "finder-info"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-info-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-content-info"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": []
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.1953,
+          "y": 0.2157,
+          "w": 0.0233,
+          "h": 0.0274
+        }
+      }
+    },
+    "new_plays_label": {
+      "description": "新增播放 overview metric title (.data-name) on Channels home.",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "新增播放"
+          ],
+          "en": [
+            "New Plays"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".data-name"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "data-name"
+        ],
+        "text": "新增播放",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "container-wrap",
+            "semanticClasses": [
+              "container-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container-center"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body-wrap",
+              "container",
+              "router-view"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-card",
+              "second-line",
+              "admin-area"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "data-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ant-row-flex",
+              "ant-row-flex-space-between"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "data-item",
+              "ant-col",
+              "ant-col-6"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.4337,
+          "y": 0.4499,
+          "w": 0.0465,
+          "h": 0.0339
+        }
+      }
+    },
+    "nav_data_center": {
+      "description": "Sidebar 数据中心 link (a.finder-ui-desktop-menu__link).",
+      "primary": {
+        "type": "role_name",
+        "role": "link",
+        "name": {
+          "zh": [
+            "数据中心"
+          ],
+          "en": [
+            "Data Center"
+          ]
+        },
+        "exact": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "a.finder-ui-desktop-menu__link"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "finder-ui-desktop-menu__link",
+          "finder-ui-desktop-menu__sub__link"
+        ],
+        "text": "数据中心",
+        "ariaName": "数据中心",
+        "anchorLabel": "",
+        "iconSig": "icon-statistic-outlined",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "__finder-page"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "finder-page",
+              "Home"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "app-body",
+              "fold-sidebar"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "side-bar",
+            "semanticClasses": [
+              "fold"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__wrp",
+              "finder-ui-desktop-menu__flod__wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__container"
+            ]
+          },
+          {
+            "tag": "ul",
+            "id": "menuBar",
+            "semanticClasses": [
+              "finder-ui-desktop-menu",
+              "finder-ui-desktop-menu_global"
+            ]
+          },
+          {
+            "tag": "li",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__item",
+              "finder-ui-desktop-menu__sub__wrp"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.01,
+          "y": 0.7025,
+          "w": 0.0465,
+          "h": 0.0863
+        }
+      }
+    },
+    "nav_content_manage": {
+      "description": "Sidebar 内容管理 link (a.finder-ui-desktop-menu__link).",
+      "primary": {
+        "type": "role_name",
+        "role": "link",
+        "name": {
+          "zh": [
+            "内容管理"
+          ],
+          "en": [
+            "Content Management"
+          ]
+        },
+        "exact": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "a.finder-ui-desktop-menu__link"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "finder-ui-desktop-menu__link",
+          "finder-ui-desktop-menu__sub__link"
+        ],
+        "text": "内容管理",
+        "ariaName": "内容管理",
+        "anchorLabel": "",
+        "iconSig": "icon-content-manager-outlined",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "__finder-page"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "finder-page",
+              "Home"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "app-body",
+              "fold-sidebar"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "side-bar",
+            "semanticClasses": [
+              "fold"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__wrp",
+              "finder-ui-desktop-menu__flod__wrp"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__container"
+            ]
+          },
+          {
+            "tag": "ul",
+            "id": "menuBar",
+            "semanticClasses": [
+              "finder-ui-desktop-menu",
+              "finder-ui-desktop-menu_global"
+            ]
+          },
+          {
+            "tag": "li",
+            "semanticClasses": [
+              "finder-ui-desktop-menu__item",
+              "finder-ui-desktop-menu__sub__wrp"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.01,
+          "y": 0.2712,
+          "w": 0.0465,
+          "h": 0.0863
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T12:30:00Z"
+}

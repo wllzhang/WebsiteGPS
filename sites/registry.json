@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T11:12:13.498Z",
+  "generated_at": "2026-12-14T12:26:31.482Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
-    "capabilities": 27
+    "capabilities": 32
   },
   "tiers": {
     "sites": [
@@ -24,7 +24,7 @@
           "member",
           "www"
         ],
-        "capability_count": 2,
+        "capability_count": 3,
         "health_score": 0.98
       },
       {
@@ -34,7 +34,7 @@
           "creator",
           "www"
         ],
-        "capability_count": 2,
+        "capability_count": 3,
         "health_score": 0.96
       },
       {
@@ -93,7 +93,7 @@
           "channels",
           "mp"
         ],
-        "capability_count": 3,
+        "capability_count": 5,
         "health_score": 0.96
       },
       {
@@ -110,7 +110,7 @@
           "creator",
           "www"
         ],
-        "capability_count": 2,
+        "capability_count": 3,
         "health_score": 0.96
       },
       {
@@ -183,11 +183,15 @@
         "auth_redirect_hosts": [
           "passport.bilibili.com"
         ],
+        "auth_redirect_paths": [
+          "/login"
+        ],
         "status": "verified",
         "health_score": 0.96,
-        "page_count": 1,
+        "page_count": 3,
         "capability_ids": [
-          "publish_video"
+          "publish_video",
+          "read_creator_analytics"
         ]
       },
       {
@@ -228,11 +232,16 @@
         "auth_redirect_hosts": [
           "sso.douyin.com"
         ],
+        "auth_redirect_paths": [
+          "/login",
+          "/creator-micro/login"
+        ],
         "status": "verified",
         "health_score": 0.96,
-        "page_count": 1,
+        "page_count": 4,
         "capability_ids": [
-          "publish_video"
+          "publish_video",
+          "read_creator_analytics"
         ]
       },
       {
@@ -474,13 +483,15 @@
         ],
         "auth_redirect_hosts": [],
         "auth_redirect_paths": [
-          "/login.html"
+          "/login.html",
+          "/platform/login"
         ],
         "status": "verified",
         "health_score": null,
-        "page_count": 2,
+        "page_count": 4,
         "capability_ids": [
-          "publish_post"
+          "publish_post",
+          "read_creator_analytics"
         ]
       },
       {
@@ -494,14 +505,19 @@
         ],
         "path_prefixes": [
           "/",
-          "/cgi-bin"
+          "/cgi-bin",
+          "/misc"
         ],
         "auth_redirect_hosts": [],
+        "auth_redirect_paths": [
+          "/cgi-bin/loginpage"
+        ],
         "status": "verified",
         "health_score": 0.96,
-        "page_count": 3,
+        "page_count": 4,
         "capability_ids": [
-          "publish_article"
+          "publish_article",
+          "read_creator_analytics"
         ]
       },
       {
@@ -541,11 +557,16 @@
           "/"
         ],
         "auth_redirect_hosts": [],
+        "auth_redirect_paths": [
+          "/login",
+          "/creator/login"
+        ],
         "status": "verified",
         "health_score": 0.96,
-        "page_count": 1,
+        "page_count": 5,
         "capability_ids": [
-          "publish_note"
+          "publish_note",
+          "read_creator_analytics"
         ]
       },
       {
@@ -735,6 +756,31 @@
         "path": "bilibili.com/member/capabilities/publish_video/capability.json"
       },
       {
+        "site_id": "bilibili.com/member",
+        "id": "read_creator_analytics",
+        "title": "Read Bilibili Creator Analytics",
+        "description": "Reads Bilibili creator identity, home overview totals/daily deltas, paginated manuscript performance stats, and live activity entries (热门活动 / 创作激励) via credentialed page_fetch with DOM fallback.",
+        "status": "verified",
+        "strategies": [
+          "page_fetch",
+          "page_fetch",
+          "page_fetch",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "as_is",
+        "path": "bilibili.com/member/capabilities/read_creator_analytics/capability.json"
+      },
+      {
         "site_id": "bilibili.com/www",
         "id": "read_video",
         "title": "Read Bilibili Video Metadata",
@@ -780,6 +826,30 @@
         "default_mode": null,
         "retry_policy": "check_first",
         "path": "douyin.com/creator/capabilities/publish_video/capability.json"
+      },
+      {
+        "site_id": "douyin.com/creator",
+        "id": "read_creator_analytics",
+        "title": "Read Douyin Creator Analytics",
+        "description": "Reads Douyin creator identity, home 7-day overview, per-work performance metrics (plays, completion rate, 2s bounce rate, fans gained), and Arithmetic Index hotspots/keywords via page_fetch + hash-free dom_extract.",
+        "status": "verified",
+        "strategies": [
+          "page_fetch",
+          "page_fetch",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "as_is",
+        "path": "douyin.com/creator/capabilities/read_creator_analytics/capability.json"
       },
       {
         "site_id": "douyin.com/www",
@@ -1106,6 +1176,29 @@
         "path": "weixin.qq.com/channels/capabilities/publish_post/capability.json"
       },
       {
+        "site_id": "weixin.qq.com/channels",
+        "id": "read_creator_analytics",
+        "title": "Read WeChat Channels Creator Analytics",
+        "description": "Penetrates <wujie-app> open shadowRoot via dom_radar.js#getShadowHostDocument to read Channels home overview, switch to the 单篇视频 tab, extract table.ant-table-fixed / tbody tr.ant-table-row per-video stats, and query same-origin auth_data & notification_list APIs.",
+        "status": "verified",
+        "strategies": [
+          "dom_extract",
+          "page_fetch"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "as_is",
+        "path": "weixin.qq.com/channels/capabilities/read_creator_analytics/capability.json"
+      },
+      {
         "site_id": "weixin.qq.com/mp",
         "id": "publish_article",
         "title": "Publish or Draft WeChat MP Article",
@@ -1128,6 +1221,33 @@
         "default_mode": null,
         "retry_policy": "check_first",
         "path": "weixin.qq.com/mp/capabilities/publish_article/capability.json"
+      },
+      {
+        "site_id": "weixin.qq.com/mp",
+        "id": "read_creator_analytics",
+        "title": "Read WeChat MP Creator Analytics",
+        "description": "Reads in-memory session context from window.wx (never persisting raw token), queries /cgi-bin/home, /cgi-bin/appmsgpublish, /cgi-bin/mppromotionorder, and /misc/appmsganalysis, with DOM fallback on mp_home and appmsg_analysis.",
+        "status": "verified",
+        "strategies": [
+          "page_state",
+          "page_fetch",
+          "page_fetch",
+          "page_fetch",
+          "page_fetch",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "as_is",
+        "path": "weixin.qq.com/mp/capabilities/read_creator_analytics/capability.json"
       },
       {
         "site_id": "x.com",
@@ -1177,6 +1297,34 @@
         "default_mode": null,
         "retry_policy": "check_first",
         "path": "xiaohongshu.com/creator/capabilities/publish_note/capability.json"
+      },
+      {
+        "site_id": "xiaohongshu.com/creator",
+        "id": "read_creator_analytics",
+        "title": "Read Xiaohongshu Creator Analytics",
+        "description": "Reads Xiaohongshu creator profile, account overview, per-note analytics table, inspiration topics (including 知识 category), and official events across 6 same-origin /api/galaxy/* endpoints with zero-hash DOM fallback.",
+        "status": "verified",
+        "strategies": [
+          "page_fetch",
+          "page_fetch",
+          "page_fetch",
+          "page_fetch",
+          "page_fetch",
+          "page_fetch",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "as_is",
+        "path": "xiaohongshu.com/creator/capabilities/read_creator_analytics/capability.json"
       },
       {
         "site_id": "xiaohongshu.com/www",

@@ -103,12 +103,12 @@ test('Wave 2A · Xiaohongshu Creator & WeChat MP Drift Fixes, 46-Record Backfill
     assert.equal(xhsPage.locators.save_draft_role_btn.fingerprint, undefined);
     assert.equal(xhsPage.locators.publish_btn.fingerprint, undefined);
 
-    // WeChat MP: 1 (mp_home) + 1 (draft_box) + 22 (article_editor) + 1 new (shell sidebar_draft_box_link) = 25 new (+ existing mp_sidebar = 26 total)
+    // WeChat MP: mp_home (>=1, preserving verified home_new_article_entry) + 1 (draft_box) + 22 (article_editor) + 2 (shell)
     const mpHomeFps = collectAllLocators(mpHome).filter(([, s]) => Boolean(s.fingerprint));
     const mpDraftFps = collectAllLocators(mpDrafts).filter(([, s]) => Boolean(s.fingerprint));
     const mpEditorFps = collectAllLocators(mpEditor).filter(([, s]) => Boolean(s.fingerprint));
     const mpShellFps = collectAllLocators(mpShell).filter(([, s]) => Boolean(s.fingerprint));
-    assert.equal(mpHomeFps.length, 1);
+    assert.ok(mpHomeFps.length >= 1 && Boolean(mpHome.locators.home_new_article_entry?.fingerprint));
     assert.equal(mpDraftFps.length, 1);
     assert.equal(mpEditorFps.length, 22);
     assert.equal(mpShellFps.length, 2); // mp_sidebar + sidebar_draft_box_link

@@ -22,9 +22,7 @@
         "stableAttrs": {
           "aria-label": "智能创作"
         },
-        "semanticClasses": [
-          "ai-navigation-vbIsTx"
-        ],
+        "semanticClasses": [],
         "text": "首页AI分身随变世界书造世界AI工坊",
         "ariaName": "智能创作",
         "anchorLabel": "",
@@ -125,15 +123,13 @@
             "tag": "div",
             "semanticClasses": [
               "card-container-creator-layout",
-              "micro-LlzqtC",
               "new-layout"
             ]
           },
           {
             "tag": "div",
             "semanticClasses": [
-              "full-q_Xr0F",
-              "min-layout-xbWXzh"
+              "full-q_Xr0F"
             ]
           },
           {
@@ -165,9 +161,7 @@
           },
           {
             "tag": "div",
-            "semanticClasses": [
-              "container-wxcZWs"
-            ]
+            "semanticClasses": []
           }
         ],
         "lang": "zh-cn",
@@ -244,15 +238,13 @@
             "tag": "div",
             "semanticClasses": [
               "card-container-creator-layout",
-              "micro-LlzqtC",
               "new-layout"
             ]
           },
           {
             "tag": "div",
             "semanticClasses": [
-              "full-q_Xr0F",
-              "min-layout-xbWXzh"
+              "full-q_Xr0F"
             ]
           },
           {
@@ -284,9 +276,7 @@
           },
           {
             "tag": "div",
-            "semanticClasses": [
-              "container-wxcZWs"
-            ]
+            "semanticClasses": []
           },
           {
             "tag": "div"

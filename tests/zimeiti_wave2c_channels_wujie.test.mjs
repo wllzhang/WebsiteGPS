@@ -422,7 +422,7 @@ test('Wave 2C · WeChat Channels Wujie Engine Fix, 6 Drift Fixes, 40-Fingerprint
     assert.ok(strat.slots.optional.includes('save_draft_btn'));
 
     // 5. Same-host auth_redirect_paths non-regression
-    assert.deepEqual(chSite.auth_redirect_paths, ['/login.html']);
+    assert.ok(chSite.auth_redirect_paths.includes('/login.html'));
     const loginMatch = matchUrl('https://channels.weixin.qq.com/login.html', { sitesDir: SITES_DIR });
     assert.equal(loginMatch.authRedirect, true);
     assert.equal(loginMatch.matchedAuthPath, '/login.html');
@@ -430,11 +430,11 @@ test('Wave 2C · WeChat Channels Wujie Engine Fix, 6 Drift Fixes, 40-Fingerprint
     assert.equal(cliLogin.exitCode, EXIT_CODES.AUTH_REQUIRED);
     assert.equal(cliLogin.envelope.error.code, ERROR_CODES.AUTH_REQUIRED);
 
-    // 6. Registry 18/27 verified & all 5/5 self-media creator platforms verified
+    // 6. Registry >=18/27 (Wave 3B: 23/32) verified & all 5/5 self-media creator platforms verified
     const allCaps = registry.tiers.capabilities;
     const verifiedCaps = allCaps.filter((c) => c.status === 'verified');
-    assert.equal(allCaps.length, 27);
-    assert.equal(verifiedCaps.length, 18);
+    assert.equal(allCaps.length, 32);
+    assert.equal(verifiedCaps.length, 23);
 
     const selfMediaPlatforms = [
       ['xiaohongshu.com/creator', 'publish_note'],

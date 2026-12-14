@@ -60,8 +60,8 @@ test('Wave 2B · Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 4
     const chCap = readJson('weixin.qq.com/channels/capabilities/publish_post/capability.json');
     const chPage = readJson('weixin.qq.com/channels/pages/canonical/post_create.json');
 
-    // Channels keeps same-host login gate /login.html after Wave 2C verified promotion
-    assert.deepEqual(chSite.auth_redirect_paths, ['/login.html']);
+    // Channels keeps same-host login gate /login.html after Wave 2C verified promotion and Wave 3B analytics expansion
+    assert.ok(chSite.auth_redirect_paths.includes('/login.html'));
     assert.equal(chSite.status, 'verified');
     assert.equal(chPage.status, 'verified');
     assert.equal(chCap.status, 'verified');

@@ -1,0 +1,426 @@
+{
+  "v": 1,
+  "id": "events",
+  "kind": "canonical",
+  "title": "Xiaohongshu Creator Events & Activity Center",
+  "description": "Verified Xiaohongshu Creator Activity Center (/new/events) hosting 全部活动 tab, .card-box event cards, and 查看详情 controls.",
+  "status": "verified",
+  "verify_count": 1,
+  "url_patterns": [
+    "https://creator.xiaohongshu.com/new/events"
+  ],
+  "wait_ready": {
+    "locator": "event_card",
+    "timeout_ms": 15000
+  },
+  "auth_check": {
+    "logged_in_locator": "all_events_tab"
+  },
+  "locators": {
+    "all_events_tab": {
+      "description": "全部活动 tab button (div.d-tabs-header.d-clickable).",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": {
+          "zh": [
+            "全部活动"
+          ],
+          "en": [
+            "All Events"
+          ]
+        },
+        "exact": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "div.d-tabs-header.d-clickable"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "d-tabs-header",
+          "d-clickable",
+          "d-tabs-header-linear",
+          "d-tabs-header-linear-default"
+        ],
+        "text": "全部活动",
+        "ariaName": "全部活动",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "main",
+            "semanticClasses": [
+              "main-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-tabs",
+              "d-tabs-top"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-tabs-nav-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-tabs-headers-wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-space",
+              "d-space-horizontal",
+              "d-space-align-start",
+              "d-tabs-headers",
+              "d-tabs-headers-linear-top"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.2198,
+          "y": 0.1609,
+          "w": 0.0709,
+          "h": 0.0558
+        }
+      }
+    },
+    "event_card": {
+      "description": "Individual official campaign or bounty card (.card-box).",
+      "primary": {
+        "type": "css",
+        "selector": ".card-box"
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "card-box"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-tabs",
+              "d-tabs-top"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "panel"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "item"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.2198,
+          "y": 0.3185,
+          "w": 0.3706,
+          "h": 0.1773
+        }
+      }
+    },
+    "event_detail_link": {
+      "description": "Per-card 查看详情 operator link (.operator).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "查看详情"
+          ],
+          "en": [
+            "View Details"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".operator"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "operator"
+        ],
+        "text": "查看详情",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-tabs",
+              "d-tabs-top"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "panel"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "card-box"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.4592,
+          "y": 0.3382,
+          "w": 0.1064,
+          "h": 0.1379
+        }
+      }
+    },
+    "nav_activity_center_active": {
+      "description": "Active sidebar 活动中心 indicator (.d-menu-item__active).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "活动中心"
+          ],
+          "en": [
+            "Activity Center"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": false
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".d-menu-item.d-menu-item__active"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "d-menu-item",
+          "d-menu-item__active",
+          "d-menu-horizontal-icon"
+        ],
+        "text": "活动中心",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "d-menu-item__icon",
+        "siblingIndex": 4,
+        "siblingCount": 8,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "page",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-page-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "content-area",
+            "semanticClasses": []
+          },
+          {
+            "tag": "main",
+            "semanticClasses": [
+              "main-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "menu-container",
+              "menu-panel"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-new-menu",
+              "d-menu__vertical"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-new-menu__inner"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.0213,
+          "y": 0.7092,
+          "w": 0.156,
+          "h": 0.0722
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T12:30:00Z"
+}

@@ -1,0 +1,382 @@
+{
+  "v": 1,
+  "id": "inspiration",
+  "kind": "canonical",
+  "title": "Xiaohongshu Creator Inspiration Board",
+  "description": "Verified Xiaohongshu Creator Inspiration hub (/new/inspiration) hosting category tabs (.d-tabs), the 知识 category tab (div.d-tabs-header.d-clickable), and .classic-topics-container topic cards.",
+  "status": "verified",
+  "verify_count": 1,
+  "url_patterns": [
+    "https://creator.xiaohongshu.com/new/inspiration",
+    "https://creator.xiaohongshu.com/new/inspiration?source=:source"
+  ],
+  "wait_ready": {
+    "locator": "category_tabs",
+    "timeout_ms": 15000
+  },
+  "auth_check": {
+    "logged_in_locator": "category_tabs"
+  },
+  "modes": {
+    "knowledge": {
+      "description": "Knowledge category inspiration topic list activated by clicking 知识 (div.d-tabs-header.d-clickable).",
+      "trigger_locator": "knowledge_category_tab",
+      "locators": {
+        "knowledge_topics_container": {
+          "description": "Knowledge category curated topic list container (.classic-topics-container).",
+          "primary": {
+            "type": "css",
+            "selector": ".classic-topics-container"
+          },
+          "allow_methods": [
+            "read",
+            "wait"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "div",
+            "role": "generic",
+            "stableAttrs": {},
+            "semanticClasses": [
+              "classic-topics-container"
+            ],
+            "text": "",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "topic-icon",
+            "siblingIndex": 0,
+            "siblingCount": 1,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "id": "CreatorPlatform",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "id": "page",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "main-page-container"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "content-area",
+                "semanticClasses": []
+              },
+              {
+                "tag": "main",
+                "semanticClasses": [
+                  "main-container"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "microapp-container"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "box"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "topicContent",
+                "semanticClasses": []
+              }
+            ],
+            "bboxNorm": {
+              "x": 0.2021,
+              "y": 0.1379,
+              "w": 1,
+              "h": 1
+            }
+          }
+        }
+      }
+    }
+  },
+  "locators": {
+    "category_tabs": {
+      "description": "Top inspiration category tabs bar (.d-tabs.d-tabs-top).",
+      "primary": {
+        "type": "css",
+        "selector": ".d-tabs.d-tabs-top"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "d-tabs",
+          "d-tabs-top",
+          "tabs"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "topic-icon",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "page",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-page-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "content-area",
+            "semanticClasses": []
+          },
+          {
+            "tag": "main",
+            "semanticClasses": [
+              "main-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "topicContent",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "classic-topics-container"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.2234,
+          "y": 0.2627,
+          "w": 0.9717,
+          "h": 1
+        }
+      }
+    },
+    "knowledge_category_tab": {
+      "description": "知识 category tab button (div.d-tabs-header.d-clickable) switching inspiration feed to Knowledge topics.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": {
+          "zh": [
+            "知识"
+          ],
+          "en": [
+            "Knowledge"
+          ]
+        },
+        "exact": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "div.d-tabs-header.d-clickable"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "d-tabs-header",
+          "d-clickable",
+          "d-tabs-header-linear",
+          "d-tabs-header-linear-default"
+        ],
+        "text": "知识",
+        "ariaName": "知识",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 4,
+        "siblingCount": 6,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "topicContent",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "classic-topics-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-tabs",
+              "d-tabs-top",
+              "tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-tabs-nav-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-tabs-headers-wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "d-space",
+              "d-space-horizontal",
+              "d-space-align-start",
+              "d-tabs-headers",
+              "d-tabs-headers-linear-top"
+            ]
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.4219,
+          "y": 0.2725,
+          "w": 0.0425,
+          "h": 0.0558
+        }
+      }
+    },
+    "classic_topics_container": {
+      "description": "Curated inspiration topics container (.classic-topics-container).",
+      "primary": {
+        "type": "css",
+        "selector": ".classic-topics-container"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "classic-topics-container"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "topic-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "CreatorPlatform",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "id": "page",
+            "semanticClasses": []
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-page-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "content-area",
+            "semanticClasses": []
+          },
+          {
+            "tag": "main",
+            "semanticClasses": [
+              "main-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "microapp-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "box"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "topicContent",
+            "semanticClasses": []
+          }
+        ],
+        "bboxNorm": {
+          "x": 0.2021,
+          "y": 0.1379,
+          "w": 1,
+          "h": 1
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T12:30:00Z"
+}
