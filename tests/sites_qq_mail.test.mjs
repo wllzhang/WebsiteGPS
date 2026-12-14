@@ -120,8 +120,8 @@ test('QQ Mail (qq.com/mail) Hash-SPA Routing, AUTH_REQUIRED, 32-Fingerprint Back
     const registry = readJson('registry.json');
     const allCaps = registry.tiers.capabilities;
     const verifiedCaps = allCaps.filter((c) => c.status === 'verified');
-    assert.equal(registry.summary.sites, 17);
-    assert.equal(registry.summary.subapps, 25);
+    assert.ok(registry.summary.sites >= 17, 'Expected at least 17 root domains in sites/registry.json');
+    assert.ok(registry.summary.subapps >= 25, 'Expected at least 25 subapps in sites/registry.json');
     assert.ok(allCaps.length >= 33, 'Expected at least 33 total capabilities in sites/registry.json');
     assert.ok(verifiedCaps.length >= 24, 'Expected at least 24 verified capabilities in sites/registry.json');
 

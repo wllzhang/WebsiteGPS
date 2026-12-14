@@ -1,0 +1,89 @@
+{
+  "v": 1,
+  "id": "publish_topic",
+  "title": "Publish or Draft LINUX DO Topic",
+  "description": "Maps Discourse slide-up composer controls inside #reply-control supporting category/tag selection, Markdown/RTE toggle, image uploads, server draft save, and topic publishing.",
+  "status": "verified",
+  "verify_count": 1,
+  "guide": "GUIDE.md",
+  "pages": [
+    "forum_home",
+    "topic_detail"
+  ],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "title": {
+        "type": "string",
+        "description": "Topic headline text."
+      },
+      "body": {
+        "type": "string",
+        "description": "Topic Markdown body content."
+      },
+      "category": {
+        "type": "string",
+        "description": "Optional Discourse category name or numeric ID (e.g. '开发调优' / '4')."
+      },
+      "tags": {
+        "type": "array",
+        "description": "Optional ordered list of Discourse tag names; place base tag-group tags before dependent tags such as '开源推广'."
+      },
+      "images": {
+        "type": "array",
+        "description": "Optional local image file paths uploaded via #file-uploader to generate upload:// Markdown references."
+      }
+    },
+    "required": [
+      "title",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Open #create-topic composer, optionally toggle to standard Markdown mode, select category and tags in dependency order, upload optional images via #file-uploader, fill title/body; caller chooses save_and_close_btn (draft), ready_handoff, or submit_topic_btn.",
+      "slots": {
+        "required": [
+          "new_topic_btn",
+          "title_input",
+          "body_editor"
+        ],
+        "optional": [
+          "editor_mode_switch",
+          "category_chooser",
+          "tags_chooser",
+          "upload_file_input",
+          "save_and_close_btn",
+          "discard_btn",
+          "submit_topic_btn"
+        ]
+      }
+    }
+  ],
+  "modes": [
+    "draft",
+    "ready_handoff",
+    "submit"
+  ],
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 1,
+    "cooldown_ms": 3000,
+    "notes": "Check user drafts or recent topics before retrying; caller decides whether to save draft, leave composer ready, or publish publicly."
+  },
+  "verify": {
+    "description": "Composer title/body and upload:// references are synced (for draft/ready_handoff) or browser URL transitions to /t/... on submit.",
+    "strategy": "dom_state",
+    "locator": "title_input",
+    "timeout_ms": 15000
+  },
+  "updated_at": "2026-12-14T15:52:21.457Z"
+}

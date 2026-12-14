@@ -3,8 +3,8 @@
   "id": "publish_post",
   "title": "Publish or Draft X Post",
   "description": "Maps X modal composer controls scoped to [role=\"dialog\"] (tweet text, <=4 images or 1 video) and both unsent-draft save and tweetButton publish exits.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "compose_post",
@@ -94,5 +94,5 @@
     "exclude_editable": true,
     "timeout_ms": 15000
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T15:52:21.033Z"
 }

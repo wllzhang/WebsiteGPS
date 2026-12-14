@@ -10,8 +10,9 @@
 [![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Zero_Runtime_Deps-0-brightgreen)](package.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![社区支持: LINUX DO](https://img.shields.io/badge/社区支持-LINUX_DO-0f172a?logo=linux&logoColor=white)](https://linux.do)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Agent 安装指南](INSTALL.md) · [完整技术规范](SPEC.md) · [Agent Skill 入口](SKILL.md) · [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Agent 安装指南](INSTALL.md) · [完整技术规范](SPEC.md) · [Agent Skill 入口](SKILL.md) · [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [LINUX DO](https://linux.do)
 
 </div>
 
@@ -174,18 +175,19 @@ window.__gps.dispose();                                             // 卸载 wi
 | **github.com** | `read_repo_meta` | `dom_extract` | 🟢 1.00 |
 | **google.com** | **flow/** `generate_image`, `generate_video`, `inspect_project`, `upscale_video`<br>**mail/** `compose_email` *(草案)* | `dom_extract` · `slot_workflow` | 🟢 0.95 |
 | **letsign.com** | `sign_contract` | `slot_workflow` | 🟢 0.96 |
+| **linux.do** | `publish_topic`, `read_topic` | `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.95 |
 | **qq.com** | **mail/** `compose_email` | `slot_workflow` | 🟢 0.97 |
 | **reddit.com** | `read_thread` | `page_fetch` · `dom_extract` | 🟢 1.00 |
 | **v2ex.com** | `read_topic` | `dom_extract` | 🟢 1.00 |
 | **weixin.qq.com** | **article/** `read_article`<br>**channels/** `publish_post`, `read_creator_analytics`<br>**mp/** `publish_article`, `read_creator_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
-| **x.com** | `publish_post` | `slot_workflow` | 🟡 草案 |
+| **x.com** | `publish_post` | `slot_workflow` | 🟢 0.95 |
 | **xiaohongshu.com** | **creator/** `publish_note`, `read_creator_analytics`<br>**www/** `read_note` | `page_state` · `page_fetch` · `page_bridge` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
 | **ximalaya.com** | `publish_audio` | `slot_workflow` | 🟡 草案 |
 | **xueqiu.com** | `read_stock_quote` | `page_fetch` · `dom_extract` | 🟢 1.00 |
 | **youtube.com** | **studio/** `publish_video` *(草案)*<br>**www/** `read_video_meta` | `page_state` · `dom_extract` · `slot_workflow` | 🟢 1.00 |
 | **zhihu.com** | `read_question_or_article` | `dom_extract` | 🟢 1.00 |
 
-> 自动编译自 `sites/registry.json`：共 **17** 个根域名 / **25** 个子应用切片 / **36** 项能力（**31** 项已验证 · **5** 项草案，100% 通过 Schema 与脱敏校验）。
+> 自动编译自 `sites/registry.json`：共 **18** 个根域名 / **26** 个子应用切片 / **38** 项能力（**34** 项已验证 · **4** 项草案，100% 通过 Schema 与脱敏校验）。
 <!-- websitegps:matrix:end -->
 
 ---
@@ -195,6 +197,12 @@ window.__gps.dispose();                                             // 卸载 wi
 - **只读技能目录铁律**：`core/healer.mjs`、`core/trace.mjs` 与 `core/compiler.mjs` 拒绝修改受保护的技能安装目录（`.skills-manager`、`.gemini/config/skills`、`node_modules`），所有运行时数据以 `0700`/`0600` 权限写入用户工作区 `~/.websitegps/`。
 - **Fail-Closed 静态脱敏扫描（`core/validator.mjs`）**：100% 阻断 JWT、Cookie、Bearer/Basic 头、Session 凭据、API Key、私钥、手机号、个人邮箱、本机用户路径以及 CAPTCHA/反爬绕过黑产模式（`SECURITY_BLOCK`，退出码 `78`）。
 - **使用者主导终点（纯 GPS 中立原则）**：地图只如实声明站点支持的操作节点 `modes`（`read` / `draft` / `ready_handoff` / `submit` / `checkpoint`）、`checkpoints` 与 W3C WebMCP 4 注解，**不强绑 `default_mode`**——走哪一步、在哪一步停，完全由调用方或用户自己决定。
+
+---
+
+## 🌐 社区与致谢
+
+- 感谢 **[LINUX DO](https://linux.do)** 社区的支持、交流与开源共建，欢迎通过 PR 一起补充与维护更多站点地图！
 
 ---
 

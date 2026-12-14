@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "X Modal Post Composer",
   "description": "Modal post composer on /compose/post scoped inside [role='dialog'] to prevent background timeline collisions.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://x.com/compose/post",
     "https://www.x.com/compose/post"
@@ -27,7 +27,7 @@
         "read"
       ],
       "status": "verified",
-      "verify_count": 1,
+      "verify_count": 2,
       "fingerprint": {
         "tag": "div",
         "role": "textbox",
@@ -133,7 +133,7 @@
         "upload"
       ],
       "status": "verified",
-      "verify_count": 1,
+      "verify_count": 2,
       "fingerprint": {
         "tag": "input",
         "role": "textbox",
@@ -223,7 +223,7 @@
         "wait"
       ],
       "status": "verified",
-      "verify_count": 1,
+      "verify_count": 2,
       "fingerprint": {
         "tag": "button",
         "role": "button",
@@ -314,8 +314,94 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "role": "button",
+          "data-testid": "confirmationSheetConfirm",
+          "type": "button"
+        },
+        "semanticClasses": [
+          "r-sdzlij",
+          "r-lrvibr"
+        ],
+        "text": "保存",
+        "ariaName": "保存",
+        "anchorLabel": "保存帖子？",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "id": "layers",
+            "semanticClasses": [
+              "r-zchlnj"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-zchlnj"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "role": "alertdialog",
+            "semanticClasses": [
+              "r-bnwqim",
+              "r-zchlnj"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-deolkf",
+              "r-bcqeeo",
+              "r-bnwqim",
+              "r-zchlnj"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "role": "group"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-kemksi"
+            ]
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "zh",
+        "bboxNorm": {
+          "x": 0.4004,
+          "y": 0.4967,
+          "w": 0.1998,
+          "h": 0.0706
+        }
+      }
     },
     "post_btn": {
       "description": "Publish Post button inside modal [role='dialog'] ([data-testid='tweetButton']; caller decides whether to save draft or post).",
@@ -328,7 +414,7 @@
         "wait"
       ],
       "status": "verified",
-      "verify_count": 1,
+      "verify_count": 2,
       "fingerprint": {
         "tag": "button",
         "role": "button",
@@ -407,5 +493,5 @@
       }
     }
   },
-  "updated_at": "2026-12-14T02:50:00Z"
+  "updated_at": "2026-12-14T15:52:21.033Z"
 }

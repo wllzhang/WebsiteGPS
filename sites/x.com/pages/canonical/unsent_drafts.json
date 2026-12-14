@@ -4,8 +4,8 @@
   "kind": "canonical",
   "title": "X Unsent Drafts List",
   "description": "Saved drafts modal/page at /compose/post/unsent/drafts.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://x.com/compose/post/unsent/drafts",
     "https://www.x.com/compose/post/unsent/drafts"
@@ -25,9 +25,89 @@
         "read",
         "click"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {
+          "data-testid": "unsentTweet"
+        },
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "role": "dialog",
+            "semanticClasses": [
+              "r-bnwqim",
+              "r-zchlnj"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "r-deolkf",
+              "r-bcqeeo",
+              "r-bnwqim",
+              "r-zchlnj"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "role": "group"
+          },
+          {
+            "tag": "div",
+            "role": "dialog",
+            "semanticClasses": [
+              "r-htvplk"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "button",
+            "role": "button",
+            "semanticClasses": [
+              "r-qklmqi",
+              "r-deolkf"
+            ]
+          }
+        ],
+        "lang": "zh",
+        "bboxNorm": {
+          "x": 0.2661,
+          "y": 0.2212,
+          "w": 0.4579,
+          "h": 0.3339
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T15:52:21.033Z"
 }

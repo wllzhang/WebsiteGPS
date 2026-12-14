@@ -10,8 +10,9 @@
 [![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Zero_Runtime_Deps-0-brightgreen)](package.json)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Community: LINUX DO](https://img.shields.io/badge/Community-LINUX_DO-0f172a?logo=linux&logoColor=white)](https://linux.do)
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Agent Install Guide](INSTALL.md) · [Specification](SPEC.md) · [Agent Skill](SKILL.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Agent Install Guide](INSTALL.md) · [Specification](SPEC.md) · [Agent Skill](SKILL.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [LINUX DO](https://linux.do)
 
 </div>
 
@@ -174,18 +175,19 @@ window.__gps.dispose();                                        // Clean unmount:
 | **github.com** | `read_repo_meta` | `dom_extract` | 🟢 1.00 |
 | **google.com** | **flow/** `generate_image`, `generate_video`, `inspect_project`, `upscale_video`<br>**mail/** `compose_email` *(draft)* | `dom_extract` · `slot_workflow` | 🟢 0.95 |
 | **letsign.com** | `sign_contract` | `slot_workflow` | 🟢 0.96 |
+| **linux.do** | `publish_topic`, `read_topic` | `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.95 |
 | **qq.com** | **mail/** `compose_email` | `slot_workflow` | 🟢 0.97 |
 | **reddit.com** | `read_thread` | `page_fetch` · `dom_extract` | 🟢 1.00 |
 | **v2ex.com** | `read_topic` | `dom_extract` | 🟢 1.00 |
 | **weixin.qq.com** | **article/** `read_article`<br>**channels/** `publish_post`, `read_creator_analytics`<br>**mp/** `publish_article`, `read_creator_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
-| **x.com** | `publish_post` | `slot_workflow` | 🟡 Draft |
+| **x.com** | `publish_post` | `slot_workflow` | 🟢 0.95 |
 | **xiaohongshu.com** | **creator/** `publish_note`, `read_creator_analytics`<br>**www/** `read_note` | `page_state` · `page_fetch` · `page_bridge` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
 | **ximalaya.com** | `publish_audio` | `slot_workflow` | 🟡 Draft |
 | **xueqiu.com** | `read_stock_quote` | `page_fetch` · `dom_extract` | 🟢 1.00 |
 | **youtube.com** | **studio/** `publish_video` *(draft)*<br>**www/** `read_video_meta` | `page_state` · `dom_extract` · `slot_workflow` | 🟢 1.00 |
 | **zhihu.com** | `read_question_or_article` | `dom_extract` | 🟢 1.00 |
 
-> Auto-generated from `sites/registry.json`: **17** root domains / **25** site slices / **36** capabilities (**31** verified · **5** draft, 100% schema & security validated).
+> Auto-generated from `sites/registry.json`: **18** root domains / **26** site slices / **38** capabilities (**34** verified · **4** draft, 100% schema & security validated).
 <!-- websitegps:matrix:end -->
 
 ---
@@ -195,6 +197,12 @@ window.__gps.dispose();                                        // Clean unmount:
 - **Read-Only Installed Skill Protection**: `core/healer.mjs`, `core/trace.mjs`, and `core/compiler.mjs` refuse to mutate protected skill trees (`.skills-manager`, `.gemini/config/skills`, `node_modules`) and lock user workspace files (`~/.websitegps/`) to `0700`/`0600`.
 - **Fail-Closed Static Security Scanner (`core/validator.mjs`)**: 100% blocks embedded JWTs, cookies, Bearer/Basic auth headers, session tokens, API keys, private keys, mobile numbers, personal emails, personal filesystem paths, and CAPTCHA/anti-bot bypass patterns (`SECURITY_BLOCK`, exit `78`).
 - **User-Driven Endpoints (Pure GPS Neutrality)**: Maps expose factual `modes` (`read`, `draft`, `ready_handoff`, `submit`, `checkpoint`), `checkpoints`, and W3C WebMCP annotations (`consequentialHint`, `readOnlyHint`, `untrustedContentHint`, `debugging`) without prescribing a hardcoded `default_mode` — the caller/user decides which steps to run and where to stop.
+
+---
+
+## 🌐 Community & Acknowledgments
+
+- Supported and discussed in the **[LINUX DO](https://linux.do)** open-source developer community. Contributions, site map PRs, and feedback are always welcome!
 
 ---
 

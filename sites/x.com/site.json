@@ -18,7 +18,7 @@
     "zh-CN",
     "ja"
   ],
-  "status": "draft",
+  "status": "verified",
   "pages": [
     {
       "id": "compose_post",
@@ -29,7 +29,7 @@
         "https://www.x.com/compose/post"
       ],
       "description": "Modal post composer scoped to [role='dialog'] so background timeline composer never collides.",
-      "status": "draft"
+      "status": "verified"
     },
     {
       "id": "unsent_drafts",
@@ -40,17 +40,22 @@
         "https://www.x.com/compose/post/unsent/drafts"
       ],
       "description": "Saved unsent drafts list used to verify draft persistence.",
-      "status": "draft"
+      "status": "verified"
     }
   ],
   "capabilities": [
     {
       "id": "publish_post",
       "path": "capabilities/publish_post/capability.json",
-      "title": "Save X Post Draft",
-      "description": "Modal X composer workflow supporting text, up to 4 images or 1 video, modal close + Save confirmation, and unsent/drafts verification.",
-      "status": "draft"
+      "title": "Publish or Draft X Post",
+      "description": "Modal X composer workflow supporting text, up to 4 images or 1 video, unsent draft saving/verification, and caller-driven post publishing.",
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T15:52:21.033Z",
+  "auth_redirect_paths": [
+    "/i/flow/login",
+    "/login"
+  ],
+  "health_score": 0.95
 }

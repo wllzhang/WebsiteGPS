@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T14:45:36.431Z",
+  "generated_at": "2026-12-14T15:53:58.913Z",
   "summary": {
-    "sites": 17,
-    "subapps": 25,
-    "capabilities": 36
+    "sites": 18,
+    "subapps": 26,
+    "capabilities": 38
   },
   "tiers": {
     "sites": [
@@ -72,6 +72,13 @@
         "health_score": 0.96
       },
       {
+        "root_domain": "linux.do",
+        "layout": "flat",
+        "subapps": [],
+        "capability_count": 2,
+        "health_score": 0.95
+      },
+      {
         "root_domain": "qq.com",
         "layout": "multi_app",
         "subapps": [
@@ -110,7 +117,7 @@
         "layout": "flat",
         "subapps": [],
         "capability_count": 1,
-        "health_score": null
+        "health_score": 0.95
       },
       {
         "root_domain": "xiaohongshu.com",
@@ -419,6 +426,36 @@
         ]
       },
       {
+        "id": "linux.do",
+        "root_domain": "linux.do",
+        "subapp": null,
+        "title": "LINUX DO Community",
+        "description": "Single-app Discourse community map for reading topics via same-origin JSON API or DOM and composing topics with category, tags, and image uploads.",
+        "domains": [
+          "linux.do",
+          "www.linux.do"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "connect.linux.do",
+          "linux.do"
+        ],
+        "auth_redirect_paths": [
+          "/login",
+          "/signup",
+          "/session/sso"
+        ],
+        "status": "verified",
+        "health_score": 0.95,
+        "page_count": 2,
+        "capability_ids": [
+          "read_topic",
+          "publish_topic"
+        ]
+      },
+      {
         "id": "qq.com/mail",
         "root_domain": "qq.com",
         "subapp": "mail",
@@ -578,8 +615,12 @@
           "x.com",
           "www.x.com"
         ],
-        "status": "draft",
-        "health_score": null,
+        "auth_redirect_paths": [
+          "/i/flow/login",
+          "/login"
+        ],
+        "status": "verified",
+        "health_score": 0.95,
         "page_count": 2,
         "capability_ids": [
           "publish_post"
@@ -1196,6 +1237,53 @@
         "path": "letsign.com/capabilities/sign_contract/capability.json"
       },
       {
+        "site_id": "linux.do",
+        "id": "publish_topic",
+        "title": "Publish or Draft LINUX DO Topic",
+        "description": "Maps Discourse slide-up composer controls inside #reply-control supporting category/tag selection, Markdown/RTE toggle, image uploads, server draft save, and topic publishing.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "draft",
+          "ready_handoff",
+          "submit"
+        ],
+        "default_mode": null,
+        "retry_policy": "check_first",
+        "path": "linux.do/capabilities/publish_topic/capability.json"
+      },
+      {
+        "site_id": "linux.do",
+        "id": "read_topic",
+        "title": "Read LINUX DO Topic",
+        "description": "Reads structured Discourse topic title, category, tags, opening post, and replies via same-origin /t/:topic_id.json fetch or DOM extraction.",
+        "status": "verified",
+        "strategies": [
+          "page_fetch",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "as_is",
+        "path": "linux.do/capabilities/read_topic/capability.json"
+      },
+      {
         "site_id": "qq.com/mail",
         "id": "compose_email",
         "title": "Compose or Send QQ Mail Message",
@@ -1389,7 +1477,7 @@
         "id": "publish_post",
         "title": "Publish or Draft X Post",
         "description": "Maps X modal composer controls scoped to [role=\"dialog\"] (tweet text, <=4 images or 1 video) and both unsent-draft save and tweetButton publish exits.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "slot_workflow"
         ],
