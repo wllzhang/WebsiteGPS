@@ -73,6 +73,9 @@ flowchart LR
 | 🛡️ 跨语言歧义同级按钮防护（`zh → ja`） | 1 组歧义对 | **0 误点** | **0% 误点**（`ambiguous_margin`） | ✅ = 0% |
 
 > `npm test` 中的 20 项完整 DOM 突变回归测试进一步验证了 **100%（20/20）** 本地 0-Token 自愈命中率与 **0%（0/4）** 跨语言歧义误点率。
+>
+> **同任务对照 A/B 评测（`npm run benchmark:ab`）：** 运行 `npm run benchmark:ab` 可对比「裸浏览器 vs WebsiteGPS」在 3 类典型任务（直连提取、带 `aria-hidden`/伪装按钮陷阱的重型 SPA 表单、以及诚实展示起步税的 1 步未映射简单页）上的多轮累计上下文 Token 与误点率；如需跑真实大模型实测（采集真实 API `usage` 账单与壁钟耗时），可直接接入任意 OpenAI 兼容接口：
+> `node scripts/ab-benchmark.mjs --live --base-url <url> --model <model> --api-key <key>`。
 
 ### 🧾 离线实测效能小票样例（省 Token · 省时间 · 省费用）
 

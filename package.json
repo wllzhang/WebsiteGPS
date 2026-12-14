@@ -25,6 +25,7 @@
     "doctor": "node ./core/cli.mjs doctor",
     "benchmark": "node ./scripts/benchmark.mjs",
     "benchmark:ci": "node ./scripts/benchmark.mjs --assert --json",
+    "benchmark:ab": "node ./scripts/ab-benchmark.mjs",
     "matrix": "node ./scripts/generate-matrix.mjs",
     "matrix:sync": "node ./scripts/generate-matrix.mjs --sync README.md,README.zh-CN.md",
     "matrix:check": "node ./scripts/generate-matrix.mjs --check README.md,README.zh-CN.md",

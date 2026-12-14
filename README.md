@@ -73,6 +73,9 @@ Run `npm ci && npm run benchmark` locally to reproduce every number below (offli
 | 🛡️ Cross-Locale Ambiguous Sibling Guard (`zh → ja`) | 1 pair | **0 mis-clicks** | **0% mis-click** (`ambiguous_margin`) | ✅ = 0% |
 
 > Full 20-mutation regression suite (`npm test`) additionally verifies **100% (20/20)** local self-healing hit rate and **0% (0/4)** cross-locale sibling mis-clicks.
+>
+> **Controlled A/B Benchmark (`npm run benchmark:ab`):** Run `npm run benchmark:ab` for a multi-turn cumulative-token A/B comparison across 3 archetypes (retrieval fast-path, heavy SPA form with `aria-hidden` / decoy traps, and a simple 1-step unmapped break-even control), or run real live-LLM A/B against any OpenAI-compatible endpoint:
+> `node scripts/ab-benchmark.mjs --live --base-url <url> --model <model> --api-key <key>` (records real API `usage.prompt_tokens + completion_tokens` and wall-clock latency).
 
 ### 🧾 Sample Offline Efficiency Receipt (Tokens, Time & Cost Saved)
 
