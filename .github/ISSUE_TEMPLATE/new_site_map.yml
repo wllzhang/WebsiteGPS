@@ -1,0 +1,23 @@
+name: New Site Map / Capability Request
+description: Propose or submit a new website map or capability compiled via trace -> compile -> promote
+labels: ["site-map", "enhancement"]
+body:
+  - type: input
+    id: domain
+    attributes:
+      label: Root Domain & Optional Subapp
+      placeholder: "e.g. notion.so or github.com/issues"
+    validations:
+      required: true
+  - type: textarea
+    id: capabilities
+    attributes:
+      label: Target Capabilities (Neutral Action IDs)
+      placeholder: "e.g. read_page_meta, create_draft_note (state read-only vs consequential)"
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Known DOM Quirks (Shadow DOM / iframes / modals / auth walls)
+      description: Do NOT include cookies, tokens, PII, or personal account URLs.

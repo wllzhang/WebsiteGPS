@@ -160,7 +160,7 @@ Extracted by `__gps.fingerprint(el)`:
 - `iconSig`: `<svg>` `data-icon`/`aria-label`/`use[href]`/icon-class or `<img>` `alt`/filename stem
 - `siblingIndex` & `siblingCount`: ordinal position among same-tag siblings
 - `bboxNorm`: `{ x, y, w, h }` normalized to viewport dimensions `[0, 1]`
-- `ancestorSig[]`: up to 12 ancestors `{ tag, role, id, semanticClasses }` (replaces Healenium's `tag+id`-only LCS which breaks on ID-less React/Vue/Arco DOMs)
+- `ancestorSig[]`: up to 12 ancestors `{ tag, role, id, semanticClasses }` (replaces Healenium's `tag+id`-only LCS which breaks on ID-less React/Vue/Arco DOMs; if an overlay container sits beyond depth 12, it replaces `sig[0]` so overlay-boundary guards stay active without changing the 12-entry cap)
 - `lang`: document language tag at capture time
 
 ### 5.2 Dynamic Denominator Normalization & Dual-Mode Scoring

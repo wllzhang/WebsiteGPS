@@ -8,16 +8,16 @@ Browser-agnostic, model-agnostic GPS navigation and self-healing capability prio
 - `SKILL.md` — Top-level agent skill entrypoint (heuristic 3-path routing, default-compact progressive disclosure workflow, browser-neutral `dom_radar.js` usage, safety & read-only workspace rules).
 - `schemas/` — 4 strict JSON Schema Draft 2020-12 files (`site`, `page`, `locators`, `capability`; `v: 1`, `additionalProperties: false`).
 - `core/` — Zero-dependency runtime modules:
-  - `dom_radar.js` — Pure browser-standard IIFE (non-enumerable `window.__gps` + `dispose()`): DOM Clobbering guard, multi-root Shadow DOM / `<slot>` / iframe traversal, 4 locator primitives, 0-token fingerprint self-healing, coordinate aiming (`aim()` + opt-in `setReadOnly()`), tiered `maxTokens` snapshot, action-coupled `{ withDiff: true }` atoms, W3C `document.modelContext` + declarative `<form toolname>` probe.
+  - `dom_radar.js` & `radar_loader.mjs` — Pure browser-standard IIFE (non-enumerable `window.__gps` + `dispose()`): DOM Clobbering guard, multi-root Shadow DOM / `<slot>` / iframe traversal, 4 locator primitives, 0-token fingerprint self-healing, coordinate aiming (`aim()` + opt-in `setReadOnly()`), tiered `maxTokens` snapshot, action-coupled `{ withDiff: true }` atoms (`setControlledValue`, `fillRichParagraphs`, `selectOption`, `dispatchMouseSequence`, `waitVisible`, `waitGone`, `waitEnabled`, `probeFloatingFeedback`), W3C `document.modelContext` + declarative `<form toolname>` probe; `radar_loader.mjs` provides disk-path loading, SHA-256 hashing, and ASI-safe lexical minification.
   - `env_probe.js` & `env_guard.mjs` — Optional zero-DOM-mutation, zero-window-footprint read-only environment & automation-exposure diagnostic probe + cross-platform risk evaluator (`clean` / `warn` / `critical`) and report formatter.
   - `human_motion.mjs` — Optional zero-dependency, driver-agnostic behavioral motion & cadence slice (Fitts' Law Bezier pointer arcs, overshoot, natural rect target sampling, cross-OS whole-notch wheel physics, CHI 2018 keystrokes & CJK IME phrase chunking, stateful `createMotionDriver` adapter).
   - `matcher.mjs` — O(1) `eTLD+1` site/subapp router, locale route stripper, `URLPattern` matcher, `auth_redirect_hosts` detector, shared & workspace overlay merger.
-  - `healer.mjs` — Post-verify write-back state machine, `%var%` stripping, probation → 2-hit consensus promotion, capped `rejected[]`, read-only skill path guard (`~/.websitegps/`, `0700`/`0600`).
-  - `trace.mjs` & `compiler.mjs` — Private JSONL trace format, Lean Path noise stripper, two-pass URL templatizer, boundary-scoped `(\d+)` generalization, frozen-snapshot atomic patching + rollback, `draft → verified` zero-recovery promotion gate.
-  - `validator.mjs` & `schema_engine.mjs` — Zero-dependency Draft 2020-12 validator, hash-class linter, fail-closed PII/secret/abuse scanner, `--allow-removals=N` gate, 3-tier `sites/registry.json` compiler.
-  - `stats.mjs`, `errors.mjs`, `cli.mjs` — Local `0700`/`0600` Token Savings Ledger & receipt, 5 typed error codes (`ARGUMENT_ERROR`, `EMPTY_RESULT`, `AUTH_REQUIRED`, `SECURITY_BLOCK`, `EVAL_ERROR`), CLI (`list | match [--full] [--include-fingerprints] | inspect | heal-apply | compile | promote | validate | doctor | stats | env-check`).
+  - `healer.mjs` — Post-verify write-back state machine, `%var%` stripping, probation → 2-hit consensus promotion, capped `rejected[]`, atomic temp-rename writes & symlink-safe path containment (`~/.websitegps/`, `0700`/`0600`), fail-closed `heal-export` PR diff exporter.
+  - `trace.mjs` & `compiler.mjs` — Private JSONL trace format, Lean Path noise stripper, two-pass URL templatizer, boundary-scoped `(\d+)` generalization, frozen-snapshot atomic patching + rollback, `draft → verified` zero-recovery promotion gate (stamps optional `last_verified_at`).
+  - `validator.mjs` & `schema_engine.mjs` — Zero-dependency Draft 2020-12 validator, hash-class linter, `runner.js` syntax + `depends_on`/`trigger_locator`/`guide` integrity checks, fail-closed PII/secret/abuse scanner, `--allow-removals=N` gate, atomic 3-tier `sites/registry.json` compiler.
+  - `stats.mjs`, `errors.mjs`, `cli.mjs` — Local `0700`/`0600` honest Token Savings Ledger & receipt (`stats_v: 2`, ok-scoped gross savings, wasted/net tracking, legacy overrun recovery), 5 typed error codes (`ARGUMENT_ERROR`, `EMPTY_RESULT`, `AUTH_REQUIRED`, `SECURITY_BLOCK`, `EVAL_ERROR`), compact-by-default CLI (`list | match [--selectors] [--slots <a,b>] [--full] [--include-fingerprints] [--pretty] | inspect [--guide-only [--raw]] | radar [--path|--print --minify] [--raw] | heal-apply | heal-export | compile | promote | validate | doctor | stats [--site] [--since] | env-check`).
 - `sites/` — Production site maps organized by real `eTLD+1` root domain (multi-app split vs flat) + auto-compiled `sites/registry.json`.
-- `scripts/` — `benchmark.mjs` (reproducible offline benchmark & CI gates), `generate-matrix.mjs` (`README.md` / `README.zh-CN.md` matrix sync & drift check), and `run-tests.mjs` (cross-platform Node 20/22 test discovery runner).
+- `scripts/` — `benchmark.mjs` (reproducible offline benchmark & CI gates), `ab-benchmark.mjs` (controlled Bare vs WebsiteGPS A/B harness: offline protocol sim + live OpenAI-compatible API), `generate-matrix.mjs` (`README.md` / `README.zh-CN.md` matrix sync & drift check), `build-skill-bundle.mjs`, and `run-tests.mjs` (cross-platform Node 20/22 test discovery runner).
 - `tests/` — Offline test suites (`node --test`, `happy-dom` devDependency only) + `tests/fixtures/`.
 
 ## Verification Commands
@@ -31,6 +31,8 @@ npm run matrix:sync         # Sync site coverage tables in README.md and README.
 npm run matrix:check        # Fail if README matrices drift from sites/registry.json
 npm run benchmark           # Print reproducible Markdown benchmark report & receipt
 npm run benchmark:ci        # Enforce >=85% compression, >=85% healing, 0% mis-click gates
+npm run benchmark:ab        # Run controlled Bare vs WebsiteGPS A/B benchmark (offline sim or --live)
+npm run skill:bundle        # Build verified read-only skill bundle under .cache/skill-bundle
 ```
 
 ## Hard Constraints

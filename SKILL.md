@@ -33,10 +33,11 @@ node core/cli.mjs match "<url>" [--pretty]                                # comp
 node core/cli.mjs match "<url>" --selectors [--slots <a,b>] [--pretty]    # runtime selectors only (drops prose/fingerprints; --slots implies --selectors)
 node core/cli.mjs match "<url>" [--full] [--include-fingerprints] [--slots <a,b>]
 node core/cli.mjs list [--site <domain>] [--subapp <name>]                # 3-tier discovery
-node core/cli.mjs inspect <domain>/<subapp>/<capability>                  # single cap + GUIDE.md (bypass on light_radar / direct_fast_path)
+node core/cli.mjs inspect <domain>/<subapp>/<capability> [--guide-only [--raw]]  # single cap + GUIDE.md (or raw GUIDE.md only)
 node core/cli.mjs radar [--path] [--print --minify] [--raw]               # disk path, SHA-256, or minified source for driver scripts
 node core/cli.mjs heal-apply --input heal-event.json                      # ~/.websitegps/overlays/
-node core/cli.mjs stats --record '<json>' && node core/cli.mjs stats --receipt
+node core/cli.mjs heal-export [--site <id>] [--promoted-only]             # privacy-checked PR-ready overlay diffs
+node core/cli.mjs stats [--site <id>] [--since <days>] [--receipt]        # honest net savings ledger (--record '<json>')
 node core/cli.mjs compile --trace ~/.websitegps/traces/site.jsonl --cap-id <cap>
 node core/cli.mjs promote --site <domain> --capability <cap> --replay replay.json --write-registry
 ```
@@ -52,7 +53,7 @@ window.__gps.audit(locators, { selfHeal: false });            // strict replay (
 window.__gps.snapshot({ maxTokens: 800, interactiveOnly: true });
 window.__gps.showOverlay();                                   // e0..eN vision fallback (hideOverlay())
 window.__gps.netTapStart();                                   // passive fetch/XHR -> netTapDump() shapes
-// { withDiff: true } atoms: find, setControlledValue, fillRichParagraphs, dispatchMouseSequence, probeFloatingFeedback
+// { withDiff: true } atoms: find, setControlledValue, fillRichParagraphs, selectOption, dispatchMouseSequence, waitVisible, waitGone, waitEnabled, probeFloatingFeedback
 window.__gps.setReadOnly(true); const aimed = window.__gps.aim(locators); window.__gps.dispose();
 ```
 
