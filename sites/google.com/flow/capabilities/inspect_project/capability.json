@@ -88,7 +88,7 @@
           "object",
           "null"
         ],
-        "description": "Video player src, video_ready flag, duration label/seconds, prompt text, and visible upscale menu options when on asset_edit."
+        "description": "Video player src, video_ready flag, download_entry ('toolbar' | 'overflow' | 'none'), duration label/seconds, prompt text, and visible upscale menu options when on asset_edit."
       }
     },
     "required": [
@@ -112,5 +112,5 @@
     "description": "Returns structured read-only project_canvas or asset_edit metadata with non-empty page_kind.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T15:30:00Z"
+  "updated_at": "2026-12-15T04:15:00Z"
 }

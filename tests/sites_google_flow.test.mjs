@@ -534,9 +534,11 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     wEdit.__gps.dispose();
     wEdit.close();
 
-    // (C) Narrow-viewport asset_edit regression: Download media collapses into More options (more_vert).
+    // (C) Narrow-viewport asset_edit regression (realistic Angular Material DOM: no synthetic button IDs + .mdc-icon-button__ripple):
+    //     Download media collapses into More options (more_vert).
     //     download_btn MUST NOT silently mis-match More options (neither via fallback nor via selfHeal),
-    //     while more_options_btn -> more_options_download_item -> 720p/1080p/4K resolve cleanly.
+    //     more_options_btn MUST stay scoped to flow-editor-header (ignoring outside "More options" buttons),
+    //     and more_options_btn -> more_options_download_item -> 720p/1080p/4K resolve cleanly.
     for (const localeCase of [
       { lang: 'en', moreLabel: 'More options', dlText: 'download Download media', item720: '720p Original size', item1080: '1080p Upscaled' },
       { lang: 'zh-CN', moreLabel: '更多选项', dlText: 'download 下载媒体内容', item720: '720p 原始尺寸', item1080: '1080p 已高清重塑' },
@@ -558,10 +560,10 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
                     <header class="header-base">
                       <div class="header-right-container">
                         <div class="cta-buttons">
-                          <button id="info-btn" class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base flow-icon-button-transparent flow-button-small" aria-label="Show asset info">info</button>
-                          <button id="more-btn" class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base mat-mdc-menu-trigger mat-mdc-tooltip-trigger mat-unthemed flow-icon-button-transparent flow-button-small flow-icon-button-no-touch-target" mat-ripple-loader-class-name="mat-mdc-button-ripple" aria-label="${localeCase.moreLabel}" aria-haspopup="menu" aria-expanded="false">more_vert</button>
-                          <button id="hist-btn" class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base flow-icon-button-transparent flow-button-small" aria-label="Show/hide history">history</button>
-                          <button id="done-btn" class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base flow-icon-button-transparent flow-button-small" aria-label="Done editing">check</button>
+                          <button class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base flow-icon-button-transparent flow-button-small" aria-label="Show asset info"><span class="mat-mdc-button-ripple mdc-icon-button__ripple"></span>info</button>
+                          <button class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base mat-mdc-menu-trigger mat-mdc-tooltip-trigger mat-unthemed flow-icon-button-transparent flow-button-small flow-icon-button-no-touch-target" mat-ripple-loader-class-name="mat-mdc-button-ripple" aria-label="${localeCase.moreLabel}" aria-haspopup="menu" aria-expanded="false"><span class="mat-mdc-button-ripple mdc-icon-button__ripple"></span>more_vert</button>
+                          <button class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base flow-icon-button-transparent flow-button-small" aria-label="Show/hide history"><span class="mat-mdc-button-ripple mdc-icon-button__ripple"></span>history</button>
+                          <button class="mdc-icon-button mat-mdc-icon-button mat-mdc-button-base flow-icon-button-transparent flow-button-small" aria-label="Done editing"><span class="mat-mdc-button-ripple mdc-icon-button__ripple"></span>check</button>
                         </div>
                       </div>
                     </header>
@@ -569,6 +571,9 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
                   <flow-scene-editor-canvas>
                     <video id="video-el" class="video-canvas video-element" src="https://flow.google.com/asb/demo-clip"></video>
                   </flow-scene-editor-canvas>
+                  <flow-editor-history-panel>
+                    <button id="decoy-more-btn" type="button" aria-label="${localeCase.moreLabel}">more_vert</button>
+                  </flow-editor-history-panel>
                 </flow-scene-builder>
               </flow-editor-dispatcher>
             </flow-project-shell>
@@ -590,16 +595,18 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
           </div>
         </div>
       `;
-      mockRect(wNarrow.document.getElementById('info-btn'), { left: 320, top: 20, width: 32, height: 32 });
-      mockRect(wNarrow.document.getElementById('more-btn'), { left: 432, top: 20, width: 32, height: 32 });
-      mockRect(wNarrow.document.getElementById('hist-btn'), { left: 474, top: 20, width: 32, height: 32 });
-      mockRect(wNarrow.document.getElementById('done-btn'), { left: 516, top: 20, width: 32, height: 32 });
-      for (const id of ['video-el', 'more-fav', 'more-dl', 'more-trash', 'sub-720', 'sub-1080']) {
+      const hdrBtns = Array.from(wNarrow.document.querySelectorAll('flow-editor-header button'));
+      const headerMoreBtn = hdrBtns[1];
+      mockRect(hdrBtns[0], { left: 320, top: 20, width: 32, height: 32 });
+      mockRect(headerMoreBtn, { left: 432, top: 20, width: 32, height: 32 });
+      mockRect(hdrBtns[2], { left: 474, top: 20, width: 32, height: 32 });
+      mockRect(hdrBtns[3], { left: 516, top: 20, width: 32, height: 32 });
+      for (const id of ['video-el', 'decoy-more-btn', 'more-fav', 'more-dl', 'more-trash', 'sub-720', 'sub-1080']) {
         mockRect(wNarrow.document.getElementById(id), { left: 120, top: 100, width: 200, height: 36 });
       }
       wNarrow.eval(RADAR_SRC);
 
-      // download_btn MUST NOT silently match More options on narrow viewports
+      // download_btn MUST NOT silently match More options on realistic narrow-viewport Material DOM
       const dlNoHeal = wNarrow.__gps.audit({ download_btn: assetEdit.locators.download_btn }, { selfHeal: false });
       assert.equal(
         dlNoHeal.results.download_btn.status,
@@ -613,10 +620,10 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
         `download_btn must not falsely self-heal onto More options (${localeCase.lang}): ${JSON.stringify(dlWithHeal.results.download_btn)}`
       );
 
-      // Narrow-viewport overflow chain resolves cleanly
+      // Narrow-viewport overflow chain resolves strictly inside flow-editor-header (ignoring #decoy-more-btn)
       const moreHit = wNarrow.__gps.resolveLocator(assetEdit.locators.more_options_btn);
       assert.equal(moreHit.found, true, `more_options_btn must resolve (${localeCase.lang})`);
-      assert.equal(moreHit.el.id, 'more-btn');
+      assert.equal(moreHit.el, headerMoreBtn, `more_options_btn must resolve to flow-editor-header button, not decoy (${localeCase.lang})`);
 
       const moreDlHit = wNarrow.__gps.resolveLocator(assetEdit.locators.more_options_download_item);
       assert.equal(moreDlHit.found, true, `more_options_download_item must resolve (${localeCase.lang})`);
@@ -722,11 +729,15 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     });
     w2.close();
 
-    // 2a. Narrow-viewport asset_edit reports download_entry: 'overflow'
+    // 2a. Narrow-viewport asset_edit (including CSS-hidden toolbar download button) reports download_entry: 'overflow'
     const wOverflow = new Window({ url: 'https://flow.google.com/project/proj-alpha-99/edit/vid-edit-narrow' });
+    wOverflow.document.head.innerHTML = '<style>.responsive-hidden { display: none; }</style>';
     wOverflow.document.body.innerHTML = `
       <flow-scene-builder>
         <flow-editor-header>
+          <div class="responsive-hidden">
+            <button aria-label="Download media" aria-haspopup="menu">download</button>
+          </div>
           <button aria-label="More options" aria-haspopup="menu">more_vert</button>
         </flow-editor-header>
         <flow-scene-editor-canvas>
@@ -740,6 +751,27 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     assert.equal(resOverflow.data.page_kind, 'asset_edit');
     assert.equal(resOverflow.data.active_video.download_entry, 'overflow');
     wOverflow.close();
+
+    // 2a-zh. User prompt/tile mentioning 'unusual activity' or '异常活动' must NOT trigger false-positive SECURITY_BLOCK
+    const wPromptSafe = new Window({ url: 'https://flow.google.com/project/proj-alpha-99/edit/vid-prompt-safe' });
+    wPromptSafe.document.body.innerHTML = `
+      <flow-scene-builder>
+        <flow-editor-header>
+          <button aria-label="下载" aria-haspopup="menu">download 下载</button>
+        </flow-editor-header>
+        <flow-scene-editor-canvas>
+          <video class="video-canvas" src="https://flow.google.com/asb/clip-safe"></video>
+        </flow-scene-editor-canvas>
+        <flow-expandable-prompt>
+          <span class="prompt-text">Sci-fi radar screen tracking unusual activity and 异常活动 in deep space</span>
+        </flow-expandable-prompt>
+      </flow-scene-builder>
+    `;
+    wPromptSafe.eval(INSPECT_RUNNER_SRC);
+    const resPromptSafe = wPromptSafe.__gpsRunners['google.com/flow/inspect_project'].inspectProject();
+    assert.equal(resPromptSafe.ok, true, 'User prompt text must not false-trigger SECURITY_BLOCK');
+    assert.equal(resPromptSafe.data.active_video.download_entry, 'toolbar');
+    wPromptSafe.close();
 
     // 2b. Flow Agent side-panel open + Flow Agent toggle enabled + generated vs uploaded tile distinction + async video_ready=false
     const wAgent = new Window({ url: 'https://flow.google.com/project/proj-agent-01' });

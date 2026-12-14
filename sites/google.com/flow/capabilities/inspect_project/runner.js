@@ -98,11 +98,33 @@
       };
     }
 
-    const bodyText = cleanText(document.body && document.body.textContent ? document.body.textContent : '');
-    if (
-      pathname.startsWith('/sorry') ||
-      /\bunusual (?:traffic|activity)\b|\bverify you are human\b|异常活动|异常流量/i.test(bodyText)
-    ) {
+    const { projectId, editId } = parseRouteIds(pathname);
+
+    const videoCanvasEl = document.querySelector('flow-scene-editor-canvas video.video-canvas, flow-scene-builder video');
+    const editorShellEl = document.querySelector('flow-scene-builder, flow-editor-dispatcher, flow-editor-header');
+    const promptBoxEl = document.querySelector('flow-prompt-box');
+    const agentPanelEl = document.querySelector('flow-agent-panel');
+    const projectPageEl = document.querySelector('flow-project-page, flow-image-tile, flow-video-tile');
+
+    const isAssetEdit = Boolean(editId || videoCanvasEl || editorShellEl);
+    const isProjectCanvas = !isAssetEdit && Boolean(promptBoxEl || agentPanelEl || projectPageEl);
+
+    const SECURITY_WALL_RE = /\bunusual (?:traffic|activity)\b|\bverify you are human\b|异常活动|异常流量/i;
+    let securityBlocked = pathname.startsWith('/sorry');
+    if (!securityBlocked) {
+      if (isAssetEdit || isProjectCanvas) {
+        const alertSurfaces = Array.from(
+          document.querySelectorAll(
+            '[role="alert"], [role="alertdialog"], [role="dialog"], .cdk-overlay-pane, mat-snack-bar-container, simple-snack-bar'
+          )
+        );
+        securityBlocked = alertSurfaces.some((el) => SECURITY_WALL_RE.test(cleanText(el.textContent || '')));
+      } else {
+        const bodyText = cleanText(document.body && document.body.textContent ? document.body.textContent : '');
+        securityBlocked = SECURITY_WALL_RE.test(bodyText);
+      }
+    }
+    if (securityBlocked) {
       return {
         ok: false,
         strategy_used: 'dom_extract',
@@ -114,17 +136,6 @@
         },
       };
     }
-
-    const { projectId, editId } = parseRouteIds(pathname);
-
-    const videoCanvasEl = document.querySelector('flow-scene-editor-canvas video.video-canvas, flow-scene-builder video');
-    const editorShellEl = document.querySelector('flow-scene-builder, flow-editor-dispatcher, flow-editor-header');
-    const promptBoxEl = document.querySelector('flow-prompt-box');
-    const agentPanelEl = document.querySelector('flow-agent-panel');
-    const projectPageEl = document.querySelector('flow-project-page, flow-image-tile, flow-video-tile');
-
-    const isAssetEdit = Boolean(editId || videoCanvasEl || editorShellEl);
-    const isProjectCanvas = !isAssetEdit && Boolean(promptBoxEl || agentPanelEl || projectPageEl);
 
     if (!isAssetEdit && !isProjectCanvas) {
       return {
@@ -235,17 +246,32 @@
       const promptEl =
         document.querySelector('flow-expandable-prompt .prompt-text') ||
         document.querySelector('flow-expandable-prompt .expandable-prompt-container');
-      const headerButtons = Array.from(document.querySelectorAll('flow-editor-header button')).filter((btn) => {
-        if (!btn) return false;
-        if (btn.hidden || btn.getAttribute('aria-hidden') === 'true') return false;
-        if (btn.style && (btn.style.display === 'none' || btn.style.visibility === 'hidden')) return false;
+      const isHeaderControlVisible = (el) => {
+        let cur = el;
+        while (cur && cur.nodeType === 1) {
+          if (cur.hidden || cur.getAttribute('aria-hidden') === 'true') return false;
+          if (cur.style && (cur.style.display === 'none' || cur.style.visibility === 'hidden' || cur.style.visibility === 'collapse')) {
+            return false;
+          }
+          if (typeof globalScope.getComputedStyle === 'function') {
+            try {
+              const cs = globalScope.getComputedStyle(cur);
+              if (cs && (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse')) {
+                return false;
+              }
+            } catch (_) {}
+          }
+          if (String(cur.tagName || '').toLowerCase() === 'flow-editor-header') break;
+          cur = cur.parentElement;
+        }
         return true;
-      });
+      };
+      const headerButtons = Array.from(document.querySelectorAll('flow-editor-header button')).filter(isHeaderControlVisible);
       const hasToolbarDownload = headerButtons.some((btn) => {
         const label = cleanText(btn.getAttribute('aria-label') || '');
         const txt = cleanText(btn.textContent || '');
-        if (/download media|下载媒体|メディアをダウンロード/i.test(label)) return true;
-        return btn.getAttribute('aria-haspopup') === 'menu' && /^download$/i.test(txt);
+        if (/download media|下载媒体|メディアをダウンロード|^下载$/i.test(label)) return true;
+        return btn.getAttribute('aria-haspopup') === 'menu' && /\b(?:download|file_download)\b/i.test(txt);
       });
       const hasOverflowMenu = headerButtons.some((btn) => {
         const label = cleanText(btn.getAttribute('aria-label') || '');

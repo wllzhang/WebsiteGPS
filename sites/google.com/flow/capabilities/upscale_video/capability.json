@@ -38,10 +38,10 @@
       "description": "Wait for video_player on asset_edit, open download_btn ('Download media') — or on narrow viewports open more_options_btn -> more_options_download_item — inspect live menu item credit text against max_credits, and click upscale_1080p_menu_item or upscale_4k_menu_item only when caller chooses submit.",
       "slots": {
         "required": [
-          "video_player",
-          "download_btn"
+          "video_player"
         ],
         "optional": [
+          "download_btn",
           "more_options_btn",
           "more_options_download_item",
           "upscale_1080p_menu_item",

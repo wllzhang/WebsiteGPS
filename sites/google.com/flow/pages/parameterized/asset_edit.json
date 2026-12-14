@@ -158,7 +158,7 @@
             "type": "css",
             "selector": "flow-editor-header button[aria-label='Download media'], flow-editor-header button[aria-label='下载媒体内容'], flow-editor-header button[aria-label='下载媒体'], flow-editor-header button[aria-label='メディアをダウンロード']"
           },
-          "status": "verified"
+          "status": "probation"
         }
       ],
       "allow_methods": [
@@ -249,7 +249,13 @@
           "w": 0.0241,
           "h": 0.0496
         }
-      }
+      },
+      "rejected": [
+        {
+          "selector": "flow-editor-header button[aria-label='More options'], flow-editor-header button[aria-label='更多选项'], flow-editor-header button[aria-label='その他のオプション']",
+          "reason": "Narrow-viewport overflow menu trigger; never self-heal download_btn onto More options"
+        }
+      ]
     },
     "download_720p_original_item": {
       "description": "720p Original size menu item inside Download media menu (OBSERVED ONLY).",
@@ -1255,6 +1261,7 @@
     },
     "more_options_btn": {
       "description": "Narrow-viewport overflow menu trigger ('More options' / more_vert) in flow-editor-header when Download media collapses out of the primary toolbar.",
+      "root_hint": "flow-editor-header",
       "primary": {
         "type": "role_name",
         "role": "button",
@@ -1274,7 +1281,7 @@
         {
           "locator": {
             "type": "css",
-            "selector": "flow-editor-header button[aria-label='More options'], flow-editor-header button[aria-label='更多选项'], flow-editor-header button[aria-label='その他のオプション']"
+            "selector": "button[aria-label='More options'], button[aria-label='更多选项'], button[aria-label='その他のオプション']"
           },
           "status": "probation"
         }
