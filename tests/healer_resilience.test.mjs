@@ -37,6 +37,17 @@ describe('core/healer.mjs resilience (atomic writes, traversal guard, corrupt ov
           ),
         (err) => err.code === ERROR_CODES.ARGUMENT_ERROR
       );
+      for (const badSite of ['.', 'example.com/', 'a//b', 'C:evil']) {
+        assert.throws(
+          () =>
+            applyHealEvent(
+              { site_id: badSite, page_id: 'home', locator_name: 'btn', verify: { passed: true, outcome: 'ok' } },
+              { workspaceDir: tmpWs, sitesDir: tmpSites }
+            ),
+          (err) => err.code === ERROR_CODES.ARGUMENT_ERROR,
+          `Expected ARGUMENT_ERROR for unsafe site_id "${badSite}"`
+        );
+      }
 
       // 2. Corrupt overlay JSON on disk recovers cleanly via atomic temp-rename without crashing
       const overlayDir = path.join(tmpWs, 'overlays', 'example.com');
@@ -138,14 +149,28 @@ describe('core/healer.mjs resilience (atomic writes, traversal guard, corrupt ov
       assert.equal(allExport.envelope.data.patches[0].target_file, 'sites/example.org/pages/canonical/editor.json');
       assert.equal(allExport.envelope.data.patches[0].changes.length, 2);
 
-      const promotedOnly = runCli(['heal-export', '--promoted-only', '--site', 'example.org', '--workspace', tmpWs, '--sites-dir', tmpSites]);
+      const promotedOnly = runCli(['heal-export', '--promoted-only', '--site', 'example.org/', '--workspace', tmpWs, '--sites-dir', tmpSites]);
       assert.equal(promotedOnly.exitCode, EXIT_CODES.SUCCESS);
       assert.equal(promotedOnly.envelope.data.patches[0].changes.length, 1);
       assert.equal(promotedOnly.envelope.data.patches[0].changes[0].locator, 'publish_btn');
       assert.equal(promotedOnly.envelope.data.patches[0].changes[0].primary_changed, true);
       assert.equal(promotedOnly.envelope.data.patches[0].changes[0].healed_primary.selector, '.new-publish-v2');
+      // Redacted workspace_dir must never expose raw os.homedir() / personal user path
+      assert.equal(promotedOnly.envelope.data.workspace_dir.includes(os.homedir()), false);
 
-      // Poison overlay with a secret token -> heal-export MUST fail closed with SECURITY_BLOCK (exit 78)
+      // Untrusted overlay with traversal page_id is skipped as corrupt rather than emitted
+      const evilOverlayPath = path.join(tmpWs, 'overlays', 'example.org', 'evil.overlay.json');
+      fs.writeFileSync(
+        evilOverlayPath,
+        JSON.stringify({ v: 1, site_id: 'example.org', page_id: '../../site', locators: { x: { primary: { type: 'css', selector: '.x' } } } }),
+        'utf8'
+      );
+      const afterEvil = runCli(['heal-export', '--workspace', tmpWs, '--sites-dir', tmpSites]);
+      assert.equal(afterEvil.exitCode, EXIT_CODES.SUCCESS);
+      assert.equal(afterEvil.envelope.data.corrupt_files_skipped, 1);
+      assert.equal(afterEvil.envelope.data.patches_count, 1);
+
+      // Poison overlay with a secret token -> heal-export MUST fail closed with SECURITY_BLOCK (exit 78) and relative file label
       const overlayPath = path.join(tmpWs, 'overlays', 'example.org', 'editor.overlay.json');
       const poisoned = JSON.parse(fs.readFileSync(overlayPath, 'utf8'));
       poisoned.locators.publish_btn.primary.selector = 'button[data-token="ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890"]';
@@ -154,6 +179,7 @@ describe('core/healer.mjs resilience (atomic writes, traversal guard, corrupt ov
       const blocked = runCli(['heal-export', '--workspace', tmpWs, '--sites-dir', tmpSites]);
       assert.equal(blocked.exitCode, EXIT_CODES.SECURITY_BLOCK);
       assert.equal(blocked.envelope.error.code, ERROR_CODES.SECURITY_BLOCK);
+      assert.equal(blocked.envelope.error.details[0].file, 'example.org/editor');
     } finally {
       fs.rmSync(tmpWs, { recursive: true, force: true });
       fs.rmSync(tmpSites, { recursive: true, force: true });

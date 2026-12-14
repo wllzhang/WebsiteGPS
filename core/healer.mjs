@@ -37,55 +37,114 @@ export function ensurePrivateDir(dirPath) {
   }
 }
 
-export function writePrivateFile(filePath, content) {
+const WIN_RETRYABLE_RENAME_CODES = new Set(['EPERM', 'EACCES', 'EBUSY']);
+
+function atomicReplaceFile(filePath, content, opts = {}) {
   const dir = path.dirname(filePath);
-  ensurePrivateDir(dir);
+  const mode = opts.mode;
+  if (opts.privateDir) {
+    ensurePrivateDir(dir);
+  } else {
+    fs.mkdirSync(dir, { recursive: true });
+  }
   const tmpPath = path.join(
     dir,
     `.${path.basename(filePath)}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`
   );
   try {
-    fs.writeFileSync(tmpPath, content, { encoding: 'utf8', mode: 0o600 });
-    try {
-      fs.chmodSync(tmpPath, 0o600);
-    } catch {
-      // Best effort on Windows ACL filesystems
+    const writeOpts = { encoding: 'utf8', flag: 'wx', ...(mode !== undefined ? { mode } : {}) };
+    fs.writeFileSync(tmpPath, content, writeOpts);
+    if (mode !== undefined) {
+      try {
+        fs.chmodSync(tmpPath, mode);
+      } catch {
+        // Best effort on Windows ACL filesystems
+      }
     }
-    fs.renameSync(tmpPath, filePath);
+    const maxAttempts = process.platform === 'win32' ? 4 : 1;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        fs.renameSync(tmpPath, filePath);
+        break;
+      } catch (err) {
+        if (attempt < maxAttempts && err && WIN_RETRYABLE_RENAME_CODES.has(err.code)) {
+          // Brief synchronous backoff for transient Windows AV/indexer file lock
+          const until = Date.now() + attempt * 15;
+          while (Date.now() < until) {
+            // spin briefly
+          }
+          continue;
+        }
+        throw err;
+      }
+    }
   } catch (err) {
     try {
-      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+      fs.unlinkSync(tmpPath);
     } catch {
       // Ignore cleanup error
     }
     throw err;
   }
-  try {
-    fs.chmodSync(filePath, 0o600);
-  } catch {
-    // Best effort on Windows ACL filesystems
+  if (mode !== undefined) {
+    try {
+      fs.chmodSync(filePath, mode);
+    } catch {
+      // Best effort on Windows ACL filesystems
+    }
   }
+}
+
+export function writePrivateFile(filePath, content) {
+  atomicReplaceFile(filePath, content, { mode: 0o600, privateDir: true });
 }
 
 function assertSafeIdentifier(val, label) {
   const s = String(val || '').trim();
-  if (!s || s.includes('..') || s.includes('\\') || s.startsWith('/') || /\0/.test(s)) {
+  if (!s || s.startsWith('/') || s.endsWith('/') || s.includes('//') || s.includes('\\') || s.includes(':') || /\0/.test(s)) {
     throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Unsafe ${label}: "${val}"`);
+  }
+  const segs = s.split('/');
+  for (const seg of segs) {
+    if (!seg || seg === '.' || seg === '..') {
+      throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Unsafe ${label}: "${val}"`);
+    }
   }
   return s;
 }
 
-function assertContainedPath(rootDir, targetPath, label) {
-  const resolvedRoot = path.resolve(rootDir);
-  const resolvedTarget = path.resolve(targetPath);
+function resolveWithRealAncestor(targetPath) {
+  const normalized = path.resolve(targetPath);
+  let ancestor = normalized;
+  const tail = [];
+  while (!fs.existsSync(ancestor)) {
+    const parent = path.dirname(ancestor);
+    if (parent === ancestor) break;
+    tail.unshift(path.basename(ancestor));
+    ancestor = parent;
+  }
+  if (fs.existsSync(ancestor)) {
+    try {
+      const realAnc = fs.realpathSync(ancestor);
+      return tail.length ? path.join(realAnc, ...tail) : realAnc;
+    } catch {
+      return normalized;
+    }
+  }
+  return normalized;
+}
+
+function assertContainedPath(rootDir, targetPath, label, opts = {}) {
+  const resolvedRoot = resolveWithRealAncestor(rootDir);
+  const resolvedTarget = resolveWithRealAncestor(targetPath);
   const rel = path.relative(resolvedRoot, resolvedTarget);
-  if (rel.startsWith('..') || path.isAbsolute(rel)) {
+  if ((!opts.allowRoot && rel === '') || rel.startsWith('..') || path.isAbsolute(rel)) {
     throw new WebsiteGPSError(
       ERROR_CODES.SECURITY_BLOCK,
       `Path traversal blocked for ${label}: "${targetPath}" escapes "${rootDir}"`
     );
   }
-  return resolvedTarget;
+  return path.resolve(targetPath);
 }
 
 function splitPathSegments(p) {
@@ -503,19 +562,13 @@ export function applyHealEvent(event, opts = {}) {
     pageObj.locators = pageObj.locators || {};
     pageObj.locators[event.locator_name] = transition.locator;
     pageObj.updated_at = new Date().toISOString();
-    const tmpInPlace = path.join(
-      path.dirname(sourcePagePath),
-      `.${path.basename(sourcePagePath)}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`
-    );
+    let existingMode;
     try {
-      fs.writeFileSync(tmpInPlace, JSON.stringify(pageObj, null, 2) + '\n', 'utf8');
-      fs.renameSync(tmpInPlace, sourcePagePath);
-    } catch (err) {
-      try {
-        if (fs.existsSync(tmpInPlace)) fs.unlinkSync(tmpInPlace);
-      } catch {}
-      throw err;
+      existingMode = fs.statSync(sourcePagePath).mode & 0o777;
+    } catch {
+      existingMode = undefined;
     }
+    atomicReplaceFile(sourcePagePath, JSON.stringify(pageObj, null, 2) + '\n', { mode: existingMode });
     return {
       ...transition,
       targetPath: sourcePagePath,
@@ -544,9 +597,16 @@ export function applyHealEvent(event, opts = {}) {
 }
 
 function walkOverlayFiles(dir) {
-  if (!fs.existsSync(dir)) return [];
+  let st;
+  try {
+    st = fs.lstatSync(dir);
+  } catch {
+    return [];
+  }
+  if (st.isSymbolicLink() || !st.isDirectory()) return [];
   const results = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isSymbolicLink()) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...walkOverlayFiles(full));
@@ -557,14 +617,25 @@ function walkOverlayFiles(dir) {
   return results.sort();
 }
 
+function redactHomePath(dirPath) {
+  const home = path.resolve(os.homedir());
+  const abs = path.resolve(dirPath);
+  const rel = path.relative(home, abs);
+  if (rel === '') return '~';
+  if (!rel.startsWith('..') && !path.isAbsolute(rel)) {
+    return '~/' + rel.replace(/\\/g, '/');
+  }
+  return path.basename(abs) || '.websitegps';
+}
+
 /**
  * Inspect and export local workspace self-healing overlays as PR-ready patch diffs.
- * Runs fail-closed privacy/secret scanning before returning any exportable records.
+ * Runs fail-closed privacy/secret scanning per patch before returning any exportable records.
  */
 export function exportWorkspaceOverlays(opts = {}) {
   const workspaceDir = opts.workspaceDir || getDefaultWorkspaceDir();
   const sitesDir = opts.sitesDir || path.resolve(process.cwd(), 'sites');
-  const filterSite = opts.siteId ? assertSafeIdentifier(opts.siteId, 'site_id') : null;
+  const filterSite = opts.siteId ? assertSafeIdentifier(String(opts.siteId).replace(/\/+$/, ''), 'site_id') : null;
   const promotedOnly = Boolean(opts.promotedOnly);
 
   const overlaysRoot = path.join(workspaceDir, 'overlays');
@@ -585,18 +656,28 @@ export function exportWorkspaceOverlays(opts = {}) {
       continue;
     }
 
-    const siteId = String(overlay.site_id || '');
-    const pageId = String(overlay.page_id || '');
-    if (!siteId || !pageId) continue;
+    let siteId;
+    let pageId;
+    try {
+      siteId = assertSafeIdentifier(overlay.site_id, 'site_id');
+      pageId = assertSafeIdentifier(overlay.page_id, 'page_id');
+      if (pageId.includes('/')) {
+        throw new Error('page_id must not contain /');
+      }
+    } catch {
+      skippedCorrupt.push(file);
+      continue;
+    }
     if (filterSite && siteId !== filterSite && !siteId.startsWith(`${filterSite}/`)) continue;
 
-    // Load baseline page if present in sitesDir
+    // Load baseline page if present in sitesDir (strictly contained under pages/<kind>/)
     let baselinePage = null;
     let baselineRelPath = null;
     try {
       const siteRoot = assertContainedPath(sitesDir, path.join(sitesDir, ...siteId.split('/')), 'site_id');
       for (const kind of ['canonical', 'parameterized']) {
-        const cand = assertContainedPath(siteRoot, path.join(siteRoot, 'pages', kind, `${pageId}.json`), 'page_id');
+        const kindDir = path.join(siteRoot, 'pages', kind);
+        const cand = assertContainedPath(kindDir, path.join(kindDir, `${pageId}.json`), 'page_id');
         if (fs.existsSync(cand)) {
           baselinePage = JSON.parse(fs.readFileSync(cand, 'utf8'));
           baselineRelPath = `sites/${siteId}/pages/${kind}/${pageId}.json`;
@@ -647,9 +728,13 @@ export function exportWorkspaceOverlays(opts = {}) {
     }
   }
 
-  // Fail-closed privacy/secret/PII check before exposing exportable PR patch payload
-  const serialized = JSON.stringify(patches);
-  const violations = scanContentSecurity(serialized, overlaysRoot);
+  // Fail-closed privacy/secret/PII check per patch with relative label (never leaks absolute local path)
+  const violations = [];
+  for (const patch of patches) {
+    const label = `${patch.site_id}/${patch.page_id}`;
+    const patchViolations = scanContentSecurity(JSON.stringify(patch), label);
+    if (patchViolations.length > 0) violations.push(...patchViolations);
+  }
   if (violations.length > 0) {
     throw new WebsiteGPSError(
       ERROR_CODES.SECURITY_BLOCK,
@@ -659,7 +744,7 @@ export function exportWorkspaceOverlays(opts = {}) {
   }
 
   return {
-    workspace_dir: workspaceDir,
+    workspace_dir: redactHomePath(workspaceDir),
     overlay_files_scanned: files.length,
     corrupt_files_skipped: skippedCorrupt.length,
     patches_count: patches.length,

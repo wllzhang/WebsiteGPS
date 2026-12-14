@@ -27,6 +27,8 @@
     "./stats": "./core/stats.mjs",
     "./validator": "./core/validator.mjs",
     "./compiler": "./core/compiler.mjs",
+    "./errors": "./core/errors.mjs",
+    "./trace": "./core/trace.mjs",
     "./env-guard": "./core/env_guard.mjs",
     "./human-motion": "./core/human_motion.mjs",
     "./cli": "./core/cli.mjs"

@@ -1172,8 +1172,16 @@ export function runCli(argv) {
   }
 }
 
-// Run when invoked directly as a CLI binary
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+// Run when invoked directly as a CLI binary (resolve symlinks for POSIX npx / node_modules/.bin)
+function safeRealpath(p) {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    return path.resolve(p);
+  }
+}
+const isMain =
+  Boolean(process.argv[1]) && safeRealpath(process.argv[1]) === safeRealpath(fileURLToPath(import.meta.url));
 if (isMain) {
   const { exitCode, output } = runCli(process.argv.slice(2));
   if (exitCode === EXIT_CODES.SUCCESS) {
