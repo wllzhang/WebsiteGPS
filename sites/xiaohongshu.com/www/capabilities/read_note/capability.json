@@ -3,8 +3,8 @@
   "id": "read_note",
   "title": "Read Xiaohongshu Note",
   "description": "Reads structured note title, body, tags, and author from window.__INITIAL_STATE__.note.noteDetailMap with DOM fallback.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "note_detail"
@@ -84,5 +84,5 @@
     "description": "Extracted payload contains non-empty title or body text without login/captcha gate.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T13:35:00Z"
 }

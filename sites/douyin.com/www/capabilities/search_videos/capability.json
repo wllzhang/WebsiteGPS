@@ -2,9 +2,9 @@
   "v": 1,
   "id": "search_videos",
   "title": "Search Douyin Videos",
-  "description": "Extracts rendered Douyin video search cards from [data-e2e='scroll-list'] via signature-free shape-based DOM extraction.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Extracts rendered Douyin video search cards from [id^='waterfall_item_'] (General tab) or [data-e2e='scroll-list'] li (Video tab) via signature-free shape-based DOM extraction.",
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "search_results"
@@ -52,7 +52,7 @@
   "strategies": [
     {
       "type": "dom_extract",
-      "description": "Extract rendered search cards directly from <ul data-e2e='scroll-list'> li without requiring signed XHR parameters.",
+      "description": "Extract rendered search cards from General masonry ([id^='waterfall_item_']) or Video list ([data-e2e='scroll-list'] li) without requiring signed XHR parameters.",
       "runner": "runner.js",
       "entry": "extractSearchCards"
     }
@@ -65,5 +65,5 @@
     "description": "At least one search card item extracted without login or captcha gate.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T13:35:00Z"
 }

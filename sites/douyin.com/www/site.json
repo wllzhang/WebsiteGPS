@@ -19,7 +19,7 @@
   "supported_locales": [
     "zh-CN"
   ],
-  "status": "draft",
+  "status": "verified",
   "pages": [
     {
       "id": "search_results",
@@ -30,7 +30,7 @@
         "https://douyin.com/search/:keyword"
       ],
       "description": "Search results feed for a keyword query on Douyin web.",
-      "status": "draft"
+      "status": "verified"
     },
     {
       "id": "video_detail",
@@ -41,7 +41,7 @@
         "https://douyin.com/video/:aweme_id"
       ],
       "description": "Single video detail page displaying caption, author, and engagement counts.",
-      "status": "draft"
+      "status": "verified"
     }
   ],
   "capabilities": [
@@ -50,8 +50,9 @@
       "path": "capabilities/search_videos/capability.json",
       "title": "Search Douyin Videos",
       "description": "Extracts video cards and metadata for a keyword search via page_fetch or DOM fallback.",
-      "status": "draft"
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T13:35:00Z",
+  "health_score": 1
 }

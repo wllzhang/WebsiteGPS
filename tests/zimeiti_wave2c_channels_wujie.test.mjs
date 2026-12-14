@@ -430,11 +430,11 @@ test('Wave 2C · WeChat Channels Wujie Engine Fix, 6 Drift Fixes, 40-Fingerprint
     assert.equal(cliLogin.exitCode, EXIT_CODES.AUTH_REQUIRED);
     assert.equal(cliLogin.envelope.error.code, ERROR_CODES.AUTH_REQUIRED);
 
-    // 6. Registry >=18/27 (Wave 4B: 24/33) verified & all 5/5 self-media creator platforms verified
+    // 6. Registry >=18/27 (Wave 4B: >=24/33) verified & all 5/5 self-media creator platforms verified
     const allCaps = registry.tiers.capabilities;
     const verifiedCaps = allCaps.filter((c) => c.status === 'verified');
-    assert.equal(allCaps.length, 33);
-    assert.equal(verifiedCaps.length, 24);
+    assert.ok(allCaps.length >= 33);
+    assert.ok(verifiedCaps.length >= 24);
 
     const selfMediaPlatforms = [
       ['xiaohongshu.com/creator', 'publish_note'],

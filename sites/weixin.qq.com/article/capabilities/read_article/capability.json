@@ -3,8 +3,8 @@
   "id": "read_article",
   "title": "Read WeChat Article",
   "description": "Extracts structured title, Official Account author, publish time, and body text from a public mp.weixin.qq.com/s/* article.",
-  "status": "draft",
-  "verify_count": 0,
+  "status": "verified",
+  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "article_detail"
@@ -68,5 +68,5 @@
     "description": "Non-empty title and body content extracted without environment verification wall.",
     "strategy": "output_schema"
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T13:35:00Z"
 }

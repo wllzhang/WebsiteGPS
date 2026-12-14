@@ -17,6 +17,88 @@
     "timeout_ms": 12000
   },
   "locators": {
+    "search_input": {
+      "description": "Top header search input box on www.xiaohongshu.com.",
+      "primary": {
+        "type": "css",
+        "selector": "#search-input, input.search-input"
+      },
+      "allow_methods": [
+        "fill",
+        "press",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "stableAttrs": {
+          "type": "text",
+          "spellcheck": "false",
+          "placeholder": "搜索小红书",
+          "autocomplete": "off"
+        },
+        "semanticClasses": [
+          "search-input"
+        ],
+        "text": "",
+        "ariaName": "搜索小红书",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "global",
+            "semanticClasses": [
+              "layout",
+              "ai-layout",
+              "limit"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "header-container"
+            ]
+          },
+          {
+            "tag": "header",
+            "semanticClasses": [
+              "mask-paper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "input-box"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3119,
+          "y": 0.0234,
+          "w": 0.3762,
+          "h": 0.0584
+        }
+      }
+    },
     "note_cards": {
       "description": "Visible note feed cards in search results.",
       "primary": {
@@ -32,12 +114,7 @@
       "fingerprint": {
         "tag": "section",
         "role": "generic",
-        "stableAttrs": {
-          "data-width": "759",
-          "data-height": "1011",
-          "data-index": "0",
-          "data-note-id": "6b1f4e750000000025038378"
-        },
+        "stableAttrs": {},
         "semanticClasses": [
           "note-item"
         ],
@@ -110,13 +187,121 @@
         ],
         "lang": "",
         "bboxNorm": {
-          "x": 0.1179,
-          "y": 0.2835,
-          "w": 0.157,
-          "h": 0.885
+          "x": 0.1333,
+          "y": 0.3168,
+          "w": 0.1996,
+          "h": 0.6695
+        }
+      }
+    },
+    "note_card_link": {
+      "description": "Tokenized cover/title link carrying live xsec_token required to open note_detail without 404.",
+      "primary": {
+        "type": "css",
+        "selector": "section.note-item a.cover[href*='xsec_token'], section.note-item a.title[href*='xsec_token']"
+      },
+      "allow_methods": [
+        "read",
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {
+          "target": "_self"
+        },
+        "semanticClasses": [
+          "cover",
+          "mask",
+          "ld"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "global",
+            "semanticClasses": [
+              "layout",
+              "ai-layout",
+              "limit"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "main-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "with-side-bar",
+              "main-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "feeds-page"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "search-layout"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "search-layout__main"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "feeds-container"
+            ]
+          },
+          {
+            "tag": "section",
+            "semanticClasses": [
+              "note-item"
+            ]
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.1333,
+          "y": 0.3168,
+          "w": 0.1996,
+          "h": 0.5474
         }
       }
     }
   },
-  "updated_at": "2026-12-14T02:50:00Z"
+  "updated_at": "2026-12-14T13:35:00Z"
 }

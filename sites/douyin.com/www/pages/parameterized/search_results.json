@@ -3,9 +3,9 @@
   "id": "search_results",
   "kind": "parameterized",
   "title": "Douyin Video Search Results",
-  "description": "Keyword search feed page on www.douyin.com.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Keyword search feed page on www.douyin.com supporting both General masonry ([id^='waterfall_item_']) and Video list ([data-e2e='scroll-list'] li) tabs.",
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://www.douyin.com/search/:keyword",
     "https://douyin.com/search/:keyword"
@@ -37,9 +37,7 @@
           "placeholder": "搜索你感兴趣的内容",
           "type": "text"
         },
-        "semanticClasses": [
-          "st2xnJtZ"
-        ],
+        "semanticClasses": [],
         "text": "",
         "ariaName": "搜索你感兴趣的内容",
         "anchorLabel": "",
@@ -49,109 +47,220 @@
         "ancestorSig": [
           {
             "tag": "div",
-            "id": "douyin-right-container",
-            "semanticClasses": [
-              "hPjwjoGh",
-              "stYZPvuq"
-            ]
+            "id": "douyin-right-container"
           },
           {
             "tag": "pace-island"
           },
           {
             "tag": "div",
-            "id": "douyin-header",
+            "id": "douyin-header"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "header"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3553,
+          "y": 0.0128,
+          "w": 0.2689,
+          "h": 0.0562
+        }
+      }
+    },
+    "search_button": {
+      "description": "Top header search submit button on www.douyin.com.",
+      "primary": {
+        "type": "css",
+        "selector": "button[data-e2e='searchbar-button']"
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "stableAttrs": {
+          "data-e2e": "searchbar-button",
+          "type": "button"
+        },
+        "semanticClasses": [],
+        "text": "搜索",
+        "ariaName": "搜索",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "search-body-container",
             "semanticClasses": [
-              "EexPxRCK",
-              "KbS5u1xJ",
-              "dfc9ncoC",
-              "ShNAV5iJ",
-              "mJKDQtcu"
+              "header-ui",
+              "search-horizontal-new-layout"
             ]
           },
           {
             "tag": "div",
+            "id": "douyin-right-container"
+          },
+          {
+            "tag": "pace-island"
+          },
+          {
+            "tag": "div",
+            "id": "douyin-header"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "header"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.6263,
+          "y": 0.0128,
+          "w": 0.0567,
+          "h": 0.0562
+        }
+      }
+    },
+    "result_cards": {
+      "description": "Rendered search result cards (General masonry waterfall_item_* or Video tab scroll-list li).",
+      "primary": {
+        "type": "css",
+        "selector": "[id^='waterfall_item_'], [data-e2e='scroll-list'] li, [data-testid='search-video-card']"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 20,
+        "ancestorSig": [
+          {
+            "tag": "div",
             "semanticClasses": [
-              "Rr56zkD1"
+              "live-detail-portal-anchor-wrapper"
             ]
           },
           {
-            "tag": "header",
-            "semanticClasses": [
-              "NaWpJ20W"
-            ]
+            "tag": "div"
           },
           {
             "tag": "div",
             "semanticClasses": [
-              "cjeyI4Ky"
+              "vDm_FERK"
             ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "id": "search-content-area"
           },
           {
             "tag": "div",
             "semanticClasses": [
-              "NeYeh54v",
-              "lRFgiPdH",
-              "JicJIzr0"
+              "_5t7DfE_",
+              "uDMY_2St"
             ]
           },
           {
-            "tag": "div",
-            "semanticClasses": [
-              "khbqOfnm"
-            ]
+            "tag": "div"
           },
           {
             "tag": "div",
+            "id": "search-result-container",
             "semanticClasses": [
-              "Ow9NEgJH"
+              "AUi_aPJ4"
             ]
           },
           {
-            "tag": "div",
-            "semanticClasses": [
-              "QSoEc32i",
-              "r93Su0FH",
-              "ttPSMPMe"
-            ]
+            "tag": "div"
+          },
+          {
+            "tag": "div"
           },
           {
             "tag": "div",
+            "id": "waterFallScrollContainer",
             "semanticClasses": [
-              "zJtEQV6E",
-              "sCTX2ddh",
-              "fiCBehRA",
-              "MHsbLvCs"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "e87TTjIw"
+              "NA7vT_tM"
             ]
           }
         ],
         "lang": "",
         "bboxNorm": {
-          "x": 0.3515,
-          "y": 0.0168,
-          "w": 0.2806,
-          "h": 0.0766
+          "x": 0.1351,
+          "y": 0.2423,
+          "w": 0.1546,
+          "h": 0.3832
         }
       }
-    },
-    "result_cards": {
-      "description": "Rendered video search result cards.",
-      "primary": {
-        "type": "css",
-        "selector": "[data-e2e='scroll-list'] li, [data-testid='search-video-card']"
-      },
-      "allow_methods": [
-        "read"
-      ],
-      "status": "draft",
-      "verify_count": 0
     }
   },
-  "updated_at": "2026-12-14T02:50:00Z"
+  "updated_at": "2026-12-14T13:35:00Z"
 }

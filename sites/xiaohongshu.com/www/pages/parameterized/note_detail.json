@@ -3,9 +3,9 @@
   "id": "note_detail",
   "kind": "parameterized",
   "title": "Xiaohongshu Note Detail",
-  "description": "Note view page carrying SSR window.__INITIAL_STATE__ hydration data and visible DOM detail fields.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Note view page carrying SSR window.__INITIAL_STATE__ hydration data and #noteContainer DOM detail fields.",
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://www.xiaohongshu.com/explore/:note_id",
     "https://xiaohongshu.com/explore/:note_id",
@@ -21,43 +21,440 @@
   },
   "locators": {
     "note_title": {
-      "description": "Visible note title heading.",
+      "description": "Visible note title heading inside #noteContainer.",
       "primary": {
         "type": "css",
-        "selector": "#detail-title"
+        "selector": "#noteContainer #detail-title, #detail-title"
       },
       "allow_methods": [
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "h1",
+        "role": "heading",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "title"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-detail-mask",
+              "undertake-ssr"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "noteContainer",
+            "semanticClasses": [
+              "note-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "interaction-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-scroller"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-content"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.5423,
+          "y": 0.1529,
+          "w": 0.2548,
+          "h": 0.0368
+        }
+      }
     },
     "note_desc": {
-      "description": "Visible note body text container.",
+      "description": "Visible note body text container inside #noteContainer.",
       "primary": {
         "type": "css",
-        "selector": "#detail-desc, .desc"
+        "selector": "#noteContainer #detail-desc, #detail-desc, .desc"
       },
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "desc"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-detail-mask",
+              "undertake-ssr"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "noteContainer",
+            "semanticClasses": [
+              "note-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "interaction-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-scroller"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-content"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.5423,
+          "y": 0.2013,
+          "w": 0.2548,
+          "h": 1
+        }
+      }
     },
     "author_link": {
-      "description": "Author profile link in the note header.",
+      "description": "Author profile link in the #noteContainer header (scoped to .author-wrapper .info to avoid comments and background #exploreFeeds cards).",
       "primary": {
         "type": "css",
-        "selector": ".author-wrapper a, [data-testid='note-author']"
+        "selector": "#noteContainer .author-wrapper .info a, [data-testid='note-author']"
       },
       "allow_methods": [
         "read",
         "click"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {
+          "target": "_blank"
+        },
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-detail-mask",
+              "undertake-ssr"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "noteContainer",
+            "semanticClasses": [
+              "note-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "author"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "author-wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "info"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "avatar-click"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "avatar-container"
+            ]
+          }
+        ],
+        "lang": ""
+      }
+    },
+    "note_date": {
+      "description": "Note publish/edit date label inside #noteContainer.",
+      "primary": {
+        "type": "css",
+        "selector": "#noteContainer .bottom-container .date, #noteContainer .date"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "date"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-detail-mask",
+              "undertake-ssr"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "noteContainer",
+            "semanticClasses": [
+              "note-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "interaction-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-scroller"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bottom-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "bottom-left"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.5423,
+          "y": 1,
+          "w": 0.0605,
+          "h": 0.0245
+        }
+      }
+    },
+    "note_tags": {
+      "description": "Topic hashtag links inside #noteContainer.",
+      "primary": {
+        "type": "css",
+        "selector": "#noteContainer a#hash-tag, #noteContainer a.tag"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {
+          "target": "_blank"
+        },
+        "semanticClasses": [
+          "tag"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 5,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app",
+            "semanticClasses": [
+              "ai-layout-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-detail-mask",
+              "undertake-ssr"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "noteContainer",
+            "semanticClasses": [
+              "note-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "interaction-container"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-scroller"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "detail-desc",
+            "semanticClasses": [
+              "desc"
+            ]
+          },
+          {
+            "tag": "span",
+            "semanticClasses": [
+              "note-text"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.5423,
+          "y": 1,
+          "w": 0.0616,
+          "h": 0.0297
+        }
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T13:35:00Z"
 }

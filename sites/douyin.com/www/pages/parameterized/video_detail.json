@@ -3,9 +3,9 @@
   "id": "video_detail",
   "kind": "parameterized",
   "title": "Douyin Video Detail Page",
-  "description": "Individual video playback and metadata page.",
-  "status": "draft",
-  "verify_count": 0,
+  "description": "Individual video playback and metadata page on www.douyin.com/video/:aweme_id.",
+  "status": "verified",
+  "verify_count": 1,
   "url_patterns": [
     "https://www.douyin.com/video/:aweme_id",
     "https://douyin.com/video/:aweme_id"
@@ -16,17 +16,536 @@
   },
   "locators": {
     "video_desc": {
-      "description": "Video description and hashtag container.",
+      "description": "Video description and hashtag heading container.",
       "primary": {
         "type": "css",
         "selector": "[data-e2e='detail-video-info'] h1, [data-e2e='video-desc']"
       },
       "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "h1",
+        "role": "heading",
+        "stableAttrs": {},
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "douyin-right-container"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "live-detail-portal-anchor-wrapper"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "parent-route-container",
+              "route-scroll-container"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "playerControlHeight"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "leftContainer"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.1135,
+          "y": 0.9309,
+          "w": 0.6379,
+          "h": 0.4851
+        }
+      }
+    },
+    "video_author": {
+      "description": "Author profile link on video detail page.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-e2e='user-info'] a, [data-e2e='video-author-name']"
+      },
+      "allow_methods": [
+        "read",
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {
+          "target": "_blank",
+          "rel": "noopener noreferrer nofollow"
+        },
+        "semanticClasses": [
+          "ALink-a"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "live-detail-portal-anchor-wrapper"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "parent-route-container",
+              "route-scroll-container"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "playerControlHeight"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "leftContainer"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "detailPage",
+              "detailPageSmallScreen"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": ""
+      }
+    },
+    "publish_time": {
+      "description": "Video publish timestamp indicator.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-e2e='detail-video-publish-time']"
+      },
+      "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "generic",
+        "stableAttrs": {
+          "data-e2e": "detail-video-publish-time"
+        },
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "douyin-right-container"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "live-detail-portal-anchor-wrapper"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "parent-route-container",
+              "route-scroll-container"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "playerControlHeight"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "leftContainer"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "o9W_EAcI"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.6189,
+          "y": 1,
+          "w": 0.1325,
+          "h": 0.0321
+        }
+      }
+    },
+    "like_count": {
+      "description": "Video digg/like counter control.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-e2e='video-player-digg']"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {
+          "data-e2e": "video-player-digg"
+        },
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "semi-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "parent-route-container",
+              "route-scroll-container"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "playerControlHeight"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "leftContainer"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-detail-container",
+              "newVideoPlayer",
+              "isDanmuPlayer",
+              "detailNotFullScreen"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "basePlayerContainer",
+              "chapterPlayerStyle",
+              "xgplayer"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "immersive-player-switch-on-hide-interaction-area",
+              "positionBox",
+              "hideChangeVideo"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": ""
+      }
+    },
+    "comment_count": {
+      "description": "Video comment counter control.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-e2e='feed-comment-icon']"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {
+          "data-e2e": "feed-comment-icon"
+        },
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "semi-icon",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "parent-route-container",
+              "route-scroll-container"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "playerControlHeight"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "leftContainer"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-detail-container",
+              "newVideoPlayer",
+              "isDanmuPlayer",
+              "detailNotFullScreen"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "basePlayerContainer",
+              "chapterPlayerStyle",
+              "xgplayer"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "immersive-player-switch-on-hide-interaction-area",
+              "positionBox",
+              "hideChangeVideo"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": ""
+      }
+    },
+    "collect_count": {
+      "description": "Video favorite/collect counter control.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-e2e='video-player-collect']"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {
+          "data-e2e": "video-player-collect"
+        },
+        "semanticClasses": [],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "semi-icon",
+        "siblingIndex": 2,
+        "siblingCount": 7,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "parent-route-container",
+              "route-scroll-container"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "playerControlHeight"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "leftContainer"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "video-detail-container",
+              "newVideoPlayer",
+              "isDanmuPlayer",
+              "detailNotFullScreen"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "basePlayerContainer",
+              "chapterPlayerStyle",
+              "xgplayer"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "immersive-player-switch-on-hide-interaction-area",
+              "positionBox",
+              "hideChangeVideo"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div"
+          }
+        ],
+        "lang": ""
+      }
     }
   },
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T13:35:00Z"
 }

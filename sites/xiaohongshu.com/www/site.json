@@ -18,7 +18,7 @@
     "zh-CN",
     "en"
   ],
-  "status": "draft",
+  "status": "verified",
   "pages": [
     {
       "id": "note_detail",
@@ -31,7 +31,7 @@
         "https://xiaohongshu.com/discovery/item/:note_id"
       ],
       "description": "Individual Xiaohongshu note detail page.",
-      "status": "draft"
+      "status": "verified"
     },
     {
       "id": "search_result",
@@ -44,7 +44,7 @@
         "https://xiaohongshu.com/search_result?keyword=:keyword"
       ],
       "description": "Keyword search results feed on Xiaohongshu web.",
-      "status": "draft"
+      "status": "verified"
     }
   ],
   "capabilities": [
@@ -53,8 +53,9 @@
       "path": "capabilities/read_note/capability.json",
       "title": "Read Xiaohongshu Note",
       "description": "Reads structured note title, body, tags, author, and metrics from window.__INITIAL_STATE__ with DOM fallback.",
-      "status": "draft"
+      "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T13:35:00Z",
+  "health_score": 1
 }

@@ -21,23 +21,39 @@
 
   function isMetaToken(text) {
     if (!text) return true;
+    if (text === '@' || text === '·') return true;
     if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(text)) return true;
     if (/^\d+(?:\.\d+)?[万亿]?$/.test(text)) return true;
     if (/^(合集|视频|作者|刚刚|今天|昨天|前天)$/.test(text)) return true;
-    if (/^\d+\s*(秒|分钟|小时|天|周|个月|月|年)前$/.test(text)) return true;
-    if (/^\d{4}[-/.年]\d{1,2}(?:[-/.月]\d{1,2}日?)?$/.test(text)) return true;
+    if (/^·?\s*\d+\s*(秒|分钟|小时|天|周|个月|月|年)前$/.test(text)) return true;
+    if (/^·?\s*\d{4}[-/.年]\d{1,2}(?:[-/.月]\d{1,2}日?)?$/.test(text)) return true;
     return false;
+  }
+
+  function normalizeHref(rawHref, cardEl) {
+    let href = String(rawHref || '').trim();
+    if (!href && cardEl && typeof cardEl.id === 'string') {
+      const m = cardEl.id.match(/^waterfall_item_(\d{6,})$/);
+      if (m) href = `/video/${m[1]}`;
+    }
+    if (href.startsWith('//')) href = `https:${href}`;
+    return href;
   }
 
   function extractSearchCards(args = {}) {
     const limit = Math.max(1, Math.min(30, Number(args.limit) || 10));
-    const cards = Array.from(document.querySelectorAll("[data-e2e='scroll-list'] li, [data-testid='search-video-card']"));
+    // Support both Douyin 2026 General tab masonry (`[id^='waterfall_item_']`)
+    // and Video tab list (`[data-e2e='scroll-list'] li`), plus fixture fallback.
+    let cards = Array.from(document.querySelectorAll("[id^='waterfall_item_']"));
+    if (!cards.length) {
+      cards = Array.from(document.querySelectorAll("[data-e2e='scroll-list'] li, [data-testid='search-video-card']"));
+    }
     const items = [];
 
     for (const card of cards) {
       if (items.length >= limit) break;
       const link = card.querySelector('a[href*="/video/"], a[href]');
-      const href = link ? String(link.getAttribute('href') || '').trim() : '';
+      const href = normalizeHref(link ? link.getAttribute('href') : '', card);
 
       const titleEl = card.querySelector('[data-e2e="video-desc"], p, h2, h3');
       const authorEl = card.querySelector('[data-e2e="video-author-name"], .author-name');
@@ -53,7 +69,8 @@
       let author = authorEl ? String(authorEl.textContent || '').replace(/^@/, '').trim() : '';
       let descCandidate = '';
 
-      for (const txt of leaves) {
+      for (let i = 0; i < leaves.length; i++) {
+        const txt = leaves[i];
         if (!duration && /^\d{1,2}:\d{2}(?::\d{2})?$/.test(txt)) {
           duration = txt;
           continue;
@@ -61,6 +78,11 @@
         const cnt = parseCount(txt);
         if (cnt !== null && likes === 0) {
           likes = cnt;
+          continue;
+        }
+        if (!author && txt === '@' && i + 1 < leaves.length && !isMetaToken(leaves[i + 1])) {
+          author = leaves[i + 1].replace(/^@/, '').trim();
+          i++;
           continue;
         }
         if (!author && txt.startsWith('@') && txt.length > 1) {
@@ -88,6 +110,16 @@
     }
 
     if (!items.length) {
+      const hasVerifyWall = Boolean(document.querySelector("#captcha_container, iframe[src*='verify']"));
+      if (hasVerifyWall) {
+        return {
+          ok: false,
+          strategy_used: 'dom_extract',
+          fell_back_from: [],
+          match_level: 'stable',
+          error: { code: 'SECURITY_BLOCK', message: 'Douyin interactive verification wall detected; halting without bypass' },
+        };
+      }
       return {
         ok: false,
         strategy_used: 'dom_extract',

@@ -45,11 +45,21 @@
   }
 
   function readNoteFromDom(args = {}) {
-    const titleEl = document.querySelector('#detail-title, .note-detail-title, main h1');
-    const descEl = document.querySelector('#detail-desc, .desc');
-    const authorEl = document.querySelector('.author-wrapper .username, .author-wrapper a, [data-testid="note-author"]');
+    const scope = document.querySelector('#noteContainer') || document;
+    const titleEl =
+      scope.querySelector('#detail-title, .note-detail-title') ||
+      document.querySelector('#detail-title, .note-detail-title, main h1');
+    const descEl = scope.querySelector('#detail-desc, .desc') || document.querySelector('#detail-desc, .desc');
+    const authorEl =
+      scope.querySelector('.author-wrapper .username, .author-wrapper a.name, .author-wrapper .info a') ||
+      document.querySelector('.author-wrapper .username, .author-wrapper a, [data-testid="note-author"]');
     const title = titleEl ? String(titleEl.textContent || '').trim() : '';
     const desc = descEl ? String(descEl.textContent || '').trim() : '';
+    const rawTagEls = scope.querySelectorAll('a#hash-tag, a.tag');
+    const tagEls = rawTagEls.length ? rawTagEls : document.querySelectorAll('a#hash-tag, a.tag');
+    const tags = Array.from(tagEls)
+      .map((el) => String(el.textContent || '').replace(/^#/, '').trim())
+      .filter(Boolean);
     if (!title && !desc) {
       return {
         ok: false,
@@ -69,7 +79,7 @@
         title: title || desc.slice(0, 60),
         desc,
         author: authorEl ? String(authorEl.textContent || '').trim() : '',
-        tags: [],
+        tags: Array.from(new Set(tags)),
       },
     };
   }

@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T13:16:01.345Z",
+  "generated_at": "2026-12-14T13:36:26.373Z",
   "summary": {
     "sites": 17,
     "subapps": 25,
@@ -35,7 +35,7 @@
           "www"
         ],
         "capability_count": 3,
-        "health_score": 0.96
+        "health_score": 0.98
       },
       {
         "root_domain": "fanqienovel.com",
@@ -103,7 +103,7 @@
           "mp"
         ],
         "capability_count": 5,
-        "health_score": 0.96
+        "health_score": 0.98
       },
       {
         "root_domain": "x.com",
@@ -120,7 +120,7 @@
           "www"
         ],
         "capability_count": 3,
-        "health_score": 0.96
+        "health_score": 0.98
       },
       {
         "root_domain": "ximalaya.com",
@@ -269,8 +269,8 @@
         "auth_redirect_hosts": [
           "sso.douyin.com"
         ],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 2,
         "capability_ids": [
           "search_videos"
@@ -500,8 +500,8 @@
           "/s"
         ],
         "auth_redirect_hosts": [],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 1,
         "capability_ids": [
           "read_article"
@@ -621,8 +621,8 @@
           "/"
         ],
         "auth_redirect_hosts": [],
-        "status": "draft",
-        "health_score": null,
+        "status": "verified",
+        "health_score": 1,
         "page_count": 2,
         "capability_ids": [
           "read_note"
@@ -893,8 +893,8 @@
         "site_id": "douyin.com/www",
         "id": "search_videos",
         "title": "Search Douyin Videos",
-        "description": "Extracts rendered Douyin video search cards from [data-e2e='scroll-list'] via signature-free shape-based DOM extraction.",
-        "status": "draft",
+        "description": "Extracts rendered Douyin video search cards from [id^='waterfall_item_'] (General tab) or [data-e2e='scroll-list'] li (Video tab) via signature-free shape-based DOM extraction.",
+        "status": "verified",
         "strategies": [
           "dom_extract"
         ],
@@ -1196,7 +1196,7 @@
         "id": "read_article",
         "title": "Read WeChat Article",
         "description": "Extracts structured title, Official Account author, publish time, and body text from a public mp.weixin.qq.com/s/* article.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "dom_extract"
         ],
@@ -1393,7 +1393,7 @@
         "id": "read_note",
         "title": "Read Xiaohongshu Note",
         "description": "Reads structured note title, body, tags, and author from window.__INITIAL_STATE__.note.noteDetailMap with DOM fallback.",
-        "status": "draft",
+        "status": "verified",
         "strategies": [
           "page_state",
           "dom_extract"
