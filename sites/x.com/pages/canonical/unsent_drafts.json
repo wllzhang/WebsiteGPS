@@ -10,13 +10,29 @@
     "https://x.com/compose/post/unsent/drafts",
     "https://www.x.com/compose/post/unsent/drafts"
   ],
+  "wait_ready": {
+    "locator": "draft_items",
+    "timeout_ms": 12000
+  },
   "locators": {
     "draft_items": {
       "description": "Saved draft row items in the Unsent Drafts list.",
-      "primary": { "type": "css", "selector": "[data-testid='unsentTweet'], [role='dialog'] [role='listitem']" },
-      "allow_methods": ["read", "click"],
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='unsentTweet'], [role='dialog'] [role='listitem']"
+      },
+      "allow_methods": [
+        "read",
+        "click"
+      ],
       "status": "verified",
-      "verify_count": 4
+      "verify_count": 4,
+      "fingerprint": {
+        "stableAttrs": {
+          "data-testid": "unsentTweet"
+        },
+        "tag": "div"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

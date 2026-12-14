@@ -12,6 +12,10 @@
     "https://www.xiaohongshu.com/search_result?keyword=:keyword",
     "https://xiaohongshu.com/search_result?keyword=:keyword"
   ],
+  "wait_ready": {
+    "locator": "note_cards",
+    "timeout_ms": 12000
+  },
   "locators": {
     "note_cards": {
       "description": "Visible note feed cards in search results.",
@@ -19,9 +23,18 @@
         "type": "css",
         "selector": "section.note-item, [data-testid='note-card']"
       },
-      "allow_methods": ["read", "click"],
+      "allow_methods": [
+        "read",
+        "click"
+      ],
       "status": "verified",
-      "verify_count": 3
+      "verify_count": 3,
+      "fingerprint": {
+        "tag": "section",
+        "semanticClasses": [
+          "note-item"
+        ]
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

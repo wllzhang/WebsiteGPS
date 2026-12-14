@@ -11,18 +11,36 @@
     "https://reddit.com/r/:subreddit/comments/:post_id/:slug?",
     "https://old.reddit.com/r/:subreddit/comments/:post_id/:slug?"
   ],
+  "wait_ready": {
+    "locator": "post_title",
+    "timeout_ms": 12000
+  },
   "locators": {
     "post_title": {
       "description": "Primary post title heading inside shreddit-post or old.reddit.",
-      "primary": { "type": "css", "selector": "shreddit-post h1, shreddit-post [slot='title'], a.title" },
-      "allow_methods": ["read", "wait"],
+      "primary": {
+        "type": "css",
+        "selector": "shreddit-post h1, shreddit-post [slot='title'], a.title"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
       "status": "verified",
-      "verify_count": 4
+      "verify_count": 4,
+      "fingerprint": {
+        "tag": "shreddit-post"
+      }
     },
     "comment_nodes": {
       "description": "Rendered comment items in the thread.",
-      "primary": { "type": "css", "selector": "shreddit-comment, .comment .md" },
-      "allow_methods": ["read"],
+      "primary": {
+        "type": "css",
+        "selector": "shreddit-comment, .comment .md"
+      },
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
       "verify_count": 4
     }

@@ -11,6 +11,31 @@
     "https://creator.douyin.com/creator-micro/content/post/video",
     "https://creator.douyin.com/creator-micro/content/publish"
   ],
+  "wait_ready": {
+    "locator": "title_input",
+    "timeout_ms": 15000
+  },
+  "overlays": {
+    "notice_bubble": {
+      "description": "Onboarding or feature notice bubble dismissed via 知道了 / 我知道了.",
+      "kind": "modal",
+      "detect_locator": ".semi-modal, [role='dialog']",
+      "locators": {
+        "dismiss_notice_btn": {
+          "description": "Dismiss button inside Douyin onboarding notice bubble.",
+          "primary": {
+            "type": "text_bounds",
+            "text": { "zh": ["知道了", "我知道了"], "en": ["Got it"] },
+            "match": "exact",
+            "leaf_only": true,
+            "bounds": { "min_width": 16, "max_height": 56 }
+          },
+          "allow_methods": ["click"],
+          "status": "verified"
+        }
+      }
+    }
+  },
   "modes": {
     "video": {
       "description": "Short/long MP4/MOV video publishing mode.",
@@ -133,6 +158,29 @@
         "semanticClasses": ["semi-button"],
         "text": "暂存离开",
         "ariaName": "暂存离开",
+        "ancestorSig": [
+          { "tag": "div", "semanticClasses": ["content-publish-footer"] },
+          { "tag": "footer" }
+        ],
+        "lang": "zh-CN"
+      }
+    },
+    "publish_btn": {
+      "description": "Final Publish button (发布) on Douyin creator publish page (caller decides whether to stop, stash, or publish).",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["发布"], "en": ["Publish"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 6,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "semanticClasses": ["semi-button"],
+        "text": "发布",
+        "ariaName": "发布",
         "ancestorSig": [
           { "tag": "div", "semanticClasses": ["content-publish-footer"] },
           { "tag": "footer" }

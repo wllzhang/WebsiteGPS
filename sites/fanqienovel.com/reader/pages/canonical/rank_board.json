@@ -12,6 +12,10 @@
     "https://fanqienovel.com/rank/:channel/:category",
     "https://www.fanqienovel.com/rank/:channel/:category"
   ],
+  "wait_ready": {
+    "locator": "rank_items",
+    "timeout_ms": 12000
+  },
   "locators": {
     "rank_items": {
       "description": "List of ranked book cards on the board.",
@@ -19,9 +23,17 @@
         "type": "css",
         "selector": ".rank-book-item, [data-testid='rank-book-item']"
       },
-      "allow_methods": ["read"],
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
-      "verify_count": 2
+      "verify_count": 2,
+      "fingerprint": {
+        "semanticClasses": [
+          "rank-book-item"
+        ],
+        "tag": "div"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

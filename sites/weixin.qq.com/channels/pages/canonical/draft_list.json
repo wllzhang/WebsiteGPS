@@ -6,8 +6,14 @@
   "description": "Draft box list manager at /platform/post/draftListManager inside wujie-app shadowRoot.",
   "status": "verified",
   "verify_count": 4,
-  "url_patterns": ["https://channels.weixin.qq.com/platform/post/draftListManager"],
+  "url_patterns": [
+    "https://channels.weixin.qq.com/platform/post/draftListManager"
+  ],
   "root_hint": "shadow:wujie-app",
+  "wait_ready": {
+    "locator": "draft_rows",
+    "timeout_ms": 12000
+  },
   "locators": {
     "draft_rows": {
       "description": "Saved draft rows in draftListManager.",
@@ -16,9 +22,18 @@
         "selector": ".draft-item, .post-draft-item, [data-testid='channels-draft-row']",
         "root_hint": "shadow:wujie-app"
       },
-      "allow_methods": ["read", "click"],
+      "allow_methods": [
+        "read",
+        "click"
+      ],
       "status": "verified",
-      "verify_count": 4
+      "verify_count": 4,
+      "fingerprint": {
+        "semanticClasses": [
+          "draft-item"
+        ],
+        "tag": "div"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

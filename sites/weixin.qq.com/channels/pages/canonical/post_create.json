@@ -11,6 +11,30 @@
     "https://channels.weixin.qq.com/platform/post/finderNewLifeCreate"
   ],
   "root_hint": "shadow:wujie-app",
+  "wait_ready": {
+    "locator": "short_title_input",
+    "timeout_ms": 15000
+  },
+  "overlays": {
+    "bgm_picker_dropdown": {
+      "description": "Background music picker dropdown inside wujie-app shadowRoot (.link-list-options).",
+      "kind": "drawer",
+      "detect_locator": ".link-list-options",
+      "locators": {
+        "bgm_search_input": {
+          "description": "Music search input inside BGM dropdown.",
+          "root_hint": "shadow:wujie-app",
+          "primary": {
+            "type": "css",
+            "selector": "input[placeholder*='搜索歌名']",
+            "root_hint": "shadow:wujie-app"
+          },
+          "allow_methods": ["fill", "type", "press"],
+          "status": "verified"
+        }
+      }
+    }
+  },
   "modes": {
     "video": {
       "description": "Video upload mode (short title <= 16 chars).",
@@ -31,7 +55,7 @@
       "description": "Native image-carousel mode (finderNewLifeCreate, 1-18 images, title <= 22 chars).",
       "locators": {
         "image_upload_dropzone": {
-          "description": "Ant-design drag upload trigger for file chooser inside shadowRoot.",
+          "description": "Ant-design drag upload trigger for file chooser inside shadowRoot (requires waitForFileChooser + real click).",
           "primary": {
             "type": "css",
             "selector": ".ant-upload-drag-container, input[type='file'][accept*='image']",
@@ -100,6 +124,31 @@
         "semanticClasses": ["weui-desktop-btn"],
         "text": "保存草稿",
         "ariaName": "保存草稿",
+        "ancestorSig": [
+          { "tag": "div", "semanticClasses": ["form-btns"] },
+          { "tag": "main" }
+        ],
+        "lang": "zh-CN"
+      }
+    },
+    "publish_btn": {
+      "description": "Final Publish button (发表) inside wujie-app shadowRoot (caller decides whether to save draft or publish).",
+      "root_hint": "shadow:wujie-app",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["发表"], "en": ["Publish"] },
+        "root_hint": "shadow:wujie-app"
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "semanticClasses": ["weui-desktop-btn"],
+        "text": "发表",
+        "ariaName": "发表",
         "ancestorSig": [
           { "tag": "div", "semanticClasses": ["form-btns"] },
           { "tag": "main" }

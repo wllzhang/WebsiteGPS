@@ -15,6 +15,10 @@
   "auth_check": {
     "logged_out_locator": ".login-modal, [data-testid='login-modal']"
   },
+  "wait_ready": {
+    "locator": "note_title",
+    "timeout_ms": 12000
+  },
   "locators": {
     "note_title": {
       "description": "Visible note title heading.",
@@ -22,16 +26,29 @@
         "type": "css",
         "selector": "#detail-title"
       },
-      "allow_methods": ["read", "wait"],
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
       "status": "verified",
       "verify_count": 5,
       "fingerprint": {
         "tag": "div",
         "id": "detail-title",
-        "semanticClasses": ["title", "note-detail-title"],
+        "semanticClasses": [
+          "title",
+          "note-detail-title"
+        ],
         "ancestorSig": [
-          { "tag": "div", "semanticClasses": ["note-content"] },
-          { "tag": "main" }
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "note-content"
+            ]
+          },
+          {
+            "tag": "main"
+          }
         ],
         "lang": "zh-CN"
       }
@@ -42,7 +59,9 @@
         "type": "css",
         "selector": "#detail-desc, .desc"
       },
-      "allow_methods": ["read"],
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
       "verify_count": 5
     },
@@ -52,7 +71,10 @@
         "type": "css",
         "selector": ".author-wrapper a, [data-testid='note-author']"
       },
-      "allow_methods": ["read", "click"],
+      "allow_methods": [
+        "read",
+        "click"
+      ],
       "status": "verified",
       "verify_count": 4
     }

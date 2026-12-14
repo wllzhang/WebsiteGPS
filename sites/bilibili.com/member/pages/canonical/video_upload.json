@@ -10,6 +10,29 @@
     "https://member.bilibili.com/platform/upload/video/frame",
     "https://member.bilibili.com/platform/upload/video/frame?group=draft"
   ],
+  "wait_ready": {
+    "locator": "upload_area",
+    "timeout_ms": 15000
+  },
+  "overlays": {
+    "cover_crop_modal": {
+      "description": "Bilibili 4:3 / 16:9 cover crop confirmation modal.",
+      "kind": "modal",
+      "detect_locator": ".bcc-dialog, .cover-editor-modal",
+      "locators": {
+        "cover_confirm_btn": {
+          "description": "Confirm cropped cover button (完成).",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": { "zh": ["完成", "确定"], "en": ["Done", "Confirm"] }
+          },
+          "allow_methods": ["click"],
+          "status": "verified"
+        }
+      }
+    }
+  },
   "locators": {
     "video_file_input": {
       "description": "Hidden file input accepting MP4/FLV/MOV video uploads (avoid blind name=buploader due to legacy 1x1 and .txt subtitle inputs).",
@@ -81,7 +104,32 @@
       },
       "allow_methods": ["click", "wait"],
       "status": "verified",
-      "verify_count": 5
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "text": "存草稿",
+        "ariaName": "存草稿",
+        "lang": "zh-CN"
+      }
+    },
+    "publish_btn": {
+      "description": "Final Submit / Publish video button (立即投稿; caller decides whether to save draft or submit).",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["立即投稿", "投稿"], "en": ["Submit"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "text": "立即投稿",
+        "ariaName": "立即投稿",
+        "lang": "zh-CN"
+      }
     },
     "draft_edit_link": {
       "description": "Edit button revealed on hovering a saved draft row under ?group=draft.",

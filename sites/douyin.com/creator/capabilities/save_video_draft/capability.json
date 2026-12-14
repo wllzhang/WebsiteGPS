@@ -72,14 +72,17 @@
         ],
         "optional": [
           "visibility_private_radio",
-          "ai_disclosure_trigger"
+          "ai_disclosure_trigger",
+          "dismiss_notice_btn",
+          "publish_btn"
         ]
       }
     }
   ],
   "modes": [
     "draft",
-    "ready_handoff"
+    "ready_handoff",
+    "submit"
   ],
   "constraints": {
     "max_chars": 30,

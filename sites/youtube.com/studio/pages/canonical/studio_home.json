@@ -6,18 +6,44 @@
   "description": "Canonical YouTube Studio root entry before redirecting to /channel/:channel_id.",
   "status": "verified",
   "verify_count": 4,
-  "url_patterns": ["https://studio.youtube.com/"],
+  "url_patterns": [
+    "https://studio.youtube.com/"
+  ],
+  "wait_ready": {
+    "locator": "create_btn",
+    "timeout_ms": 12000
+  },
   "locators": {
     "create_btn": {
       "description": "Top-right Create button opening the upload menu.",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "en": ["Create"], "zh": ["创建"], "ja": ["作成"] }
+        "name": {
+          "en": [
+            "Create"
+          ],
+          "zh": [
+            "创建"
+          ],
+          "ja": [
+            "作成"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
       "status": "verified",
-      "verify_count": 4
+      "verify_count": 4,
+      "fingerprint": {
+        "role": "button",
+        "tag": "button",
+        "text": "创建",
+        "ariaName": "创建",
+        "lang": "zh-CN"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

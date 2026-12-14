@@ -9,18 +9,40 @@
   "url_patterns": [
     "https://zhuanlan.zhihu.com/p/:article_id"
   ],
+  "wait_ready": {
+    "locator": "article_title",
+    "timeout_ms": 12000
+  },
   "locators": {
     "article_title": {
       "description": "Zhuanlan article headline H1.",
-      "primary": { "type": "css", "selector": "h1.Post-Title" },
-      "allow_methods": ["read", "wait"],
+      "primary": {
+        "type": "css",
+        "selector": "h1.Post-Title"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
       "status": "verified",
-      "verify_count": 4
+      "verify_count": 4,
+      "fingerprint": {
+        "tag": "h1",
+        "semanticClasses": [
+          "Post-Title"
+        ],
+        "role": "heading"
+      }
     },
     "article_body": {
       "description": "Zhuanlan rich-text body container.",
-      "primary": { "type": "css", "selector": ".Post-RichTextContainer, .RichText" },
-      "allow_methods": ["read"],
+      "primary": {
+        "type": "css",
+        "selector": ".Post-RichTextContainer, .RichText"
+      },
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
       "verify_count": 4
     }

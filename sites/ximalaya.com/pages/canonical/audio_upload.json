@@ -11,6 +11,10 @@
     "https://www.ximalaya.com/webCenter/upload",
     "https://ximalaya.com/webCenter/upload"
   ],
+  "wait_ready": {
+    "locator": "audio_file_input",
+    "timeout_ms": 15000
+  },
   "locators": {
     "audio_file_input": {
       "description": "File input accepting MP3/M4A/WAV audio tracks.",
@@ -68,7 +72,32 @@
       },
       "allow_methods": ["click", "wait"],
       "status": "verified",
-      "verify_count": 4
+      "verify_count": 4,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "text": "存草稿",
+        "ariaName": "存草稿",
+        "lang": "zh-CN"
+      }
+    },
+    "publish_btn": {
+      "description": "Final Publish audio track button (立即发布 / 发布; caller decides whether to save draft or publish).",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["立即发布", "发布", "确认发布"], "en": ["Publish"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 4,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "text": "立即发布",
+        "ariaName": "立即发布",
+        "lang": "zh-CN"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

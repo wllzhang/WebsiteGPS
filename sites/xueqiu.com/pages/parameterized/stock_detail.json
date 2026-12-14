@@ -10,18 +10,39 @@
     "https://xueqiu.com/S/:symbol",
     "https://www.xueqiu.com/S/:symbol"
   ],
+  "wait_ready": {
+    "locator": "stock_name",
+    "timeout_ms": 12000
+  },
   "locators": {
     "stock_name": {
       "description": "Stock display name and ticker heading.",
-      "primary": { "type": "css", "selector": ".stock-name, [data-testid='stock-name']" },
-      "allow_methods": ["read", "wait"],
+      "primary": {
+        "type": "css",
+        "selector": ".stock-name, [data-testid='stock-name']"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
       "status": "verified",
-      "verify_count": 3
+      "verify_count": 3,
+      "fingerprint": {
+        "semanticClasses": [
+          "stock-name"
+        ],
+        "tag": "div"
+      }
     },
     "stock_price": {
       "description": "Current quoted stock price.",
-      "primary": { "type": "css", "selector": ".stock-current, [data-testid='stock-price']" },
-      "allow_methods": ["read"],
+      "primary": {
+        "type": "css",
+        "selector": ".stock-current, [data-testid='stock-price']"
+      },
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
       "verify_count": 3
     }

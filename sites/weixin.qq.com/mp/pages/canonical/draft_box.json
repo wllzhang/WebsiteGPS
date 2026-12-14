@@ -10,6 +10,10 @@
     "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_list",
     "https://mp.weixin.qq.com/cgi-bin/home"
   ],
+  "wait_ready": {
+    "locator": "draft_cards",
+    "timeout_ms": 12000
+  },
   "locators": {
     "draft_cards": {
       "description": "Saved draft article cards in the MP draft box.",
@@ -17,9 +21,18 @@
         "type": "css",
         "selector": ".weui-desktop-card, .appmsg_item"
       },
-      "allow_methods": ["read", "click"],
+      "allow_methods": [
+        "read",
+        "click"
+      ],
       "status": "verified",
-      "verify_count": 3
+      "verify_count": 3,
+      "fingerprint": {
+        "semanticClasses": [
+          "weui-desktop-card"
+        ],
+        "tag": "div"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

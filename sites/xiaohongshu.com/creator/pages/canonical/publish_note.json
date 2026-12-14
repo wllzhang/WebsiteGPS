@@ -9,6 +9,48 @@
   "url_patterns": [
     "https://creator.xiaohongshu.com/publish/publish"
   ],
+  "wait_ready": {
+    "locator": "note_title_input",
+    "timeout_ms": 15000
+  },
+  "overlays": {
+    "guide_popup": {
+      "description": "Dismissible creator onboarding popup (我知道了 / 知道了).",
+      "kind": "modal",
+      "detect_locator": ".d-modal, [role='dialog']",
+      "locators": {
+        "dismiss_guide_btn": {
+          "description": "Dismiss onboarding guide button (excludes cover editor & originality modal).",
+          "primary": {
+            "type": "text_bounds",
+            "text": { "zh": ["我知道了", "知道了"], "en": ["Got it"] },
+            "match": "exact",
+            "leaf_only": true,
+            "bounds": { "min_width": 16, "max_height": 56 }
+          },
+          "allow_methods": ["click"],
+          "status": "verified"
+        }
+      }
+    },
+    "original_modal": {
+      "description": "Original declaration confirmation dialog (《原创声明须知》).",
+      "kind": "modal",
+      "detect_locator": ".originalContainer",
+      "locators": {
+        "original_confirm_btn": {
+          "description": "Confirm originality declaration button (声明原创).",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": { "zh": ["声明原创"], "en": ["Declare Original"] }
+          },
+          "allow_methods": ["click"],
+          "status": "verified"
+        }
+      }
+    }
+  },
   "modes": {
     "image_text": {
       "description": "Multi-image carousel publishing mode (上传图文).",
@@ -105,7 +147,32 @@
       },
       "allow_methods": ["click", "wait"],
       "status": "verified",
-      "verify_count": 5
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "text": "暂存离开",
+        "ariaName": "暂存离开",
+        "lang": "zh-CN"
+      }
+    },
+    "publish_btn": {
+      "description": "ARIA role button locator for Publish (发布) inside <xhs-publish-btn> closed shadow DOM (caller decides whether to save draft or publish).",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["发布"], "en": ["Publish"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "text": "发布",
+        "ariaName": "发布",
+        "lang": "zh-CN"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

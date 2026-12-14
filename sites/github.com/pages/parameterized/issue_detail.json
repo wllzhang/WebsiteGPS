@@ -10,13 +10,29 @@
     "https://github.com/:owner/:repo/issues/:issue_number",
     "https://www.github.com/:owner/:repo/issues/:issue_number"
   ],
+  "wait_ready": {
+    "locator": "issue_title",
+    "timeout_ms": 12000
+  },
   "locators": {
     "issue_title": {
       "description": "Issue headline element.",
-      "primary": { "type": "css", "selector": "[data-testid='issue-title'], .gh-header-title bdi" },
-      "allow_methods": ["read", "wait"],
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='issue-title'], .gh-header-title bdi"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
       "status": "verified",
-      "verify_count": 4
+      "verify_count": 4,
+      "fingerprint": {
+        "stableAttrs": {
+          "data-testid": "issue-title"
+        },
+        "tag": "div"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

@@ -158,8 +158,18 @@
   function getDocLang(doc) {
     const d = doc || global.document;
     const html = d ? domGet(d, 'documentElement') : null;
-    const lang = html ? (getAttr(html, 'lang') || domGet(html, 'lang') || '') : '';
-    return String(lang).trim();
+    let lang = html ? (getAttr(html, 'lang') || domGet(html, 'lang') || '') : '';
+    if (!lang && d) {
+      const body = domGet(d, 'body');
+      if (body) lang = getAttr(body, 'lang') || '';
+    }
+    if (!lang && d) {
+      try {
+        const meta = domCall(d, 'querySelector', 'meta[http-equiv="content-language" i], meta[http-equiv="Content-Language"]');
+        if (meta) lang = getAttr(meta, 'content') || '';
+      } catch (_) {}
+    }
+    return String(lang).split(',')[0].trim();
   }
 
   function baseLang(lang) {
@@ -1929,6 +1939,8 @@
     } else if (prim.type === 'anchored') {
       // Step 1: Locate anchor element(s)
       const anchor = prim.anchor || {};
+      const targetHasText = Boolean(prim.target && (prim.target.name || prim.target.text));
+      const anchorExtraI18n = targetHasText ? anchor.i18n : (anchor.i18n || options.extraI18n);
       let anchorEls = [];
       if (anchor.css) {
         anchorEls = resolvePrimitiveInRoots({ type: 'css', selector: anchor.css }, roots, { styleCache });
@@ -1936,13 +1948,13 @@
         anchorEls = resolvePrimitiveInRoots(
           { type: 'role_name', role: anchor.role, name: anchor.text, exact: anchor.exact !== false },
           roots,
-          { styleCache }
+          { styleCache, extraI18n: anchorExtraI18n }
         );
       } else if (anchor.text) {
         anchorEls = resolvePrimitiveInRoots(
           { type: 'text_bounds', text: anchor.text, match: anchor.exact === false ? 'contains' : 'exact', leaf_only: true },
           roots,
-          { styleCache }
+          { styleCache, extraI18n: anchorExtraI18n }
         );
       }
 
@@ -2567,18 +2579,34 @@
     return null;
   }
 
+  function collectTextSpecLangs(textSpec, set) {
+    if (!textSpec || typeof textSpec !== 'object' || textSpec.pattern) return;
+    const keys = Object.keys(textSpec);
+    for (let i = 0; i < keys.length; i++) {
+      if (keys[i] === '_default') continue;
+      const b = baseLang(keys[i]);
+      if (b) set.add(b);
+    }
+  }
+
   function isLocaleMissingFromSpec(spec, docLang) {
     const dl = baseLang(docLang);
     if (!dl) return false;
     const fpLang = spec.fingerprint && spec.fingerprint.lang ? baseLang(spec.fingerprint.lang) : '';
     const knownLangs = new Set();
     if (fpLang) knownLangs.add(fpLang);
-    if (spec.i18n && typeof spec.i18n === 'object') {
-      for (const k of Object.keys(spec.i18n)) knownLangs.add(baseLang(k));
-    }
-    const primName = spec.primary && (spec.primary.name || spec.primary.text);
-    if (primName && typeof primName === 'object' && !primName.pattern) {
-      for (const k of Object.keys(primName)) knownLangs.add(baseLang(k));
+    collectTextSpecLangs(spec.i18n, knownLangs);
+    if (spec.primary) {
+      collectTextSpecLangs(spec.primary.name, knownLangs);
+      collectTextSpecLangs(spec.primary.text, knownLangs);
+      if (spec.primary.anchor) {
+        collectTextSpecLangs(spec.primary.anchor.text, knownLangs);
+        collectTextSpecLangs(spec.primary.anchor.i18n, knownLangs);
+      }
+      if (spec.primary.target) {
+        collectTextSpecLangs(spec.primary.target.name, knownLangs);
+        collectTextSpecLangs(spec.primary.target.text, knownLangs);
+      }
     }
     if (knownLangs.size === 0) return false;
     return !knownLangs.has(dl);

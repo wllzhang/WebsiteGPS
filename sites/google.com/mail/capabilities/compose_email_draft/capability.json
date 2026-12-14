@@ -58,14 +58,16 @@
           "body_textbox"
         ],
         "optional": [
-          "attach_file_input"
+          "attach_file_input",
+          "send_btn"
         ]
       }
     }
   ],
   "modes": [
     "draft",
-    "ready_handoff"
+    "ready_handoff",
+    "submit"
   ],
   "retry_policy": "check_first",
   "risk_control": {

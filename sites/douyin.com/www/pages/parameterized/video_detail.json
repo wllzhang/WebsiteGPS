@@ -10,6 +10,10 @@
     "https://www.douyin.com/video/:aweme_id",
     "https://douyin.com/video/:aweme_id"
   ],
+  "wait_ready": {
+    "locator": "video_desc",
+    "timeout_ms": 12000
+  },
   "locators": {
     "video_desc": {
       "description": "Video description and hashtag container.",
@@ -17,9 +21,18 @@
         "type": "css",
         "selector": "[data-e2e='detail-video-info'] h1, [data-e2e='video-desc']"
       },
-      "allow_methods": ["read"],
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
-      "verify_count": 2
+      "verify_count": 2,
+      "fingerprint": {
+        "tag": "h1",
+        "stableAttrs": {
+          "data-e2e": "detail-video-info"
+        },
+        "role": "heading"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

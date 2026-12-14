@@ -87,14 +87,16 @@
           "description_editor",
           "keywords_inputs",
           "list_price_input",
-          "save_and_continue_btn"
+          "save_and_continue_btn",
+          "publish_ebook_btn"
         ]
       }
     }
   ],
   "modes": [
     "draft",
-    "ready_handoff"
+    "ready_handoff",
+    "submit"
   ],
   "constraints": {
     "max_tags": 7,

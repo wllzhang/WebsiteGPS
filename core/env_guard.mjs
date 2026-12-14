@@ -201,12 +201,17 @@ export function evaluateEnvSignals(signals = {}, { region = 'auto', site = '', e
   }
 
   if (s.noTaskbar === true) {
+    const isWindows = /win/i.test(String(s.platform || ''));
     push({
       code: 'NO_TASKBAR_SIGNAL',
-      severity: 'medium',
+      severity: isWindows ? 'medium' : 'info',
       category: 'visibility',
-      message: 'screen.height === screen.availHeight (zero taskbar delta; common in headless/virtual displays).',
-      recommendation: 'Prefer a regular desktop display session over a full-screen virtual framebuffer.',
+      message: isWindows
+        ? 'screen.height === screen.availHeight on Windows (zero taskbar delta; common in headless/virtual displays).'
+        : 'screen.height === screen.availHeight (common with auto-hide Dock on macOS or tiling/Wayland desktops on Linux; informational only).',
+      recommendation: isWindows
+        ? 'Prefer a regular Windows desktop display session over a full-screen virtual framebuffer.'
+        : 'No action required on macOS auto-hide Dock or Linux tiling window managers.',
     });
   }
 

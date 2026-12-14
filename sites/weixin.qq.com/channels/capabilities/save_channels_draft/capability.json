@@ -72,14 +72,17 @@
           "save_draft_btn"
         ],
         "optional": [
-          "original_checkbox"
+          "original_checkbox",
+          "bgm_search_input",
+          "publish_btn"
         ]
       }
     }
   ],
   "modes": [
     "draft",
-    "ready_handoff"
+    "ready_handoff",
+    "submit"
   ],
   "constraints": {
     "max_chars": 22,

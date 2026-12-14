@@ -12,6 +12,10 @@
     "https://fanqienovel.com/main/writer/:book_id/publish",
     "https://www.fanqienovel.com/main/writer/:book_id/publish"
   ],
+  "wait_ready": {
+    "locator": "chapter_title_input",
+    "timeout_ms": 12000
+  },
   "locators": {
     "chapter_title_input": {
       "description": "Controlled input for chapter title.",
@@ -19,9 +23,16 @@
         "type": "css",
         "selector": "input[placeholder*='章节名'], input[name='chapterTitle']"
       },
-      "allow_methods": ["fill", "read"],
+      "allow_methods": [
+        "fill",
+        "read"
+      ],
       "status": "verified",
-      "verify_count": 3
+      "verify_count": 3,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox"
+      }
     },
     "chapter_body_editor": {
       "description": "ProseMirror rich-text chapter body editor.",
@@ -29,7 +40,10 @@
         "type": "css",
         "selector": ".ProseMirror[contenteditable='true']"
       },
-      "allow_methods": ["rich_fill", "focus"],
+      "allow_methods": [
+        "rich_fill",
+        "focus"
+      ],
       "status": "verified",
       "verify_count": 3
     },
@@ -38,9 +52,20 @@
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["存草稿", "保存草稿"], "en": ["Save Draft"] }
+        "name": {
+          "zh": [
+            "存草稿",
+            "保存草稿"
+          ],
+          "en": [
+            "Save Draft"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
       "status": "verified",
       "verify_count": 3
     }

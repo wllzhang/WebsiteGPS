@@ -10,25 +10,48 @@
     "https://github.com/:owner((?!(?:settings|orgs|users|login|signup|sessions|notifications|explore|marketplace|topics|features|sponsors|apps|issues|pulls|search|codespaces|pricing|enterprise|security|about|site|account|stars|watching|collections|events|trending|solutions|resources|contact|join|password_reset|new|gist)(?:/|$))[^/]+)/:repo",
     "https://www.github.com/:owner((?!(?:settings|orgs|users|login|signup|sessions|notifications|explore|marketplace|topics|features|sponsors|apps|issues|pulls|search|codespaces|pricing|enterprise|security|about|site|account|stars|watching|collections|events|trending|solutions|resources|contact|join|password_reset|new|gist)(?:/|$))[^/]+)/:repo"
   ],
+  "wait_ready": {
+    "locator": "star_counter",
+    "timeout_ms": 12000
+  },
   "locators": {
     "star_counter": {
       "description": "Repository star count badge (#repo-stars-counter-star).",
-      "primary": { "type": "css", "selector": "#repo-stars-counter-star" },
-      "allow_methods": ["read"],
+      "primary": {
+        "type": "css",
+        "selector": "#repo-stars-counter-star"
+      },
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
-      "verify_count": 5
+      "verify_count": 5,
+      "fingerprint": {
+        "id": "repo-stars-counter-star",
+        "tag": "div"
+      }
     },
     "fork_counter": {
       "description": "Repository fork count badge (#repo-network-counter).",
-      "primary": { "type": "css", "selector": "#repo-network-counter" },
-      "allow_methods": ["read"],
+      "primary": {
+        "type": "css",
+        "selector": "#repo-network-counter"
+      },
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
       "verify_count": 5
     },
     "readme_article": {
       "description": "Rendered repository README markdown article.",
-      "primary": { "type": "css", "selector": "article.markdown-body" },
-      "allow_methods": ["read"],
+      "primary": {
+        "type": "css",
+        "selector": "article.markdown-body"
+      },
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
       "verify_count": 5
     }

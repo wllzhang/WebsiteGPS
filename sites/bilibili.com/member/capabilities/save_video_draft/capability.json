@@ -65,16 +65,22 @@
           "save_draft_btn"
         ],
         "optional": [
+          "upload_area",
+          "desc_editor",
+          "tag_input",
           "cover_4_3_tab",
           "cover_16_9_tab",
-          "draft_edit_link"
+          "cover_confirm_btn",
+          "draft_edit_link",
+          "publish_btn"
         ]
       }
     }
   ],
   "modes": [
     "draft",
-    "ready_handoff"
+    "ready_handoff",
+    "submit"
   ],
   "constraints": {
     "max_chars": 80,

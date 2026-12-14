@@ -65,14 +65,16 @@
         ],
         "optional": [
           "cover_file_input",
-          "lrc_file_input"
+          "lrc_file_input",
+          "publish_btn"
         ]
       }
     }
   ],
   "modes": [
     "draft",
-    "ready_handoff"
+    "ready_handoff",
+    "submit"
   ],
   "retry_policy": "check_first",
   "risk_control": {

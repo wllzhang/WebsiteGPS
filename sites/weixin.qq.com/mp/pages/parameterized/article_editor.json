@@ -14,6 +14,10 @@
   "auth_check": {
     "logged_out_locator": ".login_frame, [data-testid='mp-qr-login']"
   },
+  "wait_ready": {
+    "locator": "article_title_input",
+    "timeout_ms": 15000
+  },
   "overlays": {
     "publish_settings_modal": {
       "description": "Publish settings dialog allowing mass-notify toggle and scheduled time configuration while stopping before final publish.",
@@ -110,6 +114,28 @@
           { "tag": "div", "semanticClasses": ["tool_bar"] },
           { "tag": "footer" }
         ],
+        "lang": "zh-CN"
+      }
+    },
+    "publish_btn": {
+      "description": "Publish / Mass-send trigger button (发表 / 群发; caller decides whether to save draft, configure settings, or publish).",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "zh": ["发表", "群发"], "en": ["Publish"] }
+      },
+      "fallbacks": [
+        { "locator": { "type": "css", "selector": "#js_send button, .mass_send button" }, "status": "verified" }
+      ],
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "semanticClasses": ["weui-desktop-btn"],
+        "text": "发表",
+        "ariaName": "发表",
         "lang": "zh-CN"
       }
     }

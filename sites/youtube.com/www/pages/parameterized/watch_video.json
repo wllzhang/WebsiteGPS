@@ -10,18 +10,36 @@
     "https://www.youtube.com/watch?v=:video_id",
     "https://youtube.com/watch?v=:video_id"
   ],
+  "wait_ready": {
+    "locator": "video_title",
+    "timeout_ms": 12000
+  },
   "locators": {
     "video_title": {
       "description": "Primary video title heading inside ytd-watch-metadata.",
-      "primary": { "type": "css", "selector": "ytd-watch-metadata h1 yt-formatted-string, h1.ytd-watch-metadata" },
-      "allow_methods": ["read", "wait"],
+      "primary": {
+        "type": "css",
+        "selector": "ytd-watch-metadata h1 yt-formatted-string, h1.ytd-watch-metadata"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
       "status": "verified",
-      "verify_count": 5
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "ytd-watch-metadata"
+      }
     },
     "channel_name": {
       "description": "Channel author link inside ytd-channel-name.",
-      "primary": { "type": "css", "selector": "ytd-channel-name a, #channel-name a" },
-      "allow_methods": ["read"],
+      "primary": {
+        "type": "css",
+        "selector": "ytd-channel-name a, #channel-name a"
+      },
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
       "verify_count": 5
     }

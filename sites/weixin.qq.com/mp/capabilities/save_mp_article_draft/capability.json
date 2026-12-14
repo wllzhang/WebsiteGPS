@@ -71,14 +71,17 @@
         "optional": [
           "author_input",
           "original_declare_btn",
-          "claim_source_area"
+          "claim_source_area",
+          "mass_notify_switch",
+          "publish_btn"
         ]
       }
     }
   ],
   "modes": [
     "draft",
-    "ready_handoff"
+    "ready_handoff",
+    "submit"
   ],
   "constraints": {
     "max_chars": 64,

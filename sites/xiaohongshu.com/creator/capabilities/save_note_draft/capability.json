@@ -84,7 +84,10 @@
         "optional": [
           "original_switch",
           "original_modal_checkbox",
-          "publish_btn_host"
+          "original_confirm_btn",
+          "dismiss_guide_btn",
+          "publish_btn_host",
+          "publish_btn"
         ]
       }
     }

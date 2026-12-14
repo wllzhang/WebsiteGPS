@@ -10,6 +10,36 @@
     "https://studio.youtube.com/channel/:channel_id/videos/:tab?",
     "https://studio.youtube.com/channel/:channel_id"
   ],
+  "wait_ready": {
+    "locator": "create_btn",
+    "timeout_ms": 15000
+  },
+  "overlays": {
+    "upload_dialog": {
+      "description": "YouTube Studio video upload dialog modal (ytcp-uploads-dialog).",
+      "kind": "modal",
+      "detect_locator": "ytcp-uploads-dialog",
+      "locators": {
+        "next_step_btn": {
+          "description": "Next wizard step button inside ytcp-uploads-dialog (#next-button).",
+          "primary": { "type": "css", "selector": "ytcp-uploads-dialog #next-button" },
+          "allow_methods": ["click", "wait"],
+          "status": "verified"
+        },
+        "publish_btn": {
+          "description": "Final Save/Publish button inside ytcp-uploads-dialog (#done-button; caller decides whether to close as draft or publish).",
+          "primary": { "type": "css", "selector": "ytcp-uploads-dialog #done-button" },
+          "allow_methods": ["click", "wait"],
+          "status": "verified",
+          "fingerprint": {
+            "tag": "ytcp-button",
+            "role": "button",
+            "id": "done-button"
+          }
+        }
+      }
+    }
+  },
   "locators": {
     "create_btn": {
       "description": "Top-right Create button triggering Upload videos menu.",
@@ -20,7 +50,14 @@
       },
       "allow_methods": ["click", "wait"],
       "status": "verified",
-      "verify_count": 5
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "ytcp-button",
+        "role": "button",
+        "text": "Create",
+        "ariaName": "Create",
+        "lang": "en"
+      }
     },
     "upload_videos_menu_item": {
       "description": "Upload videos item inside the Create dropdown menu (#text-item-0).",

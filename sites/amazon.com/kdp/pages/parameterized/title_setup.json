@@ -11,13 +11,23 @@
     "https://kdp.amazon.com/title-setup/kindle/:draft_id/content",
     "https://kdp.amazon.com/title-setup/kindle/:draft_id/pricing"
   ],
+  "wait_ready": {
+    "locator": "save_draft_btn",
+    "timeout_ms": 15000
+  },
   "locators": {
     "book_title_input": {
       "description": "Kindle eBook title input on Details step (#data-title).",
       "primary": { "type": "css", "selector": "#data-title, input[name='data[title]']" },
       "allow_methods": ["fill", "read"],
       "status": "verified",
-      "verify_count": 3
+      "verify_count": 3,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox",
+        "id": "data-title",
+        "stableAttrs": { "name": "data[title]" }
+      }
     },
     "author_first_input": {
       "description": "Primary author first name input on Details step.",
@@ -94,6 +104,24 @@
       "allow_methods": ["click", "wait"],
       "status": "verified",
       "verify_count": 3
+    },
+    "publish_ebook_btn": {
+      "description": "Final Publish Your Kindle eBook button on Pricing step (caller decides whether to stop at draft or publish).",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": { "en": ["Publish Your Kindle eBook"], "ja": ["Kindle 本を出版"], "zh": ["发布您的 Kindle 电子书"] }
+      },
+      "allow_methods": ["click", "wait"],
+      "status": "verified",
+      "verify_count": 3,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "text": "Publish Your Kindle eBook",
+        "ariaName": "Publish Your Kindle eBook",
+        "lang": "en"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

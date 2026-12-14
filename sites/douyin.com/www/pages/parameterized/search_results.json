@@ -10,6 +10,10 @@
     "https://www.douyin.com/search/:keyword",
     "https://douyin.com/search/:keyword"
   ],
+  "wait_ready": {
+    "locator": "search_input",
+    "timeout_ms": 12000
+  },
   "locators": {
     "search_input": {
       "description": "Top header search box on www.douyin.com.",
@@ -17,9 +21,20 @@
         "type": "css",
         "selector": "input[data-e2e='searchbar-input'], input[type='search']"
       },
-      "allow_methods": ["fill", "press", "read"],
+      "allow_methods": [
+        "fill",
+        "press",
+        "read"
+      ],
       "status": "verified",
-      "verify_count": 3
+      "verify_count": 3,
+      "fingerprint": {
+        "tag": "input",
+        "stableAttrs": {
+          "data-e2e": "searchbar-input"
+        },
+        "role": "textbox"
+      }
     },
     "result_cards": {
       "description": "Rendered video search result cards.",
@@ -27,7 +42,9 @@
         "type": "css",
         "selector": "[data-e2e='scroll-list'] li, [data-testid='search-video-card']"
       },
-      "allow_methods": ["read"],
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
       "verify_count": 3
     }

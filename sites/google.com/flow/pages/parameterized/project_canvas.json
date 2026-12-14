@@ -14,6 +14,10 @@
     "https://labs.google/fx/:locale/tools/flow/project/:project_id",
     "https://labs.google/fx/:locale/tools/flow/project/:project_id/edit/:edit_id"
   ],
+  "wait_ready": {
+    "locator": "prompt_input",
+    "timeout_ms": 15000
+  },
   "locators": {
     "prompt_input": {
       "description": "Primary ProseMirror prompt editor in the Flow project canvas.",
@@ -21,29 +25,59 @@
         "type": "css",
         "selector": "div.ProseMirror, [role='textbox'][contenteditable='true'], textarea"
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "textbox",
+            "name": { "en": ["Prompt", "Describe", "What do you want to create"], "zh": ["提示词", "描述"], "ja": ["プロンプト", "説明"] }
+          },
+          "status": "verified"
+        }
+      ],
       "allow_methods": ["rich_fill", "fill", "focus", "read"],
       "status": "verified",
-      "verify_count": 5
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "div",
+        "role": "textbox",
+        "stableAttrs": { "contenteditable": "true" },
+        "semanticClasses": ["ProseMirror"]
+      }
     },
     "add_media_btn": {
-      "description": "Add media / reference ingredients menu trigger button.",
+      "description": "Add media / reference ingredients menu trigger button (multi-locale role_name).",
       "primary": {
-        "type": "css",
-        "selector": "button[aria-label='Add media menu']"
+        "type": "role_name",
+        "role": "button",
+        "name": { "en": ["Add media menu", "Add media", "Add"], "zh": ["添加媒体菜单", "添加媒体", "添加"], "ja": ["メディアを追加メニュー", "メディアを追加"] }
       },
       "allow_methods": ["click"],
       "status": "verified",
-      "verify_count": 5
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "ariaName": "Add media menu",
+        "lang": "en"
+      }
     },
     "settings_btn": {
-      "description": "Generation settings popover trigger (aspect ratio, model, resolution, outputs).",
+      "description": "Generation settings popover trigger (aspect ratio, model, resolution, outputs; multi-locale role_name).",
       "primary": {
-        "type": "css",
-        "selector": "button[aria-label='Settings trigger']"
+        "type": "role_name",
+        "role": "button",
+        "name": { "en": ["Settings trigger", "Settings"], "zh": ["设置触发器", "设置"], "ja": ["設定トリガー", "設定"] }
       },
       "allow_methods": ["click"],
       "status": "verified",
-      "verify_count": 5
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "ariaName": "Settings trigger",
+        "lang": "en"
+      }
     },
     "reference_file_input": {
       "description": "Optional reference ingredient image upload input (max 10 refs).",
@@ -64,7 +98,14 @@
       },
       "allow_methods": ["click", "wait"],
       "status": "verified",
-      "verify_count": 5
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "button",
+        "role": "button",
+        "text": "Generate",
+        "ariaName": "Generate",
+        "lang": "en"
+      }
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

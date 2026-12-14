@@ -12,26 +12,60 @@
     "https://www.fanqienovel.com/main/writer/short-manage",
     "https://www.fanqienovel.com/main/writer/short-manage/"
   ],
+  "wait_ready": {
+    "locator": "apply_contract_btn",
+    "timeout_ms": 12000
+  },
   "locators": {
     "apply_contract_btn": {
       "description": "Contract application trigger for an eligible short story row.",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["申请签约", "去签约"], "en": ["Apply Contract"] }
+        "name": {
+          "zh": [
+            "申请签约",
+            "去签约"
+          ],
+          "en": [
+            "Apply Contract"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
       "status": "verified",
-      "verify_count": 4
+      "verify_count": 4,
+      "fingerprint": {
+        "role": "button",
+        "tag": "button",
+        "text": "申请签约",
+        "ariaName": "申请签约",
+        "lang": "zh-CN"
+      }
     },
     "pending_sign_btn": {
       "description": "Action button opening the letsign.com electronic signing flow for a pending-sign work.",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["立即签约", "签署合同", "去签署"], "en": ["Sign Contract"] }
+        "name": {
+          "zh": [
+            "立即签约",
+            "签署合同",
+            "去签署"
+          ],
+          "en": [
+            "Sign Contract"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
       "status": "verified",
       "verify_count": 4
     }

@@ -119,8 +119,21 @@ export function scanContentSecurity(content, filePath) {
   return findings;
 }
 
-function lintLocatorsMap(locatorsMap, filePath, warnings) {
+const GLOBAL_MULTI_LOCALE_DOMAINS = new Set([
+  'amazon.com',
+  'github.com',
+  'google.com',
+  'reddit.com',
+  'x.com',
+  'youtube.com',
+]);
+
+const SINGLE_LANG_CSS_ATTR_RE =
+  /(?:aria-label|placeholder|title)\s*[*^$~|]?=\s*['"][A-Za-z\u4e00-\u9fff\u3040-\u30ff][^'"]*['"]/i;
+
+function lintLocatorsMap(locatorsMap, filePath, warnings, opts = {}) {
   if (!locatorsMap || typeof locatorsMap !== 'object') return;
+  const checkMultiLocaleCss = Boolean(opts.checkMultiLocaleCss);
   for (const [locName, spec] of Object.entries(locatorsMap)) {
     if (!spec || typeof spec !== 'object') continue;
     const primitives = [];
@@ -145,6 +158,16 @@ function lintLocatorsMap(locatorsMap, filePath, warnings) {
               message: `Suspected hashed CSS class ".${cls}" in selector "${prim.selector}"; prefer role_name, anchored, or data-testid.`,
             });
           }
+        }
+        if (checkMultiLocaleCss && label === 'primary' && SINGLE_LANG_CSS_ATTR_RE.test(prim.selector)) {
+          warnings.push({
+            code: 'SINGLE_LANG_CSS_WARNING',
+            file: filePath,
+            locator: locName,
+            path: label,
+            selector: prim.selector,
+            message: `Primary CSS selector "${prim.selector}" hardcodes a single-language aria-label/placeholder/title attribute on a multi-locale site; use role_name with i18n dictionary or a language-agnostic attribute.`,
+          });
         }
       } else if (prim.type === 'anchored') {
         if (prim.anchor && prim.anchor.css) inspectPrim({ type: 'css', selector: prim.anchor.css }, `${label}.anchor`);
@@ -358,7 +381,12 @@ export function validateSites(opts = {}) {
       });
     }
 
+    const checkMultiLocaleCss =
+      GLOBAL_MULTI_LOCALE_DOMAINS.has(site.root_domain) ||
+      (Array.isArray(site.locales) && site.locales.length > 1);
+
     // Validate shared bundles
+    const sharedLocatorKeys = new Set();
     for (const rel of site.shared || []) {
       const full = path.join(siteDir, rel);
       if (!fs.existsSync(full)) {
@@ -372,7 +400,8 @@ export function validateSites(opts = {}) {
         if (!res.valid) {
           for (const e of res.errors) errors.push({ file: full, path: e.path, message: e.message });
         }
-        lintLocatorsMap(bundle.locators, full, warnings);
+        for (const k of Object.keys(bundle.locators || {})) sharedLocatorKeys.add(k);
+        lintLocatorsMap(bundle.locators, full, warnings, { checkMultiLocaleCss });
       } catch (err) {
         errors.push({ file: full, message: `JSON parse failed: ${err.message}` });
       }
@@ -380,6 +409,7 @@ export function validateSites(opts = {}) {
 
     // Validate pages
     const pageIds = new Set();
+    const pageLocatorKeysById = new Map();
     for (const pMeta of site.pages || []) {
       pageIds.add(pMeta.id);
       const full = path.join(siteDir, pMeta.path);
@@ -400,16 +430,35 @@ export function validateSites(opts = {}) {
         if (pageObj.kind !== pMeta.kind) {
           errors.push({ file: full, path: '$.kind', message: `Page kind "${pageObj.kind}" differs from site.json "${pMeta.kind}"` });
         }
-        lintLocatorsMap(pageObj.locators, full, warnings);
+
+        const pageLocKeys = new Set(sharedLocatorKeys);
+        for (const k of Object.keys(pageObj.locators || {})) pageLocKeys.add(k);
+        lintLocatorsMap(pageObj.locators, full, warnings, { checkMultiLocaleCss });
         if (pageObj.modes) {
           for (const m of Object.values(pageObj.modes)) {
-            if (m && m.locators) lintLocatorsMap(m.locators, full, warnings);
+            if (m && m.locators) {
+              for (const k of Object.keys(m.locators)) pageLocKeys.add(k);
+              lintLocatorsMap(m.locators, full, warnings, { checkMultiLocaleCss });
+            }
           }
         }
         if (pageObj.overlays) {
           for (const ov of Object.values(pageObj.overlays)) {
-            if (ov && ov.locators) lintLocatorsMap(ov.locators, full, warnings);
+            if (ov && ov.locators) {
+              for (const k of Object.keys(ov.locators)) pageLocKeys.add(k);
+              lintLocatorsMap(ov.locators, full, warnings, { checkMultiLocaleCss });
+            }
           }
+        }
+        pageLocatorKeysById.set(pageObj.id, pageLocKeys);
+
+        // Verify wait_ready.locator references an existing locator on this page or shared bundle
+        if (pageObj.wait_ready && pageObj.wait_ready.locator && !pageLocKeys.has(pageObj.wait_ready.locator)) {
+          errors.push({
+            file: full,
+            path: '$.wait_ready.locator',
+            message: `wait_ready.locator "${pageObj.wait_ready.locator}" not found in page locators or shared bundles`,
+          });
         }
       } catch (err) {
         errors.push({ file: full, message: `JSON parse failed: ${err.message}` });
@@ -446,7 +495,9 @@ export function validateSites(opts = {}) {
             }
           }
         }
-        // Verify local page references exist
+        // Verify local page references exist and gather available slots
+        const capAvailableSlots = new Set(sharedLocatorKeys);
+        let hasCrossSitePageRef = false;
         for (const pRef of capObj.pages || []) {
           if (typeof pRef === 'string') {
             if (!pageIds.has(pRef)) {
@@ -455,8 +506,12 @@ export function validateSites(opts = {}) {
                 path: '$.pages',
                 message: `Referenced local page "${pRef}" not found in ${site.id}/site.json`,
               });
+            } else {
+              const pLocs = pageLocatorKeysById.get(pRef);
+              if (pLocs) for (const k of pLocs) capAvailableSlots.add(k);
             }
           } else if (pRef && typeof pRef.$ref === 'string') {
+            hasCrossSitePageRef = true;
             const targetSite = pRef.$ref.split('#')[0];
             if (!allSiteIds.has(targetSite)) {
               errors.push({
@@ -464,6 +519,44 @@ export function validateSites(opts = {}) {
                 path: '$.pages.$ref',
                 message: `Cross-site page $ref target site "${targetSite}" not found`,
               });
+            }
+          }
+        }
+        // Verify strategy slot references and runner/entry integrity
+        const capDir = path.dirname(full);
+        for (let si = 0; si < (capObj.strategies || []).length; si++) {
+          const strat = capObj.strategies[si];
+          if (strat && strat.slots && !hasCrossSitePageRef) {
+            for (const bucket of ['required', 'optional']) {
+              for (const slotName of strat.slots[bucket] || []) {
+                if (!capAvailableSlots.has(slotName)) {
+                  errors.push({
+                    file: full,
+                    path: `$.strategies[${si}].slots.${bucket}`,
+                    message: `Dangling slot "${slotName}" not found in referenced pages or shared bundles`,
+                  });
+                }
+              }
+            }
+          }
+          if (strat && strat.runner) {
+            const runnerPath = path.join(capDir, strat.runner);
+            if (!fs.existsSync(runnerPath)) {
+              errors.push({
+                file: full,
+                path: `$.strategies[${si}].runner`,
+                message: `Declared runner file "${strat.runner}" does not exist`,
+              });
+            } else if (strat.entry) {
+              const runnerSrc = fs.readFileSync(runnerPath, 'utf8');
+              const entryRe = new RegExp(`\\b${String(strat.entry).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
+              if (!entryRe.test(runnerSrc)) {
+                errors.push({
+                  file: full,
+                  path: `$.strategies[${si}].entry`,
+                  message: `Declared runner entry "${strat.entry}" not found in ${strat.runner}`,
+                });
+              }
             }
           }
         }

@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T01:36:46.995Z",
+  "generated_at": "2026-12-14T01:53:09.429Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -697,7 +697,8 @@
         },
         "modes": [
           "draft",
-          "ready_handoff"
+          "ready_handoff",
+          "submit"
         ],
         "default_mode": null,
         "retry_policy": "check_first",
@@ -720,7 +721,8 @@
         },
         "modes": [
           "draft",
-          "ready_handoff"
+          "ready_handoff",
+          "submit"
         ],
         "default_mode": null,
         "retry_policy": "check_first",
@@ -766,7 +768,8 @@
         },
         "modes": [
           "draft",
-          "ready_handoff"
+          "ready_handoff",
+          "submit"
         ],
         "default_mode": null,
         "retry_policy": "check_first",
@@ -927,7 +930,8 @@
         },
         "modes": [
           "draft",
-          "ready_handoff"
+          "ready_handoff",
+          "submit"
         ],
         "default_mode": null,
         "retry_policy": "check_first",
@@ -1040,7 +1044,8 @@
         },
         "modes": [
           "draft",
-          "ready_handoff"
+          "ready_handoff",
+          "submit"
         ],
         "default_mode": null,
         "retry_policy": "check_first",
@@ -1063,7 +1068,8 @@
         },
         "modes": [
           "draft",
-          "ready_handoff"
+          "ready_handoff",
+          "submit"
         ],
         "default_mode": null,
         "retry_policy": "check_first",
@@ -1085,7 +1091,9 @@
           "debugging": false
         },
         "modes": [
-          "draft"
+          "draft",
+          "ready_handoff",
+          "submit"
         ],
         "default_mode": null,
         "retry_policy": "check_first",
@@ -1156,7 +1164,8 @@
         },
         "modes": [
           "draft",
-          "ready_handoff"
+          "ready_handoff",
+          "submit"
         ],
         "default_mode": null,
         "retry_policy": "check_first",
@@ -1201,7 +1210,9 @@
           "debugging": false
         },
         "modes": [
-          "draft"
+          "draft",
+          "ready_handoff",
+          "submit"
         ],
         "default_mode": null,
         "retry_policy": "check_first",

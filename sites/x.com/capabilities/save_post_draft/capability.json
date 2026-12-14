@@ -52,13 +52,16 @@
           "confirm_save_draft_btn"
         ],
         "optional": [
-          "media_file_input"
+          "media_file_input",
+          "post_btn"
         ]
       }
     }
   ],
   "modes": [
-    "draft"
+    "draft",
+    "ready_handoff",
+    "submit"
   ],
   "constraints": {
     "max_images": 4,

@@ -10,6 +10,10 @@
     "https://*.letsign.com/sign/:contract_id",
     "https://letsign.com/sign/:contract_id"
   ],
+  "wait_ready": {
+    "locator": "otp_input",
+    "timeout_ms": 12000
+  },
   "locators": {
     "otp_input": {
       "description": "SMS verification code input field inside contract signing dialog.",
@@ -17,18 +21,37 @@
         "type": "css",
         "selector": "input[autocomplete='one-time-code'], input[placeholder*='验证码']"
       },
-      "allow_methods": ["fill", "wait"],
+      "allow_methods": [
+        "fill",
+        "wait"
+      ],
       "status": "verified",
-      "verify_count": 3
+      "verify_count": 3,
+      "fingerprint": {
+        "tag": "input",
+        "role": "textbox"
+      }
     },
     "confirm_sign_btn": {
       "description": "Final contract signing confirmation button.",
       "primary": {
         "type": "role_name",
         "role": "button",
-        "name": { "zh": ["确认签署", "立即签署", "提交签署"], "en": ["Confirm Signature"] }
+        "name": {
+          "zh": [
+            "确认签署",
+            "立即签署",
+            "提交签署"
+          ],
+          "en": [
+            "Confirm Signature"
+          ]
+        }
       },
-      "allow_methods": ["click", "wait"],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
       "status": "verified",
       "verify_count": 3
     }

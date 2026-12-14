@@ -25,6 +25,7 @@ import {
   splitHumanPhrases,
 } from '../core/human_motion.mjs';
 import { runCli } from '../core/cli.mjs';
+import { validateSites } from '../core/validator.mjs';
 
 const RADAR_SRC = fs.readFileSync(path.resolve('core/dom_radar.js'), 'utf8');
 const PROBE_SRC = getEnvProbeScript();
@@ -376,6 +377,203 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
       assert.equal(blockedRes.envelope.error.code, 'SECURITY_BLOCK');
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('dom_radar.js supports i18n on anchored locators and triggers cross_locale mode when anchored locale is missing', () => {
+    const w = new Window({ url: 'https://kdp.amazon.com/title-setup/kindle/123/content', width: 1280, height: 800 });
+    try {
+      // Simulate page with language set only via meta content-language (no <html lang>)
+      w.document.head.innerHTML = '<meta http-equiv="content-language" content="de-DE" />';
+      w.document.body.innerHTML = `
+        <main>
+          <div class="ai-row" style="width:320px">
+            <span>KI-generierte Inhalte</span>
+            <input type="radio" name="ai" id="ai-yes" />
+          </div>
+          <div class="other-row" style="width:320px">
+            <span>Andere Option</span>
+            <input type="radio" name="other" id="other-yes" />
+          </div>
+        </main>`;
+      w.eval(RADAR_SRC);
+
+      // 1. Anchored role-only target receives spec.i18n on its anchor
+      const locWithI18n = {
+        primary: {
+          type: 'anchored',
+          anchor: { text: { en: ['AI-generated content'], zh: ['AI生成'] } },
+          container: { max_depth: 3 },
+          target: { type: 'role_name', role: 'radio' },
+        },
+        i18n: { de: ['KI-generierte Inhalte'] },
+      };
+      const resolved = w.__gps.resolveLocator(locWithI18n);
+      assert.equal(resolved.found, true);
+      assert.equal(resolved.el.id, 'ai-yes');
+
+      // 2. When 'de' is absent from anchored anchor.text & spec.i18n, audit triggers cross_locale mode!
+      const anchoredWithoutDe = {
+        primary: {
+          type: 'anchored',
+          anchor: { text: { en: ['AI-generated content'], zh: ['AI生成'] } },
+          container: { max_depth: 3 },
+          target: { type: 'role_name', role: 'radio' },
+        },
+        fingerprint: {
+          tag: 'input',
+          role: 'radio',
+          id: 'ai-yes',
+          stableAttrs: { name: 'ai', type: 'radio' },
+          ancestorSig: [{ tag: 'div', semanticClasses: ['ai-row'] }, { tag: 'main' }],
+          lang: 'en',
+        },
+      };
+      const auditRes = w.__gps.audit({ ai_radio: anchoredWithoutDe }).results.ai_radio;
+      assert.equal(auditRes.heal_mode, 'cross_locale');
+      assert.equal(auditRes.status, 'healed');
+      assert.equal(auditRes.verified_unique, true);
+    } finally {
+      w.close();
+    }
+  });
+
+  it('env_guard.mjs scopes NO_TASKBAR_SIGNAL to medium on Windows and info on macOS/Linux', () => {
+    const base = {
+      url: 'https://github.com/octocat/repo',
+      engine: 'firefox',
+      webdriver: false,
+      cdpConsoleLeak: false,
+      automationGlobals: [],
+      visibilityState: 'visible',
+      hasFocus: true,
+      outerWidth: 1440,
+      outerHeight: 900,
+      innerWidth: 1440,
+      innerHeight: 820,
+      noTaskbar: true,
+      languages: ['en-US'],
+      timezone: 'America/Los_Angeles',
+      hardwareConcurrency: 10,
+    };
+
+    const macRep = evaluateEnvSignals({ ...base, platform: 'MacIntel' }, { env: {} });
+    assert.equal(macRep.status, 'clean');
+    assert.equal(macRep.findings[0].code, 'NO_TASKBAR_SIGNAL');
+    assert.equal(macRep.findings[0].severity, 'info');
+
+    const winRep = evaluateEnvSignals({ ...base, platform: 'Win32' }, { env: {} });
+    assert.equal(winRep.status, 'warn');
+    assert.equal(winRep.findings[0].code, 'NO_TASKBAR_SIGNAL');
+    assert.equal(winRep.findings[0].severity, 'medium');
+  });
+
+  it('validator.mjs enforces dangling slots, wait_ready.locator, missing runner/entry, and SINGLE_LANG_CSS_WARNING', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wgps-val-spec-'));
+    try {
+      const siteDir = path.join(tmpDir, 'google.com', 'demo');
+      fs.mkdirSync(path.join(siteDir, 'pages', 'canonical'), { recursive: true });
+      fs.mkdirSync(path.join(siteDir, 'capabilities', 'run_demo'), { recursive: true });
+
+      fs.writeFileSync(
+        path.join(siteDir, 'site.json'),
+        JSON.stringify({
+          v: 1,
+          id: 'google.com/demo',
+          root_domain: 'google.com',
+          subapp: 'demo',
+          title: 'Demo',
+          description: 'Demo multi-locale site.',
+          domains: ['demo.google.com'],
+          locales: ['en', 'zh', 'ja'],
+          pages: [{ id: 'home', kind: 'canonical', path: 'pages/canonical/home.json' }],
+          capabilities: [{ id: 'run_demo', path: 'capabilities/run_demo/capability.json' }],
+          updated_at: '2026-12-14T00:00:00Z',
+        })
+      );
+      fs.writeFileSync(
+        path.join(siteDir, 'pages', 'canonical', 'home.json'),
+        JSON.stringify({
+          v: 1,
+          id: 'home',
+          kind: 'canonical',
+          title: 'Home',
+          description: 'Home page.',
+          status: 'draft',
+          url_patterns: ['https://demo.google.com/'],
+          wait_ready: { locator: 'nonexistent_anchor', timeout_ms: 5000 },
+          locators: {
+            add_btn: {
+              description: 'Single-language CSS anti-pattern.',
+              primary: { type: 'css', selector: "button[aria-label='Add media menu']" },
+            },
+          },
+          updated_at: '2026-12-14T00:00:00Z',
+        })
+      );
+      fs.writeFileSync(
+        path.join(siteDir, 'capabilities', 'run_demo', 'capability.json'),
+        JSON.stringify({
+          v: 1,
+          id: 'run_demo',
+          title: 'Run Demo',
+          description: 'Demo capability with dangling slot and missing runner.',
+          status: 'draft',
+          guide: 'GUIDE.md',
+          pages: ['home'],
+          annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: true, debugging: false },
+          inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+          strategies: [
+            { type: 'dom_extract', description: 'Bad runner.', runner: 'missing.js', entry: 'runNow' },
+            { type: 'slot_workflow', description: 'Dangling slot.', slots: { required: ['ghost_slot'] } },
+          ],
+          modes: ['draft'],
+          retry_policy: 'check_first',
+          verify: { description: 'Done.', strategy: 'dom_state' },
+          updated_at: '2026-12-14T00:00:00Z',
+        })
+      );
+
+      const res = validateSites({ sitesDir: tmpDir });
+      assert.equal(res.ok, false);
+      assert.ok(res.errors.some((e) => e.path === '$.wait_ready.locator'), 'must block dangling wait_ready.locator');
+      assert.ok(res.errors.some((e) => /Dangling slot "ghost_slot"/.test(e.message)), 'must block dangling slot');
+      assert.ok(res.errors.some((e) => /Declared runner file "missing.js"/.test(e.message)), 'must block missing runner');
+      assert.ok(res.warnings.some((w) => w.code === 'SINGLE_LANG_CSS_WARNING'), 'must warn on single-lang CSS on global site');
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('production sites/ satisfies full SPEC invariants: 100% wait_ready, 100% page fingerprints, 0 warnings, all 4 primitives', () => {
+    const val = validateSites({ sitesDir: path.resolve('sites') });
+    assert.equal(val.ok, true);
+    assert.equal(val.warnings.length, 0, `Expected 0 warnings, got: ${JSON.stringify(val.warnings)}`);
+
+    const primTypes = new Set();
+    let pageCount = 0;
+    const walk = (d) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const p = path.join(d, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (p.includes(`${path.sep}pages${path.sep}`) && p.endsWith('.json')) {
+          pageCount++;
+          const pg = JSON.parse(fs.readFileSync(p, 'utf8'));
+          assert.ok(pg.wait_ready && pg.wait_ready.locator, `${p} must define wait_ready`);
+          const allLocs = [
+            ...Object.values(pg.locators || {}),
+            ...Object.values(pg.modes || {}).flatMap((m) => Object.values(m.locators || {})),
+            ...Object.values(pg.overlays || {}).flatMap((o) => Object.values(o.locators || {})),
+          ];
+          assert.ok(allLocs.some((l) => Boolean(l && l.fingerprint)), `${p} must have >=1 fingerprint`);
+          for (const l of allLocs) if (l?.primary?.type) primTypes.add(l.primary.type);
+        }
+      }
+    };
+    walk(path.resolve('sites'));
+    assert.equal(pageCount, 35);
+    for (const expected of ['css', 'role_name', 'anchored', 'text_bounds']) {
+      assert.ok(primTypes.has(expected), `Expected primitive "${expected}" to be used in production sites/`);
     }
   });
 });

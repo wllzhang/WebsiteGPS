@@ -68,13 +68,17 @@
           "thumbnail_file_input",
           "show_more_toggle",
           "altered_content_yes_radio",
-          "tags_input"
+          "tags_input",
+          "next_step_btn",
+          "publish_btn"
         ]
       }
     }
   ],
   "modes": [
-    "draft"
+    "draft",
+    "ready_handoff",
+    "submit"
   ],
   "constraints": {
     "max_chars": 100,

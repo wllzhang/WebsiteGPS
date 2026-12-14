@@ -10,25 +10,52 @@
     "https://www.v2ex.com/t/:topic_id",
     "https://v2ex.com/t/:topic_id"
   ],
+  "wait_ready": {
+    "locator": "topic_title",
+    "timeout_ms": 12000
+  },
   "locators": {
     "topic_title": {
       "description": "Primary topic heading (.header h1).",
-      "primary": { "type": "css", "selector": ".header h1" },
-      "allow_methods": ["read", "wait"],
+      "primary": {
+        "type": "css",
+        "selector": ".header h1"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
       "status": "verified",
-      "verify_count": 5
+      "verify_count": 5,
+      "fingerprint": {
+        "tag": "h1",
+        "semanticClasses": [
+          "header"
+        ],
+        "role": "heading"
+      }
     },
     "topic_body": {
       "description": "Topic body markdown container (.topic_content).",
-      "primary": { "type": "css", "selector": ".topic_content" },
-      "allow_methods": ["read"],
+      "primary": {
+        "type": "css",
+        "selector": ".topic_content"
+      },
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
       "verify_count": 5
     },
     "reply_items": {
       "description": "Reply body elements (.reply_content).",
-      "primary": { "type": "css", "selector": ".reply_content" },
-      "allow_methods": ["read"],
+      "primary": {
+        "type": "css",
+        "selector": ".reply_content"
+      },
+      "allow_methods": [
+        "read"
+      ],
       "status": "verified",
       "verify_count": 5
     }
