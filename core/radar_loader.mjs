@@ -3,7 +3,7 @@
  * Zero-dependency browser driver loader & ASI-safe lexical minifier for core/dom_radar.js.
  *
  * Lets Playwright / Puppeteer / CDP / ego-browser drivers inject dom_radar.js directly
- * from disk (0 LLM tokens) with optional safe whitespace/comment minification (~35-45%
+ * from disk (0 LLM tokens) with optional safe whitespace/comment minification (~29-35%
  * smaller cold-injection payload) and SHA-256 integrity hashing.
  */
 import crypto from 'node:crypto';
@@ -19,7 +19,6 @@ const REGEX_PRECEDING_KEYWORDS = new Set([
   'case',
   'throw',
   'in',
-  'of',
   'instanceof',
   'typeof',
   'void',
@@ -29,20 +28,42 @@ const REGEX_PRECEDING_KEYWORDS = new Set([
   'await',
   'else',
   'do',
+  'default',
 ]);
 
-const REGEX_PRECEDING_PUNCT = new Set(['(', '[', '{', ',', ';', ':', '?', '!', '&', '|', '^', '~', '=', '+', '-', '*', '%', '<', '>']);
+const CONDITION_KEYWORDS = new Set(['if', 'while', 'for', 'with']);
+const BLOCK_PRECEDING_KEYWORDS = new Set(['else', 'do', 'try', 'finally']);
+const UNICODE_ID_RE = /[\p{ID_Continue}]/u;
 
 function isIdentChar(ch) {
   if (!ch) return false;
   const c = ch.charCodeAt(0);
-  return (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36;
+  if ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36) {
+    return true;
+  }
+  return c > 0x7f && UNICODE_ID_RE.test(ch);
+}
+
+function needsSpaceBetween(prevOut, upcoming, lastTokenKind) {
+  if (!prevOut || prevOut === '\n' || prevOut === ' ') return false;
+  if (!upcoming || upcoming === '\n' || upcoming === '\r') return false;
+  if (isIdentChar(prevOut) && isIdentChar(upcoming)) return true;
+  if (prevOut === '+' && upcoming === '+') return true;
+  if (prevOut === '-' && upcoming === '-') return true;
+  if (prevOut === '/' && (upcoming === '/' || upcoming === '*')) return true;
+  if (prevOut === '/' && lastTokenKind === 'close' && isIdentChar(upcoming)) return true;
+  if (prevOut === '<' && upcoming === '!') return true;
+  if (lastTokenKind === 'number' && prevOut >= '0' && prevOut <= '9' && upcoming === '.') return true;
+  if (isIdentChar(prevOut) && upcoming === '/') return true;
+  if ((prevOut === '}' || prevOut === ')') && isIdentChar(upcoming)) return true;
+  return false;
 }
 
 /**
  * ASI-safe zero-dependency JS minifier:
  *  - Strips single-line (//) and block (/* * /) comments cleanly
  *  - Preserves strings, template literals (including nested ${...}), and regex literals verbatim
+ *  - Handles regex vs division after condition parens, statement blocks, postfix ++/--, Unicode idents
  *  - Preserves line breaks between statements (100% ASI-safe; strips blank lines & indentation)
  *  - Collapses redundant horizontal spaces outside literals without merging tokens or ++ / --
  */
@@ -52,12 +73,17 @@ export function minifyBrowserJs(source) {
   const out = [];
   let i = 0;
 
-  // Track last significant token to disambiguate regex literal '/' vs division '/'
-  let lastTokenKind = 'punct'; // 'punct' | 'ident' | 'number' | 'close' | 'keyword_regex'
+  // Single source of truth for regex-vs-division:
+  // 'punct' | 'keyword_regex' => '/' begins a regex literal
+  // 'ident' | 'number' | 'close' => '/' is division operator
+  let lastTokenKind = 'punct';
   let lastSignificantChar = '';
+  let lastWord = '';
 
-  // Stack for template literal ${ ... } nesting: each frame tracks open brace count
-  const templateBraceStack = [];
+  // Paren stack: true if '(' opened a control-statement header (if/while/for/with)
+  const parenStack = [];
+  // Brace stack: 'block' (statement block) | 'expr' (object literal) | 'template' (${...})
+  const braceStack = [];
 
   const emitChar = (ch) => {
     out.push(ch);
@@ -85,15 +111,17 @@ export function minifyBrowserJs(source) {
         i++;
         lastTokenKind = 'close';
         lastSignificantChar = '`';
+        lastWord = '';
         return;
       }
       if (ch === '$' && src[i + 1] === '{') {
         emitChar('$');
         emitChar('{');
         i += 2;
-        templateBraceStack.push(0);
+        braceStack.push('template');
         lastTokenKind = 'punct';
         lastSignificantChar = '{';
+        lastWord = '';
         return;
       }
       emitChar(ch);
@@ -109,7 +137,6 @@ export function minifyBrowserJs(source) {
     if (ch === '\r' || ch === '\n') {
       if (ch === '\r' && next === '\n') i += 2;
       else i++;
-      // Trim trailing horizontal spaces before newline
       while (out.length > 0 && (out[out.length - 1] === ' ' || out[out.length - 1] === '\t')) {
         out.pop();
       }
@@ -123,20 +150,8 @@ export function minifyBrowserJs(source) {
     if (ch === ' ' || ch === '\t') {
       while (i < len && (src[i] === ' ' || src[i] === '\t')) i++;
       const prevOut = out.length > 0 ? out[out.length - 1] : '';
-      if (!prevOut || prevOut === '\n' || prevOut === ' ') continue;
       const upcoming = src[i];
-      if (!upcoming || upcoming === '\n' || upcoming === '\r') continue;
-      // Preserve space if omitting it could merge identifiers/numbers, merge + + / - - / / /, or break comments
-      const needSpace =
-        (isIdentChar(prevOut) && isIdentChar(upcoming)) ||
-        (prevOut === '+' && upcoming === '+') ||
-        (prevOut === '-' && upcoming === '-') ||
-        (prevOut === '/' && (upcoming === '/' || upcoming === '*')) ||
-        (prevOut === '<' && upcoming === '!') ||
-        (isIdentChar(prevOut) && upcoming === '/') ||
-        (prevOut === '}' && isIdentChar(upcoming)) ||
-        (prevOut === ')' && isIdentChar(upcoming));
-      if (needSpace) {
+      if (needsSpaceBetween(prevOut, upcoming, lastTokenKind)) {
         emitChar(' ');
       }
       continue;
@@ -164,7 +179,7 @@ export function minifyBrowserJs(source) {
       } else {
         const prevOut = out.length > 0 ? out[out.length - 1] : '';
         const upcoming = src[i];
-        if (prevOut && prevOut !== '\n' && prevOut !== ' ' && upcoming && isIdentChar(prevOut) && isIdentChar(upcoming)) {
+        if (needsSpaceBetween(prevOut, upcoming, lastTokenKind)) {
           emitChar(' ');
         }
       }
@@ -189,6 +204,7 @@ export function minifyBrowserJs(source) {
       }
       lastTokenKind = 'close';
       lastSignificantChar = quote;
+      lastWord = '';
       continue;
     }
 
@@ -202,12 +218,7 @@ export function minifyBrowserJs(source) {
 
     // 7. Regex literal /.../flags vs division operator '/'
     if (ch === '/') {
-      const prevAllowsRegex =
-        lastTokenKind === 'punct' ||
-        lastTokenKind === 'keyword_regex' ||
-        (lastSignificantChar && REGEX_PRECEDING_PUNCT.has(lastSignificantChar));
-      if (prevAllowsRegex) {
-        // Ensure space after keyword like `return /foo/`
+      if (lastTokenKind === 'punct' || lastTokenKind === 'keyword_regex') {
         const prevOut = peekNonSpaceBack();
         if (lastTokenKind === 'keyword_regex' && isIdentChar(prevOut) && out[out.length - 1] !== ' ') {
           emitChar(' ');
@@ -230,50 +241,102 @@ export function minifyBrowserJs(source) {
             break;
           }
         }
-        // Regex flags
         while (i < len && /[a-z]/i.test(src[i])) {
           emitChar(src[i]);
           i++;
         }
         lastTokenKind = 'close';
         lastSignificantChar = '/';
+        lastWord = '';
         continue;
       }
     }
 
-    // 8. Template expression closing brace '}'
-    if (ch === '}' && templateBraceStack.length > 0) {
-      const depth = templateBraceStack[templateBraceStack.length - 1];
-      if (depth === 0) {
-        templateBraceStack.pop();
-        emitChar('}');
-        i++;
+    // 8. Two-char ++ / -- and => tokens
+    if ((ch === '+' && next === '+') || (ch === '-' && next === '-')) {
+      const isPostfix = lastTokenKind === 'ident' || lastTokenKind === 'number' || lastTokenKind === 'close';
+      emitChar(ch);
+      emitChar(next);
+      i += 2;
+      lastTokenKind = isPostfix ? 'close' : 'punct';
+      lastSignificantChar = ch + next;
+      lastWord = '';
+      continue;
+    }
+    if (ch === '=' && next === '>') {
+      emitChar('=');
+      emitChar('>');
+      i += 2;
+      lastTokenKind = 'punct';
+      lastSignificantChar = '=>';
+      lastWord = '';
+      continue;
+    }
+
+    // 9. Braces & parentheses with block/condition tracking
+    if (ch === '(') {
+      parenStack.push(CONDITION_KEYWORDS.has(lastWord) && lastSignificantChar !== '.');
+      emitChar('(');
+      i++;
+      lastTokenKind = 'punct';
+      lastSignificantChar = '(';
+      lastWord = '';
+      continue;
+    }
+    if (ch === ')') {
+      const closedCondition = parenStack.length > 0 ? parenStack.pop() : false;
+      emitChar(')');
+      i++;
+      lastTokenKind = closedCondition ? 'punct' : 'close';
+      lastSignificantChar = ')';
+      lastWord = '';
+      continue;
+    }
+    if (ch === '{') {
+      const isBlock =
+        lastSignificantChar === '' ||
+        lastSignificantChar === ';' ||
+        lastSignificantChar === '{' ||
+        lastSignificantChar === '}' ||
+        lastSignificantChar === '=>' ||
+        lastSignificantChar === ')' ||
+        BLOCK_PRECEDING_KEYWORDS.has(lastWord);
+      braceStack.push(isBlock ? 'block' : 'expr');
+      emitChar('{');
+      i++;
+      lastTokenKind = 'punct';
+      lastSignificantChar = '{';
+      lastWord = '';
+      continue;
+    }
+    if (ch === '}') {
+      const kind = braceStack.length > 0 ? braceStack.pop() : 'block';
+      emitChar('}');
+      i++;
+      if (kind === 'template') {
         readTemplateChunk();
         continue;
       }
-      templateBraceStack[templateBraceStack.length - 1] = depth - 1;
-      emitChar('}');
-      i++;
-      lastTokenKind = 'close';
+      lastTokenKind = kind === 'block' ? 'punct' : 'close';
       lastSignificantChar = '}';
+      lastWord = '';
       continue;
     }
-    if (ch === '{' && templateBraceStack.length > 0) {
-      templateBraceStack[templateBraceStack.length - 1]++;
-    }
 
-    // 9. Identifiers / keywords
+    // 10. Identifiers / keywords (ASCII + Unicode ID_Continue)
     if (isIdentChar(ch) && !(ch >= '0' && ch <= '9')) {
       const start = i;
       while (i < len && isIdentChar(src[i])) i++;
       const word = src.slice(start, i);
       for (let k = 0; k < word.length; k++) emitChar(word[k]);
-      lastTokenKind = REGEX_PRECEDING_KEYWORDS.has(word) ? 'keyword_regex' : 'ident';
+      const isPropAccess = lastSignificantChar === '.';
+      lastTokenKind = !isPropAccess && REGEX_PRECEDING_KEYWORDS.has(word) ? 'keyword_regex' : 'ident';
       lastSignificantChar = word[word.length - 1];
+      lastWord = isPropAccess ? '' : word;
       continue;
     }
 
-    // 10. Numbers
+    // 11. Numbers
     if (ch >= '0' && ch <= '9') {
       const start = i;
       while (i < len && (isIdentChar(src[i]) || src[i] === '.')) i++;
@@ -281,42 +344,64 @@ export function minifyBrowserJs(source) {
       for (let k = 0; k < num.length; k++) emitChar(num[k]);
       lastTokenKind = 'number';
       lastSignificantChar = num[num.length - 1];
+      lastWord = '';
       continue;
     }
 
-    // 11. Punctuation / operators
+    // 12. Other punctuation / operators
     emitChar(ch);
     i++;
-    if (ch === ')' || ch === ']' || ch === '}') {
-      lastTokenKind = 'close';
-    } else {
-      lastTokenKind = 'punct';
-    }
+    lastTokenKind = ch === ']' ? 'close' : 'punct';
     lastSignificantChar = ch;
+    lastWord = '';
   }
 
-  // Trim trailing whitespace/newlines
   while (out.length > 0 && (out[out.length - 1] === ' ' || out[out.length - 1] === '\t' || out[out.length - 1] === '\n')) {
     out.pop();
   }
   return out.join('') + '\n';
 }
 
-let cachedRaw = null;
-let cachedMin = null;
-let cachedMtimeMs = -1;
+let cacheEntry = null;
 
-function loadCached() {
+function loadCached(opts = {}) {
   const stat = fs.statSync(RADAR_PATH);
-  if (cachedRaw !== null && stat.mtimeMs === cachedMtimeMs) {
-    return { raw: cachedRaw, min: cachedMin };
+  const needsMin = Boolean(opts.needMin);
+  const needsHash = Boolean(opts.needHash);
+
+  if (
+    !cacheEntry ||
+    cacheEntry.mtimeMs !== stat.mtimeMs ||
+    cacheEntry.size !== stat.size ||
+    cacheEntry.ctimeMs !== stat.ctimeMs
+  ) {
+    const raw = fs.readFileSync(RADAR_PATH, 'utf8');
+    cacheEntry = {
+      mtimeMs: stat.mtimeMs,
+      size: stat.size,
+      ctimeMs: stat.ctimeMs,
+      raw,
+      rawBytes: Buffer.byteLength(raw, 'utf8'),
+      min: null,
+      minBytes: 0,
+      rawSha256: null,
+      minSha256: null,
+    };
   }
-  const raw = fs.readFileSync(RADAR_PATH, 'utf8');
-  const min = minifyBrowserJs(raw);
-  cachedRaw = raw;
-  cachedMin = min;
-  cachedMtimeMs = stat.mtimeMs;
-  return { raw, min };
+
+  if (needsMin && cacheEntry.min === null) {
+    cacheEntry.min = minifyBrowserJs(cacheEntry.raw);
+    cacheEntry.minBytes = Buffer.byteLength(cacheEntry.min, 'utf8');
+  }
+  if (needsHash) {
+    if (cacheEntry.rawSha256 === null) {
+      cacheEntry.rawSha256 = crypto.createHash('sha256').update(cacheEntry.raw, 'utf8').digest('hex');
+    }
+    if (cacheEntry.min !== null && cacheEntry.minSha256 === null) {
+      cacheEntry.minSha256 = crypto.createHash('sha256').update(cacheEntry.min, 'utf8').digest('hex');
+    }
+  }
+  return cacheEntry;
 }
 
 export function getRadarPath() {
@@ -324,21 +409,21 @@ export function getRadarPath() {
 }
 
 export function getRadarSource(opts = {}) {
-  const { raw, min } = loadCached();
-  return opts.minify ? min : raw;
+  const wantMin = Boolean(opts.minify);
+  const entry = loadCached({ needMin: wantMin });
+  return wantMin ? entry.min : entry.raw;
 }
 
 export function getRadarStats() {
-  const { raw, min } = loadCached();
-  const rawBytes = Buffer.byteLength(raw, 'utf8');
-  const minBytes = Buffer.byteLength(min, 'utf8');
-  const savingsPct = rawBytes > 0 ? Number((((rawBytes - minBytes) / rawBytes) * 100).toFixed(2)) : 0;
+  const entry = loadCached({ needMin: true, needHash: true });
+  const savingsPct =
+    entry.rawBytes > 0 ? Number((((entry.rawBytes - entry.minBytes) / entry.rawBytes) * 100).toFixed(2)) : 0;
   return {
     path: RADAR_PATH,
-    raw_bytes: rawBytes,
-    minified_bytes: minBytes,
+    raw_bytes: entry.rawBytes,
+    minified_bytes: entry.minBytes,
     savings_pct: savingsPct,
-    raw_sha256: crypto.createHash('sha256').update(raw, 'utf8').digest('hex'),
-    minified_sha256: crypto.createHash('sha256').update(min, 'utf8').digest('hex'),
+    raw_sha256: entry.rawSha256,
+    minified_sha256: entry.minSha256,
   };
 }

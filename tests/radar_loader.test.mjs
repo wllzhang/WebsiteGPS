@@ -34,6 +34,29 @@ describe('core/radar_loader.mjs (Zero-Dependency Driver Loader & ASI-Safe Minifi
     assert.doesNotThrow(() => new vm.Script(min));
     const val = vm.runInNewContext(min);
     assert.equal(val, 'hello 10nested 2 // keep');
+
+    // Edge cases caught by lexical review: condition parens + regex, postfix ++/--, flagless regex + instanceof,
+    // Unicode idents, property access .in / 2, inline block comment operator separation, integer .toString()
+    const edgeSrc = `
+      function edge(x) {
+        let out = 0;
+        if (x > 0) /a 'b'/.test("a 'b'") && (out += 1);
+        let c = 10;
+        const d = c++ / 2;
+        const e = /foo/ instanceof RegExp;
+        const π = 6;
+        const f = π / 2;
+        const obj = { in: 8, return: 4 };
+        const g = obj.in / 2 + obj.return / 2;
+        const h = 1 + /*sep*/ +2;
+        const s = 10 .toString();
+        return [out, d, e, f, g, h, s];
+      }
+      edge(1);
+    `;
+    const edgeMin = minifyBrowserJs(edgeSrc);
+    assert.doesNotThrow(() => new vm.Script(edgeMin), `Minified edge cases must parse:\n${edgeMin}`);
+    assert.deepEqual(Array.from(vm.runInNewContext(edgeMin)), [1, 5, true, 3, 6, 3, '10']);
   });
 
   it('minifies real core/dom_radar.js cleanly with >=25% size reduction and 100% runtime parity in happy-dom', () => {
@@ -129,6 +152,14 @@ describe('core/radar_loader.mjs (Zero-Dependency Driver Loader & ASI-Safe Minifi
     const minRaw = runCli(['radar', '--print', '--minify', '--raw']);
     assert.equal(minRaw.exitCode, 0);
     assert.equal(minRaw.output, getRadarSource({ minify: true }));
+
+    // Flag validation & --raw=false truthiness
+    assert.equal(runCli(['radar', '--path', '--print']).exitCode, 2);
+    assert.equal(runCli(['radar', '--minify']).exitCode, 2);
+    assert.equal(runCli(['radar', '--raw']).exitCode, 2);
+    const notRaw = runCli(['radar', '--print', '--raw=false']);
+    assert.equal(notRaw.exitCode, 0);
+    assert.doesNotThrow(() => JSON.parse(notRaw.output), '--raw=false must return JSON envelope, not raw JS');
 
     const doc = runCli(['doctor']);
     assert.equal(doc.exitCode, 0);

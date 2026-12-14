@@ -969,10 +969,29 @@ function cmdEnvCheck(flags) {
   return createSuccessEnvelope({ ...evaluation, report });
 }
 
+function isTrueFlag(flags, key) {
+  return flags[key] === true || flags[key] === 'true';
+}
+
 function cmdRadar(flags) {
-  const minify = flags.minify === true || flags.minify === 'true';
-  const printSource = flags.print === true || flags.print === 'true';
-  const pathOnly = flags.path === true || flags.path === 'true';
+  const minify = isTrueFlag(flags, 'minify');
+  const printSource = isTrueFlag(flags, 'print');
+  const pathOnly = isTrueFlag(flags, 'path');
+  const raw = isTrueFlag(flags, 'raw');
+  const usage = 'Usage: websitegps radar [--path] [--print] [--minify] [--raw] [--pretty]';
+
+  if (pathOnly && printSource) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Cannot combine --path and --print. ${usage}`);
+  }
+  if (minify && !printSource) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `--minify requires --print. ${usage}`);
+  }
+  if (raw && !printSource && !pathOnly) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `--raw requires --print or --path. ${usage}`);
+  }
+  if (pathOnly) {
+    return createSuccessEnvelope({ path: getRadarPath() });
+  }
   const stats = getRadarStats();
   if (printSource) {
     const script = getRadarSource({ minify });
@@ -983,9 +1002,6 @@ function cmdRadar(flags) {
       sha256: minify ? stats.minified_sha256 : stats.raw_sha256,
       script,
     });
-  }
-  if (pathOnly) {
-    return createSuccessEnvelope({ path: getRadarPath() });
   }
   return createSuccessEnvelope(stats);
 }
@@ -1064,13 +1080,16 @@ export function runCli(argv) {
     }
 
     const output =
-      flags.receipt && envelope.data && envelope.data.receipt
+      isTrueFlag(flags, 'receipt') && envelope.data && envelope.data.receipt
         ? envelope.data.receipt
-        : flags.report && envelope.data && envelope.data.report
+        : isTrueFlag(flags, 'report') && envelope.data && envelope.data.report
           ? envelope.data.report
-          : (flags['print-probe'] || flags.print) && flags.raw && envelope.data && envelope.data.script
+          : (isTrueFlag(flags, 'print-probe') || isTrueFlag(flags, 'print')) &&
+              isTrueFlag(flags, 'raw') &&
+              envelope.data &&
+              envelope.data.script
             ? envelope.data.script
-            : flags.path && flags.raw && envelope.data && envelope.data.path
+            : isTrueFlag(flags, 'path') && isTrueFlag(flags, 'raw') && envelope.data && envelope.data.path
               ? envelope.data.path
               : serialize(envelope);
     return { exitCode: EXIT_CODES.SUCCESS, envelope, output };
@@ -1090,9 +1109,9 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve
 if (isMain) {
   const { exitCode, output } = runCli(process.argv.slice(2));
   if (exitCode === EXIT_CODES.SUCCESS) {
-    process.stdout.write(output + '\n');
+    process.stdout.write(output.endsWith('\n') ? output : output + '\n');
   } else {
-    process.stderr.write(output + '\n');
+    process.stderr.write(output.endsWith('\n') ? output : output + '\n');
   }
   process.exit(exitCode);
 }
