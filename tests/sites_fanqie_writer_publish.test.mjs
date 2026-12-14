@@ -257,4 +257,100 @@ test('Fanqie Writer Publish & Short-Sign Backfill, 26 Fingerprints & Promotion',
       w2.close();
     }
   });
+
+  await t.test('live dogfood regressions: Byte Design aria-hidden modal/drawer visibility, cover/modal button isolation, and dom_radar atoms', async () => {
+    const pubPage = readJson('fanqienovel.com/writer/pages/canonical/publish_short.json');
+    const pubCap = readJson('fanqienovel.com/writer/capabilities/publish_short_story/capability.json');
+
+    assert.equal(pubCap.constraints.max_file_size_mb, 5);
+    assert.deepEqual(pubCap.constraints.allowed_formats, ['jpg', 'jpeg', 'png']);
+
+    const w = new Window({ url: 'https://fanqienovel.com/main/writer/publish-short/12345', width: 1280, height: 800 });
+    try {
+      w.document.documentElement.lang = 'zh-CN';
+      w.document.body.innerHTML = `
+        <div id="app">
+          <textarea id="title-ta" placeholder="请输入短故事名称"></textarea>
+          <span class="decorative" aria-hidden="true"><button type="button">装饰按钮</button></span>
+          <div class="byte-drawer-wrapper" aria-hidden="true">
+            <div role="tab" class="arco-tabs-header-title">制作封面</div>
+            <div role="tab" class="arco-tabs-header-title">本地上传</div>
+            <button type="button" class="arco-btn arco-btn-primary make-cover-deal-btns-finish">完成制作</button>
+            <button type="button" class="arco-btn arco-btn-primary ai-cover-local-content-btn arco-btn-disabled">确定</button>
+          </div>
+          <div class="byte-modal-wrapper" aria-hidden="true">
+            <div class="serial-modal byte-modal">
+              <button type="button" class="byte-btn byte-btn-default">取消</button>
+              <button type="button" class="byte-btn byte-btn-primary">继续发布</button>
+            </div>
+          </div>
+          <div class="byte-modal-wrapper" style="display:none" aria-hidden="true">
+            <div class="serial-modal byte-modal">
+              <button type="button" class="byte-btn byte-btn-primary">隐藏确定</button>
+            </div>
+          </div>
+        </div>
+      `;
+      w.eval(RADAR_SRC);
+
+      // 1. Byte Design visible .byte-modal-wrapper[aria-hidden="true"] must NOT blind role_name locators
+      const contRes = w.__gps.resolveLocator(pubPage.overlays.content_check_modal.locators.content_check_continue_btn);
+      assert.equal(contRes.found, true, 'Expected 继续发布 inside visible aria-hidden Byte modal to resolve');
+      assert.equal(contRes.el.textContent.trim(), '继续发布');
+
+      // 2. Truly hidden display:none modal and non-overlay aria-hidden decorative nodes must remain hidden
+      const hiddenModalBtn = w.__gps.resolveLocator({
+        primary: { type: 'role_name', role: 'button', name: { zh: ['隐藏确定'] } },
+      });
+      assert.equal(hiddenModalBtn.found, false);
+      const decorativeBtn = w.__gps.resolveLocator({
+        primary: { type: 'role_name', role: 'button', name: { zh: ['装饰按钮'] } },
+      });
+      assert.equal(decorativeBtn.found, false);
+
+      // 3. cover_drawer_confirm_done_btn must target .ai-cover-local-content-btn ('确定'), NOT earlier '完成制作'
+      const doneRes = w.__gps.resolveLocator(pubPage.locators.cover_drawer_confirm_done_btn);
+      assert.equal(doneRes.found, true);
+      assert.equal(doneRes.el.textContent.trim(), '确定');
+      assert.ok(doneRes.el.className.includes('ai-cover-local-content-btn'));
+
+      // 4. cover_crop_confirm_upload_btn must NOT fall back to .ai-cover-local-content-btn ('确定')
+      const cropRes = w.__gps.resolveLocator(pubPage.locators.cover_crop_confirm_upload_btn);
+      assert.equal(cropRes.found, false);
+
+      // 5. submit_confirm_ok_btn scoped to modal must NOT collide with drawer's '确定' button
+      const modalOkRes = w.__gps.resolveLocator(pubPage.overlays.submit_confirm_modal.locators.submit_confirm_ok_btn);
+      assert.equal(modalOkRes.found, false);
+
+      // 6. waitEnabled must respect .arco-btn-disabled until removed
+      const localDoneEl = doneRes.el;
+      setTimeout(() => {
+        localDoneEl.classList.remove('arco-btn-disabled');
+      }, 40);
+      const waitRes = await w.__gps.waitEnabled(pubPage.locators.cover_drawer_confirm_done_btn, {
+        timeoutMs: 1000,
+        intervalMs: 15,
+      });
+      assert.equal(waitRes.ok, true);
+      assert.ok(waitRes.elapsedMs >= 20, `Expected waitEnabled to wait for arco-btn-disabled removal, got ${waitRes.elapsedMs}ms`);
+
+      // 7. setControlledValue focuses element and dispatches InputEvent with inputType
+      const ta = w.document.getElementById('title-ta');
+      let seenInputType = null;
+      ta.addEventListener('input', (ev) => {
+        seenInputType = ev.inputType || null;
+      });
+      const setRes = w.__gps.setControlledValue(pubPage.locators.story_title_input, '短故事标题');
+      assert.equal(setRes.ok, true);
+      assert.equal(ta.value, '短故事标题');
+      assert.equal(seenInputType, 'insertText');
+
+      // 8. aim() returns JSON-serializable rect objects
+      const aimed = w.__gps.aim({ story_title_input: pubPage.locators.story_title_input }, { selfHeal: false });
+      assert.doesNotThrow(() => JSON.stringify(aimed));
+      assert.ok(Array.isArray(aimed.results.story_title_input.rect.frames));
+    } finally {
+      w.close();
+    }
+  });
 });

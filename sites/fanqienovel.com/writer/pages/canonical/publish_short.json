@@ -593,6 +593,7 @@
     },
     "cover_drawer_local_upload_tab": {
       "description": "'本地上传' tab inside the cover drawer that lazily mounts cover_file_input.",
+      "root_hint": ".byte-drawer-wrapper, .arco-drawer-wrapper",
       "primary": {
         "type": "role_name",
         "role": "tab",
@@ -600,13 +601,29 @@
           "zh": [
             "本地上传"
           ]
-        }
+        },
+        "exact": true
       },
       "fallbacks": [
         {
           "locator": {
-            "type": "css",
-            "selector": ".byte-drawer-wrapper .arco-tabs-header-title, .byte-drawer-wrapper .byte-tabs-header-title, .arco-drawer-wrapper .arco-tabs-header-title"
+            "type": "anchored",
+            "anchor": {
+              "text": {
+                "zh": [
+                  "本地上传"
+                ]
+              },
+              "exact": true
+            },
+            "container": {
+              "selector": ".arco-tabs-header-title, .byte-tabs-header-title",
+              "max_depth": 4
+            },
+            "target": {
+              "type": "css",
+              "selector": ".arco-tabs-header-title, .byte-tabs-header-title"
+            }
           },
           "status": "verified"
         }
@@ -863,6 +880,7 @@
     },
     "cover_crop_confirm_upload_btn": {
       "description": "Crop/upload confirmation button ('确认上传') inside cover drawer after selecting a local cover file.",
+      "root_hint": ".byte-drawer-wrapper, .arco-drawer-wrapper",
       "primary": {
         "type": "role_name",
         "role": "button",
@@ -870,15 +888,22 @@
           "zh": [
             "确认上传"
           ]
-        }
+        },
+        "exact": true
       },
       "fallbacks": [
         {
           "locator": {
             "type": "css",
-            "selector": ".byte-drawer-wrapper button.arco-btn-primary, .byte-drawer-wrapper button.byte-btn-primary, .arco-modal button.arco-btn-primary"
+            "selector": ".ai-cover-local-editor-footer-btn button.arco-btn-primary, .ai-cover-local-editor-footer-btn button.byte-btn-primary"
           },
           "status": "verified"
+        }
+      ],
+      "rejected": [
+        {
+          "selector": ".ai-cover-local-content-btn",
+          "reason": "Collides with cover_drawer_confirm_done_btn ('确定') in local upload tab."
         }
       ],
       "depends_on": [
@@ -1004,24 +1029,38 @@
       }
     },
     "cover_drawer_confirm_done_btn": {
-      "description": "Final confirm button ('确定' / '完成制作') applying the uploaded cover and closing the drawer.",
+      "description": "Final confirm button ('确定' / '.ai-cover-local-content-btn') applying the uploaded cover and closing the drawer without colliding with the inactive '制作封面' tab's '完成制作' button.",
+      "root_hint": ".byte-drawer-wrapper, .arco-drawer-wrapper",
       "primary": {
-        "type": "role_name",
-        "role": "button",
-        "name": {
-          "zh": [
-            "确定",
-            "完成制作"
-          ]
-        }
+        "type": "css",
+        "selector": ".ai-cover-local-content-btn"
       },
       "fallbacks": [
         {
           "locator": {
-            "type": "css",
-            "selector": ".ai-cover-local-content-btn, .make-cover-deal-btns-finish"
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "确定"
+              ]
+            },
+            "exact": true
           },
           "status": "verified"
+        },
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".make-cover-deal-btns-finish"
+          },
+          "status": "verified"
+        }
+      ],
+      "rejected": [
+        {
+          "selector": ".make-cover-deal-btns-finish",
+          "reason": "Inactive '制作封面' tab button sits earlier in DOM order than local upload '确定' (.ai-cover-local-content-btn)."
         }
       ],
       "depends_on": [
@@ -2493,6 +2532,7 @@
       "locators": {
         "agreement_read_agree_btn": {
           "description": "Agreement confirm button ('我已阅读并同意'), which may wait for a brief countdown before becoming enabled.",
+          "root_hint": ".byte-modal, .arco-modal, [role='dialog']",
           "primary": {
             "type": "role_name",
             "role": "button",
@@ -2519,6 +2559,7 @@
       "locators": {
         "content_check_basic_btn": {
           "description": "Basic check button ('仅基础检测') inside optional content check modal.",
+          "root_hint": ".byte-modal, .arco-modal, [role='dialog']",
           "primary": {
             "type": "role_name",
             "role": "button",
@@ -2537,6 +2578,7 @@
         },
         "content_check_continue_btn": {
           "description": "Continue publish button ('继续发布') inside optional content check modal.",
+          "root_hint": ".byte-modal, .arco-modal, [role='dialog']",
           "primary": {
             "type": "role_name",
             "role": "button",
@@ -2562,6 +2604,7 @@
       "locators": {
         "submit_confirm_ok_btn": {
           "description": "Primary confirmation button ('确定') inside '提交确认' modal triggering actual submission.",
+          "root_hint": ".byte-modal, .arco-modal, [role='dialog']",
           "primary": {
             "type": "role_name",
             "role": "button",
@@ -2569,7 +2612,8 @@
               "zh": [
                 "确定"
               ]
-            }
+            },
+            "exact": true
           },
           "allow_methods": [
             "click",
@@ -2580,6 +2624,7 @@
         },
         "submit_confirm_cancel_btn": {
           "description": "Cancel button ('取消') inside '提交确认' modal.",
+          "root_hint": ".byte-modal, .arco-modal, [role='dialog']",
           "primary": {
             "type": "role_name",
             "role": "button",
@@ -2587,7 +2632,8 @@
               "zh": [
                 "取消"
               ]
-            }
+            },
+            "exact": true
           },
           "allow_methods": [
             "click"

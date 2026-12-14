@@ -106,12 +106,24 @@
     }
   ],
   "constraints": {
+    "max_file_size_mb": 5,
+    "allowed_formats": [
+      "jpg",
+      "jpeg",
+      "png"
+    ],
     "rules": [
       {
         "field": "trial_ratio",
         "kind": "custom",
         "limit": 85,
         "description": "Trial reading percentage must fall between 15 and 85 (default 75); trial_ratio_btn stays disabled until body meets minimum length."
+      },
+      {
+        "field": "cover",
+        "kind": "format",
+        "limit": 5,
+        "description": "Cover image must be jpg/jpeg/png and <= 5 MB (recommended 600x800 3:4 aspect ratio); larger files are silently rejected by the drawer."
       }
     ]
   },

@@ -579,13 +579,45 @@
     };
   }
 
+  const VISIBLE_OVERLAY_WRAPPER_RE =
+    /(?:^|\s)(?:byte-modal-wrapper|arco-modal-wrapper|byte-drawer-wrapper|arco-drawer-wrapper|ant-modal-wrap|ant-drawer|el-dialog__wrapper|el-overlay)(?:\s|$)/;
+
+  function isVisibleAriaHiddenOverlayAncestor(cur, styleCache) {
+    if (!cur || !isElementNode(cur)) return false;
+    const role = (getAttr(cur, 'role') || '').toLowerCase();
+    const cls = typeof domGet(cur, 'className') === 'string' ? domGet(cur, 'className') : getAttr(cur, 'class') || '';
+    if (role !== 'dialog' && role !== 'alertdialog' && !VISIBLE_OVERLAY_WRAPPER_RE.test(cls)) {
+      return false;
+    }
+    const cs = getStyle(cur, styleCache);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') return false;
+    const rect = getElementRectLocal(cur, styleCache);
+    if (rect.width > 0 && rect.height > 0) return true;
+    const doc = getOwnerDoc(cur);
+    const body = doc ? domGet(doc, 'body') || domGet(doc, 'documentElement') : null;
+    if (body) {
+      const br = domCall(body, 'getBoundingClientRect');
+      if (br && br.width === 0 && br.height === 0) {
+        return cs.width !== '0px' && cs.height !== '0px';
+      }
+    }
+    return false;
+  }
+
   function hasHiddenAncestor(el, styleCache) {
     let cur = el;
     let guard = 0;
     while (cur && guard < MAX_DEPTH) {
       guard++;
       if (isElementNode(cur)) {
-        if (domGet(cur, 'hidden') || getAttr(cur, 'aria-hidden') === 'true') return true;
+        if (domGet(cur, 'hidden')) return true;
+        if (getAttr(cur, 'aria-hidden') === 'true') {
+          // UI kits such as Byte Design / Arco sometimes leave aria-hidden="true" on active,
+          // visually rendered modal/drawer wrappers (.byte-modal-wrapper / .byte-drawer-wrapper).
+          if (cur === el || !isVisibleAriaHiddenOverlayAncestor(cur, styleCache)) {
+            return true;
+          }
+        }
         const cs = getStyle(cur, styleCache);
         if (cs.display === 'none') return true;
       }
@@ -2743,6 +2775,31 @@
     return !knownLangs.has(dl);
   }
 
+  function serializeViewportRect(rect) {
+    if (!rect || typeof rect !== 'object') return rect;
+    const rawFrames = Array.isArray(rect.frames) ? rect.frames : [];
+    const safeFrames = rawFrames.map((fe) => {
+      if (typeof fe === 'string') return fe;
+      const tag = getTag(fe) || 'iframe';
+      const id = getAttr(fe, 'id');
+      const name = getAttr(fe, 'name');
+      return id ? tag + '#' + id : name ? tag + '[name="' + name + '"]' : tag;
+    });
+    return {
+      left: rect.left,
+      top: rect.top,
+      right: rect.right,
+      bottom: rect.bottom,
+      width: rect.width,
+      height: rect.height,
+      x: rect.x,
+      y: rect.y,
+      inView: rect.inView,
+      frames: safeFrames,
+      hasBox: rect.hasBox,
+    };
+  }
+
   function auditSingleLocator(name, spec, opts) {
     const options = opts || {};
     const resolved = resolveLocator(spec, options);
@@ -2756,7 +2813,7 @@
         matches_count: resolved.matches.length,
       };
       if (options.includeRect && resolved.el) {
-        okRes.rect = getViewportRect(resolved.el);
+        okRes.rect = serializeViewportRect(getViewportRect(resolved.el));
       }
       return okRes;
     }
@@ -2886,7 +2943,7 @@
       },
     };
     if (options.includeRect) {
-      res.rect = getViewportRect(top1.el);
+      res.rect = serializeViewportRect(getViewportRect(top1.el));
     }
     if (crossLocale && docLang && (top1.fp.ariaName || top1.fp.text)) {
       res.locale_hint = {
@@ -2986,6 +3043,13 @@
     const strVal = value == null ? '' : String(value);
 
     const prevVal = domGet(el, 'value');
+    if (!opts || opts.focus !== false) {
+      try {
+        if (typeof el.focus === 'function') {
+          el.focus({ preventScroll: true });
+        }
+      } catch (_) {}
+    }
     let setter = null;
     try {
       const proto =
@@ -3013,7 +3077,14 @@
 
     try {
       const InputEv = win.InputEvent || win.Event;
-      el.dispatchEvent(new InputEv('input', { bubbles: true, composed: true, data: strVal }));
+      el.dispatchEvent(
+        new InputEv('input', {
+          bubbles: true,
+          composed: true,
+          data: strVal,
+          inputType: strVal ? 'insertText' : 'deleteContentBackward',
+        })
+      );
     } catch (_) {
       el.dispatchEvent(new win.Event('input', { bubbles: true, composed: true }));
     }
@@ -3098,6 +3169,15 @@
     return maybeAttachDiff({ ok: true, ref: assignRef(el), point: { x: rect.x, y: rect.y } }, opts);
   }
 
+  const UI_DISABLED_CLASS_RE = /(?:^|\s)(?:arco-btn-disabled|byte-btn-disabled|ant-btn-disabled|el-button--disabled|is-disabled)(?:\s|$)/;
+
+  function isControlDisabled(el) {
+    if (!el) return true;
+    if (domGet(el, 'disabled') || getAttr(el, 'aria-disabled') === 'true') return true;
+    const cls = typeof domGet(el, 'className') === 'string' ? domGet(el, 'className') : getAttr(el, 'class') || '';
+    return UI_DISABLED_CLASS_RE.test(cls);
+  }
+
   function waitEnabled(targetOrLocator, opts) {
     const options = opts || {};
     const timeoutMs = options.timeoutMs !== undefined ? options.timeoutMs : 5000;
@@ -3109,8 +3189,7 @@
         const el = resolveTargetEl(targetOrLocator, options);
         const styleCache = new Map();
         if (el && isElementVisible(el, styleCache)) {
-          const disabled = Boolean(domGet(el, 'disabled') || getAttr(el, 'aria-disabled') === 'true');
-          if (!disabled) {
+          if (!isControlDisabled(el)) {
             resolve(maybeAttachDiff({ ok: true, ref: assignRef(el), elapsedMs: Date.now() - start }, options));
             return;
           }
