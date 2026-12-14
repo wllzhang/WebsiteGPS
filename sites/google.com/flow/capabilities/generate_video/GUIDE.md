@@ -16,6 +16,7 @@ Generates videos on `project_canvas` using Video -> Frames (`Start`/`End` frame 
 2. **Attaching Frames or Ingredients**:
    - Click `start_frame_slot` / `end_frame_slot` (Frames mode) or `add_media_btn` (Ingredients mode) to open the Asset Picker popover.
    - Arm native file chooser interception before clicking `upload_media_btn` (`flow-add-menu-popover-content button.sidebar-upload-btn`, NO `aria-label` and NO static `<input type="file">`), or choose an existing item from `asset_picker_listbox` and click `add_to_prompt_btn`.
+   - **First-Upload Rights Consent Modal**: Uploading a start/end frame or ingredient image on a fresh session may trigger a one-time `"Rights to use this image"` modal (`overlays.upload_rights_consent_modal` -> `upload_rights_agree_btn`, `I agree` / `我同意`). Dismiss it once (only for user-authorized media) so the upload completes and attaches to the frame slot.
 3. **Prompt & Submit**:
    - Fill `prompt_input` (`flow-prompt-box div.ProseMirror[role='textbox']`) via `fillRichParagraphs` (`execCommand('insertText')`) or native paste so ProseMirror enables `generate_btn`.
    - `generate_btn` is optional in `slots.optional` and requires a native pointer click (`getViewportRect(el)` `{ x, y }`): stop in `ready_handoff` or proceed to `submit` as instructed by the caller.

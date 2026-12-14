@@ -686,5 +686,36 @@ test('Google Flow (google.com/flow) Multi-Page Maps, 4 Capabilities, Self-Healin
     assert.equal(resEmpty.ok, false);
     assert.equal(resEmpty.error.code, 'EMPTY_RESULT');
     wEmpty.close();
+
+    // 6. First-upload Rights to use this image consent modal resolves strictly inside CDK dialog overlay
+    const projectCanvas = readFlowJson('pages/parameterized/project_canvas.json');
+    const consentOverlay = projectCanvas.overlays.upload_rights_consent_modal;
+    assert.equal(consentOverlay.kind, 'modal');
+    assert.equal(consentOverlay.locators.upload_rights_agree_btn.status, 'draft');
+    assert.equal(consentOverlay.locators.upload_rights_agree_btn.fingerprint, undefined);
+
+    const wConsent = new Window({ url: 'https://flow.google.com/project/proj-alpha-99' });
+    wConsent.document.documentElement.lang = 'en';
+    wConsent.document.body.innerHTML = `
+      <main><button id="outside-agree" type="button">I agree</button></main>
+      <div class="cdk-overlay-container">
+        <div class="cdk-overlay-pane">
+          <div role="dialog" aria-modal="true">
+            <h2>Rights to use this image</h2>
+            <button id="consent-cancel" type="button">Cancel</button>
+            <button id="consent-agree" type="button">I agree</button>
+          </div>
+        </div>
+      </div>
+    `;
+    wConsent.eval(RADAR_SRC);
+    const agreeHit = wConsent.__gps.resolveLocator(consentOverlay.locators.upload_rights_agree_btn);
+    assert.equal(agreeHit.found, true);
+    assert.equal(agreeHit.el.id, 'consent-agree', 'Must resolve inside .cdk-overlay-pane dialog, not outside page button');
+    const cancelHit = wConsent.__gps.resolveLocator(consentOverlay.locators.upload_rights_cancel_btn);
+    assert.equal(cancelHit.found, true);
+    assert.equal(cancelHit.el.id, 'consent-cancel');
+    wConsent.__gps.dispose();
+    wConsent.close();
   });
 });

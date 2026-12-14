@@ -3805,5 +3805,46 @@
       }
     }
   },
-  "updated_at": "2026-12-14T15:00:00Z"
+  "overlays": {
+    "upload_rights_consent_modal": {
+      "description": "One-time Google Flow image-rights consent modal ('Rights to use this image' -> 'I agree') shown on first reference/frame upload in a fresh session/account.",
+      "kind": "modal",
+      "detect_locator": ".cdk-overlay-pane [role='dialog'], .cdk-overlay-pane mat-dialog-container",
+      "locators": {
+        "upload_rights_agree_btn": {
+          "description": "Consent confirmation button ('I agree' / '我同意') inside the one-time 'Rights to use this image' upload dialog.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "en": ["I agree", "Agree"],
+              "zh": ["我同意", "同意"],
+              "ja": ["同意する"]
+            }
+          },
+          "root_hint": ".cdk-overlay-pane [role='dialog'], .cdk-overlay-pane mat-dialog-container",
+          "allow_methods": ["click"],
+          "status": "draft",
+          "verify_count": 0
+        },
+        "upload_rights_cancel_btn": {
+          "description": "Dismiss/cancel button inside the one-time 'Rights to use this image' upload dialog.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "en": ["Cancel", "Decline"],
+              "zh": ["取消", "拒绝"],
+              "ja": ["キャンセル"]
+            }
+          },
+          "root_hint": ".cdk-overlay-pane [role='dialog'], .cdk-overlay-pane mat-dialog-container",
+          "allow_methods": ["click"],
+          "status": "draft",
+          "verify_count": 0
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-15T02:05:00Z"
 }
