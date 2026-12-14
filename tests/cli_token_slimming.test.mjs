@@ -540,6 +540,7 @@ describe('Workstream C · CLI Token Slimming (compact JSON, --pretty, --selector
       assert.equal(guideRaw.output, guideOnly.envelope.data.guide);
       assert.ok(guideRaw.output.length < fullInspect.output.length);
       assert.equal(runCli(['inspect', 'google.com/flow', '--guide-only', '--sites-dir', PROD_SITES_DIR]).exitCode, EXIT_CODES.ARGUMENT_ERROR);
+      assert.equal(runCli(['inspect', 'google.com/flow', '--raw', '--sites-dir', PROD_SITES_DIR]).exitCode, EXIT_CODES.ARGUMENT_ERROR);
       assert.equal(runCli(['inspect', 'google.com/flow/generate_image', '--raw', '--sites-dir', PROD_SITES_DIR]).exitCode, EXIT_CODES.ARGUMENT_ERROR);
     } finally {
       fs.rmSync(isoWs, { recursive: true, force: true });

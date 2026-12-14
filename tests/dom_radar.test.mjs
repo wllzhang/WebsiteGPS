@@ -630,17 +630,25 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
           <option value="16:9">Landscape (16:9)</option>
           <option value="9:16">Portrait (9:16)</option>
           <option value="1:1" disabled>Disabled Square</option>
+          <optgroup label="Legacy" disabled>
+            <option value="4:3">Legacy 4:3</option>
+          </optgroup>
+        </select>
+        <select id="disabled-select" disabled>
+          <option value="a">A</option>
         </select>
         <div id="aria-menu" role="menu">
           <div id="opt-a" role="menuitemradio" data-value="fast">Fast Mode</div>
           <div id="opt-b" role="menuitemradio" data-value="quality">High Quality</div>
+          <div id="opt-noval" role="menuitemradio">No Attr Option</div>
         </div>
         <div id="spinner">Loading...</div>
+        <div id="detach-spinner">Detaching...</div>
         <button id="late-btn" type="button" style="display:none">Ready Now</button>
       </main>
     `);
 
-    // 1. Native <select> by value and by label; disabled option rejected
+    // 1. Native <select> by value, case-insensitive label; reject empty, disabled option, disabled optgroup, disabled select
     let changedVal = null;
     doc.getElementById('ratio-select').addEventListener('change', (ev) => {
       changedVal = ev.target.value;
@@ -650,15 +658,18 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     assert.equal(selVal.value, '9:16');
     assert.equal(changedVal, '9:16');
 
-    const selLabel = gps.selectOption('#ratio-select', 'Landscape (16:9)');
-    assert.equal(selLabel.ok, true);
+    const selLabel = gps.selectOption('#ratio-select', 'landscape (16:9)');
+    assert.equal(selLabel.ok, true, 'Default case-insensitive matching must work on native <select>');
     assert.equal(selLabel.value, '16:9');
 
-    const selDisabled = gps.selectOption('#ratio-select', '1:1');
-    assert.equal(selDisabled.ok, false);
-    assert.equal(selDisabled.error, 'OPTION_NOT_FOUND');
+    assert.equal(gps.selectOption('#ratio-select', '').ok, false, 'Empty valueOrLabel must never match');
+    assert.equal(gps.selectOption('#ratio-select', '   ').ok, false);
+    assert.equal(gps.selectOption('#ratio-select', '1:1').error, 'OPTION_NOT_FOUND');
+    assert.equal(gps.selectOption('#ratio-select', '4:3').error, 'OPTION_NOT_FOUND', 'Option inside disabled optgroup must be excluded');
+    assert.equal(gps.selectOption('#disabled-select', 'a').error, 'TARGET_DISABLED', 'Disabled <select> must be rejected');
 
-    // 2. ARIA menu option selection & read-only guard
+    // 2. ARIA menu option selection, empty rejection, & read-only guard
+    assert.equal(gps.selectOption('#aria-menu', '').error, 'OPTION_NOT_FOUND', 'Empty ARIA query must never mis-click');
     let clickedOpt = null;
     doc.getElementById('opt-b').addEventListener('click', () => {
       clickedOpt = 'opt-b';
@@ -673,17 +684,25 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     assert.equal(ariaRes.ok, true);
     assert.equal(clickedOpt, 'opt-b');
 
-    // 3. waitVisible & waitGone
+    // 3. waitVisible & waitGone (including detached Element passed directly and non-finite timeout clamping)
+    const detachEl = doc.getElementById('detach-spinner');
     setTimeout(() => {
       doc.getElementById('late-btn').style.display = 'inline-block';
       doc.getElementById('spinner').style.display = 'none';
+      detachEl.remove();
     }, 25);
-    const [visRes, goneRes] = await Promise.all([
+    const [visRes, goneRes, detachGoneRes] = await Promise.all([
       gps.waitVisible('#late-btn', { timeoutMs: 1000, intervalMs: 10 }),
       gps.waitGone('#spinner', { timeoutMs: 1000, intervalMs: 10 }),
+      gps.waitGone(detachEl, { timeoutMs: 1000, intervalMs: 10 }),
     ]);
     assert.equal(visRes.ok, true);
     assert.equal(goneRes.ok, true);
+    assert.equal(detachGoneRes.ok, true, 'waitGone(detachedEl) must resolve ok once removed from DOM');
+
+    const badBoundsRes = await gps.waitVisible('#does-not-exist', { timeoutMs: 0, intervalMs: -5 });
+    assert.equal(badBoundsRes.ok, false);
+    assert.equal(badBoundsRes.error, 'TIMEOUT');
 
     win.close();
   });

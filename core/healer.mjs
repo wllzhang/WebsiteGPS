@@ -113,30 +113,42 @@ function assertSafeIdentifier(val, label) {
   return s;
 }
 
-function resolveWithRealAncestor(targetPath) {
+function lstatExists(p) {
+  try {
+    fs.lstatSync(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function resolveWithRealAncestor(targetPath, label) {
   const normalized = path.resolve(targetPath);
   let ancestor = normalized;
   const tail = [];
-  while (!fs.existsSync(ancestor)) {
+  while (!lstatExists(ancestor)) {
     const parent = path.dirname(ancestor);
     if (parent === ancestor) break;
     tail.unshift(path.basename(ancestor));
     ancestor = parent;
   }
-  if (fs.existsSync(ancestor)) {
+  if (lstatExists(ancestor)) {
     try {
       const realAnc = fs.realpathSync(ancestor);
       return tail.length ? path.join(realAnc, ...tail) : realAnc;
-    } catch {
-      return normalized;
+    } catch (err) {
+      throw new WebsiteGPSError(
+        ERROR_CODES.SECURITY_BLOCK,
+        `Failed to resolve canonical path for ${label}: ${err.message}`
+      );
     }
   }
   return normalized;
 }
 
 function assertContainedPath(rootDir, targetPath, label, opts = {}) {
-  const resolvedRoot = resolveWithRealAncestor(rootDir);
-  const resolvedTarget = resolveWithRealAncestor(targetPath);
+  const resolvedRoot = resolveWithRealAncestor(rootDir, `${label}:root`);
+  const resolvedTarget = resolveWithRealAncestor(targetPath, label);
   const rel = path.relative(resolvedRoot, resolvedTarget);
   if ((!opts.allowRoot && rel === '') || rel.startsWith('..') || path.isAbsolute(rel)) {
     throw new WebsiteGPSError(

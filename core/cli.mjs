@@ -607,6 +607,9 @@ function cmdInspect(args, flags) {
 
   const guideOnly = isTrueFlag(flags, 'guide-only');
   const raw = isTrueFlag(flags, 'raw');
+  if (raw && !guideOnly) {
+    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, '--raw on inspect requires --guide-only');
+  }
   if (!capId) {
     if (guideOnly) {
       throw new WebsiteGPSError(
@@ -645,12 +648,6 @@ function cmdInspect(args, flags) {
       capability_id: capId,
       guide,
     });
-  }
-  if (raw) {
-    throw new WebsiteGPSError(
-      ERROR_CODES.ARGUMENT_ERROR,
-      '--raw on inspect requires --guide-only'
-    );
   }
   const runners = Array.from(
     new Set(

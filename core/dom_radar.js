@@ -679,6 +679,7 @@
 
   function isElementVisible(el, styleCache, opts) {
     if (!isElementNode(el)) return false;
+    if (domGet(el, 'isConnected') === false) return false;
     if (hasHiddenAncestor(el, styleCache)) return false;
     const cs = getStyle(el, styleCache);
     if (cs.visibility === 'hidden' || cs.visibility === 'collapse') return false;
@@ -3442,6 +3443,27 @@
     return UI_DISABLED_CLASS_RE.test(cls);
   }
 
+  function isSelectOptionEnabled(optEl) {
+    if (!optEl || domGet(optEl, 'disabled')) return false;
+    const parent = domGet(optEl, 'parentElement');
+    if (parent && getTag(parent) === 'optgroup' && domGet(parent, 'disabled')) return false;
+    return true;
+  }
+
+  function normalizeWaitBounds(options) {
+    const rawTimeout = options && options.timeoutMs;
+    const timeoutMs =
+      rawTimeout !== undefined && rawTimeout !== null && rawTimeout !== '' && Number.isFinite(Number(rawTimeout))
+        ? Math.max(0, Number(rawTimeout))
+        : 5000;
+    const rawInterval = options && options.intervalMs;
+    const intervalMs =
+      rawInterval !== undefined && rawInterval !== null && rawInterval !== '' && Number.isFinite(Number(rawInterval))
+        ? Math.max(10, Math.min(Number(rawInterval), 60000))
+        : 50;
+    return { timeoutMs, intervalMs };
+  }
+
   function selectOption(target, valueOrLabel, opts) {
     const el = resolveTargetEl(target, opts);
     if (!el) return maybeAttachDiff({ ok: false, error: 'TARGET_NOT_FOUND' }, opts);
@@ -3453,22 +3475,29 @@
     }
 
     const wanted = String(valueOrLabel == null ? '' : valueOrLabel).trim();
+    if (!wanted) {
+      return maybeAttachDiff({ ok: false, error: 'OPTION_NOT_FOUND', ref: assignRef(el), wanted }, opts);
+    }
     const wantedLower = wanted.toLowerCase();
+    const allowCI = !opts || opts.caseInsensitive !== false;
     const tag = getTag(el);
     const win = getOwnerWin(el);
 
     if (tag === 'select') {
-      const optionsList = Array.from(domCall(el, 'querySelectorAll', 'option') || []);
+      if (isControlDisabled(el)) {
+        return maybeAttachDiff({ ok: false, error: 'TARGET_DISABLED', ref: assignRef(el) }, opts);
+      }
+      const optionsList = Array.from(domCall(el, 'querySelectorAll', 'option') || []).filter(isSelectOptionEnabled);
       let matched =
-        optionsList.find((o) => !domGet(o, 'disabled') && String(domGet(o, 'value') ?? '') === wanted) ||
-        optionsList.find((o) => !domGet(o, 'disabled') && cleanText(domGet(o, 'textContent') || '') === wanted) ||
-        optionsList.find((o) => !domGet(o, 'disabled') && cleanText(getAttr(o, 'label') || '') === wanted);
-      if (!matched && opts && opts.caseInsensitive !== false) {
+        optionsList.find((o) => String(domGet(o, 'value') ?? '') === wanted) ||
+        optionsList.find((o) => cleanText(domGet(o, 'textContent') || '') === wanted) ||
+        optionsList.find((o) => getAttr(o, 'label') !== null && cleanText(getAttr(o, 'label') || '') === wanted);
+      if (!matched && allowCI) {
         matched = optionsList.find(
           (o) =>
-            !domGet(o, 'disabled') &&
-            (String(domGet(o, 'value') ?? '').toLowerCase() === wantedLower ||
-              cleanText(domGet(o, 'textContent') || '').toLowerCase() === wantedLower)
+            String(domGet(o, 'value') ?? '').toLowerCase() === wantedLower ||
+            cleanText(domGet(o, 'textContent') || '').toLowerCase() === wantedLower ||
+            (getAttr(o, 'label') !== null && cleanText(getAttr(o, 'label') || '').toLowerCase() === wantedLower)
         );
       }
       if (!matched) {
@@ -3500,15 +3529,24 @@
     const items = Array.from(
       domCall(el, 'querySelectorAll', '[role="option"], [role="menuitem"], [role="menuitemradio"], [role="radio"]') || []
     ).filter((item) => isElementVisible(item, styleCache) && !isControlDisabled(item));
+    const attrVal = (o) => {
+      const dv = getAttr(o, 'data-value');
+      if (dv !== null) return dv;
+      const v = getAttr(o, 'value');
+      return v !== null ? v : null;
+    };
     let matchedItem =
-      items.find((o) => (getAttr(o, 'data-value') || getAttr(o, 'value') || '') === wanted) ||
+      items.find((o) => {
+        const v = attrVal(o);
+        return v !== null && v === wanted;
+      }) ||
       items.find((o) => cleanText(domGet(o, 'textContent') || '') === wanted) ||
-      items.find((o) => cleanText(getAttr(o, 'aria-label') || '') === wanted);
-    if (!matchedItem && (!opts || opts.caseInsensitive !== false)) {
+      items.find((o) => getAttr(o, 'aria-label') !== null && cleanText(getAttr(o, 'aria-label') || '') === wanted);
+    if (!matchedItem && allowCI) {
       matchedItem = items.find(
         (o) =>
           cleanText(domGet(o, 'textContent') || '').toLowerCase() === wantedLower ||
-          cleanText(getAttr(o, 'aria-label') || '').toLowerCase() === wantedLower
+          (getAttr(o, 'aria-label') !== null && cleanText(getAttr(o, 'aria-label') || '').toLowerCase() === wantedLower)
       );
     }
     if (!matchedItem) {
@@ -3522,8 +3560,7 @@
 
   function waitVisible(targetOrLocator, opts) {
     const options = opts || {};
-    const timeoutMs = options.timeoutMs !== undefined ? options.timeoutMs : 5000;
-    const intervalMs = options.intervalMs !== undefined ? options.intervalMs : 50;
+    const { timeoutMs, intervalMs } = normalizeWaitBounds(options);
     const start = Date.now();
 
     return new Promise((resolve) => {
@@ -3546,8 +3583,7 @@
 
   function waitGone(targetOrLocator, opts) {
     const options = opts || {};
-    const timeoutMs = options.timeoutMs !== undefined ? options.timeoutMs : 5000;
-    const intervalMs = options.intervalMs !== undefined ? options.intervalMs : 50;
+    const { timeoutMs, intervalMs } = normalizeWaitBounds(options);
     const start = Date.now();
 
     return new Promise((resolve) => {
@@ -3570,8 +3606,7 @@
 
   function waitEnabled(targetOrLocator, opts) {
     const options = opts || {};
-    const timeoutMs = options.timeoutMs !== undefined ? options.timeoutMs : 5000;
-    const intervalMs = options.intervalMs !== undefined ? options.intervalMs : 50;
+    const { timeoutMs, intervalMs } = normalizeWaitBounds(options);
     const start = Date.now();
 
     return new Promise((resolve) => {

@@ -536,16 +536,19 @@ export function validateSites(opts = {}) {
           });
         }
 
-        // Verify depends_on and mode.trigger_locator references resolve within pageLocKeys
+        // Verify depends_on (locators, mode IDs, or overlay IDs per SPEC.md) and mode.trigger_locator
+        const pageValidDeps = new Set(pageLocKeys);
+        for (const mKey of Object.keys(pageObj.modes || {})) pageValidDeps.add(mKey);
+        for (const ovKey of Object.keys(pageObj.overlays || {})) pageValidDeps.add(ovKey);
         const checkDependsOn = (locMap, basePath) => {
           for (const [locName, spec] of Object.entries(locMap || {})) {
             if (!spec || !Array.isArray(spec.depends_on)) continue;
             for (const dep of spec.depends_on) {
-              if (!pageLocKeys.has(dep)) {
+              if (!pageValidDeps.has(dep)) {
                 errors.push({
                   file: full,
                   path: `${basePath}.${locName}.depends_on`,
-                  message: `Dangling depends_on locator "${dep}" not found in page locators or shared bundles`,
+                  message: `Dangling depends_on locator "${dep}" not found in page locators, modes, overlays, or shared bundles`,
                 });
               }
             }
@@ -629,15 +632,33 @@ export function validateSites(opts = {}) {
             }
           }
         }
-        // Verify explicitly declared guide file exists
+        // Verify explicitly declared guide file stays inside capDir and is a regular file
         const capDir = path.dirname(full);
+        const isContainedFile = (baseDir, relPath) => {
+          const resolvedBase = path.resolve(baseDir);
+          const resolvedTarget = path.resolve(baseDir, relPath);
+          const rel = path.relative(resolvedBase, resolvedTarget);
+          if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+            return { ok: false, reason: 'escapes capability directory', target: resolvedTarget };
+          }
+          let st;
+          try {
+            st = fs.statSync(resolvedTarget);
+          } catch {
+            return { ok: false, reason: 'does not exist', target: resolvedTarget };
+          }
+          if (!st.isFile()) {
+            return { ok: false, reason: 'is not a regular file', target: resolvedTarget };
+          }
+          return { ok: true, target: resolvedTarget };
+        };
         if (typeof capObj.guide === 'string' && capObj.guide.trim()) {
-          const guidePath = path.join(capDir, capObj.guide);
-          if (!fs.existsSync(guidePath)) {
+          const gCheck = isContainedFile(capDir, capObj.guide);
+          if (!gCheck.ok) {
             errors.push({
               file: full,
               path: '$.guide',
-              message: `Declared guide file "${capObj.guide}" does not exist`,
+              message: `Declared guide file "${capObj.guide}" ${gCheck.reason}`,
             });
           }
         }
@@ -658,14 +679,15 @@ export function validateSites(opts = {}) {
             }
           }
           if (strat && strat.runner) {
-            const runnerPath = path.join(capDir, strat.runner);
-            if (!fs.existsSync(runnerPath)) {
+            const rCheck = isContainedFile(capDir, strat.runner);
+            if (!rCheck.ok) {
               errors.push({
                 file: full,
                 path: `$.strategies[${si}].runner`,
-                message: `Declared runner file "${strat.runner}" does not exist`,
+                message: `Declared runner file "${strat.runner}" ${rCheck.reason}`,
               });
             } else {
+              const runnerPath = rCheck.target;
               const runnerSrc = fs.readFileSync(runnerPath, 'utf8');
               try {
                 new vm.Script(runnerSrc, { filename: runnerPath });
@@ -754,12 +776,26 @@ export function validateSites(opts = {}) {
     const regDir = path.dirname(registryPath);
     fs.mkdirSync(regDir, { recursive: true });
     const tmpReg = path.join(regDir, `.registry.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`);
+    const retryable = new Set(['EPERM', 'EACCES', 'EBUSY']);
     try {
-      fs.writeFileSync(tmpReg, JSON.stringify(compiledRegistry, null, 2) + '\n', 'utf8');
-      fs.renameSync(tmpReg, registryPath);
+      fs.writeFileSync(tmpReg, JSON.stringify(compiledRegistry, null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });
+      const maxAttempts = process.platform === 'win32' ? 4 : 1;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          fs.renameSync(tmpReg, registryPath);
+          break;
+        } catch (err) {
+          if (attempt < maxAttempts && err && retryable.has(err.code)) {
+            const until = Date.now() + attempt * 15;
+            while (Date.now() < until) {}
+            continue;
+          }
+          throw err;
+        }
+      }
     } catch (err) {
       try {
-        if (fs.existsSync(tmpReg)) fs.unlinkSync(tmpReg);
+        fs.unlinkSync(tmpReg);
       } catch {}
       throw err;
     }

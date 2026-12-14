@@ -94,6 +94,31 @@ describe('core/validator.mjs static integrity gates (runner.js syntax, depends_o
       assert.match(msgs, /Dangling mode trigger_locator "ghost_trigger_slot"/);
       assert.match(msgs, /Declared guide file "MISSING_GUIDE\.md" does not exist/);
       assert.match(msgs, /Runner JS syntax error/);
+
+      // Traversal escape in guide/runner must also be blocked cleanly (never escaping capDir)
+      fs.writeFileSync(
+        path.join(siteDir, 'capabilities', 'do_work', 'capability.json'),
+        JSON.stringify({
+          v: 1,
+          id: 'do_work',
+          title: 'Do Work',
+          description: 'Traversal guide and runner test.',
+          status: 'draft',
+          guide: '../../site.md',
+          pages: ['main'],
+          annotations: { readOnlyHint: true, untrustedContentHint: false, consequentialHint: false, debugging: false },
+          inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+          strategies: [{ type: 'dom_extract', description: 'Escape runner.', runner: '../../escape.js', entry: 'runWork' }],
+          retry_policy: 'as_is',
+          verify: { description: 'Done.', strategy: 'output_schema' },
+          updated_at: '2026-12-15T00:00:00Z',
+        })
+      );
+      const escRes = validateSites({ sitesDir: tmpSites });
+      assert.equal(escRes.ok, false);
+      const escMsgs = escRes.errors.map((e) => e.message).join('\n');
+      assert.match(escMsgs, /Declared guide file "\.\.\/\.\.\/site\.md" escapes capability directory/);
+      assert.match(escMsgs, /Declared runner file "\.\.\/\.\.\/escape\.js" escapes capability directory/);
     } finally {
       fs.rmSync(tmpSites, { recursive: true, force: true });
     }

@@ -131,8 +131,10 @@ Defined formally in `schemas/locators.schema.json`:
 - Generic Synthetic Interaction Atoms (all support `{ withDiff: true }`; blocked with `READ_ONLY_MODE` + `rect` when `setReadOnly(true)` is active):
   - `setControlledValue(target, value, opts)` — prototype value setter + React `_valueTracker` reset + `input`/`change` events
   - `fillRichParagraphs(target, paragraphsOrText, opts)` — ProseMirror / `contenteditable` `<p>` paragraph writer
+  - `selectOption(target, valueOrLabel, opts)` — native `<select>` (prototype value setter + `<optgroup disabled>` guard) and ARIA `listbox`/`menu`/`radiogroup` option selector
   - `dispatchMouseSequence(target, opts)` — `pointerdown` → `mousedown` → `pointerup` → `mouseup` → `click` with iframe-adjusted coordinates
-  - `waitEnabled(targetOrLocator, opts)` — awaits visible & enabled state (`!disabled && aria-disabled !== 'true'`)
+  - `waitVisible(targetOrLocator, opts)` / `waitGone(targetOrLocator, opts)` — bounded polling waiters for element mount/visibility or disappearance/detachment
+  - `waitEnabled(targetOrLocator, opts)` — awaits visible & enabled state (`!disabled && aria-disabled !== 'true'` + UI-kit disabled classes)
   - `probeFloatingFeedback(opts)` — captures visible toasts/alerts/popups/modals while **explicitly excluding `[contenteditable]`, `<textarea>`, and `<input>` editor bodies**
 - W3C WebMCP: `probeWebMCP(opts)`, `executeWebMCP(toolName, args, opts)`
 
