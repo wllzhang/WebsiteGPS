@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 4,
   "guide": "GUIDE.md",
-  "pages": ["audio_upload"],
+  "pages": [
+    "audio_upload"
+  ],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -16,14 +18,37 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "album_id": { "type": "string", "description": "Target Ximalaya album identifier." },
-      "title": { "type": "string", "description": "Audio track title." },
-      "mp3": { "type": "string", "description": "Audio MP3 file path." },
-      "intro": { "type": "string", "description": "Track summary/introduction text." },
-      "cover": { "type": "string", "description": "Optional track cover image path." },
-      "lrc": { "type": "string", "description": "Optional synchronized LRC subtitle/lyrics file path." }
+      "album_id": {
+        "type": "string",
+        "description": "Target Ximalaya album identifier."
+      },
+      "title": {
+        "type": "string",
+        "description": "Audio track title."
+      },
+      "mp3": {
+        "type": "string",
+        "description": "Audio MP3 file path."
+      },
+      "intro": {
+        "type": "string",
+        "description": "Track summary/introduction text."
+      },
+      "cover": {
+        "type": "string",
+        "description": "Optional track cover image path."
+      },
+      "lrc": {
+        "type": "string",
+        "description": "Optional synchronized LRC subtitle/lyrics file path."
+      }
     },
-    "required": ["album_id", "title", "mp3", "intro"],
+    "required": [
+      "album_id",
+      "title",
+      "mp3",
+      "intro"
+    ],
     "additionalProperties": false
   },
   "strategies": [
@@ -31,13 +56,24 @@
       "type": "slot_workflow",
       "description": "Upload MP3, select album, fill title/intro/optional cover and LRC, and save draft.",
       "slots": {
-        "required": ["audio_file_input", "album_select", "track_title_input", "track_intro_editor", "save_draft_btn"],
-        "optional": ["cover_file_input", "lrc_file_input"]
+        "required": [
+          "audio_file_input",
+          "album_select",
+          "track_title_input",
+          "track_intro_editor",
+          "save_draft_btn"
+        ],
+        "optional": [
+          "cover_file_input",
+          "lrc_file_input"
+        ]
       }
     }
   ],
-  "modes": ["draft", "ready_handoff"],
-  "default_mode": "draft",
+  "modes": [
+    "draft",
+    "ready_handoff"
+  ],
   "retry_policy": "check_first",
   "risk_control": {
     "max_retries": 1,

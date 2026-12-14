@@ -2,11 +2,13 @@
   "v": 1,
   "id": "generate_image",
   "title": "Generate Image via Google Flow",
-  "description": "Generates an image across 14 native ratios via same-origin page_fetch fast path with UI slot_workflow fallback and credit budget guardrails.",
+  "description": "Generates an image across 14 native ratios in a Google Flow project canvas with credit budget and unusual-activity guardrails.",
   "status": "verified",
   "verify_count": 5,
   "guide": "GUIDE.md",
-  "pages": ["project_canvas"],
+  "pages": [
+    "project_canvas"
+  ],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -16,34 +18,54 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "prompt": { "type": "string", "description": "Image generation prompt text." },
-      "aspect_ratio": { "type": "string", "description": "One of 14 native aspect ratios (e.g. 16:9, 9:16, 1:1, 4:3, 3:4, 21:9)." },
-      "resolution": { "type": "string", "description": "Output resolution tier ('1k' or '2k')." },
-      "refs": { "type": "array", "description": "Optional list of up to 10 reference image paths (forces UI upload fallback)." },
-      "max_credits": { "type": "number", "description": "Hard credit budget ceiling checked before submitting paid generation." }
+      "prompt": {
+        "type": "string",
+        "description": "Image generation prompt text."
+      },
+      "aspect_ratio": {
+        "type": "string",
+        "description": "One of 14 native aspect ratios (e.g. 16:9, 9:16, 1:1, 4:3, 3:4, 21:9)."
+      },
+      "resolution": {
+        "type": "string",
+        "description": "Output resolution tier ('1k' or '2k')."
+      },
+      "refs": {
+        "type": "array",
+        "description": "Optional list of up to 10 reference image paths."
+      },
+      "max_credits": {
+        "type": "number",
+        "description": "Hard credit budget ceiling checked before submitting paid generation."
+      }
     },
-    "required": ["prompt"],
+    "required": [
+      "prompt"
+    ],
     "additionalProperties": false
   },
   "strategies": [
     {
-      "type": "page_fetch",
-      "description": "In-page same-origin direct fast path using active browser session credentials (text-only prompts).",
-      "endpoint": "/api/generate",
-      "method": "POST",
-      "fallback_on": ["UNAVAILABLE", "EMPTY_RESULT"]
-    },
-    {
       "type": "slot_workflow",
-      "description": "Fallback to UI prompt fill, optional reference uploads, credit preview check, and Generate click.",
+      "description": "Fill ProseMirror prompt, apply settings/references, check live credit preview, and trigger Generate when requested.",
       "slots": {
-        "required": ["prompt_input", "generate_btn"],
-        "optional": ["reference_file_input"]
+        "required": [
+          "prompt_input",
+          "generate_btn"
+        ],
+        "optional": [
+          "add_media_btn",
+          "settings_btn",
+          "reference_file_input"
+        ]
       }
     }
   ],
-  "modes": ["ready_handoff", "submit", "checkpoint"],
-  "default_mode": "ready_handoff",
+  "modes": [
+    "ready_handoff",
+    "submit",
+    "checkpoint"
+  ],
   "checkpoints": [
     {
       "id": "credit_budget_guard",

@@ -87,12 +87,15 @@
       "verify_count": 4
     },
     "save_draft_btn": {
-      "description": "Save article as draft button (保存为草稿).",
+      "description": "Save article as draft button (#js_submit button, 保存为草稿; NEVER click .mass_send).",
       "primary": {
         "type": "role_name",
         "role": "button",
         "name": { "zh": ["保存为草稿", "保存草稿"], "en": ["Save Draft"] }
       },
+      "fallbacks": [
+        { "locator": { "type": "css", "selector": "#js_submit button" }, "status": "verified" }
+      ],
       "allow_methods": ["click", "wait"],
       "status": "verified",
       "verify_count": 5,
@@ -100,7 +103,7 @@
         "tag": "button",
         "role": "button",
         "id": "js_submit",
-        "semanticClasses": ["weui-desktop-btn", "mp-save-draft-btn"],
+        "semanticClasses": ["weui-desktop-btn"],
         "text": "保存为草稿",
         "ariaName": "保存为草稿",
         "ancestorSig": [

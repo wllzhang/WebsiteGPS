@@ -65,7 +65,7 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
         <input placeholder="输入短标题" />
         <div contenteditable="true" class="input-editor"></div>
         <div class="form-btns">
-          <button data-testid="channels-save-draft" class="weui-desktop-btn channels-draft-btn">保存草稿</button>
+          <button class="weui-desktop-btn">保存草稿</button>
         </div>
       </main>`;
     w.eval(RADAR_SRC);
@@ -84,68 +84,83 @@ test('Phase 4A · Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bili
     w.close();
   });
 
-  await t.test('executes xiaohongshu.com/creator page_bridge (closed shadow host + Pinia store + empty fallback)', async () => {
+  await t.test('executes xiaohongshu.com/creator page_bridge (Pinia auth + closed-shadow host + TipTap topics) and xueqiu quote runner', async () => {
     const runnerSrc = fs.readFileSync(
       path.join(SITES_DIR, 'xiaohongshu.com/creator/capabilities/save_note_draft/runner.js'),
       'utf8'
     );
 
-    // 1. Primary bridge: <xhs-publish-btn>._onSaveDraft
+    // 1. Logged-in Pinia store + <xhs-publish-btn> host + TipTap topics
     const w1 = new Window({ url: 'https://creator.xiaohongshu.com/publish/publish' });
-    w1.document.body.innerHTML = '<xhs-publish-btn></xhs-publish-btn>';
-    let hostCalled = false;
-    w1.document.querySelector('xhs-publish-btn')._onSaveDraft = async () => {
-      hostCalled = true;
-      return 'draft_ok';
+    w1.document.body.innerHTML = `
+      <div id="app"></div>
+      <input class="d-text" placeholder="填写标题会有更多赞哦" />
+      <div class="tiptap ProseMirror" contenteditable="true"><a class="tiptap-topic">#WebsiteGPS</a></div>
+      <xhs-publish-btn></xhs-publish-btn>`;
+    w1.document.querySelector('#app').__vue_app__ = {
+      config: {
+        globalProperties: {
+          $pinia: {
+            _s: new Map([['user', { loggedIn: true }]]),
+          },
+        },
+      },
     };
     w1.eval(runnerSrc);
-    const res1 = await w1.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].triggerSaveDraftBridge();
+    const res1 = w1.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].probeCreatorBridge();
     assert.equal(res1.ok, true);
-    assert.equal(hostCalled, true);
     assert.equal(res1.strategy_used, 'page_bridge');
-    assert.equal(res1.data.bridge, 'closed_shadow_host');
+    assert.equal(res1.data.has_pinia, true);
+    assert.equal(res1.data.has_closed_publish_host, true);
+    assert.equal(res1.data.tiptap_topic_count, 1);
+    assert.deepStrictEqual(Array.from(res1.data.tiptap_topics), ['#WebsiteGPS']);
     w1.close();
 
-    // 2. Secondary bridge: Vue 3 Pinia store
+    // 2. Logged-out Pinia user store -> AUTH_REQUIRED
     const w2 = new Window({ url: 'https://creator.xiaohongshu.com/publish/publish' });
     w2.document.body.innerHTML = '<div id="app"></div>';
-    let piniaCalled = false;
     w2.document.querySelector('#app').__vue_app__ = {
       config: {
         globalProperties: {
           $pinia: {
-            _s: new Map([['publish', { saveDraft: async () => { piniaCalled = true; return 'pinia_ok'; } }]]),
+            _s: new Map([['user', { loggedIn: false }]]),
           },
         },
       },
     };
     w2.eval(runnerSrc);
-    const res2 = await w2.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].triggerSaveDraftBridge();
-    assert.equal(res2.ok, true);
-    assert.equal(piniaCalled, true);
-    assert.equal(res2.data.bridge, 'vue_pinia');
+    const res2 = w2.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].probeCreatorBridge();
+    assert.equal(res2.ok, false);
+    assert.equal(res2.error.code, 'AUTH_REQUIRED');
     w2.close();
 
-    // 3. Unavailable -> honest EMPTY_RESULT for slot_workflow fallback
+    // 3. Unmounted editor surface -> honest EMPTY_RESULT
     const w3 = new Window({ url: 'https://creator.xiaohongshu.com/publish/publish' });
     w3.document.body.innerHTML = '<div id="app"></div>';
     w3.eval(runnerSrc);
-    const res3 = await w3.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].triggerSaveDraftBridge();
+    const res3 = w3.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].probeCreatorBridge();
     assert.equal(res3.ok, false);
     assert.equal(res3.error.code, 'EMPTY_RESULT');
     w3.close();
 
-    // 4. Post-dispatch error MUST emit outcome: 'unknown' (forbidding blind retry/fallback)
-    const w4 = new Window({ url: 'https://creator.xiaohongshu.com/publish/publish' });
-    w4.document.body.innerHTML = '<xhs-publish-btn></xhs-publish-btn>';
-    w4.document.querySelector('xhs-publish-btn')._onSaveDraft = async () => {
-      throw new Error('network dropped mid-save');
-    };
-    w4.eval(runnerSrc);
-    const res4 = await w4.__gpsRunners['xiaohongshu.com/creator/save_note_draft'].triggerSaveDraftBridge();
-    assert.equal(res4.ok, false);
-    assert.equal(res4.outcome, 'unknown');
-    assert.equal(res4.error.code, 'EVAL_ERROR');
+    // 4. Xueqiu stock quote runner (page_fetch + DOM fallback)
+    const xqRunner = fs.readFileSync(
+      path.join(SITES_DIR, 'xueqiu.com/capabilities/read_stock_quote/runner.js'),
+      'utf8'
+    );
+    const w4 = new Window({ url: 'https://xueqiu.com/S/SH600519' });
+    w4.fetch = async () => ({
+      ok: true,
+      json: async () => ({
+        data: { items: [{ quote: { symbol: 'SH600519', name: '贵州茅台', current: 1520.5, percent: 1.25 }, market: { status: '交易中' } }] },
+      }),
+    });
+    w4.eval(xqRunner);
+    const xqRes = await w4.__gpsRunners['xueqiu.com/read_stock_quote'].readStockQuote({ symbol: 'SH600519' });
+    assert.equal(xqRes.ok, true);
+    assert.equal(xqRes.strategy_used, 'page_fetch');
+    assert.equal(xqRes.data.name, '贵州茅台');
+    assert.equal(xqRes.data.price, '1520.5');
     w4.close();
   });
 

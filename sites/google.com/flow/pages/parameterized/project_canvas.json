@@ -16,13 +16,32 @@
   ],
   "locators": {
     "prompt_input": {
-      "description": "Primary prompt text input box in the project canvas.",
+      "description": "Primary ProseMirror prompt editor in the Flow project canvas.",
       "primary": {
-        "type": "role_name",
-        "role": "textbox",
-        "name": { "en": ["Prompt", "Describe", "What do you want to create"], "zh": ["提示词", "描述"], "ja": ["プロンプト", "説明"] }
+        "type": "css",
+        "selector": "div.ProseMirror, [role='textbox'][contenteditable='true'], textarea"
       },
-      "allow_methods": ["fill", "focus", "read"],
+      "allow_methods": ["rich_fill", "fill", "focus", "read"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "add_media_btn": {
+      "description": "Add media / reference ingredients menu trigger button.",
+      "primary": {
+        "type": "css",
+        "selector": "button[aria-label='Add media menu']"
+      },
+      "allow_methods": ["click"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "settings_btn": {
+      "description": "Generation settings popover trigger (aspect ratio, model, resolution, outputs).",
+      "primary": {
+        "type": "css",
+        "selector": "button[aria-label='Settings trigger']"
+      },
+      "allow_methods": ["click"],
       "status": "verified",
       "verify_count": 5
     },

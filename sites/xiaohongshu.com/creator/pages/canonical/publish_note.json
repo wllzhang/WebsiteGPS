@@ -14,8 +14,11 @@
       "description": "Multi-image carousel publishing mode (上传图文).",
       "locators": {
         "image_file_input": {
-          "description": "File input accepting image carousel files.",
-          "primary": { "type": "css", "selector": "input[type='file'][accept*='image']" },
+          "description": "File input accepting image carousel files (.jpg/.png/.webp; accept may omit literal 'image').",
+          "primary": {
+            "type": "css",
+            "selector": "input.upload-input[accept*='.jpg'], input.upload-input[accept*='image'], input.upload-input, input[type='file'][accept*='image']"
+          },
           "allow_methods": ["upload"],
           "status": "verified"
         }
@@ -25,8 +28,11 @@
       "description": "MP4 video publishing mode (上传视频) with custom cover editor modal.",
       "locators": {
         "video_file_input": {
-          "description": "File input accepting MP4 video uploads.",
-          "primary": { "type": "css", "selector": "input[type='file'][accept*='video']" },
+          "description": "File input accepting MP4/MOV video uploads.",
+          "primary": {
+            "type": "css",
+            "selector": "input.upload-input[accept*='video'], input[type='file'][accept*='mp4'], input.upload-input"
+          },
           "allow_methods": ["upload"],
           "status": "verified"
         },
@@ -41,10 +47,10 @@
   },
   "locators": {
     "note_title_input": {
-      "description": "Note title input (weighted Chinese/English counter protection).",
+      "description": "Note title input (weighted Chinese/English counter protection, limit 20 weighted chars).",
       "primary": {
         "type": "css",
-        "selector": "input[placeholder*='填写标题'], input[placeholder*='标题']"
+        "selector": "input.d-text[placeholder*='填写标题'], input[placeholder*='填写标题'], input[placeholder*='标题']"
       },
       "allow_methods": ["fill", "read", "focus"],
       "status": "verified",
@@ -54,24 +60,44 @@
       "description": "TipTap contenteditable caption editor supporting clickable <a class='tiptap-topic'> tags.",
       "primary": {
         "type": "css",
-        "selector": ".tiptap.ProseMirror[contenteditable='true'], [role='textbox'][contenteditable='true']"
+        "selector": "div.tiptap.ProseMirror[contenteditable='true'], div.tiptap.ProseMirror, [role='textbox'][contenteditable='true']"
       },
       "allow_methods": ["rich_fill", "focus", "read"],
       "status": "verified",
       "verify_count": 5
     },
+    "original_switch": {
+      "description": "Original declaration switch (.original-wrapper .d-switch; NEVER click broad .custom-switch-card .d-switch which hits schedule toggle).",
+      "primary": {
+        "type": "css",
+        "selector": ".original-wrapper .d-switch"
+      },
+      "allow_methods": ["click"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "original_modal_checkbox": {
+      "description": "Agreement checkbox simulator inside the Original Declaration modal.",
+      "primary": {
+        "type": "css",
+        "selector": ".originalContainer .d-checkbox-simulator"
+      },
+      "allow_methods": ["click", "check"],
+      "status": "verified",
+      "verify_count": 4
+    },
     "publish_btn_host": {
-      "description": "Closed-shadowRoot host custom element exposing _onSaveDraft / _onPublish hooks.",
+      "description": "Closed-shadowRoot host custom element (<xhs-publish-btn>) containing the Save Draft and Publish buttons.",
       "primary": {
         "type": "css",
         "selector": "xhs-publish-btn"
       },
-      "allow_methods": ["click", "wait"],
+      "allow_methods": ["read", "wait"],
       "status": "verified",
       "verify_count": 5
     },
     "save_draft_role_btn": {
-      "description": "Fallback ARIA button locator for Save Draft (暂存离开) when shadow host bridge is unavailable.",
+      "description": "ARIA role button locator for Save Draft (暂存离开) inside <xhs-publish-btn> closed shadow DOM.",
       "primary": {
         "type": "role_name",
         "role": "button",

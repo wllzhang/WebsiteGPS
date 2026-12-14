@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 4,
   "guide": "GUIDE.md",
-  "pages": ["inbox_compose"],
+  "pages": [
+    "inbox_compose"
+  ],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -16,13 +18,32 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "account_index": { "type": "integer", "description": "Gmail /mail/u/:account_index/ session slot (default 0)." },
-      "to": { "type": "array", "description": "One or more recipient email addresses." },
-      "subject": { "type": "string", "description": "Email subject line." },
-      "body": { "type": "string", "description": "Plain-text or paragraph-delimited email body." },
-      "attachments": { "type": "array", "description": "Optional list of local file paths to attach and verify in UI." }
+      "account_index": {
+        "type": "integer",
+        "description": "Gmail /mail/u/:account_index/ session slot (default 0)."
+      },
+      "to": {
+        "type": "array",
+        "description": "One or more recipient email addresses."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Email subject line."
+      },
+      "body": {
+        "type": "string",
+        "description": "Plain-text or paragraph-delimited email body."
+      },
+      "attachments": {
+        "type": "array",
+        "description": "Optional list of local file paths to attach and verify in UI."
+      }
     },
-    "required": ["to", "subject", "body"],
+    "required": [
+      "to",
+      "subject",
+      "body"
+    ],
     "additionalProperties": false
   },
   "strategies": [
@@ -30,13 +51,22 @@
       "type": "slot_workflow",
       "description": "Click Compose, fill To/Subject/Body, upload optional attachments, wait for Draft saved indicator, and stop in draft mode.",
       "slots": {
-        "required": ["compose_btn", "to_input", "subject_input", "body_textbox"],
-        "optional": ["attach_file_input"]
+        "required": [
+          "compose_btn",
+          "to_input",
+          "subject_input",
+          "body_textbox"
+        ],
+        "optional": [
+          "attach_file_input"
+        ]
       }
     }
   ],
-  "modes": ["draft", "ready_handoff"],
-  "default_mode": "draft",
+  "modes": [
+    "draft",
+    "ready_handoff"
+  ],
   "retry_policy": "check_first",
   "risk_control": {
     "max_retries": 1,

@@ -27,7 +27,9 @@
         "description": "Target work title visible in the short-manage list."
       }
     },
-    "required": ["book_title"],
+    "required": [
+      "book_title"
+    ],
     "additionalProperties": false
   },
   "strategies": [
@@ -35,13 +37,19 @@
       "type": "slot_workflow",
       "description": "Locate eligible or pending-sign work row in short-manage and trigger contract drawer or letsign.com redirect.",
       "slots": {
-        "required": ["apply_contract_btn"],
-        "optional": ["pending_sign_btn"]
+        "required": [
+          "apply_contract_btn"
+        ],
+        "optional": [
+          "pending_sign_btn"
+        ]
       }
     }
   ],
-  "modes": ["ready_handoff", "checkpoint"],
-  "default_mode": "checkpoint",
+  "modes": [
+    "ready_handoff",
+    "checkpoint"
+  ],
   "checkpoints": [
     {
       "id": "contract_otp",

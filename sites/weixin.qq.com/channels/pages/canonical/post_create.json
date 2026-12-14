@@ -49,7 +49,7 @@
       "root_hint": "shadow:wujie-app",
       "primary": {
         "type": "css",
-        "selector": "input[placeholder*='短标题'], input[placeholder*='标题']",
+        "selector": "input[placeholder*='填写标题'], input[placeholder*='短标题'], input[placeholder*='标题']",
         "root_hint": "shadow:wujie-app"
       },
       "allow_methods": ["fill", "read"],
@@ -61,7 +61,7 @@
       "root_hint": "shadow:wujie-app",
       "primary": {
         "type": "css",
-        "selector": "[contenteditable='true'], .input-editor",
+        "selector": "div.input-editor, [contenteditable='true']",
         "root_hint": "shadow:wujie-app"
       },
       "allow_methods": ["rich_fill", "focus", "read"],
@@ -97,8 +97,7 @@
       "fingerprint": {
         "tag": "button",
         "role": "button",
-        "stableAttrs": { "data-testid": "channels-save-draft" },
-        "semanticClasses": ["weui-desktop-btn", "channels-draft-btn"],
+        "semanticClasses": ["weui-desktop-btn"],
         "text": "保存草稿",
         "ariaName": "保存草稿",
         "ancestorSig": [

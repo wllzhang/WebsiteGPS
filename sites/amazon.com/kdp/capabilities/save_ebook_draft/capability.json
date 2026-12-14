@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 3,
   "guide": "GUIDE.md",
-  "pages": ["title_setup"],
+  "pages": [
+    "title_setup"
+  ],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -16,19 +18,56 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "draft_id": { "type": "string", "description": "Optional KDP title-setup draft ID to resume an existing draft without creating duplicates." },
-      "epub": { "type": "string", "description": "EPUB manuscript file path." },
-      "cover": { "type": "string", "description": "Cover image file path." },
-      "title": { "type": "string", "description": "Book title string." },
-      "subtitle": { "type": "string", "description": "Optional book subtitle." },
-      "author_first": { "type": "string", "description": "Optional author first name." },
-      "author_last": { "type": "string", "description": "Optional author last name." },
-      "description_html": { "type": "string", "description": "Optional book description HTML." },
-      "keywords": { "type": "array", "description": "Up to 7 KDP search keywords." },
-      "list_price": { "type": "number", "description": "Optional USD list price." },
-      "ai_generated": { "type": "boolean", "description": "KDP Generative AI content disclosure flag." }
+      "draft_id": {
+        "type": "string",
+        "description": "Optional KDP title-setup draft ID to resume an existing draft without creating duplicates."
+      },
+      "epub": {
+        "type": "string",
+        "description": "EPUB manuscript file path."
+      },
+      "cover": {
+        "type": "string",
+        "description": "Cover image file path."
+      },
+      "title": {
+        "type": "string",
+        "description": "Book title string."
+      },
+      "subtitle": {
+        "type": "string",
+        "description": "Optional book subtitle."
+      },
+      "author_first": {
+        "type": "string",
+        "description": "Optional author first name."
+      },
+      "author_last": {
+        "type": "string",
+        "description": "Optional author last name."
+      },
+      "description_html": {
+        "type": "string",
+        "description": "Optional book description HTML."
+      },
+      "keywords": {
+        "type": "array",
+        "description": "Up to 7 KDP search keywords."
+      },
+      "list_price": {
+        "type": "number",
+        "description": "Optional USD list price."
+      },
+      "ai_generated": {
+        "type": "boolean",
+        "description": "KDP Generative AI content disclosure flag."
+      }
     },
-    "required": ["epub", "cover", "title"],
+    "required": [
+      "epub",
+      "cover",
+      "title"
+    ],
     "additionalProperties": false
   },
   "strategies": [
@@ -36,13 +75,27 @@
       "type": "slot_workflow",
       "description": "Walk Details -> Content -> Pricing steps, saving draft cleanly and pausing before final Publish Your Kindle eBook.",
       "slots": {
-        "required": ["book_title_input", "manuscript_file_input", "cover_file_input", "ai_disclosure_radio", "save_draft_btn"],
-        "optional": ["author_first_input", "description_editor", "keywords_inputs", "list_price_input", "save_and_continue_btn"]
+        "required": [
+          "book_title_input",
+          "manuscript_file_input",
+          "cover_file_input",
+          "ai_disclosure_radio",
+          "save_draft_btn"
+        ],
+        "optional": [
+          "author_first_input",
+          "description_editor",
+          "keywords_inputs",
+          "list_price_input",
+          "save_and_continue_btn"
+        ]
       }
     }
   ],
-  "modes": ["draft", "ready_handoff"],
-  "default_mode": "draft",
+  "modes": [
+    "draft",
+    "ready_handoff"
+  ],
   "constraints": {
     "max_tags": 7,
     "rules": [

@@ -73,7 +73,7 @@ test('Phase 5B · Read-Only Installed Skill Dogfooding (Zero Skill-Tree Pollutio
       try {
         w.document.documentElement.lang = 'zh-CN';
         w.document.body.innerHTML =
-          '<footer><div class="content-publish-footer"><button class="semi-button draft-save-btn" data-testid="douyin-save-draft">暂存离开</button><button class="semi-button">发布</button></div></footer>';
+          '<footer><div class="content-publish-footer"><button class="semi-button">暂存离开</button><button class="semi-button">发布</button></div></footer>';
         w.eval(RADAR_SRC);
         const healed = w.__gps.audit({ save_draft_btn: sabotaged }).results.save_draft_btn;
         assert.equal(healed.status, 'healed');

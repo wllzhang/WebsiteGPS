@@ -6,7 +6,10 @@
   "status": "verified",
   "verify_count": 5,
   "guide": "GUIDE.md",
-  "pages": ["publish_short", "short_manage"],
+  "pages": [
+    "publish_short",
+    "short_manage"
+  ],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -41,7 +44,10 @@
         "description": "Caller-selected endpoint: 'draft', 'ready_handoff', or 'submit'."
       }
     },
-    "required": ["title", "body"],
+    "required": [
+      "title",
+      "body"
+    ],
     "additionalProperties": false
   },
   "strategies": [
@@ -49,13 +55,23 @@
       "type": "slot_workflow",
       "description": "Fill controlled title via setControlledValue, write body via fillRichParagraphs, configure optional cover/category/trial, and stop at caller-chosen endpoint.",
       "slots": {
-        "required": ["story_title_input", "story_body_editor"],
-        "optional": ["cover_file_input", "save_draft_btn", "submit_publish_btn"]
+        "required": [
+          "story_title_input",
+          "story_body_editor"
+        ],
+        "optional": [
+          "cover_file_input",
+          "save_draft_btn",
+          "submit_publish_btn"
+        ]
       }
     }
   ],
-  "modes": ["draft", "ready_handoff", "submit"],
-  "default_mode": "draft",
+  "modes": [
+    "draft",
+    "ready_handoff",
+    "submit"
+  ],
   "constraints": {
     "rules": [
       {

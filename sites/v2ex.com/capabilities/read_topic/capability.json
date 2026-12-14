@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 5,
   "guide": "GUIDE.md",
-  "pages": ["topic_detail"],
+  "pages": [
+    "topic_detail"
+  ],
   "annotations": {
     "readOnlyHint": true,
     "untrustedContentHint": true,
@@ -16,21 +18,44 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "topic_id": { "type": "string", "description": "Numeric V2EX topic ID from /t/:topic_id." },
-      "limit": { "type": "integer", "description": "Maximum number of replies to return (default 20)." }
+      "topic_id": {
+        "type": "string",
+        "description": "Numeric V2EX topic ID from /t/:topic_id."
+      },
+      "limit": {
+        "type": "integer",
+        "description": "Maximum number of replies to return (default 20)."
+      }
     },
-    "required": ["topic_id"],
+    "required": [
+      "topic_id"
+    ],
     "additionalProperties": false
   },
   "outputSchema": {
     "type": "object",
     "properties": {
-      "topic_id": { "type": "string", "description": "Topic identifier." },
-      "title": { "type": "string", "description": "Topic headline." },
-      "body": { "type": "string", "description": "Topic body text." },
-      "replies": { "type": "array", "description": "Extracted reply texts." }
+      "topic_id": {
+        "type": "string",
+        "description": "Topic identifier."
+      },
+      "title": {
+        "type": "string",
+        "description": "Topic headline."
+      },
+      "body": {
+        "type": "string",
+        "description": "Topic body text."
+      },
+      "replies": {
+        "type": "array",
+        "description": "Extracted reply texts."
+      }
     },
-    "required": ["title", "replies"],
+    "required": [
+      "title",
+      "replies"
+    ],
     "additionalProperties": true
   },
   "strategies": [
@@ -41,8 +66,9 @@
       "entry": "readTopic"
     }
   ],
-  "modes": ["read"],
-  "default_mode": "read",
+  "modes": [
+    "read"
+  ],
   "retry_policy": "as_is",
   "verify": {
     "description": "Non-empty topic title extracted cleanly.",

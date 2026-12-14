@@ -991,8 +991,7 @@ export function compileTrajectory(input, opts = {}) {
         ...(readOnly ? {} : { slots: { required: slotOrder.length ? slotOrder : ['primary_action'] } }),
       },
     ],
-    modes: readOnly ? ['read'] : ['draft', 'ready_handoff'],
-    default_mode: readOnly ? 'read' : 'draft',
+    modes: readOnly ? ['read'] : ['draft', 'ready_handoff', 'submit'],
     retry_policy: readOnly ? 'as_is' : 'check_first',
     verify: {
       description: String(

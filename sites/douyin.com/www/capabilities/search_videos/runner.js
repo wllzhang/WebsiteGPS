@@ -1,24 +1,92 @@
 /**
  * Pure browser-native runner for douyin.com/www/search_videos.
+ *
+ * Strategy (verified against OpenCLI douyin/search.js):
+ *   Direct synthesis of `/aweme/v1/web/general/search/single/` fails without SPA-computed
+ *   `a_bogus` / `msToken` signatures, whereas `<ul data-e2e="scroll-list"> li` already holds
+ *   rendered result cards. Pin only stable hooks (`[data-e2e="scroll-list"] li`,
+ *   `a[href*="/video/"]`) and classify leaf text nodes by shape (duration, count, @author, desc).
  */
 (function initDouyinSearchRunner(globalScope) {
+  function parseCount(text) {
+    const raw = String(text || '').replace(/\s/g, '');
+    const m = raw.match(/^(\d+(?:\.\d+)?)([万亿])?$/);
+    if (!m) return null;
+    const n = Number(m[1]);
+    if (!Number.isFinite(n)) return null;
+    if (m[2] === '万') return Math.round(n * 10000);
+    if (m[2] === '亿') return Math.round(n * 100000000);
+    return Math.round(n);
+  }
+
+  function isMetaToken(text) {
+    if (!text) return true;
+    if (/^\d{1,2}:\d{2}(?::\d{2})?$/.test(text)) return true;
+    if (/^\d+(?:\.\d+)?[万亿]?$/.test(text)) return true;
+    if (/^(合集|视频|作者|刚刚|今天|昨天|前天)$/.test(text)) return true;
+    if (/^\d+\s*(秒|分钟|小时|天|周|个月|月|年)前$/.test(text)) return true;
+    if (/^\d{4}[-/.年]\d{1,2}(?:[-/.月]\d{1,2}日?)?$/.test(text)) return true;
+    return false;
+  }
+
   function extractSearchCards(args = {}) {
-    const limit = Math.max(1, Number(args.limit) || 10);
+    const limit = Math.max(1, Math.min(30, Number(args.limit) || 10));
     const cards = Array.from(document.querySelectorAll("[data-e2e='scroll-list'] li, [data-testid='search-video-card']"));
     const items = [];
+
     for (const card of cards) {
       if (items.length >= limit) break;
       const link = card.querySelector('a[href*="/video/"], a[href]');
-      const titleEl = card.querySelector('p, [data-e2e="video-desc"], h2, h3');
+      const href = link ? String(link.getAttribute('href') || '').trim() : '';
+
+      const titleEl = card.querySelector('[data-e2e="video-desc"], p, h2, h3');
       const authorEl = card.querySelector('[data-e2e="video-author-name"], .author-name');
-      const title = titleEl ? String(titleEl.textContent || '').trim() : String(card.textContent || '').trim().slice(0, 120);
-      if (!title && !link) continue;
+
+      // Shape-based leaf extraction resilient to obfuscated Douyin CSS class churn
+      const leaves = Array.from(card.querySelectorAll('span, div, p, a'))
+        .filter((el) => el.childElementCount === 0)
+        .map((el) => String(el.textContent || '').replace(/\s+/g, ' ').trim())
+        .filter(Boolean);
+
+      let duration = '';
+      let likes = 0;
+      let author = authorEl ? String(authorEl.textContent || '').replace(/^@/, '').trim() : '';
+      let descCandidate = '';
+
+      for (const txt of leaves) {
+        if (!duration && /^\d{1,2}:\d{2}(?::\d{2})?$/.test(txt)) {
+          duration = txt;
+          continue;
+        }
+        const cnt = parseCount(txt);
+        if (cnt !== null && likes === 0) {
+          likes = cnt;
+          continue;
+        }
+        if (!author && txt.startsWith('@') && txt.length > 1) {
+          author = txt.slice(1).trim();
+          continue;
+        }
+        if (!isMetaToken(txt) && txt !== author && txt !== '@' + author && txt.length > descCandidate.length) {
+          descCandidate = txt;
+        }
+      }
+
+      const title =
+        (titleEl ? String(titleEl.textContent || '').trim() : '') ||
+        descCandidate ||
+        String(card.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+
+      if (!title && !href) continue;
       items.push({
         title,
-        author: authorEl ? String(authorEl.textContent || '').trim() : '',
-        href: link ? link.getAttribute('href') || '' : '',
+        author,
+        likes,
+        duration,
+        href,
       });
     }
+
     if (!items.length) {
       return {
         ok: false,
@@ -28,6 +96,7 @@
         error: { code: 'EMPTY_RESULT', message: 'No Douyin search cards rendered in DOM' },
       };
     }
+
     return {
       ok: true,
       strategy_used: 'dom_extract',

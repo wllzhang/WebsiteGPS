@@ -82,8 +82,7 @@
       "fingerprint": {
         "tag": "button",
         "role": "button",
-        "stableAttrs": { "data-testid": "save-short-draft" },
-        "semanticClasses": ["arco-btn", "draft-action-btn"],
+        "semanticClasses": ["arco-btn"],
         "text": "存草稿",
         "ariaName": "存草稿",
         "ancestorSig": [
@@ -106,8 +105,7 @@
       "fingerprint": {
         "tag": "button",
         "role": "button",
-        "stableAttrs": { "data-testid": "submit-short-publish" },
-        "semanticClasses": ["arco-btn-primary", "publish-action-btn"],
+        "semanticClasses": ["arco-btn-primary"],
         "text": "发布",
         "ariaName": "发布",
         "ancestorSig": [

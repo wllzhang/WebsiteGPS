@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-13T20:27:29.358Z",
+  "generated_at": "2026-12-14T01:36:46.995Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
@@ -699,7 +699,7 @@
           "draft",
           "ready_handoff"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "amazon.com/kdp/capabilities/save_ebook_draft/capability.json"
       },
@@ -722,7 +722,7 @@
           "draft",
           "ready_handoff"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "bilibili.com/member/capabilities/save_video_draft/capability.json"
       },
@@ -745,7 +745,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "bilibili.com/www/capabilities/read_video/capability.json"
       },
@@ -768,7 +768,7 @@
           "draft",
           "ready_handoff"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "douyin.com/creator/capabilities/save_video_draft/capability.json"
       },
@@ -776,10 +776,9 @@
         "site_id": "douyin.com/www",
         "id": "search_videos",
         "title": "Search Douyin Videos",
-        "description": "Searches public Douyin video cards by keyword using same-origin API or DOM extraction fallback.",
+        "description": "Extracts rendered Douyin video search cards from [data-e2e='scroll-list'] via signature-free shape-based DOM extraction.",
         "status": "verified",
         "strategies": [
-          "page_fetch",
           "dom_extract"
         ],
         "annotations": {
@@ -791,7 +790,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "douyin.com/www/capabilities/search_videos/capability.json"
       },
@@ -814,7 +813,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "fanqienovel.com/reader/capabilities/read_book_meta/capability.json"
       },
@@ -837,7 +836,7 @@
           "ready_handoff",
           "checkpoint"
         ],
-        "default_mode": "checkpoint",
+        "default_mode": null,
         "retry_policy": "never",
         "path": "fanqienovel.com/writer/capabilities/initiate_contract_sign/capability.json"
       },
@@ -861,7 +860,7 @@
           "ready_handoff",
           "submit"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "fanqienovel.com/writer/capabilities/publish_short_story/capability.json"
       },
@@ -883,7 +882,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "github.com/capabilities/read_repo_meta/capability.json"
       },
@@ -891,10 +890,9 @@
         "site_id": "google.com/flow",
         "id": "generate_image",
         "title": "Generate Image via Google Flow",
-        "description": "Generates an image across 14 native ratios via same-origin page_fetch fast path with UI slot_workflow fallback and credit budget guardrails.",
+        "description": "Generates an image across 14 native ratios in a Google Flow project canvas with credit budget and unusual-activity guardrails.",
         "status": "verified",
         "strategies": [
-          "page_fetch",
           "slot_workflow"
         ],
         "annotations": {
@@ -908,7 +906,7 @@
           "submit",
           "checkpoint"
         ],
-        "default_mode": "ready_handoff",
+        "default_mode": null,
         "retry_policy": "never",
         "path": "google.com/flow/capabilities/generate_image/capability.json"
       },
@@ -931,7 +929,7 @@
           "draft",
           "ready_handoff"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "google.com/mail/capabilities/compose_email_draft/capability.json"
       },
@@ -954,7 +952,7 @@
           "checkpoint",
           "ready_handoff"
         ],
-        "default_mode": "checkpoint",
+        "default_mode": null,
         "retry_policy": "never",
         "path": "letsign.com/capabilities/sign_contract/capability.json"
       },
@@ -977,7 +975,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "reddit.com/capabilities/read_thread/capability.json"
       },
@@ -999,7 +997,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "v2ex.com/capabilities/read_topic/capability.json"
       },
@@ -1021,7 +1019,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "weixin.qq.com/article/capabilities/read_article/capability.json"
       },
@@ -1044,7 +1042,7 @@
           "draft",
           "ready_handoff"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "weixin.qq.com/channels/capabilities/save_channels_draft/capability.json"
       },
@@ -1067,7 +1065,7 @@
           "draft",
           "ready_handoff"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "weixin.qq.com/mp/capabilities/save_mp_article_draft/capability.json"
       },
@@ -1089,7 +1087,7 @@
         "modes": [
           "draft"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "x.com/capabilities/save_post_draft/capability.json"
       },
@@ -1111,9 +1109,10 @@
         },
         "modes": [
           "draft",
-          "ready_handoff"
+          "ready_handoff",
+          "submit"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "xiaohongshu.com/creator/capabilities/save_note_draft/capability.json"
       },
@@ -1136,7 +1135,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "xiaohongshu.com/www/capabilities/read_note/capability.json"
       },
@@ -1159,7 +1158,7 @@
           "draft",
           "ready_handoff"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "ximalaya.com/capabilities/save_audio_draft/capability.json"
       },
@@ -1167,9 +1166,10 @@
         "site_id": "xueqiu.com",
         "id": "read_stock_quote",
         "title": "Read Xueqiu Stock Quote",
-        "description": "Extracts stock name, symbol, and current price from the rendered /S/:symbol quote page via DOM extraction.",
+        "description": "Reads stock name, symbol, and real-time quote via authenticated Xueqiu quote endpoint with rendered DOM fallback.",
         "status": "verified",
         "strategies": [
+          "page_fetch",
           "dom_extract"
         ],
         "annotations": {
@@ -1181,7 +1181,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "xueqiu.com/capabilities/read_stock_quote/capability.json"
       },
@@ -1203,7 +1203,7 @@
         "modes": [
           "draft"
         ],
-        "default_mode": "draft",
+        "default_mode": null,
         "retry_policy": "check_first",
         "path": "youtube.com/studio/capabilities/save_video_draft/capability.json"
       },
@@ -1226,7 +1226,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "youtube.com/www/capabilities/read_video_meta/capability.json"
       },
@@ -1248,7 +1248,7 @@
         "modes": [
           "read"
         ],
-        "default_mode": "read",
+        "default_mode": null,
         "retry_policy": "as_is",
         "path": "zhihu.com/capabilities/read_question_or_article/capability.json"
       }

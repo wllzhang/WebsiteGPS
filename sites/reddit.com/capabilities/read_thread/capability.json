@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 4,
   "guide": "GUIDE.md",
-  "pages": ["post_comments"],
+  "pages": [
+    "post_comments"
+  ],
   "annotations": {
     "readOnlyHint": true,
     "untrustedContentHint": true,
@@ -16,22 +18,49 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "subreddit": { "type": "string", "description": "Subreddit name without r/ prefix." },
-      "post_id": { "type": "string", "description": "Reddit base36 post identifier." },
-      "limit": { "type": "integer", "description": "Maximum number of top-level comments to return (default 10)." }
+      "subreddit": {
+        "type": "string",
+        "description": "Subreddit name without r/ prefix."
+      },
+      "post_id": {
+        "type": "string",
+        "description": "Reddit base36 post identifier."
+      },
+      "limit": {
+        "type": "integer",
+        "description": "Maximum number of top-level comments to return (default 10)."
+      }
     },
-    "required": ["subreddit", "post_id"],
+    "required": [
+      "subreddit",
+      "post_id"
+    ],
     "additionalProperties": false
   },
   "outputSchema": {
     "type": "object",
     "properties": {
-      "title": { "type": "string", "description": "Post headline." },
-      "subreddit": { "type": "string", "description": "Subreddit name." },
-      "body": { "type": "string", "description": "Self-post body text if present." },
-      "comments": { "type": "array", "description": "Extracted top-level comment texts." }
+      "title": {
+        "type": "string",
+        "description": "Post headline."
+      },
+      "subreddit": {
+        "type": "string",
+        "description": "Subreddit name."
+      },
+      "body": {
+        "type": "string",
+        "description": "Self-post body text if present."
+      },
+      "comments": {
+        "type": "array",
+        "description": "Extracted top-level comment texts."
+      }
     },
-    "required": ["title", "comments"],
+    "required": [
+      "title",
+      "comments"
+    ],
     "additionalProperties": true
   },
   "strategies": [
@@ -40,7 +69,11 @@
       "description": "Same-origin GET /r/:subreddit/comments/:post_id.json inside browser session.",
       "endpoint": "/r/:subreddit/comments/:post_id.json",
       "method": "GET",
-      "fallback_on": ["EMPTY_RESULT", "SECURITY_BLOCK", "EVAL_ERROR"]
+      "fallback_on": [
+        "EMPTY_RESULT",
+        "SECURITY_BLOCK",
+        "EVAL_ERROR"
+      ]
     },
     {
       "type": "dom_extract",
@@ -49,8 +82,9 @@
       "entry": "readThreadFromDom"
     }
   ],
-  "modes": ["read"],
-  "default_mode": "read",
+  "modes": [
+    "read"
+  ],
   "retry_policy": "as_is",
   "verify": {
     "description": "Non-empty post title extracted cleanly.",

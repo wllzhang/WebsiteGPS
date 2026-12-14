@@ -12,16 +12,37 @@
   ],
   "locators": {
     "video_file_input": {
-      "description": "Hidden file input accepting MP4/FLV/MOV video uploads.",
-      "primary": { "type": "css", "selector": "input[type='file'][accept*='video']" },
+      "description": "Hidden file input accepting MP4/FLV/MOV video uploads (avoid blind name=buploader due to legacy 1x1 and .txt subtitle inputs).",
+      "primary": { "type": "css", "selector": "input[type='file'][accept*='video'], input[type='file'][accept*='.mp4']" },
       "allow_methods": ["upload"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "upload_area": {
+      "description": "Visible video upload dropzone container (.bcc-upload-wrapper div.upload-area) for waitForFileChooser clicks.",
+      "primary": { "type": "css", "selector": ".bcc-upload-wrapper div.upload-area" },
+      "allow_methods": ["click", "upload"],
       "status": "verified",
       "verify_count": 5
     },
     "title_input": {
       "description": "Video title input (max 80 chars).",
-      "primary": { "type": "css", "selector": "input[placeholder*='请输入稿件标题'], input[maxlength='80']" },
+      "primary": { "type": "css", "selector": "input.input-val[placeholder*='稿件标题'], input[placeholder*='请输入稿件标题'], input[maxlength='80']" },
       "allow_methods": ["fill", "read", "focus"],
+      "status": "verified",
+      "verify_count": 5
+    },
+    "desc_editor": {
+      "description": "Quill description editor (div.ql-editor; does not accept synthetic fill — focus and insertText instead).",
+      "primary": { "type": "css", "selector": "div.ql-editor" },
+      "allow_methods": ["rich_fill", "focus", "read"],
+      "status": "verified",
+      "verify_count": 4
+    },
+    "tag_input": {
+      "description": "Tag chip input (type tag and press Enter; max 10 tags; chips render as .label-item-v2-container).",
+      "primary": { "type": "css", "selector": "input.input-val[placeholder*='回车键Enter']" },
+      "allow_methods": ["fill", "focus"],
       "status": "verified",
       "verify_count": 5
     },

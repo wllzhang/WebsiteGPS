@@ -67,8 +67,8 @@ function buildCreatorWorkbenchHtml() {
       </form>
       <footer>
         <div class="content-publish-footer">
-          <button class="semi-button draft-save-btn" data-testid="douyin-save-draft">暂存离开</button>
-          <button class="semi-button publish-now-btn" data-testid="douyin-publish-now">发布</button>
+          <button class="semi-button">暂存离开</button>
+          <button class="semi-button">发布</button>
         </div>
       </footer>
     </main>`;
@@ -87,7 +87,7 @@ function buildChannelsShadowHtml() {
       <input placeholder="输入短标题" class="short-title" />
       <div contenteditable="true" class="input-editor"></div>
       <div class="form-btns">
-        <button data-testid="channels-save-draft" class="weui-desktop-btn channels-draft-btn-v2">保存草稿</button>
+        <button class="weui-desktop-btn">保存草稿</button>
         <button class="weui-desktop-btn">发表</button>
       </div>
     </main>`;
@@ -185,13 +185,13 @@ export function runBenchmark() {
     },
     {
       name: 'wujie-app shadowRoot inner class rename + id removal',
-      shadowBefore: '<div class="form-btns"><button id="old-ch-btn" data-testid="channels-save-draft" class="weui-desktop-btn channels-draft-btn">保存草稿</button><button class="weui-desktop-btn">发表</button></div>',
-      shadowAfter: '<div class="form-btns"><button data-testid="channels-save-draft" class="weui-desktop-btn channels-draft-btn-v2">保存草稿</button><button class="weui-desktop-btn">发表</button></div>',
+      shadowBefore: '<div class="form-btns"><button id="old-ch-btn" class="weui-desktop-btn">保存草稿</button><button class="weui-desktop-btn">发表</button></div>',
+      shadowAfter: '<div class="form-btns"><button class="weui-desktop-btn">保存草稿</button><button class="weui-desktop-btn">发表</button></div>',
       before: '<wujie-app></wujie-app>',
       after: '<wujie-app></wujie-app>',
       rootHint: 'shadow:wujie-app',
       beforeSel: '#old-ch-btn',
-      check: (el) => el && el.getAttribute('data-testid') === 'channels-save-draft',
+      check: (el) => el && String(el.textContent || '').trim() === '保存草稿',
     },
   ];
 

@@ -48,7 +48,7 @@
       "description": "Work title input (video <=30 chars, image_text <=20 chars, emoji weight 2).",
       "primary": {
         "type": "css",
-        "selector": "input[placeholder*='作品标题'], input[placeholder*='标题']"
+        "selector": "input.semi-input[placeholder*='作品标题'], input[placeholder*='作品标题'], input[placeholder*='标题']"
       },
       "allow_methods": ["fill", "read", "focus"],
       "status": "verified",
@@ -57,7 +57,7 @@
         "tag": "input",
         "role": "textbox",
         "stableAttrs": { "placeholder": "填写作品标题，为作品获得更多流量" },
-        "semanticClasses": ["semi-input", "publish-title-input"],
+        "semanticClasses": ["semi-input"],
         "ancestorSig": [
           { "tag": "div", "semanticClasses": ["title-field-row"] },
           { "tag": "main" }
@@ -66,10 +66,10 @@
       }
     },
     "caption_editor": {
-      "description": "Caption and #hashtag rich-text editor (max 5 hashtags).",
+      "description": "Caption and #hashtag rich-text editor (max 5 hashtags; multi-line text requires line-by-line insertText + Enter).",
       "primary": {
         "type": "css",
-        "selector": ".zone-container[contenteditable='true'], [role='textbox'][contenteditable='true']"
+        "selector": "div.zone-container.editor-kit-container, .zone-container[contenteditable='true'], [role='textbox'][contenteditable='true']"
       },
       "allow_methods": ["rich_fill", "focus", "read"],
       "status": "verified",
@@ -118,7 +118,7 @@
       "verify_count": 4
     },
     "save_draft_btn": {
-      "description": "Save draft button (暂存离开) that persists the suspended draft to /content/upload.",
+      "description": "Single-slot stash button (暂存离开); note Douyin has no multi-slot draft box (overwrites previous stashed draft).",
       "primary": {
         "type": "role_name",
         "role": "button",
@@ -130,8 +130,7 @@
       "fingerprint": {
         "tag": "button",
         "role": "button",
-        "stableAttrs": { "data-testid": "douyin-save-draft" },
-        "semanticClasses": ["semi-button", "draft-save-btn"],
+        "semanticClasses": ["semi-button"],
         "text": "暂存离开",
         "ariaName": "暂存离开",
         "ancestorSig": [

@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 6,
   "guide": "GUIDE.md",
-  "pages": ["article_detail"],
+  "pages": [
+    "article_detail"
+  ],
   "annotations": {
     "readOnlyHint": true,
     "untrustedContentHint": true,
@@ -27,12 +29,27 @@
   "outputSchema": {
     "type": "object",
     "properties": {
-      "title": { "type": "string", "description": "Article headline." },
-      "account": { "type": "string", "description": "Publishing Official Account name." },
-      "publish_time": { "type": "string", "description": "Visible publish timestamp if rendered." },
-      "content": { "type": "string", "description": "Normalized plain-text article body." }
+      "title": {
+        "type": "string",
+        "description": "Article headline."
+      },
+      "account": {
+        "type": "string",
+        "description": "Publishing Official Account name."
+      },
+      "publish_time": {
+        "type": "string",
+        "description": "Visible publish timestamp if rendered."
+      },
+      "content": {
+        "type": "string",
+        "description": "Normalized plain-text article body."
+      }
     },
-    "required": ["title", "content"],
+    "required": [
+      "title",
+      "content"
+    ],
     "additionalProperties": true
   },
   "strategies": [
@@ -43,8 +60,9 @@
       "entry": "readArticle"
     }
   ],
-  "modes": ["read"],
-  "default_mode": "read",
+  "modes": [
+    "read"
+  ],
   "retry_policy": "as_is",
   "verify": {
     "description": "Non-empty title and body content extracted without environment verification wall.",

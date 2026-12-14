@@ -2,11 +2,13 @@
   "v": 1,
   "id": "read_stock_quote",
   "title": "Read Xueqiu Stock Quote",
-  "description": "Extracts stock name, symbol, and current price from the rendered /S/:symbol quote page via DOM extraction.",
+  "description": "Reads stock name, symbol, and real-time quote via authenticated Xueqiu quote endpoint with rendered DOM fallback.",
   "status": "verified",
   "verify_count": 3,
   "guide": "GUIDE.md",
-  "pages": ["stock_detail"],
+  "pages": [
+    "stock_detail"
+  ],
   "annotations": {
     "readOnlyHint": true,
     "untrustedContentHint": true,
@@ -16,29 +18,63 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "symbol": { "type": "string", "description": "Market-prefixed ticker symbol (e.g. SH600519, AAPL, 00700)." }
+      "symbol": {
+        "type": "string",
+        "description": "Market-prefixed ticker symbol (e.g. SH600519, AAPL, 00700)."
+      }
     },
-    "required": ["symbol"],
+    "required": [
+      "symbol"
+    ],
     "additionalProperties": false
   },
   "outputSchema": {
     "type": "object",
     "properties": {
-      "symbol": { "type": "string", "description": "Ticker symbol." },
-      "name": { "type": "string", "description": "Security display name." },
-      "price": { "type": "string", "description": "Current price text." }
+      "symbol": {
+        "type": "string",
+        "description": "Ticker symbol."
+      },
+      "name": {
+        "type": "string",
+        "description": "Security display name."
+      },
+      "price": {
+        "type": "string",
+        "description": "Current price text."
+      }
     },
-    "required": ["symbol", "name", "price"],
+    "required": [
+      "symbol",
+      "name",
+      "price"
+    ],
     "additionalProperties": true
   },
   "strategies": [
     {
+      "type": "page_fetch",
+      "description": "Fetch live batch quote JSON from stock.xueqiu.com/v5/stock/batch/quote.json inside authenticated browser session.",
+      "endpoint": "https://stock.xueqiu.com/v5/stock/batch/quote.json",
+      "method": "GET",
+      "runner": "runner.js",
+      "entry": "readStockQuote",
+      "fallback_on": [
+        "EMPTY_RESULT",
+        "EVAL_ERROR",
+        "AUTH_REQUIRED"
+      ]
+    },
+    {
       "type": "dom_extract",
-      "description": "Extract .stock-name and .stock-current directly from the rendered /S/:symbol page."
+      "description": "Fallback to extracting .stock-name and .stock-current directly from the rendered /S/:symbol page.",
+      "runner": "runner.js",
+      "entry": "readStockQuoteFromDom"
     }
   ],
-  "modes": ["read"],
-  "default_mode": "read",
+  "modes": [
+    "read"
+  ],
   "retry_policy": "as_is",
   "verify": {
     "description": "Non-empty stock name and price extracted.",

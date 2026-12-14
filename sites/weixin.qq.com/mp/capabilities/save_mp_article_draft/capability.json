@@ -6,7 +6,10 @@
   "status": "verified",
   "verify_count": 5,
   "guide": "GUIDE.md",
-  "pages": ["article_editor", "draft_box"],
+  "pages": [
+    "article_editor",
+    "draft_box"
+  ],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -16,16 +19,43 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "title": { "type": "string", "description": "Article headline title (max 64 chars)." },
-      "html": { "type": "string", "description": "Article body HTML with mmbiz CDN image URLs." },
-      "author": { "type": "string", "description": "Optional author display name." },
-      "digest": { "type": "string", "description": "Optional article summary digest." },
-      "original": { "type": "boolean", "description": "Declare text originality (default true)." },
-      "open_comment": { "type": "boolean", "description": "Enable reader comments (default true)." },
-      "ai_generated": { "type": "boolean", "description": "When true, selects AI-generated disclosure in #js_claim_source_area." },
-      "schedule_time": { "type": "string", "description": "Optional scheduled publish time (YYYY-MM-DD HH:mm); stops before final confirmation." }
+      "title": {
+        "type": "string",
+        "description": "Article headline title (max 64 chars)."
+      },
+      "html": {
+        "type": "string",
+        "description": "Article body HTML with mmbiz CDN image URLs."
+      },
+      "author": {
+        "type": "string",
+        "description": "Optional author display name."
+      },
+      "digest": {
+        "type": "string",
+        "description": "Optional article summary digest."
+      },
+      "original": {
+        "type": "boolean",
+        "description": "Declare text originality (default true)."
+      },
+      "open_comment": {
+        "type": "boolean",
+        "description": "Enable reader comments (default true)."
+      },
+      "ai_generated": {
+        "type": "boolean",
+        "description": "When true, selects AI-generated disclosure in #js_claim_source_area."
+      },
+      "schedule_time": {
+        "type": "string",
+        "description": "Optional scheduled publish time (YYYY-MM-DD HH:mm); stops before final confirmation."
+      }
     },
-    "required": ["title", "html"],
+    "required": [
+      "title",
+      "html"
+    ],
     "additionalProperties": false
   },
   "strategies": [
@@ -33,13 +63,23 @@
       "type": "slot_workflow",
       "description": "Fill editor fields, declare originality/AI source, save draft, and optionally open publish settings modal without clicking final send.",
       "slots": {
-        "required": ["article_title_input", "article_body_editor", "save_draft_btn"],
-        "optional": ["author_input", "original_declare_btn", "claim_source_area"]
+        "required": [
+          "article_title_input",
+          "article_body_editor",
+          "save_draft_btn"
+        ],
+        "optional": [
+          "author_input",
+          "original_declare_btn",
+          "claim_source_area"
+        ]
       }
     }
   ],
-  "modes": ["draft", "ready_handoff"],
-  "default_mode": "draft",
+  "modes": [
+    "draft",
+    "ready_handoff"
+  ],
   "constraints": {
     "max_chars": 64,
     "rules": [

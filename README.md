@@ -127,10 +127,10 @@ window.__gps.dispose();                                        // Optional clean
 | :--- | :---: | :--- | :--- | :--- | :---: |
 | `amazon.com` | multi-app | `kdp/` | `save_ebook_draft` | `slot_workflow` | 0.92 |
 | `bilibili.com` | multi-app | `member/`, `www/` | `save_video_draft`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
-| `douyin.com` | multi-app | `creator/`, `www/` | `save_video_draft`, `search_videos` | `slot_workflow`, `page_fetch`, `dom_extract` | 0.94 |
+| `douyin.com` | multi-app | `creator/`, `www/` | `save_video_draft`, `search_videos` | `slot_workflow`, `dom_extract` | 0.94 |
 | `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story` | `page_state`, `dom_extract`, `slot_workflow` | 0.95 |
 | `github.com` | flat | *(flat)* | `read_repo_meta` | `dom_extract` | 0.97 |
-| `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `compose_email_draft` | `page_fetch`, `slot_workflow` | 0.94 |
+| `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `compose_email_draft` | `slot_workflow` | 0.94 |
 | `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | 0.92 |
 | `reddit.com` | flat | *(flat)* | `read_thread` | `page_fetch`, `dom_extract` | 0.96 |
 | `v2ex.com` | flat | *(flat)* | `read_topic` | `dom_extract` | 0.97 |
@@ -138,7 +138,7 @@ window.__gps.dispose();                                        // Optional clean
 | `x.com` | flat | *(flat)* | `save_post_draft` | `slot_workflow` | 0.95 |
 | `xiaohongshu.com` | multi-app | `creator/`, `www/` | `save_note_draft`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | 0.94 |
 | `ximalaya.com` | flat | *(flat)* | `save_audio_draft` | `slot_workflow` | 0.93 |
-| `xueqiu.com` | flat | *(flat)* | `read_stock_quote` | `dom_extract` | 0.93 |
+| `xueqiu.com` | flat | *(flat)* | `read_stock_quote` | `page_fetch`, `dom_extract` | 0.93 |
 | `youtube.com` | multi-app | `studio/`, `www/` | `save_video_draft`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
 | `zhihu.com` | flat | *(flat)* | `read_question_or_article` | `dom_extract` | 0.95 |
 
@@ -151,7 +151,7 @@ window.__gps.dispose();                                        // Optional clean
 
 - **Read-Only Installed Skill Protection**: `core/healer.mjs`, `core/trace.mjs`, and `core/compiler.mjs` refuse to mutate protected skill trees (`.skills-manager`, `.gemini/config/skills`, `node_modules`) and lock user workspace files (`~/.websitegps/`) to `0700`/`0600`.
 - **Fail-Closed Static Security Scanner (`core/validator.mjs`)**: 100% blocks embedded JWTs, cookies, Bearer/Basic auth headers, session tokens, API keys, private keys, mobile numbers, personal emails, personal filesystem paths, and CAPTCHA/anti-bot bypass patterns (`SECURITY_BLOCK`, exit `78`).
-- **User-Driven Endpoints**: Maps expose `modes` (`read`, `draft`, `ready_handoff`, `submit`, `checkpoint`) and W3C WebMCP annotations (`consequentialHint`, `readOnlyHint`, `untrustedContentHint`, `debugging`). Mutating capabilities default to safe `draft` / `ready_handoff` / `checkpoint` endpoints unless the caller explicitly chooses otherwise.
+- **User-Driven Endpoints (Pure GPS Neutrality)**: Maps expose factual `modes` (`read`, `draft`, `ready_handoff`, `submit`, `checkpoint`), `checkpoints`, and W3C WebMCP annotations (`consequentialHint`, `readOnlyHint`, `untrustedContentHint`, `debugging`) without prescribing a hardcoded `default_mode` — the caller/user decides which steps to run and where to stop.
 
 ---
 

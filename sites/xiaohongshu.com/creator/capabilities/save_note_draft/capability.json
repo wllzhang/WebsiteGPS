@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 5,
   "guide": "GUIDE.md",
-  "pages": ["publish_note"],
+  "pages": [
+    "publish_note"
+  ],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -16,45 +18,91 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "images": { "type": "array", "description": "Image file paths for carousel mode (mutually exclusive with video)." },
-      "video": { "type": "string", "description": "MP4 video file path for video mode (mutually exclusive with images)." },
-      "cover": { "type": "string", "description": "Optional custom cover image path." },
-      "title": { "type": "string", "description": "Note headline title respecting platform weighted length counter." },
-      "body": { "type": "string", "description": "Optional caption text preserving paragraphs." },
-      "topics": { "type": "array", "description": "Topic strings matched via .tippy-content suggestions into <a class='tiptap-topic'>." },
-      "original": { "type": "boolean", "description": "Declare originality (default true)." },
-      "ai_generated": { "type": "boolean", "description": "When true, marks AI-synthesized disclosure under content type declaration." }
+      "images": {
+        "type": "array",
+        "description": "Image file paths for carousel mode (mutually exclusive with video)."
+      },
+      "video": {
+        "type": "string",
+        "description": "MP4 video file path for video mode (mutually exclusive with images)."
+      },
+      "cover": {
+        "type": "string",
+        "description": "Optional custom cover image path."
+      },
+      "title": {
+        "type": "string",
+        "description": "Note headline title respecting platform weighted length counter."
+      },
+      "body": {
+        "type": "string",
+        "description": "Optional caption text preserving paragraphs."
+      },
+      "topics": {
+        "type": "array",
+        "description": "Topic strings matched via .tippy-content suggestions into <a class='tiptap-topic'>."
+      },
+      "original": {
+        "type": "boolean",
+        "description": "Declare originality (default true)."
+      },
+      "ai_generated": {
+        "type": "boolean",
+        "description": "When true, marks AI-synthesized disclosure under content type declaration."
+      }
     },
-    "required": ["title"],
+    "required": [
+      "title"
+    ],
     "additionalProperties": false
   },
   "strategies": [
     {
       "type": "page_bridge",
-      "description": "Invoke host method _onSaveDraft on closed-shadowRoot <xhs-publish-btn> or Vue Pinia draft store action.",
+      "description": "Probe Vue 3 Pinia store auth state, <xhs-publish-btn> closed-shadow host readiness, and TipTap topic tags before executing actions.",
       "bridge_target": {
-        "framework": "closed_shadow_host",
-        "selector": "xhs-publish-btn",
-        "method": "_onSaveDraft"
+        "framework": "vue_pinia",
+        "selector": "#app",
+        "method": "probeCreatorBridge"
       },
       "runner": "runner.js",
-      "entry": "triggerSaveDraftBridge",
-      "fallback_on": ["EMPTY_RESULT", "UNAVAILABLE"]
+      "entry": "probeCreatorBridge",
+      "fallback_on": [
+        "EMPTY_RESULT",
+        "UNAVAILABLE"
+      ]
     },
     {
       "type": "slot_workflow",
-      "description": "Fallback to ARIA role button click (暂存离开) via dom_radar after filling required title and body slots.",
+      "description": "Upload media, fill title/TipTap body/original declaration, and trigger ARIA role button (暂存离开) inside <xhs-publish-btn> closed shadow DOM.",
       "slots": {
-        "required": ["note_title_input", "note_body_editor", "save_draft_role_btn"]
+        "required": [
+          "note_title_input",
+          "note_body_editor",
+          "save_draft_role_btn"
+        ],
+        "optional": [
+          "original_switch",
+          "original_modal_checkbox",
+          "publish_btn_host"
+        ]
       }
     }
   ],
-  "modes": ["draft", "ready_handoff"],
-  "default_mode": "draft",
+  "modes": [
+    "draft",
+    "ready_handoff",
+    "submit"
+  ],
   "constraints": {
     "max_chars": 20,
     "max_images": 18,
-    "mutually_exclusive": [["video", "images"]],
+    "mutually_exclusive": [
+      [
+        "video",
+        "images"
+      ]
+    ],
     "rules": [
       {
         "field": "title",

@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 3,
   "guide": "GUIDE.md",
-  "pages": ["contract_sign"],
+  "pages": [
+    "contract_sign"
+  ],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -21,7 +23,9 @@
         "description": "LetSign contract identifier from URL."
       }
     },
-    "required": ["contract_id"],
+    "required": [
+      "contract_id"
+    ],
     "additionalProperties": false
   },
   "strategies": [
@@ -29,12 +33,17 @@
       "type": "slot_workflow",
       "description": "Load contract document and pause at OTP and manual legal signature checkpoints.",
       "slots": {
-        "required": ["otp_input", "confirm_sign_btn"]
+        "required": [
+          "otp_input",
+          "confirm_sign_btn"
+        ]
       }
     }
   ],
-  "modes": ["checkpoint", "ready_handoff"],
-  "default_mode": "checkpoint",
+  "modes": [
+    "checkpoint",
+    "ready_handoff"
+  ],
   "checkpoints": [
     {
       "id": "sms_otp",

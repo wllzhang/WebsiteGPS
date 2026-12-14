@@ -182,11 +182,11 @@ test('Phase 2 · SKILL.md, Benchmark Production Maps, Runners & Destructive Self
           liveHtml: `
             <footer>
               <div class="publish-footer-actions">
-                <button class="arco-btn draft-action-btn" data-testid="save-short-draft">存草稿</button>
-                <button class="arco-btn-primary publish-action-btn" data-testid="submit-short-publish">发布</button>
+                <button class="arco-btn">存草稿</button>
+                <button class="arco-btn-primary">发布</button>
               </div>
             </footer>`,
-          expectedTargetTestId: 'save-short-draft',
+          expectedTargetText: '存草稿',
         },
         {
           url: 'https://creator.douyin.com/creator-micro/content/upload',
@@ -195,11 +195,11 @@ test('Phase 2 · SKILL.md, Benchmark Production Maps, Runners & Destructive Self
           liveHtml: `
             <footer>
               <div class="content-publish-footer">
-                <button class="semi-button draft-save-btn" data-testid="douyin-save-draft">暂存离开</button>
-                <button class="semi-button publish-now-btn" data-testid="douyin-publish-now">发布</button>
+                <button class="semi-button">暂存离开</button>
+                <button class="semi-button">发布</button>
               </div>
             </footer>`,
-          expectedTargetTestId: 'douyin-save-draft',
+          expectedTargetText: '暂存离开',
         },
         {
           url: 'https://www.xiaohongshu.com/explore/note888',
@@ -239,8 +239,8 @@ test('Phase 2 · SKILL.md, Benchmark Production Maps, Runners & Destructive Self
         assert.equal(item.verified_unique, true);
 
         const resolvedEl = w.__gps.resolvePrimitive(item.candidate_locator)[0];
-        if (sc.expectedTargetTestId) {
-          assert.equal(resolvedEl.getAttribute('data-testid'), sc.expectedTargetTestId);
+        if (sc.expectedTargetText) {
+          assert.equal(String(resolvedEl.textContent || '').trim(), sc.expectedTargetText);
         } else {
           assert.equal(resolvedEl.id, sc.expectedTargetId);
         }

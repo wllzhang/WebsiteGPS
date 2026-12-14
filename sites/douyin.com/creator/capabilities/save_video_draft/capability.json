@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 6,
   "guide": "GUIDE.md",
-  "pages": ["upload_publish"],
+  "pages": [
+    "upload_publish"
+  ],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -53,7 +55,9 @@
         "description": "When true, marks self-declaration as AI-generated content."
       }
     },
-    "required": ["title"],
+    "required": [
+      "title"
+    ],
     "additionalProperties": false
   },
   "strategies": [
@@ -61,20 +65,41 @@
       "type": "slot_workflow",
       "description": "Fill media upload, title, caption/hashtags, optional anchored settings, and click Save Draft (暂存离开).",
       "slots": {
-        "required": ["title_input", "caption_editor", "save_draft_btn"],
-        "optional": ["visibility_private_radio", "ai_disclosure_trigger"]
+        "required": [
+          "title_input",
+          "caption_editor",
+          "save_draft_btn"
+        ],
+        "optional": [
+          "visibility_private_radio",
+          "ai_disclosure_trigger"
+        ]
       }
     }
   ],
-  "modes": ["draft", "ready_handoff"],
-  "default_mode": "draft",
+  "modes": [
+    "draft",
+    "ready_handoff"
+  ],
   "constraints": {
     "max_chars": 30,
     "emoji_weight": 2,
     "max_tags": 5,
     "max_images": 18,
-    "allowed_formats": ["mp4", "mov", "jpg", "jpeg", "png", "webp"],
-    "mutually_exclusive": [["video", "images"]],
+    "allowed_formats": [
+      "mp4",
+      "mov",
+      "jpg",
+      "jpeg",
+      "png",
+      "webp"
+    ],
+    "mutually_exclusive": [
+      [
+        "video",
+        "images"
+      ]
+    ],
     "rules": [
       {
         "field": "title",

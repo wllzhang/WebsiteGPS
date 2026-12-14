@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 5,
   "guide": "GUIDE.md",
-  "pages": ["repo_overview"],
+  "pages": [
+    "repo_overview"
+  ],
   "annotations": {
     "readOnlyHint": true,
     "untrustedContentHint": true,
@@ -16,22 +18,48 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "owner": { "type": "string", "description": "Repository owner username or organization." },
-      "repo": { "type": "string", "description": "Repository name." }
+      "owner": {
+        "type": "string",
+        "description": "Repository owner username or organization."
+      },
+      "repo": {
+        "type": "string",
+        "description": "Repository name."
+      }
     },
-    "required": ["owner", "repo"],
+    "required": [
+      "owner",
+      "repo"
+    ],
     "additionalProperties": false
   },
   "outputSchema": {
     "type": "object",
     "properties": {
-      "full_name": { "type": "string", "description": "owner/repo full identifier." },
-      "description": { "type": "string", "description": "Repository About description." },
-      "stars": { "type": "string", "description": "Star count label." },
-      "forks": { "type": "string", "description": "Fork count label." },
-      "topics": { "type": "array", "description": "Repository topic tag names." }
+      "full_name": {
+        "type": "string",
+        "description": "owner/repo full identifier."
+      },
+      "description": {
+        "type": "string",
+        "description": "Repository About description."
+      },
+      "stars": {
+        "type": "string",
+        "description": "Star count label."
+      },
+      "forks": {
+        "type": "string",
+        "description": "Fork count label."
+      },
+      "topics": {
+        "type": "array",
+        "description": "Repository topic tag names."
+      }
     },
-    "required": ["full_name"],
+    "required": [
+      "full_name"
+    ],
     "additionalProperties": true
   },
   "strategies": [
@@ -42,8 +70,9 @@
       "entry": "readRepoMeta"
     }
   ],
-  "modes": ["read"],
-  "default_mode": "read",
+  "modes": [
+    "read"
+  ],
   "retry_policy": "as_is",
   "verify": {
     "description": "Non-empty full_name extracted from repository page.",

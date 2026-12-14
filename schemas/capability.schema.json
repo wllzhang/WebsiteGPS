@@ -112,12 +112,12 @@
         "type": "string",
         "enum": ["read", "draft", "ready_handoff", "submit", "checkpoint"]
       },
-      "description": "Supported user-driven termination/handoff endpoints."
+      "description": "Factual stops/endpoints supported on this site; the caller/user chooses which steps to run and where to stop."
     },
     "default_mode": {
       "type": "string",
       "enum": ["read", "draft", "ready_handoff", "submit", "checkpoint"],
-      "description": "Recommended safe default termination mode (caller remains in control)."
+      "description": "Optional caller-side hint; omitted by default so GPS site maps remain policy-neutral."
     },
     "checkpoints": {
       "type": "array",

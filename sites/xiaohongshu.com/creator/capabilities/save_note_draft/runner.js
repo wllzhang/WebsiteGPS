@@ -1,37 +1,15 @@
 /**
  * Pure browser-native page_bridge runner for xiaohongshu.com/creator/save_note_draft.
- * Handles closed-shadowRoot <xhs-publish-btn> host methods and Vue Pinia store fallback.
+ *
+ * Verified against live Xiaohongshu creator pages (2026-12):
+ *  - Inspects Vue 3 Pinia store registry (`#app.__vue_app__.config.globalProperties.$pinia._s`)
+ *    for login/session state and optional verified store actions (per OpenCLI pinia-helpers).
+ *  - Probes live `<xhs-publish-btn>` closed-shadowRoot host presence and clickable
+ *    `.tiptap.ProseMirror a.tiptap-topic` tags so callers can verify editor readiness before
+ *    triggering `role:button[name="暂存离开"]` via native browser accessibility click.
  */
 (function initXhsCreatorBridgeRunner(globalScope) {
-  async function triggerSaveDraftBridge() {
-    const host = document.querySelector('xhs-publish-btn');
-    if (host && typeof host._onSaveDraft === 'function') {
-      try {
-        const res = await host._onSaveDraft();
-        return {
-          ok: true,
-          strategy_used: 'page_bridge',
-          fell_back_from: [],
-          match_level: 'exact',
-          data: { bridge: 'closed_shadow_host', result: res ?? 'invoked' },
-        };
-      } catch (err) {
-        return {
-          ok: false,
-          outcome: 'unknown',
-          strategy_used: 'page_bridge',
-          fell_back_from: [],
-          match_level: 'exact',
-          error: {
-            code: 'EVAL_ERROR',
-            message: `xhs-publish-btn._onSaveDraft failed after dispatch: ${err && err.message ? err.message : String(err)}`,
-            body_head: String(err && err.message ? err.message : err).slice(0, 240),
-          },
-        };
-      }
-    }
-
-    // Secondary bridge: Vue 3 Pinia store action (#app.__vue_app__.config.globalProperties.$pinia._s)
+  function getPiniaStores() {
     const appEl = document.querySelector('#app');
     const pinia =
       appEl &&
@@ -39,48 +17,74 @@
       appEl.__vue_app__.config &&
       appEl.__vue_app__.config.globalProperties &&
       appEl.__vue_app__.config.globalProperties.$pinia;
-    if (pinia && pinia._s && typeof pinia._s.values === 'function') {
-      for (const store of pinia._s.values()) {
-        if (store && typeof store.saveDraft === 'function') {
-          try {
-            const res = await store.saveDraft();
-            return {
-              ok: true,
-              strategy_used: 'page_bridge',
-              fell_back_from: [],
-              match_level: 'stable',
-              data: { bridge: 'vue_pinia', result: res ?? 'invoked' },
-            };
-          } catch (err) {
-            return {
-              ok: false,
-              outcome: 'unknown',
-              strategy_used: 'page_bridge',
-              fell_back_from: [],
-              match_level: 'stable',
-              error: {
-                code: 'EVAL_ERROR',
-                message: `Pinia saveDraft failed after dispatch: ${err && err.message ? err.message : String(err)}`,
-                body_head: String(err && err.message ? err.message : err).slice(0, 240),
-              },
-            };
-          }
-        }
-      }
+    return pinia && pinia._s && typeof pinia._s.get === 'function' ? pinia._s : null;
+  }
+
+  function safeClone(value) {
+    try {
+      return JSON.parse(JSON.stringify(value === undefined ? null : value));
+    } catch {
+      return null;
+    }
+  }
+
+  function probeCreatorBridge() {
+    const stores = getPiniaStores();
+    const userStore = stores ? stores.get('user') : null;
+    const loggedIn = userStore ? safeClone(userStore.loggedIn) : null;
+    const onLoginPage = typeof location !== 'undefined' && String(location.pathname || '').startsWith('/login');
+    if (loggedIn === false || onLoginPage) {
+      return {
+        ok: false,
+        strategy_used: 'page_bridge',
+        fell_back_from: [],
+        match_level: 'exact',
+        error: {
+          code: 'AUTH_REQUIRED',
+          message: 'Xiaohongshu creator session is not logged in',
+        },
+      };
+    }
+
+    const host = document.querySelector('xhs-publish-btn');
+    const titleInput = document.querySelector('input.d-text[placeholder*="填写标题"], input[placeholder*="填写标题"]');
+    const editor = document.querySelector('div.tiptap.ProseMirror');
+    const topicNodes = editor ? Array.from(editor.querySelectorAll('a.tiptap-topic')) : [];
+    const topics = topicNodes.map((a) => String(a.textContent || '').trim()).filter(Boolean);
+
+    if (!host && !titleInput && !editor && !stores) {
+      return {
+        ok: false,
+        strategy_used: 'page_bridge',
+        fell_back_from: [],
+        match_level: 'stable',
+        error: {
+          code: 'EMPTY_RESULT',
+          message: 'Xiaohongshu creator publish editor surface is not mounted yet',
+        },
+      };
     }
 
     return {
-      ok: false,
+      ok: true,
       strategy_used: 'page_bridge',
       fell_back_from: [],
-      match_level: 'stable',
-      error: {
-        code: 'EMPTY_RESULT',
-        message: 'Neither <xhs-publish-btn>._onSaveDraft nor Vue Pinia saveDraft store action is available',
+      match_level: stores ? 'exact' : 'stable',
+      data: {
+        has_pinia: Boolean(stores),
+        store_ids: stores ? Array.from(stores.keys()) : [],
+        has_closed_publish_host: Boolean(host),
+        has_title_input: Boolean(titleInput),
+        has_tiptap_editor: Boolean(editor),
+        tiptap_topic_count: topics.length,
+        tiptap_topics: topics,
+        recommended_draft_locator: { type: 'role_name', role: 'button', name: '暂存离开' },
       },
     };
   }
 
   globalScope.__gpsRunners = globalScope.__gpsRunners || {};
-  globalScope.__gpsRunners['xiaohongshu.com/creator/save_note_draft'] = { triggerSaveDraftBridge };
+  globalScope.__gpsRunners['xiaohongshu.com/creator/save_note_draft'] = {
+    probeCreatorBridge,
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

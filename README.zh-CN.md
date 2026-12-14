@@ -127,10 +127,10 @@ window.__gps.dispose();                                             // 高风控
 | :--- | :---: | :--- | :--- | :--- | :---: |
 | `amazon.com` | 多端二级 | `kdp/` | `save_ebook_draft` | `slot_workflow` | 0.92 |
 | `bilibili.com` | 多端二级 | `member/`, `www/` | `save_video_draft`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
-| `douyin.com` | 多端二级 | `creator/`, `www/` | `save_video_draft`, `search_videos` | `slot_workflow`, `page_fetch`, `dom_extract` | 0.94 |
+| `douyin.com` | 多端二级 | `creator/`, `www/` | `save_video_draft`, `search_videos` | `slot_workflow`, `dom_extract` | 0.94 |
 | `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story` | `page_state`, `dom_extract`, `slot_workflow` | 0.95 |
 | `github.com` | 单端平铺 | *(平铺)* | `read_repo_meta` | `dom_extract` | 0.97 |
-| `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `compose_email_draft` | `page_fetch`, `slot_workflow` | 0.94 |
+| `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `compose_email_draft` | `slot_workflow` | 0.94 |
 | `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | 0.92 |
 | `reddit.com` | 单端平铺 | *(平铺)* | `read_thread` | `page_fetch`, `dom_extract` | 0.96 |
 | `v2ex.com` | 单端平铺 | *(平铺)* | `read_topic` | `dom_extract` | 0.97 |
@@ -138,7 +138,7 @@ window.__gps.dispose();                                             // 高风控
 | `x.com` | 单端平铺 | *(平铺)* | `save_post_draft` | `slot_workflow` | 0.95 |
 | `xiaohongshu.com` | 多端二级 | `creator/`, `www/` | `save_note_draft`, `read_note` | `page_bridge`, `slot_workflow`, `page_state`, `dom_extract` | 0.94 |
 | `ximalaya.com` | 单端平铺 | *(平铺)* | `save_audio_draft` | `slot_workflow` | 0.93 |
-| `xueqiu.com` | 单端平铺 | *(平铺)* | `read_stock_quote` | `dom_extract` | 0.93 |
+| `xueqiu.com` | 单端平铺 | *(平铺)* | `read_stock_quote` | `page_fetch`, `dom_extract` | 0.93 |
 | `youtube.com` | 多端二级 | `studio/`, `www/` | `save_video_draft`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 0.95 |
 | `zhihu.com` | 单端平铺 | *(平铺)* | `read_question_or_article` | `dom_extract` | 0.95 |
 
@@ -151,7 +151,7 @@ window.__gps.dispose();                                             // 高风控
 
 - **只读技能目录铁律**：`core/healer.mjs`、`core/trace.mjs` 与 `core/compiler.mjs` 拒绝修改受保护的技能安装目录（`.skills-manager`、`.gemini/config/skills`、`node_modules`），所有运行时数据以 `0700`/`0600` 权限写入用户工作区 `~/.websitegps/`。
 - **Fail-Closed 静态脱敏扫描（`core/validator.mjs`）**：100% 阻断 JWT、Cookie、Bearer/Basic 头、Session 凭据、API Key、私钥、手机号、个人邮箱、本机用户路径以及 CAPTCHA/反爬绕过黑产模式（`SECURITY_BLOCK`，退出码 `78`）。
-- **使用者主导终点策略**：地图如实声明站点支持的 `modes`（`read` / `draft` / `ready_handoff` / `submit` / `checkpoint`）与 W3C WebMCP 4 注解；写操作默认停留在安全的 `draft` / `ready_handoff` / `checkpoint`，最终是否提交由使用者或宿主策略决定。
+- **使用者主导终点（纯 GPS 中立原则）**：地图只如实声明站点支持的操作节点 `modes`（`read` / `draft` / `ready_handoff` / `submit` / `checkpoint`）、`checkpoints` 与 W3C WebMCP 4 注解，**不强绑 `default_mode`**——走哪一步、在哪一步停，完全由调用方或用户自己决定。
 
 ---
 

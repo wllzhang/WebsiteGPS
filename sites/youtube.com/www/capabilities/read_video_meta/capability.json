@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 5,
   "guide": "GUIDE.md",
-  "pages": ["watch_video"],
+  "pages": [
+    "watch_video"
+  ],
   "annotations": {
     "readOnlyHint": true,
     "untrustedContentHint": true,
@@ -16,22 +18,47 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "video_id": { "type": "string", "description": "11-character YouTube video ID from ?v=:video_id." }
+      "video_id": {
+        "type": "string",
+        "description": "11-character YouTube video ID from ?v=:video_id."
+      }
     },
-    "required": ["video_id"],
+    "required": [
+      "video_id"
+    ],
     "additionalProperties": false
   },
   "outputSchema": {
     "type": "object",
     "properties": {
-      "video_id": { "type": "string", "description": "Matched YouTube video identifier." },
-      "title": { "type": "string", "description": "Video title text." },
-      "channel": { "type": "string", "description": "Channel display name." },
-      "description": { "type": "string", "description": "Video short description." },
-      "duration_seconds": { "type": "number", "description": "Video length in seconds." },
-      "views": { "type": "number", "description": "View count if reported." }
+      "video_id": {
+        "type": "string",
+        "description": "Matched YouTube video identifier."
+      },
+      "title": {
+        "type": "string",
+        "description": "Video title text."
+      },
+      "channel": {
+        "type": "string",
+        "description": "Channel display name."
+      },
+      "description": {
+        "type": "string",
+        "description": "Video short description."
+      },
+      "duration_seconds": {
+        "type": "number",
+        "description": "Video length in seconds."
+      },
+      "views": {
+        "type": "number",
+        "description": "View count if reported."
+      }
     },
-    "required": ["title"],
+    "required": [
+      "title"
+    ],
     "additionalProperties": true
   },
   "strategies": [
@@ -41,7 +68,10 @@
       "state_path": "window.ytInitialPlayerResponse.videoDetails",
       "runner": "runner.js",
       "entry": "readVideoMeta",
-      "fallback_on": ["EMPTY_RESULT", "EVAL_ERROR"]
+      "fallback_on": [
+        "EMPTY_RESULT",
+        "EVAL_ERROR"
+      ]
     },
     {
       "type": "dom_extract",
@@ -50,8 +80,9 @@
       "entry": "readVideoMetaFromDom"
     }
   ],
-  "modes": ["read"],
-  "default_mode": "read",
+  "modes": [
+    "read"
+  ],
   "retry_policy": "as_is",
   "verify": {
     "description": "Extracted payload contains a non-empty video title.",

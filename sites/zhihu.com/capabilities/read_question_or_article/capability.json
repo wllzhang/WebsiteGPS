@@ -6,7 +6,10 @@
   "status": "verified",
   "verify_count": 4,
   "guide": "GUIDE.md",
-  "pages": ["question_detail", "zhuanlan_article"],
+  "pages": [
+    "question_detail",
+    "zhuanlan_article"
+  ],
   "annotations": {
     "readOnlyHint": true,
     "untrustedContentHint": true,
@@ -16,7 +19,10 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "limit": { "type": "integer", "description": "Maximum number of answers to extract on question pages (default 5)." }
+      "limit": {
+        "type": "integer",
+        "description": "Maximum number of answers to extract on question pages (default 5)."
+      }
     },
     "required": [],
     "additionalProperties": false
@@ -24,11 +30,23 @@
   "outputSchema": {
     "type": "object",
     "properties": {
-      "kind": { "type": "string", "description": "Either 'question' or 'article'." },
-      "title": { "type": "string", "description": "Question or article title." },
-      "items": { "type": "array", "description": "List of extracted answer or article body strings." }
+      "kind": {
+        "type": "string",
+        "description": "Either 'question' or 'article'."
+      },
+      "title": {
+        "type": "string",
+        "description": "Question or article title."
+      },
+      "items": {
+        "type": "array",
+        "description": "List of extracted answer or article body strings."
+      }
     },
-    "required": ["title", "items"],
+    "required": [
+      "title",
+      "items"
+    ],
     "additionalProperties": true
   },
   "strategies": [
@@ -39,8 +57,9 @@
       "entry": "readZhihuContent"
     }
   ],
-  "modes": ["read"],
-  "default_mode": "read",
+  "modes": [
+    "read"
+  ],
   "retry_policy": "as_is",
   "verify": {
     "description": "Non-empty title and at least one content block extracted.",

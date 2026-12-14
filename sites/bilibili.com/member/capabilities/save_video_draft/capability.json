@@ -6,7 +6,9 @@
   "status": "verified",
   "verify_count": 5,
   "guide": "GUIDE.md",
-  "pages": ["video_upload"],
+  "pages": [
+    "video_upload"
+  ],
   "annotations": {
     "readOnlyHint": false,
     "untrustedContentHint": false,
@@ -16,15 +18,39 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "video": { "type": "string", "description": "MP4 video file path to upload." },
-      "title": { "type": "string", "description": "Video title (max 80 chars)." },
-      "topics": { "type": "array", "description": "Up to 10 tag strings entered via Enter." },
-      "cover": { "type": "string", "description": "Optional 4:3 homepage cover image path." },
-      "cover_horizontal": { "type": "string", "description": "Optional 16:9 space cover image path." },
-      "partition": { "type": "string", "description": "Optional Bilibili category/partition label." },
-      "ai_generated": { "type": "boolean", "description": "When true, selects AI-generated disclosure under creation declaration." }
+      "video": {
+        "type": "string",
+        "description": "MP4 video file path to upload."
+      },
+      "title": {
+        "type": "string",
+        "description": "Video title (max 80 chars)."
+      },
+      "topics": {
+        "type": "array",
+        "description": "Up to 10 tag strings entered via Enter."
+      },
+      "cover": {
+        "type": "string",
+        "description": "Optional 4:3 homepage cover image path."
+      },
+      "cover_horizontal": {
+        "type": "string",
+        "description": "Optional 16:9 space cover image path."
+      },
+      "partition": {
+        "type": "string",
+        "description": "Optional Bilibili category/partition label."
+      },
+      "ai_generated": {
+        "type": "boolean",
+        "description": "When true, selects AI-generated disclosure under creation declaration."
+      }
     },
-    "required": ["video", "title"],
+    "required": [
+      "video",
+      "title"
+    ],
     "additionalProperties": false
   },
   "strategies": [
@@ -32,13 +58,24 @@
       "type": "slot_workflow",
       "description": "Verify live session via api.bilibili.com/x/web-interface/nav, then execute slot upload/form fill and click 存草稿.",
       "slots": {
-        "required": ["video_file_input", "title_input", "original_radio", "save_draft_btn"],
-        "optional": ["cover_4_3_tab", "cover_16_9_tab", "draft_edit_link"]
+        "required": [
+          "video_file_input",
+          "title_input",
+          "original_radio",
+          "save_draft_btn"
+        ],
+        "optional": [
+          "cover_4_3_tab",
+          "cover_16_9_tab",
+          "draft_edit_link"
+        ]
       }
     }
   ],
-  "modes": ["draft", "ready_handoff"],
-  "default_mode": "draft",
+  "modes": [
+    "draft",
+    "ready_handoff"
+  ],
   "constraints": {
     "max_chars": 80,
     "max_tags": 10,
