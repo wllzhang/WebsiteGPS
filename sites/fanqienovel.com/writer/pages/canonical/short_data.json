@@ -1,0 +1,510 @@
+{
+  "v": 1,
+  "id": "short_data",
+  "kind": "canonical",
+  "title": "Fanqie Writer Short Story Analytics Dashboard",
+  "description": "Author short-story data center displaying overall impressions, reads, CTR, channel heat, and reading retention funnel.",
+  "status": "verified",
+  "verify_count": 1,
+  "url_patterns": [
+    "https://fanqienovel.com/main/writer/short-data?tab=1",
+    "https://www.fanqienovel.com/main/writer/short-data?tab=1",
+    "https://fanqienovel.com/main/writer/short-data",
+    "https://www.fanqienovel.com/main/writer/short-data"
+  ],
+  "wait_ready": {
+    "locator": "overview_kpi_card",
+    "timeout_ms": 15000
+  },
+  "locators": {
+    "overview_tab": {
+      "description": "Primary overview tab header switching between overall stats and per-work stats.",
+      "primary": {
+        "type": "role_name",
+        "role": "tab",
+        "name": {
+          "zh": [
+            "整体数据"
+          ],
+          "en": [
+            "Overview"
+          ]
+        }
+      },
+      "allow_methods": [
+        "read",
+        "click",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "tab",
+        "stableAttrs": {
+          "role": "tab",
+          "aria-selected": "true",
+          "tabindex": "0",
+          "aria-controls": "arco-tabs-0-panel-0"
+        },
+        "semanticClasses": [
+          "arco-tabs-header-title",
+          "arco-tabs-header-title-active"
+        ],
+        "text": "整体数据",
+        "ariaName": "整体数据",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "serial-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content",
+              "new-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-short-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-header-nav",
+              "arco-tabs-header-nav-horizontal",
+              "arco-tabs-header-nav-top",
+              "arco-tabs-header-size-default",
+              "arco-tabs-header-nav-text"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-header-scroll"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-header-wrapper"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-header"
+            ]
+          }
+        ],
+        "lang": "",
+        "id": "arco-tabs-0-tab-0",
+        "bboxNorm": {
+          "x": 0.3379,
+          "y": 0.1245,
+          "w": 0.0375,
+          "h": 0.0321
+        }
+      }
+    },
+    "overview_kpi_card": {
+      "description": "Core KPI metric card item in the short-story overview grid.",
+      "primary": {
+        "type": "css",
+        "selector": ".story-core-data-list-item"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "story-core-data-list-item",
+          "story-core-data-list-item-active"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 8,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content",
+              "new-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-short-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-0",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane",
+              "profit-tab-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-total-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-total-data-overview"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "story-core-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "story-core-data-list"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3379,
+          "y": 0.253,
+          "w": 0.1419,
+          "h": 0.1245
+        }
+      }
+    },
+    "kpi_title": {
+      "description": "Metric label element inside a core KPI card.",
+      "primary": {
+        "type": "css",
+        "selector": ".overview-card-title"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "overview-card-title",
+          "font-4"
+        ],
+        "text": "总展现量",
+        "ariaName": "总展现量",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-0",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane",
+              "profit-tab-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-total-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-total-data-overview"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "story-core-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "story-core-data-list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "story-core-data-list-item",
+              "story-core-data-list-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "overview-card-new",
+              "overview-card"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3473,
+          "y": 0.2731,
+          "w": 0.1232,
+          "h": 0.0221
+        }
+      }
+    },
+    "kpi_value": {
+      "description": "Primary numeric value element inside a core KPI card.",
+      "primary": {
+        "type": "css",
+        "selector": ".overview-card-data"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "overview-card-data"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-0",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane",
+              "profit-tab-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-total-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-total-data-overview"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "story-core-data"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "story-core-data-list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "story-core-data-list-item",
+              "story-core-data-list-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "overview-card-new",
+              "overview-card"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3473,
+          "y": 0.2952,
+          "w": 0.1232,
+          "h": 0.0291
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T07:34:10.136Z"
+}

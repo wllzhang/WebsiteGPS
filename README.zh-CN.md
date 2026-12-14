@@ -130,7 +130,7 @@ window.__gps.dispose();                                             // 卸载 wi
 | `amazon.com` | 多端二级 | `kdp/` | `publish_ebook` | `slot_workflow` | — |
 | `bilibili.com` | 多端二级 | `member/`, `www/` | `publish_video`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `douyin.com` | 多端二级 | `creator/`, `www/` | `publish_video`, `search_videos` | `slot_workflow`, `dom_extract` | — |
-| `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story` | `page_state`, `dom_extract`, `slot_workflow` | 1.00 |
+| `fanqienovel.com` | 多端二级 | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.86 |
 | `github.com` | 单端平铺 | *(平铺)* | `read_repo_meta` | `dom_extract` | 1.00 |
 | `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
 | `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | — |
@@ -144,7 +144,7 @@ window.__gps.dispose();                                             // 卸载 wi
 | `youtube.com` | 多端二级 | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `zhihu.com` | 单端平铺 | *(平铺)* | `read_question_or_article` | `dom_extract` | 1.00 |
 
-> 自动编译自 `sites/registry.json`：共 **16** 个根域名 / **24** 个子应用切片 / **25** 项能力（全部通过 Schema + 脱敏校验）。
+> 自动编译自 `sites/registry.json`：共 **16** 个根域名 / **24** 个子应用切片 / **27** 项能力（全部通过 Schema + 脱敏校验）。
 <!-- websitegps:matrix:end -->
 
 ---

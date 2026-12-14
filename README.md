@@ -130,7 +130,7 @@ window.__gps.dispose();                                        // Clean unmount 
 | `amazon.com` | multi-app | `kdp/` | `publish_ebook` | `slot_workflow` | — |
 | `bilibili.com` | multi-app | `member/`, `www/` | `publish_video`, `read_video` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `douyin.com` | multi-app | `creator/`, `www/` | `publish_video`, `search_videos` | `slot_workflow`, `dom_extract` | — |
-| `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story` | `page_state`, `dom_extract`, `slot_workflow` | 1.00 |
+| `fanqienovel.com` | multi-app | `reader/`, `writer/` | `read_book_meta`, `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state`, `dom_extract`, `slot_workflow`, `page_fetch` | 0.86 |
 | `github.com` | flat | *(flat)* | `read_repo_meta` | `dom_extract` | 1.00 |
 | `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
 | `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | — |
@@ -144,7 +144,7 @@ window.__gps.dispose();                                        // Clean unmount 
 | `youtube.com` | multi-app | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `zhihu.com` | flat | *(flat)* | `read_question_or_article` | `dom_extract` | 1.00 |
 
-> Auto-generated from `sites/registry.json`: **16** root domains / **24** site slices / **25** capabilities (100% schema & security validated).
+> Auto-generated from `sites/registry.json`: **16** root domains / **24** site slices / **27** capabilities (100% schema & security validated).
 <!-- websitegps:matrix:end -->
 
 ---

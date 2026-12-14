@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T02:50:08.127Z",
+  "generated_at": "2026-12-14T07:35:35.496Z",
   "summary": {
     "sites": 16,
     "subapps": 24,
-    "capabilities": 25
+    "capabilities": 27
   },
   "tiers": {
     "sites": [
@@ -44,8 +44,8 @@
           "reader",
           "writer"
         ],
-        "capability_count": 3,
-        "health_score": 1
+        "capability_count": 5,
+        "health_score": 0.86
       },
       {
         "root_domain": "github.com",
@@ -300,11 +300,13 @@
           "passport.fanqienovel.com"
         ],
         "status": "draft",
-        "health_score": null,
-        "page_count": 3,
+        "health_score": 0.72,
+        "page_count": 6,
         "capability_ids": [
           "publish_short_story",
-          "initiate_contract_sign"
+          "initiate_contract_sign",
+          "read_hot_stories",
+          "read_writer_analytics"
         ]
       },
       {
@@ -866,6 +868,52 @@
         "default_mode": null,
         "retry_policy": "check_first",
         "path": "fanqienovel.com/writer/capabilities/publish_short_story/capability.json"
+      },
+      {
+        "site_id": "fanqienovel.com/writer",
+        "id": "read_hot_stories",
+        "title": "Read Hot Short Stories Inspiration Board",
+        "description": "Reads trending short story metadata (title, author, intro, categories, word count, heat labels) from Fanqie writer inspiration board via same-origin page_fetch with DOM fallback.",
+        "status": "verified",
+        "strategies": [
+          "page_fetch",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "as_is",
+        "path": "fanqienovel.com/writer/capabilities/read_hot_stories/capability.json"
+      },
+      {
+        "site_id": "fanqienovel.com/writer",
+        "id": "read_writer_analytics",
+        "title": "Read Short-Story Writer Analytics",
+        "description": "Collects short-story impressions, reads, CTR, 15s/30s/60s/completion retention funnel, royalty summaries, paginated works catalog, and audit rejection notices via same-origin page_fetch with DOM fallback.",
+        "status": "verified",
+        "strategies": [
+          "page_fetch",
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "as_is",
+        "path": "fanqienovel.com/writer/capabilities/read_writer_analytics/capability.json"
       },
       {
         "site_id": "github.com",

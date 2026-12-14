@@ -1,0 +1,264 @@
+{
+  "v": 1,
+  "id": "short_income",
+  "kind": "canonical",
+  "title": "Fanqie Writer Short Story Income Summary",
+  "description": "Author short-story royalty dashboard showing monthly income, cumulative income, and signed work counts.",
+  "status": "verified",
+  "verify_count": 1,
+  "url_patterns": [
+    "https://fanqienovel.com/main/writer/short-income",
+    "https://fanqienovel.com/main/writer/short-income/",
+    "https://www.fanqienovel.com/main/writer/short-income",
+    "https://www.fanqienovel.com/main/writer/short-income/"
+  ],
+  "wait_ready": {
+    "locator": "income_summary_card",
+    "timeout_ms": 15000
+  },
+  "locators": {
+    "income_summary_card": {
+      "description": "Summary metric block displaying monthly or cumulative short-story royalties.",
+      "primary": {
+        "type": "css",
+        "selector": ".short-income-sign-summary .summary-item"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "summary-item"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "summary-item-title-icon",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "serial-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content",
+              "new-content"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-income"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-income-sign-summary"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3417,
+          "y": 0.3865,
+          "w": 0.2141,
+          "h": 0.1325
+        }
+      }
+    },
+    "income_summary_title": {
+      "description": "Label title inside a short-story royalty summary block.",
+      "primary": {
+        "type": "css",
+        "selector": ".short-income-sign-summary .summary-item-title"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "summary-item-title"
+        ],
+        "text": "本月稿费",
+        "ariaName": "本月稿费",
+        "anchorLabel": "",
+        "iconSig": "summary-item-title-icon",
+        "siblingIndex": 0,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "serial-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content",
+              "new-content"
+            ]
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-income"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "short-income-sign-summary"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "summary-item"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3529,
+          "y": 0.4106,
+          "w": 0.1916,
+          "h": 0.0221
+        }
+      }
+    },
+    "message_center_link": {
+      "description": "Header navigation link to the author message and audit-notice center.",
+      "primary": {
+        "type": "css",
+        "selector": "a.muye-header-nav-item[href*='/main/writer/message']"
+      },
+      "allow_methods": [
+        "read",
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "a",
+        "role": "link",
+        "stableAttrs": {
+          "href": "/main/writer/message"
+        },
+        "semanticClasses": [
+          "muye-header-nav-item"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 3,
+        "siblingCount": 4,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "serial-theme"
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-header"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-header-bg"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-header-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-header-content-right"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "muye-header-nav"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.6775,
+          "y": 0.0281,
+          "w": 0.0262,
+          "h": 0.0201
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T07:34:10.136Z"
+}

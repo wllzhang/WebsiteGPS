@@ -1,0 +1,846 @@
+{
+  "v": 1,
+  "id": "inspiration_hot_stories",
+  "kind": "canonical",
+  "title": "Fanqie Writer Hot Short Stories Board",
+  "description": "Author inspiration board listing trending short stories across overall, Fanqie-hot, and channel-hot tabs.",
+  "status": "verified",
+  "verify_count": 1,
+  "url_patterns": [
+    "https://fanqienovel.com/main/writer/inspiration?type=3",
+    "https://www.fanqienovel.com/main/writer/inspiration?type=3",
+    "https://fanqienovel.com/main/writer/inspiration",
+    "https://www.fanqienovel.com/main/writer/inspiration"
+  ],
+  "wait_ready": {
+    "locator": "hot_story_card",
+    "timeout_ms": 15000
+  },
+  "locators": {
+    "hot_story_card": {
+      "description": "Trending short story card item in the inspiration board list.",
+      "primary": {
+        "type": "css",
+        "selector": ".hot-story-card"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "hot-story-card"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content",
+              "new-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-inspiration"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "inspiration-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-3",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list__item"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3417,
+          "y": 0.2736,
+          "w": 0.4337,
+          "h": 0.2088
+        }
+      }
+    },
+    "category_tab": {
+      "description": "Hot-story heat filter tab (All, Fanqie Hot, Channel Hot).",
+      "primary": {
+        "type": "css",
+        "selector": ".hot-story__category__item"
+      },
+      "allow_methods": [
+        "read",
+        "click"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "hot-story__category__item",
+          "hot-story__category__item--active"
+        ],
+        "text": "全部",
+        "ariaName": "全部",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div"
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "content",
+              "new-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-inspiration"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "inspiration-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-3",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__category"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.3417,
+          "y": 0.2128,
+          "w": 0.015,
+          "h": 0.0261
+        }
+      }
+    },
+    "story_title": {
+      "description": "Title element inside a hot short story card.",
+      "primary": {
+        "type": "css",
+        "selector": ".hot-story-card__content__title"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "hot-story-card__content__title"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 4,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-inspiration"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "inspiration-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-3",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list__item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card__content"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.4204,
+          "y": 0.3057,
+          "w": 0.3438,
+          "h": 0.0261
+        }
+      }
+    },
+    "story_author": {
+      "description": "Author pen name element inside a hot short story card.",
+      "primary": {
+        "type": "css",
+        "selector": ".hot-story-card__content__author"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "hot-story-card__content__author"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 4,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-inspiration"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "inspiration-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-3",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list__item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card__content"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.4204,
+          "y": 0.3399,
+          "w": 0.3438,
+          "h": 0.0221
+        }
+      }
+    },
+    "story_brief": {
+      "description": "Opening synopsis preview inside a hot short story card.",
+      "primary": {
+        "type": "css",
+        "selector": ".hot-story-card__content__brief"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "hot-story-card__content__brief"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 2,
+        "siblingCount": 4,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "serial-card",
+              "serial-card-large",
+              "content-card-wrap",
+              "path-prefix-inspiration"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "inspiration-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-3",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list__item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card__content"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.4204,
+          "y": 0.37,
+          "w": 0.3438,
+          "h": 0.0442
+        }
+      }
+    },
+    "story_category": {
+      "description": "Category and tag label inside a hot short story card.",
+      "primary": {
+        "type": "css",
+        "selector": ".hot-story-card__content__extra__category"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "hot-story-card__content__extra__category"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "inspiration-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-3",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list__item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card__content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card__content__extra"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.4204,
+          "y": 0.4222,
+          "w": 0.0262,
+          "h": 0.0221
+        }
+      }
+    },
+    "story_word_count": {
+      "description": "Reported word count label inside a hot short story card.",
+      "primary": {
+        "type": "css",
+        "selector": ".hot-story-card__content__extra__word-number"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "hot-story-card__content__extra__word-number"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 2,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "inspiration-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs",
+              "arco-tabs-horizontal",
+              "arco-tabs-text",
+              "arco-tabs-top",
+              "arco-tabs-size-default",
+              "serial-tabs"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content",
+              "arco-tabs-content-horizontal"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-content-inner"
+            ]
+          },
+          {
+            "tag": "div",
+            "role": "tabpanel",
+            "id": "arco-tabs-0-panel-3",
+            "semanticClasses": [
+              "arco-tabs-content-item",
+              "arco-tabs-content-item-active"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "arco-tabs-pane"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story__list__item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card__content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "hot-story-card__content__extra"
+            ]
+          }
+        ],
+        "lang": "",
+        "bboxNorm": {
+          "x": 0.4583,
+          "y": 0.4222,
+          "w": 0.0237,
+          "h": 0.0221
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T07:34:09.953Z"
+}

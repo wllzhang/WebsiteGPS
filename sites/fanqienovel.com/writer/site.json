@@ -65,6 +65,45 @@
       ],
       "description": "Long-form chapter drafting and publish workbench.",
       "status": "draft"
+    },
+    {
+      "id": "inspiration_hot_stories",
+      "kind": "canonical",
+      "path": "pages/canonical/inspiration_hot_stories.json",
+      "url_patterns": [
+        "https://fanqienovel.com/main/writer/inspiration?type=3",
+        "https://www.fanqienovel.com/main/writer/inspiration?type=3",
+        "https://fanqienovel.com/main/writer/inspiration",
+        "https://www.fanqienovel.com/main/writer/inspiration"
+      ],
+      "description": "Author inspiration board listing trending short stories across overall, Fanqie-hot, and channel-hot tabs.",
+      "status": "verified"
+    },
+    {
+      "id": "short_data",
+      "kind": "canonical",
+      "path": "pages/canonical/short_data.json",
+      "url_patterns": [
+        "https://fanqienovel.com/main/writer/short-data?tab=1",
+        "https://www.fanqienovel.com/main/writer/short-data?tab=1",
+        "https://fanqienovel.com/main/writer/short-data",
+        "https://www.fanqienovel.com/main/writer/short-data"
+      ],
+      "description": "Author short-story data center displaying overall impressions, reads, CTR, channel heat, and reading retention funnel.",
+      "status": "verified"
+    },
+    {
+      "id": "short_income",
+      "kind": "canonical",
+      "path": "pages/canonical/short_income.json",
+      "url_patterns": [
+        "https://fanqienovel.com/main/writer/short-income",
+        "https://fanqienovel.com/main/writer/short-income/",
+        "https://www.fanqienovel.com/main/writer/short-income",
+        "https://www.fanqienovel.com/main/writer/short-income/"
+      ],
+      "description": "Author short-story royalty dashboard showing monthly income, cumulative income, and signed work counts.",
+      "status": "verified"
     }
   ],
   "capabilities": [
@@ -81,6 +120,20 @@
       "title": "Initiate Electronic Contract Signing",
       "description": "Submits contract application from short-manage and hands off signing to letsign.com.",
       "status": "draft"
+    },
+    {
+      "id": "read_hot_stories",
+      "path": "capabilities/read_hot_stories/capability.json",
+      "title": "Read Hot Short Stories Inspiration Board",
+      "description": "Reads trending short story metadata from Fanqie writer inspiration board via same-origin page_fetch with DOM fallback.",
+      "status": "verified"
+    },
+    {
+      "id": "read_writer_analytics",
+      "path": "capabilities/read_writer_analytics/capability.json",
+      "title": "Read Short-Story Writer Analytics",
+      "description": "Collects short-story impressions, reads, CTR, retention funnel, royalties, works catalog, and audit notices via same-origin page_fetch with DOM fallback.",
+      "status": "verified"
     }
   ],
   "cross_site_refs": [
@@ -89,5 +142,6 @@
       "description": "Third-party electronic contract signing domain opened after initiating a pending contract."
     }
   ],
-  "updated_at": "2026-12-14T00:00:00Z"
+  "updated_at": "2026-12-14T07:34:10.136Z",
+  "health_score": 0.72
 }

@@ -1,0 +1,95 @@
+{
+  "v": 1,
+  "id": "read_hot_stories",
+  "title": "Read Hot Short Stories Inspiration Board",
+  "description": "Reads trending short story metadata (title, author, intro, categories, word count, heat labels) from Fanqie writer inspiration board via same-origin page_fetch with DOM fallback.",
+  "status": "verified",
+  "verify_count": 1,
+  "guide": "GUIDE.md",
+  "pages": [
+    "inspiration_hot_stories"
+  ],
+  "annotations": {
+    "readOnlyHint": true,
+    "untrustedContentHint": true,
+    "consequentialHint": false,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "type": {
+        "type": "integer",
+        "description": "Board filter type: 0 = all hot stories, 1 = Fanqie-hot, 2 = channel-hot (default 0)."
+      },
+      "max_items": {
+        "type": "integer",
+        "description": "Optional upper bound on the number of stories returned."
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "source_url": {
+        "type": "string",
+        "description": "Canonical inspiration board URL."
+      },
+      "filter_type": {
+        "type": "integer",
+        "description": "Requested heat filter type (0, 1, or 2)."
+      },
+      "total_count": {
+        "type": "integer",
+        "description": "Total trending items reported by the board."
+      },
+      "count": {
+        "type": "integer",
+        "description": "Number of returned story records."
+      },
+      "tabs": {
+        "type": "array",
+        "description": "Available heat filter tab labels."
+      },
+      "stories": {
+        "type": "array",
+        "description": "Structured list of hot short story metadata objects."
+      }
+    },
+    "required": [
+      "count",
+      "stories"
+    ],
+    "additionalProperties": true
+  },
+  "strategies": [
+    {
+      "type": "page_fetch",
+      "description": "Fetch trending short story items directly from /api/author/short_article/douyin_hot_list/v0/ with session cookies.",
+      "endpoint": "/api/author/short_article/douyin_hot_list/v0/",
+      "method": "GET",
+      "runner": "runner.js",
+      "entry": "readHotStories",
+      "fallback_on": [
+        "EMPTY_RESULT",
+        "EVAL_ERROR"
+      ]
+    },
+    {
+      "type": "dom_extract",
+      "description": "Fallback to extracting visible .hot-story-card elements directly from the inspiration board DOM.",
+      "runner": "runner.js",
+      "entry": "readHotStoriesFromDom"
+    }
+  ],
+  "modes": [
+    "read"
+  ],
+  "retry_policy": "as_is",
+  "verify": {
+    "description": "Extracted payload contains a non-empty stories array with non-empty titles.",
+    "strategy": "output_schema"
+  },
+  "updated_at": "2026-12-14T07:34:09.953Z"
+}
