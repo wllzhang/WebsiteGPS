@@ -48,7 +48,7 @@ test('Phase 5A · Benchmark Suite, Matrix Generator & CLI Doctor Diagnostics', a
       const zhTable = renderSiteMatrix(reg, { locale: 'zh' });
       assert.ok(enTable.includes('| `fanqienovel.com` | multi-app |'));
       assert.ok(zhTable.includes('| `fanqienovel.com` | 多端二级 |'));
-      assert.ok(enTable.includes('**16** root domains'));
+      assert.ok(enTable.includes('**17** root domains'));
 
       // CRLF preservation check + earlier prose mention of end marker must not break replacement
       const enFile = path.join(tmp, 'README.md');

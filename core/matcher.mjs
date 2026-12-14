@@ -166,22 +166,11 @@ function compileSegmentPattern(patternStr, sep = '/') {
   return { regex: new RegExp(re), paramNames };
 }
 
-/**
- * Match a URL string against a WHATWG URLPattern-compatible pattern string or object.
- * Extracts named params from host, pathname, and query template (?key=:var).
- */
-export function matchUrlPattern(patternSpec, targetUrl) {
-  const patternStr = typeof patternSpec === 'string' ? patternSpec : patternSpec.pattern;
-  const parsedTarget = targetUrl instanceof URL ? targetUrl : new URL(targetUrl);
-
-  // Split pattern into scheme://host, pathname, optional ?search, optional #hash.
-  // Track parenthesis depth so regex lookaheads like (?!(?:settings|...)) inside :param(...) are never mis-split on '?'.
-  const hashIdx = patternStr.indexOf('#');
-  const withoutHash = hashIdx >= 0 ? patternStr.slice(0, hashIdx) : patternStr;
+function splitQueryAware(str) {
   let qIdx = -1;
   let parenDepth = 0;
-  for (let idx = 0; idx < withoutHash.length; idx++) {
-    const ch = withoutHash[idx];
+  for (let idx = 0; idx < str.length; idx++) {
+    const ch = str[idx];
     if (ch === '(') {
       parenDepth++;
       continue;
@@ -191,8 +180,8 @@ export function matchUrlPattern(patternSpec, targetUrl) {
       continue;
     }
     if (ch === '?' && parenDepth === 0) {
-      const before = withoutHash.slice(0, idx);
-      const after = withoutHash.slice(idx + 1);
+      const before = str.slice(0, idx);
+      const after = str.slice(idx + 1);
       // Optional param modifier ":name?" or ":name(re)?" is preceded by param and followed by '/' or end
       const isOptionalMod =
         /:[A-Za-z0-9_]+(?:\([^)]*\))?$/.test(before) && (after === '' || after.startsWith('/'));
@@ -202,8 +191,109 @@ export function matchUrlPattern(patternSpec, targetUrl) {
       }
     }
   }
-  const basePart = qIdx >= 0 ? withoutHash.slice(0, qIdx) : withoutHash;
-  const queryPart = qIdx >= 0 ? withoutHash.slice(qIdx + 1) : '';
+  return {
+    basePart: qIdx >= 0 ? str.slice(0, qIdx) : str,
+    queryPart: qIdx >= 0 ? str.slice(qIdx + 1) : '',
+  };
+}
+
+function matchQueryPairs(queryPart, searchParams, params) {
+  let bonus = 0;
+  const pairs = queryPart.split('&').filter(Boolean);
+  for (const pair of pairs) {
+    const eq = pair.indexOf('=');
+    const qKey = eq >= 0 ? pair.slice(0, eq) : pair;
+    const qValPat = eq >= 0 ? pair.slice(eq + 1) : '';
+    if (!searchParams.has(qKey)) {
+      return { matched: false, bonus: 0 };
+    }
+    const actualVal = searchParams.get(qKey) || '';
+    if (qValPat.startsWith(':')) {
+      const pName = qValPat.slice(1).replace(/\?$/, '');
+      params[pName] = actualVal;
+      bonus += 10;
+    } else if (qValPat && qValPat !== '*' && actualVal !== qValPat) {
+      return { matched: false, bonus: 0 };
+    } else {
+      bonus += 15;
+    }
+  }
+  return { matched: true, bonus };
+}
+
+function countLiteralChars(pat) {
+  let literalChars = 0;
+  for (let pi = 0; pi < pat.length; ) {
+    if (pat[pi] === '*') {
+      pi++;
+      continue;
+    }
+    if (pat[pi] === ':') {
+      let pj = pi + 1;
+      while (pj < pat.length && /[A-Za-z0-9_]/.test(pat[pj])) pj++;
+      if (pat[pj] === '(') {
+        let d = 1;
+        pj++;
+        while (pj < pat.length && d > 0) {
+          if (pat[pj] === '(') d++;
+          else if (pat[pj] === ')') d--;
+          pj++;
+        }
+      }
+      if (pat[pj] === '?') pj++;
+      pi = pj;
+      continue;
+    }
+    literalChars++;
+    pi++;
+  }
+  return literalChars;
+}
+
+function matchHashPattern(hashPattern, targetHashRaw, params) {
+  if (!hashPattern) return { matched: true, bonus: 0 };
+  const rawTargetHash = targetHashRaw ? targetHashRaw.slice(1) : '';
+  if (!rawTargetHash) return { matched: false, bonus: 0 };
+
+  const { basePart: hashPathPat, queryPart: hashQueryPat } = splitQueryAware(hashPattern);
+  const targetHashQIdx = rawTargetHash.indexOf('?');
+  const targetHashPath = targetHashQIdx >= 0 ? rawTargetHash.slice(0, targetHashQIdx) : rawTargetHash;
+  const targetHashSearch = targetHashQIdx >= 0 ? rawTargetHash.slice(targetHashQIdx + 1) : '';
+
+  const hashComp = compileSegmentPattern(hashPathPat, '/');
+  const hpm = targetHashPath.match(hashComp.regex);
+  if (!hpm) return { matched: false, bonus: 0 };
+  hashComp.paramNames.forEach((n, idx) => {
+    if (hpm[idx + 1] !== undefined) params[n] = decodeURIComponent(hpm[idx + 1]);
+  });
+
+  let hashQueryBonus = 0;
+  if (hashQueryPat) {
+    const qRes = matchQueryPairs(hashQueryPat, new URLSearchParams(targetHashSearch), params);
+    if (!qRes.matched) return { matched: false, bonus: 0 };
+    hashQueryBonus = qRes.bonus;
+  }
+
+  const hashLiterals = countLiteralChars(hashPathPat);
+  const hashWildcardPenalty = hashPathPat.includes('*') ? 10 : 0;
+  const bonus = 30 + hashLiterals * 2 + hashQueryBonus - hashComp.paramNames.length * 3 - hashWildcardPenalty;
+  return { matched: true, bonus };
+}
+
+/**
+ * Match a URL string against a WHATWG URLPattern-compatible pattern string or object.
+ * Extracts named params from host, pathname, query template (?key=:var), and optional #hash SPA routes.
+ */
+export function matchUrlPattern(patternSpec, targetUrl) {
+  const patternStr = typeof patternSpec === 'string' ? patternSpec : patternSpec.pattern;
+  const parsedTarget = targetUrl instanceof URL ? targetUrl : new URL(targetUrl);
+
+  // Split pattern into scheme://host, pathname, optional ?search, optional #hash.
+  // Track parenthesis depth so regex lookaheads like (?!(?:settings|...)) inside :param(...) are never mis-split on '?'.
+  const hashIdx = patternStr.indexOf('#');
+  const withoutHash = hashIdx >= 0 ? patternStr.slice(0, hashIdx) : patternStr;
+  const hashPattern = hashIdx >= 0 ? patternStr.slice(hashIdx + 1) : '';
+  const { basePart, queryPart } = splitQueryAware(withoutHash);
 
   const m = basePart.match(/^([a-zA-Z*]+):\/\/([^/]+)(\/.*)?$/);
   if (!m) {
@@ -215,7 +305,13 @@ export function matchUrlPattern(patternSpec, targetUrl) {
     pathComp.paramNames.forEach((n, idx) => {
       if (pm[idx + 1] !== undefined) params[n] = decodeURIComponent(pm[idx + 1]);
     });
-    return { matched: true, params, specificity: basePart.length - pathComp.paramNames.length * 4 };
+    const hashRes = matchHashPattern(hashPattern, parsedTarget.hash, params);
+    if (!hashRes.matched) return { matched: false, params: {}, specificity: 0 };
+    return {
+      matched: true,
+      params,
+      specificity: basePart.length - pathComp.paramNames.length * 4 + hashRes.bonus,
+    };
   }
 
   const [, patProto, patHost, patPathRaw] = m;
@@ -248,25 +344,9 @@ export function matchUrlPattern(patternSpec, targetUrl) {
   let queryBonus = 0;
   // Query parameter template matching (e.g. ?draft_id=:draft_id&tab=edit)
   if (queryPart) {
-    const pairs = queryPart.split('&').filter(Boolean);
-    for (const pair of pairs) {
-      const eq = pair.indexOf('=');
-      const qKey = eq >= 0 ? pair.slice(0, eq) : pair;
-      const qValPat = eq >= 0 ? pair.slice(eq + 1) : '';
-      if (!parsedTarget.searchParams.has(qKey)) {
-        return { matched: false, params: {}, specificity: 0 };
-      }
-      const actualVal = parsedTarget.searchParams.get(qKey) || '';
-      if (qValPat.startsWith(':')) {
-        const pName = qValPat.slice(1).replace(/\?$/, '');
-        params[pName] = actualVal;
-        queryBonus += 10;
-      } else if (qValPat && qValPat !== '*' && actualVal !== qValPat) {
-        return { matched: false, params: {}, specificity: 0 };
-      } else {
-        queryBonus += 15;
-      }
-    }
+    const qRes = matchQueryPairs(queryPart, parsedTarget.searchParams, params);
+    if (!qRes.matched) return { matched: false, params: {}, specificity: 0 };
+    queryBonus += qRes.bonus;
   }
 
   // Additional explicit query_params object on patternSpec
@@ -287,34 +367,16 @@ export function matchUrlPattern(patternSpec, targetUrl) {
     }
   }
 
-  // Specificity: count literal chars outside :param(...) expressions (handling nested parens)
-  let literalChars = 0;
-  for (let pi = 0; pi < patPath.length; ) {
-    if (patPath[pi] === '*') {
-      pi++;
-      continue;
-    }
-    if (patPath[pi] === ':') {
-      let pj = pi + 1;
-      while (pj < patPath.length && /[A-Za-z0-9_]/.test(patPath[pj])) pj++;
-      if (patPath[pj] === '(') {
-        let d = 1;
-        pj++;
-        while (pj < patPath.length && d > 0) {
-          if (patPath[pj] === '(') d++;
-          else if (patPath[pj] === ')') d--;
-          pj++;
-        }
-      }
-      if (patPath[pj] === '?') pj++;
-      pi = pj;
-      continue;
-    }
-    literalChars++;
-    pi++;
+  // Optional SPA #hash route & hash-query matching (e.g. #/compose?mailid=:mailid)
+  const hashRes = matchHashPattern(hashPattern, parsedTarget.hash, params);
+  if (!hashRes.matched) {
+    return { matched: false, params: {}, specificity: 0 };
   }
+
+  // Specificity: count literal chars outside :param(...) expressions (handling nested parens)
+  const literalChars = countLiteralChars(patPath);
   const wildcardPenalty = (patHost.includes('*') ? 10 : 0) + (patPath.includes('*') ? 20 : 0);
-  const specificity = literalChars * 2 + queryBonus - pathComp.paramNames.length * 3 - wildcardPenalty;
+  const specificity = literalChars * 2 + queryBonus + hashRes.bonus - pathComp.paramNames.length * 3 - wildcardPenalty;
 
   return { matched: true, params, specificity };
 }

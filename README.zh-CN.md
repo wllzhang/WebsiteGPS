@@ -134,6 +134,7 @@ window.__gps.dispose();                                             // 卸载 wi
 | `github.com` | 单端平铺 | *(平铺)* | `read_repo_meta` | `dom_extract` | 1.00 |
 | `google.com` | 多端二级 | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
 | `letsign.com` | 单端平铺 | *(平铺)* | `sign_contract` | `slot_workflow` | 0.96 |
+| `qq.com` | 多端二级 | `mail/` | `compose_email` | `slot_workflow` | 0.97 |
 | `reddit.com` | 单端平铺 | *(平铺)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
 | `v2ex.com` | 单端平铺 | *(平铺)* | `read_topic` | `dom_extract` | 1.00 |
 | `weixin.qq.com` | 多端二级 | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `read_creator_analytics`, `publish_article`, `read_creator_analytics` | `dom_extract`, `slot_workflow`, `page_fetch`, `page_state` | 0.96 |
@@ -144,7 +145,7 @@ window.__gps.dispose();                                             // 卸载 wi
 | `youtube.com` | 多端二级 | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `zhihu.com` | 单端平铺 | *(平铺)* | `read_question_or_article` | `dom_extract` | 1.00 |
 
-> 自动编译自 `sites/registry.json`：共 **16** 个根域名 / **24** 个子应用切片 / **32** 项能力（全部通过 Schema + 脱敏校验）。
+> 自动编译自 `sites/registry.json`：共 **17** 个根域名 / **25** 个子应用切片 / **33** 项能力（全部通过 Schema + 脱敏校验）。
 <!-- websitegps:matrix:end -->
 
 ---

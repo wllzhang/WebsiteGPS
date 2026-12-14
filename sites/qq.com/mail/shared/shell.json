@@ -1,0 +1,316 @@
+{
+  "v": 1,
+  "id": "shell",
+  "scope": "shared",
+  "description": "Shared QQ Mail Web SPA header profile anchor and left sidebar compose/drafts navigation locators.",
+  "locators": {
+    "shell_profile_btn": {
+      "description": "Top-right logged-in mailbox profile button in header (text cleared for PII safety).",
+      "primary": {
+        "type": "css",
+        "selector": ".frame-header .xmail-cmp-profile-btn"
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "xmail-cmp-profile-btn"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 3,
+        "siblingCount": 5,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "page-theme-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-page-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-header"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.8085,
+          "y": 0.0097,
+          "w": 0.1462,
+          "h": 0.039
+        }
+      }
+    },
+    "shell_user_email_anchor": {
+      "description": "Active mailbox email display span inside header profile button (text cleared for PII safety).",
+      "primary": {
+        "type": "css",
+        "selector": ".xmail-cmp-profile-btn .profile-user-info span.user-email"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "span",
+        "role": "generic",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "user-email"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 2,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "page-theme-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-page-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-header"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-cmp-profile-btn"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "profile-user-info"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.855,
+          "y": 0.0175,
+          "w": 0.0609,
+          "h": 0.0234
+        }
+      }
+    },
+    "sidebar_compose_btn": {
+      "description": "Left sidebar primary '写信' compose button.",
+      "primary": {
+        "type": "css",
+        "selector": ".frame-sidebar-compose-btn"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh-CN": [
+                "写信"
+              ]
+            }
+          },
+          "status": "verified",
+          "hits": 1
+        },
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".frame-sidebar-compose-btn .compose-btn-text"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {
+          "data-a11y": "button"
+        },
+        "semanticClasses": [
+          "frame-sidebar-compose-btn"
+        ],
+        "text": "写信",
+        "ariaName": "写信",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 1,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "page-theme-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-page-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-body",
+              "frame-body-show-header"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-sidebar",
+              "frame-sidebar-compact"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "sidebar-header"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.0057,
+          "y": 0.0585,
+          "w": 0.0927,
+          "h": 0.0351
+        }
+      }
+    },
+    "sidebar_drafts_nav": {
+      "description": "Left sidebar '草稿箱' folder menu item with language-agnostic data-sidebar-dir-id='4'.",
+      "primary": {
+        "type": "css",
+        "selector": ".frame-sidebar-menu[data-sidebar-dir-id=\"4\"]"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh-CN": [
+                "草稿箱"
+              ]
+            }
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {
+          "data-sidebar-dir-id": "4",
+          "data-a11y": "button"
+        },
+        "semanticClasses": [
+          "frame-sidebar-menu"
+        ],
+        "text": "草稿箱",
+        "ariaName": "草稿箱",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 6,
+        "siblingCount": 21,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "page-theme-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-page-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-body",
+              "frame-body-show-header"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-sidebar",
+              "frame-sidebar-compact"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-ui-float-scroll"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ui-float-scroll-body",
+              "sidebar-menus"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.0057,
+          "y": 0.2422,
+          "w": 0.0927,
+          "h": 0.0273
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T13:10:00Z"
+}

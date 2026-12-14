@@ -590,8 +590,8 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
       }
     };
     walk(path.resolve('sites'));
-    assert.equal(pageCount, 52);
-    assert.equal(capCount, 32);
+    assert.equal(pageCount, 55);
+    assert.equal(capCount, 33);
     for (const expected of ['css', 'role_name', 'anchored', 'text_bounds']) {
       assert.ok(primTypes.has(expected), `Expected primitive "${expected}" to be used in production sites/`);
     }

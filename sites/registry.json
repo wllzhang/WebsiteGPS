@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "generated_at": "2026-12-14T12:26:31.482Z",
+  "generated_at": "2026-12-14T13:16:01.345Z",
   "summary": {
-    "sites": 16,
-    "subapps": 24,
-    "capabilities": 32
+    "sites": 17,
+    "subapps": 25,
+    "capabilities": 33
   },
   "tiers": {
     "sites": [
@@ -70,6 +70,15 @@
         "subapps": [],
         "capability_count": 1,
         "health_score": 0.96
+      },
+      {
+        "root_domain": "qq.com",
+        "layout": "multi_app",
+        "subapps": [
+          "mail"
+        ],
+        "capability_count": 1,
+        "health_score": 0.97
       },
       {
         "root_domain": "reddit.com",
@@ -404,6 +413,35 @@
         "page_count": 1,
         "capability_ids": [
           "sign_contract"
+        ]
+      },
+      {
+        "id": "qq.com/mail",
+        "root_domain": "qq.com",
+        "subapp": "mail",
+        "title": "QQ Mail Web",
+        "description": "Verified QQ Mail SPA web interface (wx.mail.qq.com) supporting sender verification, top-level contenteditable composition, persistent normal and large cloud-transit attachment uploads, auto-save draft persistence, and drafts folder management.",
+        "domains": [
+          "wx.mail.qq.com"
+        ],
+        "path_prefixes": [
+          "/"
+        ],
+        "auth_redirect_hosts": [
+          "mail.qq.com",
+          "ssl.ptlogin2.qq.com",
+          "xui.ptlogin2.qq.com"
+        ],
+        "auth_redirect_paths": [
+          "/cgi-bin/loginpage",
+          "/cgi-bin/login",
+          "/ptlogin"
+        ],
+        "status": "verified",
+        "health_score": 0.97,
+        "page_count": 3,
+        "capability_ids": [
+          "compose_email"
         ]
       },
       {
@@ -1083,6 +1121,30 @@
         "default_mode": null,
         "retry_policy": "never",
         "path": "letsign.com/capabilities/sign_contract/capability.json"
+      },
+      {
+        "site_id": "qq.com/mail",
+        "id": "compose_email",
+        "title": "Compose or Send QQ Mail Message",
+        "description": "Verifies active QQ Mail sender anchor, opens #/compose, fills To/CC/BCC chips, subject, and body, uploads optional normal or large cloud-transit attachments, verifies auto-saved draft in #/list/4, and exposes optional send_btn exit.",
+        "status": "verified",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": false,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "draft",
+          "ready_handoff",
+          "submit"
+        ],
+        "default_mode": null,
+        "retry_policy": "check_first",
+        "path": "qq.com/mail/capabilities/compose_email/capability.json"
       },
       {
         "site_id": "reddit.com",

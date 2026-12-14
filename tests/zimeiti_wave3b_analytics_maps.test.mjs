@@ -126,8 +126,8 @@ test('Wave 3B · 5 Self-Media Platforms read_creator_analytics Maps, 23/32 Verif
     const registry = readJson('registry.json');
     const allCaps = registry.tiers.capabilities;
     const verifiedCaps = allCaps.filter((c) => c.status === 'verified');
-    assert.equal(allCaps.length, 32, 'Expected 32 total capabilities in sites/registry.json');
-    assert.equal(verifiedCaps.length, 23, 'Expected 23 verified capabilities in sites/registry.json');
+    assert.equal(allCaps.length, 33, 'Expected 33 total capabilities in sites/registry.json');
+    assert.equal(verifiedCaps.length, 24, 'Expected 24 verified capabilities in sites/registry.json');
 
     const analyticsPlatforms = [
       {

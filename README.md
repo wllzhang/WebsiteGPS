@@ -134,6 +134,7 @@ window.__gps.dispose();                                        // Clean unmount 
 | `github.com` | flat | *(flat)* | `read_repo_meta` | `dom_extract` | 1.00 |
 | `google.com` | multi-app | `flow/`, `mail/` | `generate_image`, `compose_email` | `slot_workflow` | — |
 | `letsign.com` | flat | *(flat)* | `sign_contract` | `slot_workflow` | 0.96 |
+| `qq.com` | multi-app | `mail/` | `compose_email` | `slot_workflow` | 0.97 |
 | `reddit.com` | flat | *(flat)* | `read_thread` | `page_fetch`, `dom_extract` | 1.00 |
 | `v2ex.com` | flat | *(flat)* | `read_topic` | `dom_extract` | 1.00 |
 | `weixin.qq.com` | multi-app | `article/`, `channels/`, `mp/` | `read_article`, `publish_post`, `read_creator_analytics`, `publish_article`, `read_creator_analytics` | `dom_extract`, `slot_workflow`, `page_fetch`, `page_state` | 0.96 |
@@ -144,7 +145,7 @@ window.__gps.dispose();                                        // Clean unmount 
 | `youtube.com` | multi-app | `studio/`, `www/` | `publish_video`, `read_video_meta` | `slot_workflow`, `page_state`, `dom_extract` | 1.00 |
 | `zhihu.com` | flat | *(flat)* | `read_question_or_article` | `dom_extract` | 1.00 |
 
-> Auto-generated from `sites/registry.json`: **16** root domains / **24** site slices / **32** capabilities (100% schema & security validated).
+> Auto-generated from `sites/registry.json`: **17** root domains / **25** site slices / **33** capabilities (100% schema & security validated).
 <!-- websitegps:matrix:end -->
 
 ---

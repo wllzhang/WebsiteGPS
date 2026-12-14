@@ -1,0 +1,141 @@
+{
+  "v": 1,
+  "id": "compose_email",
+  "title": "Compose or Send QQ Mail Message",
+  "description": "Verifies active QQ Mail sender anchor, opens #/compose, fills To/CC/BCC chips, subject, and body, uploads optional normal or large cloud-transit attachments, verifies auto-saved draft in #/list/4, and exposes optional send_btn exit.",
+  "status": "verified",
+  "verify_count": 1,
+  "guide": "GUIDE.md",
+  "pages": [
+    "home",
+    "compose",
+    "drafts_list"
+  ],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": false,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "to": {
+        "type": "array",
+        "description": "One or more primary recipient email addresses committed into .receiver-editor chips."
+      },
+      "cc": {
+        "type": "array",
+        "description": "Optional CC recipient email addresses entered after expanding compose_cc_toggle_btn."
+      },
+      "bcc": {
+        "type": "array",
+        "description": "Optional BCC recipient email addresses entered after expanding compose_bcc_toggle_btn."
+      },
+      "subject": {
+        "type": "string",
+        "description": "Email subject line (up to 500 characters) filled into input.subject-input."
+      },
+      "body": {
+        "type": "string",
+        "description": "Email body content written into top-level contenteditable div.xmail-cmp-editor-content."
+      },
+      "attachments": {
+        "type": "array",
+        "description": "Optional local file paths uploaded as standard attachments via persistent input.attach-file-input."
+      },
+      "large_attachments": {
+        "type": "array",
+        "description": "Optional local file paths uploaded via the 超大附件 cloud-transit popup chooser (direct at >=820px or via 更多 at <=720px)."
+      },
+      "expected_sender": {
+        "type": "string",
+        "description": "Optional expected mailbox address to verify against shell_user_email_anchor and compose_sender_selector before composing."
+      }
+    },
+    "required": [
+      "to",
+      "subject",
+      "body"
+    ],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Verify active sender anchor, click 写信 to open #/compose, commit recipient chips, fill subject/body and optional standard or cloud-transit attachments, verify auto-save tips and #/list/4 draft row; caller chooses whether to stop in draft, hand off, or click optional send_btn.",
+      "slots": {
+        "required": [
+          "shell_user_email_anchor",
+          "sidebar_compose_btn",
+          "compose_to_container",
+          "compose_to_input",
+          "compose_to_chip",
+          "compose_subject_input",
+          "compose_body_editor",
+          "compose_save_tips_status"
+        ],
+        "optional": [
+          "shell_profile_btn",
+          "sidebar_drafts_nav",
+          "compose_sender_selector",
+          "compose_cc_toggle_btn",
+          "compose_cc_container",
+          "compose_bcc_toggle_btn",
+          "compose_normal_attach_btn",
+          "compose_normal_attach_input",
+          "compose_large_attach_btn",
+          "compose_toolbar_more_btn_narrow",
+          "compose_more_popup_large_attach_item",
+          "compose_large_attach_local_upload_item",
+          "compose_attach_list_container",
+          "compose_normal_attach_card",
+          "compose_large_attach_card",
+          "compose_save_and_close_btn",
+          "compose_preview_btn",
+          "compose_send_settings_btn",
+          "compose_toggle_contacts_icon_btn",
+          "compose_popout_window_icon_btn",
+          "drafts_list_row",
+          "drafts_list_row_checkbox",
+          "drafts_toolbar_delete_btn",
+          "send_btn"
+        ]
+      }
+    }
+  ],
+  "modes": [
+    "draft",
+    "ready_handoff",
+    "submit"
+  ],
+  "constraints": {
+    "rules": [
+      {
+        "field": "subject",
+        "kind": "max_chars",
+        "limit": 500,
+        "description": "Subject input enforces maxlength=500 on input.subject-input."
+      }
+    ]
+  },
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 1,
+    "cooldown_ms": 3000,
+    "notes": "Check #/list/4 Drafts or Sent before retrying to avoid duplicate messages; emit outcome unknown on indeterminate post-dispatch errors and never blindly retry send_btn."
+  },
+  "verify": {
+    "description": "Compose header shows .mail-compose-save-tips (上次保存 HH:MM), hash route assigns ?mailid=, all uploaded attachments render .mail-compose-attach-card.attach-card-success, and draft row appears in #/list/4.",
+    "strategy": "dom_state",
+    "locator": "compose_save_tips_status",
+    "expected_text": {
+      "zh-CN": [
+        "上次保存"
+      ]
+    },
+    "exclude_editable": true,
+    "timeout_ms": 20000
+  },
+  "updated_at": "2026-12-14T13:10:00Z"
+}

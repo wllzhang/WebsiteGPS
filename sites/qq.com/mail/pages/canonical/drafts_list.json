@@ -1,0 +1,351 @@
+{
+  "v": 1,
+  "id": "drafts_list",
+  "kind": "canonical",
+  "title": "QQ Mail Web Drafts Folder",
+  "description": "Verified QQ Mail Web Drafts list (#/list/4) hosting saved draft rows, selection checkboxes, and toolbar delete action.",
+  "status": "verified",
+  "verify_count": 1,
+  "url_patterns": [
+    "https://wx.mail.qq.com/home/index*#/list/4*"
+  ],
+  "wait_ready": {
+    "locator": "sidebar_drafts_nav",
+    "timeout_ms": 15000
+  },
+  "auth_check": {
+    "logged_in_locator": "shell_user_email_anchor",
+    "redirect_hosts": [
+      "mail.qq.com",
+      "ssl.ptlogin2.qq.com",
+      "xui.ptlogin2.qq.com"
+    ]
+  },
+  "locators": {
+    "drafts_list_row": {
+      "description": "Draft mail item row inside #/list/4 mail list.",
+      "primary": {
+        "type": "css",
+        "selector": ".mail-list-page-item"
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {
+          "data-a11y": "listitem"
+        },
+        "semanticClasses": [
+          "mail-list-page-item",
+          "mail-list-item-compact",
+          "mail-list-page-wide-item"
+        ],
+        "text": "<draft_row_subject>",
+        "ariaName": "",
+        "anchorLabel": "今天 (1 封)",
+        "iconSig": "",
+        "siblingIndex": 1,
+        "siblingCount": 11,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "page-theme-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-page-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-body",
+              "frame-body-show-header"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-route-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mail-list-page"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mail-list-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mail-list-page-items"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-ui-float-scroll"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ui-float-scroll-body"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.1116,
+          "y": 0.1286,
+          "w": 0.8752,
+          "h": 0.0273
+        }
+      }
+    },
+    "drafts_list_row_checkbox": {
+      "description": "Selection checkbox inside a .mail-list-page-item row.",
+      "primary": {
+        "type": "css",
+        "selector": ".mail-list-page-item .xmail-ui-checkbox, .mail-list-page-item [class*='checkbox']"
+      },
+      "allow_methods": [
+        "click",
+        "check",
+        "uncheck"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {},
+        "semanticClasses": [
+          "xmail-ui-checkbox",
+          "mail-checkbox"
+        ],
+        "text": "",
+        "ariaName": "",
+        "anchorLabel": "今天 (1 封)",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 3,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "page-theme-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-page-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-body",
+              "frame-body-show-header"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-route-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mail-list-page"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mail-list-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mail-list-page-items"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-ui-float-scroll"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ui-float-scroll-body"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mail-list-page-item",
+              "mail-list-item-compact",
+              "mail-list-page-wide-item"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "not-shrink",
+              "wide-mode-left-wrap"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.1116,
+          "y": 0.1286,
+          "w": 0.0208,
+          "h": 0.0273
+        }
+      }
+    },
+    "drafts_toolbar_delete_btn": {
+      "description": "Top toolbar '删除草稿' button active after selecting a draft row.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": {
+          "zh-CN": [
+            "删除草稿"
+          ]
+        }
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "text_bounds",
+            "text": {
+              "zh-CN": [
+                "删除草稿"
+              ]
+            },
+            "match": "exact"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "depends_on": [
+        "drafts_list_row_checkbox"
+      ],
+      "status": "verified",
+      "verify_count": 1,
+      "fingerprint": {
+        "tag": "div",
+        "role": "button",
+        "stableAttrs": {
+          "data-a11y": "button"
+        },
+        "semanticClasses": [
+          "xmail-ui-btn",
+          "ui-btn-size32",
+          "ui-btn-border",
+          "ui-btn-them-clear-gray"
+        ],
+        "text": "删除草稿",
+        "ariaName": "删除草稿",
+        "anchorLabel": "",
+        "iconSig": "",
+        "siblingIndex": 0,
+        "siblingCount": 4,
+        "ancestorSig": [
+          {
+            "tag": "body",
+            "semanticClasses": [
+              "page-theme-default"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-page-root"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-body",
+              "frame-body-show-header"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "frame-route-content"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mail-list-page"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "mail-list-page-toolbar",
+              "toolbar-2col"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "right-wrap"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "xmail-ui-toolbar-ellipsis"
+            ]
+          },
+          {
+            "tag": "div",
+            "semanticClasses": [
+              "ui-toolbar-ellipsis-btns"
+            ]
+          }
+        ],
+        "lang": "zh-CN",
+        "bboxNorm": {
+          "x": 0.2392,
+          "y": 0.0663,
+          "w": 0.045,
+          "h": 0.0312
+        }
+      }
+    }
+  },
+  "updated_at": "2026-12-14T13:10:00Z"
+}

@@ -12,18 +12,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const SITES_DIR = path.join(REPO_ROOT, 'sites');
 
-test('Phase 4B · Complete 16-Domain / 24-Subapp Cold-Start Atlas Verification', async (t) => {
-  await t.test('validates all 16 root domains, 24 subapps, 32 capabilities with synced url_patterns and non-empty GUIDE.md', () => {
+test('Phase 4B · Complete 17-Domain / 25-Subapp Atlas Verification', async (t) => {
+  await t.test('validates all 17 root domains, 25 subapps, 33 capabilities with synced url_patterns and non-empty GUIDE.md', () => {
     const val = validateSites({ repoRoot: REPO_ROOT, sitesDir: SITES_DIR });
     assert.equal(val.ok, true, JSON.stringify(val.errors, null, 2));
     assert.equal(val.securityViolations.length, 0);
     assert.equal(val.warnings.length, 0, JSON.stringify(val.warnings, null, 2));
-    assert.equal(val.registry.summary.sites, 16);
-    assert.equal(val.registry.summary.subapps, 24);
-    assert.equal(val.registry.summary.capabilities, 32);
+    assert.equal(val.registry.summary.sites, 17);
+    assert.equal(val.registry.summary.subapps, 25);
+    assert.equal(val.registry.summary.capabilities, 33);
 
     const all = discoverAllSites(SITES_DIR);
-    assert.equal(all.length, 24);
+    assert.equal(all.length, 25);
     for (const { dir, site } of all) {
       // Every page's site.json url_patterns must match its page file
       for (const pMeta of site.pages) {
@@ -50,13 +50,13 @@ test('Phase 4B · Complete 16-Domain / 24-Subapp Cold-Start Atlas Verification',
     // Tier-1 CLI progressive disclosure truncates >10 root domains by default and supports --limit=20
     const defaultList = runCli(['list', '--sites-dir', SITES_DIR]);
     assert.equal(defaultList.exitCode, 0);
-    assert.equal(defaultList.envelope.data.total, 16);
+    assert.equal(defaultList.envelope.data.total, 17);
     assert.equal(defaultList.envelope.data.returned, 5);
-    assert.match(defaultList.envelope.data.truncated_note, /\.\.\. 11 more/);
+    assert.match(defaultList.envelope.data.truncated_note, /\.\.\. 12 more/);
 
     const fullList = runCli(['list', '--sites-dir', SITES_DIR, '--limit', '20']);
     assert.equal(fullList.exitCode, 0);
-    assert.equal(fullList.envelope.data.returned, 16);
+    assert.equal(fullList.envelope.data.returned, 17);
     assert.equal(fullList.envelope.data.truncated_note, null);
   });
 

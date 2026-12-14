@@ -1,0 +1,78 @@
+{
+  "v": 1,
+  "id": "qq.com/mail",
+  "root_domain": "qq.com",
+  "subapp": "mail",
+  "title": "QQ Mail Web",
+  "description": "Verified QQ Mail SPA web interface (wx.mail.qq.com) supporting sender verification, top-level contenteditable composition, persistent normal and large cloud-transit attachment uploads, auto-save draft persistence, and drafts folder management.",
+  "domains": [
+    "wx.mail.qq.com"
+  ],
+  "path_prefixes": [
+    "/"
+  ],
+  "auth_redirect_hosts": [
+    "mail.qq.com",
+    "ssl.ptlogin2.qq.com",
+    "xui.ptlogin2.qq.com"
+  ],
+  "auth_redirect_paths": [
+    "/cgi-bin/loginpage",
+    "/cgi-bin/login",
+    "/ptlogin"
+  ],
+  "default_locale": "zh-CN",
+  "supported_locales": [
+    "zh-CN"
+  ],
+  "status": "verified",
+  "health_score": 0.97,
+  "shared": [
+    "shared/shell.json"
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "kind": "canonical",
+      "path": "pages/canonical/home.json",
+      "url_patterns": [
+        "https://wx.mail.qq.com/",
+        "https://wx.mail.qq.com/home/index*",
+        "https://wx.mail.qq.com/home/index*#/list/1*"
+      ],
+      "description": "Verified QQ Mail Web SPA entry and inbox workspace hosting header profile anchor and sidebar compose/drafts navigation.",
+      "status": "verified"
+    },
+    {
+      "id": "compose",
+      "kind": "canonical",
+      "path": "pages/canonical/compose.json",
+      "url_patterns": [
+        "https://wx.mail.qq.com/home/index*#/compose*",
+        "https://wx.mail.qq.com/home/index*#/compose?mailid=:mailid"
+      ],
+      "description": "Verified QQ Mail Web SPA compose page (#/compose and #/compose?mailid=:mailid) hosting To/CC/BCC editors, subject, body, normal & large attachment flows, auto-save tips, save-and-close icon, and observe-only send button.",
+      "status": "verified"
+    },
+    {
+      "id": "drafts_list",
+      "kind": "canonical",
+      "path": "pages/canonical/drafts_list.json",
+      "url_patterns": [
+        "https://wx.mail.qq.com/home/index*#/list/4*"
+      ],
+      "description": "Verified QQ Mail Web Drafts folder (#/list/4) hosting saved draft rows, selection checkboxes, and toolbar delete button.",
+      "status": "verified"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "compose_email",
+      "path": "capabilities/compose_email/capability.json",
+      "title": "Compose or Send QQ Mail Message",
+      "description": "Verifies active QQ Mail sender anchor, opens #/compose, fills To/CC/BCC chips, subject, and body, uploads optional normal or large cloud-transit attachments, verifies auto-saved draft in #/list/4, and exposes optional send_btn exit.",
+      "status": "verified"
+    }
+  ],
+  "updated_at": "2026-12-14T13:10:00Z"
+}
