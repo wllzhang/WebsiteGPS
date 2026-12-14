@@ -24,6 +24,7 @@
  *   --max-turns <n>        Max agent turns per arm in live mode (default: 8)
  *   --tasks <a,b>          Comma-separated task IDs to run
  *   --json                 Emit structured JSON report
+ *   --assert               Fail with non-zero exit if A/B acceptance gates fail
  *   --record               Record measured A/B comparison into WebsiteGPS stats ledger
  *   --workspace <dir>      Custom workspace dir for --record / isolated CLI match
  */
@@ -957,16 +958,33 @@ export async function runAbBenchmark(opts = {}) {
   const overallTokenReductionPct =
     totalBareTokens > 0 ? Number((((totalBareTokens - totalGpsTokens) / totalBareTokens) * 100).toFixed(2)) : 0;
 
+  const websitegpsPassed = results.filter((r) => r.websitegps.passed).length;
+  const websitegpsMisclicks = results.reduce((s, r) => s + r.websitegps.misclicks, 0);
+  const thresholds = {
+    websitegps_all_passed: true,
+    websitegps_misclicks_max: 0,
+    ...(mode === 'offline_protocol_sim' && results.length === TASKS.length
+      ? { overall_token_reduction_pct_min: 50 }
+      : {}),
+  };
+  const passed =
+    websitegpsPassed === results.length &&
+    websitegpsMisclicks <= thresholds.websitegps_misclicks_max &&
+    (thresholds.overall_token_reduction_pct_min === undefined ||
+      overallTokenReductionPct >= thresholds.overall_token_reduction_pct_min);
+
   return {
     mode,
     model: mode === 'live_llm_ab' ? opts.model : 'deterministic_protocol_sim',
+    passed,
+    thresholds,
     generated_at: new Date().toISOString(),
     summary: {
       tasks: results.length,
       bare_passed: results.filter((r) => r.bare.passed).length,
-      websitegps_passed: results.filter((r) => r.websitegps.passed).length,
+      websitegps_passed: websitegpsPassed,
       bare_misclicks: results.reduce((s, r) => s + r.bare.misclicks, 0),
-      websitegps_misclicks: results.reduce((s, r) => s + r.websitegps.misclicks, 0),
+      websitegps_misclicks: websitegpsMisclicks,
       bare_total_tokens: totalBareTokens,
       websitegps_total_tokens: totalGpsTokens,
       overall_token_reduction_pct: overallTokenReductionPct,
@@ -1008,6 +1026,7 @@ function parseCliArgs(argv) {
   const opts = {
     live: false,
     json: false,
+    assert: false,
     record: false,
     baseUrl: process.env.OPENAI_BASE_URL || '',
     apiKey: process.env.OPENAI_API_KEY || '',
@@ -1020,6 +1039,7 @@ function parseCliArgs(argv) {
     const a = argv[i];
     if (a === '--live') opts.live = true;
     else if (a === '--json') opts.json = true;
+    else if (a === '--assert') opts.assert = true;
     else if (a === '--record') opts.record = true;
     else if (a === '--base-url') opts.baseUrl = argv[++i] || '';
     else if (a === '--api-key') opts.apiKey = argv[++i] || '';
@@ -1045,6 +1065,9 @@ if (isMain) {
         process.stdout.write(JSON.stringify(report, null, 2) + '\n');
       } else {
         process.stdout.write(formatAbMarkdown(report) + '\n');
+      }
+      if (opts.assert && !report.passed) {
+        process.exit(1);
       }
     })
     .catch((err) => {

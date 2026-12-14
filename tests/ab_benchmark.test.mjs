@@ -13,6 +13,8 @@ describe('End-to-End Controlled A/B Benchmark Harness (scripts/ab-benchmark.mjs)
     try {
       const report = await runAbBenchmark({ live: false, record: true, workspaceDir: tmpWs });
       assert.equal(report.mode, 'offline_protocol_sim');
+      assert.equal(report.passed, true);
+      assert.equal(report.thresholds.overall_token_reduction_pct_min, 50);
       assert.equal(report.summary.tasks, 3);
       assert.equal(report.summary.websitegps_passed, 3);
       assert.equal(report.summary.websitegps_misclicks, 0);
