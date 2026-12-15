@@ -55,22 +55,26 @@ test('Benchmark Suite, Matrix Generator & CLI Doctor Diagnostics', async (t) => 
       assert.ok(enTable.includes('**18** root domains'));
       assert.ok(zhTable.includes('**18** 个根域名'));
 
-      // CRLF preservation check + earlier prose mention of end marker must not break replacement
-      const enFile = path.join(tmp, 'README.md');
-      const zhFile = path.join(tmp, 'README.zh-CN.md');
+      // CRLF preservation + default Chinese README.md / English README.en.md locale detection
+      const zhFile = path.join(tmp, 'README.md');
+      const enFile = path.join(tmp, 'README.en.md');
       fs.writeFileSync(enFile, `# Demo\r\n${MATRIX_START}\r\nstale\r\n${MATRIX_END}\r\n`, 'utf8');
       fs.writeFileSync(zhFile, `# 示例\n${MATRIX_START}\n过期\n${MATRIX_END}\n`, 'utf8');
 
-      const checkBefore = syncOrCheckFiles([enFile, zhFile], reg, 'check');
+      const checkBefore = syncOrCheckFiles([zhFile, enFile], reg, 'check');
       assert.equal(checkBefore.ok, false);
       assert.equal(checkBefore.drifted.length, 2);
 
-      const synced = syncOrCheckFiles([enFile, zhFile], reg, 'sync');
+      const synced = syncOrCheckFiles([zhFile, enFile], reg, 'sync');
       assert.equal(synced.ok, true);
       assert.equal(synced.updated.length, 2);
-      assert.ok(fs.readFileSync(enFile, 'utf8').includes('\r\n'), 'CRLF line endings must be preserved');
+      const enUpdated = fs.readFileSync(enFile, 'utf8');
+      const zhUpdated = fs.readFileSync(zhFile, 'utf8');
+      assert.ok(enUpdated.includes('\r\n'), 'CRLF line endings must be preserved');
+      assert.ok(enUpdated.includes('**18** root domains'), 'README.en.md must render English matrix');
+      assert.ok(zhUpdated.includes('**18** 个根域名'), 'Chinese README.md must render Chinese matrix');
 
-      const checkAfter = syncOrCheckFiles([enFile, zhFile], reg, 'check');
+      const checkAfter = syncOrCheckFiles([zhFile, enFile], reg, 'check');
       assert.equal(checkAfter.ok, true);
       assert.equal(checkAfter.drifted.length, 0);
 

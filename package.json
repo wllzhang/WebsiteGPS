@@ -41,7 +41,7 @@
     "SPEC.md",
     "INSTALL.md",
     "README.md",
-    "README.zh-CN.md",
+    "README.en.md",
     "LICENSE"
   ],
   "scripts": {
@@ -51,8 +51,8 @@
     "benchmark": "node ./scripts/benchmark.mjs",
     "benchmark:ci": "node ./scripts/benchmark.mjs --assert --json",
     "matrix": "node ./scripts/generate-matrix.mjs",
-    "matrix:sync": "node ./scripts/generate-matrix.mjs --sync README.md,README.zh-CN.md",
-    "matrix:check": "node ./scripts/generate-matrix.mjs --check README.md,README.zh-CN.md",
+    "matrix:sync": "node ./scripts/generate-matrix.mjs --sync README.md,README.en.md",
+    "matrix:check": "node ./scripts/generate-matrix.mjs --check README.md,README.en.md",
     "skill:bundle": "node ./scripts/build-skill-bundle.mjs",
     "test": "node ./scripts/run-tests.mjs"
   },

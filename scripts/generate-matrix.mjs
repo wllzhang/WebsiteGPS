@@ -164,8 +164,11 @@ export function renderSiteMatrix(registry, opts = {}) {
   return lines.join('\n') + footer;
 }
 
-function detectFileLocale(filePath) {
-  return /\.zh(-CN)?\.md$/i.test(path.basename(filePath)) ? 'zh' : 'en';
+function detectFileLocale(filePath, content = '') {
+  const base = path.basename(filePath);
+  if (/\.en(-[A-Z]{2})?\.md$/i.test(base)) return 'en';
+  if (/\.zh(-[A-Z]{2})?\.md$/i.test(base)) return 'zh';
+  return /[\u4e00-\u9fff]/.test(content) ? 'zh' : 'en';
 }
 
 export function replaceMatrixBlock(content, rendered) {
@@ -204,7 +207,7 @@ export function syncOrCheckFiles(files, registry, mode = 'check') {
     }
     const raw = fs.readFileSync(abs, 'utf8');
     const eol = raw.includes('\r\n') ? '\r\n' : '\n';
-    const locale = detectFileLocale(abs);
+    const locale = detectFileLocale(abs, raw);
     const rendered = renderSiteMatrix(registry, { locale });
     let next;
     try {

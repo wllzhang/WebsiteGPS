@@ -49,7 +49,7 @@ First, run the local sync commands whenever you add or update site maps:
 
 ```bash
 npm run validate:registry   # Recompile sites/registry.json + fail-closed schema & security checks
-npm run matrix:sync         # Update README.md & README.zh-CN.md site tables from sites/registry.json
+npm run matrix:sync         # Update README.md & README.en.md site tables from sites/registry.json
 ```
 
 Then verify all read-only GitHub Actions CI gates pass cleanly (0 errors; `npm test` enforces 0 hash-class warnings):
