@@ -15,7 +15,7 @@ Its real role is helping developers and coding agents **build and repair determi
 | :--- | :--- |
 | **One-off simple browsing / quick page check** | Use your bare browser driver directly — skip WebsiteGPS priors. |
 | **Ready-made mainstream-site query** | Prefer an existing site CLI catalog (e.g., OpenCLI) if available. |
-| **Building or repairing a deterministic script for a mapped portal** | Run `cli.mjs inspect <cap> --guide-only --raw` and `cli.mjs match "<url>" --selectors [--slots <a,b>]` to reuse documented quirks and verified locators; reuse `core/dom_radar.js` / `env_probe.js` / `human_motion.mjs` inside the resulting 0-token CLI script. |
+| **Building or repairing a deterministic script for a mapped portal** | Run `cli.mjs inspect <cap> --guide-only --raw` and `cli.mjs match "<url>" --selectors [--slots <a,b>]` to reuse documented quirks and verified locators; reuse `core/bridge_utils.mjs` (`websitegps/bridge-utils`), `core/dom_radar.js`, `env_probe.js`, and `human_motion.mjs` inside the resulting 0-token CLI script instead of copying bridge boilerplate or hardcoding site selectors. |
 | **Mapped `runner.js` / `page_state` / `page_fetch` / `page_bridge` helper** | Load `<site.dir>/capabilities/<cap_id>/runner.js` from disk and invoke `window.__gpsRunners['<site_id>/<cap_id>'][entry](args)` directly inside your driver script. |
 | **Unmapped complex page (Shadow DOM / iframes / overlays)** | Inject `core/dom_radar.js` from disk and use `snapshot({ maxTokens: 800, interactiveOnly: true })`, `showOverlay()`, or `netTapStart()` while developing the script. |
 
