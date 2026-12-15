@@ -26,8 +26,10 @@ import {
   recordGpsTelemetry,
   redactDeep,
   redactSensitiveText,
+  resolveNodeBinary,
   resolveSiteAssetPath,
   resolveWebsiteGpsHome,
+  runGpsCli,
   runPageEnvCheck,
   sanitizeUrlForLog,
 } from '../core/bridge_utils.mjs';
@@ -287,6 +289,39 @@ test('P1 · core/bridge_utils.mjs shared read-only bridge helpers', async (t) =>
     assert.equal(missRes.ok, false);
     assert.equal(missRes.exitCode, EXIT_EMPTY_RESULT);
     assert.equal(missRes.code, 'EMPTY_RESULT');
+
+    // Regression: embedded browser runtimes (e.g. Ego Lite `ego-browser nodejs`) expose ego.exe as process.execPath
+    assert.equal(
+      resolveNodeBinary({ execPath: 'C:\\Program Files\\Citro Labs\\ego lite\\Application\\ego.exe' }),
+      'node',
+    );
+    assert.equal(resolveNodeBinary({ execPath: '/Applications/Electron.app/Contents/MacOS/Electron' }), 'node');
+    assert.equal(
+      resolveNodeBinary({ execPath: 'C:\\Program Files\\nodejs\\node.exe' }),
+      'C:\\Program Files\\nodejs\\node.exe',
+    );
+    assert.equal(resolveNodeBinary({ execPath: '/usr/local/bin/node22' }), '/usr/local/bin/node22');
+    assert.equal(resolveNodeBinary({ nodeBin: '/custom/node', execPath: 'ego.exe' }), '/custom/node');
+
+    const spawned = [];
+    const cliViaSpawn = runGpsCli(['match', 'https://creator.xiaohongshu.com/statistics/data-analysis', '--compact'], {
+      home: REPO_ROOT,
+      execPath: 'C:\\Program Files\\Citro Labs\\ego lite\\Application\\ego.exe',
+      spawnSyncFn: (bin, argv) => {
+        spawned.push({ bin, argv });
+        return {
+          status: 0,
+          stdout: JSON.stringify({
+            ok: true,
+            data: { site: { id: 'xiaohongshu.com/creator' }, page: { id: 'data_analysis' }, capabilities: [] },
+          }),
+          stderr: '',
+        };
+      },
+    });
+    assert.equal(cliViaSpawn.status, 0);
+    assert.equal(spawned.length, 1);
+    assert.equal(spawned[0].bin, 'node');
 
     assert.equal(
       sanitizeUrlForLog('https://mp.weixin.qq.com/cgi-bin/home?token=998877&lang=zh_CN').includes('998877'),

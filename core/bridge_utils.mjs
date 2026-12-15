@@ -17,6 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runCli } from './cli.mjs';
 import { EXIT_CODES } from './errors.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -435,10 +436,66 @@ export function redactDeep(value) {
 // CLI Invocation & Structured URL Matching
 // ---------------------------------------------------------------------------
 
+const NODE_BINARY_RE = /^node(?:\d+(?:\.\d+)*)?(?:\.exe)?$/i;
+
+function safeRealpath(targetPath) {
+  try {
+    return fs.realpathSync(targetPath);
+  } catch {
+    return path.resolve(targetPath);
+  }
+}
+
+function isSameDirectory(dirA, dirB) {
+  const a = safeRealpath(dirA);
+  const b = safeRealpath(dirB);
+  return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
+}
+
+/**
+ * Resolve a genuine Node.js executable for subprocess CLI fallbacks.
+ * Embedded browser runtimes (e.g. Ego Lite's `ego-browser nodejs`) expose the
+ * browser binary (`ego.exe`) as `process.execPath`; spawning it with CLI args
+ * opens browser tabs instead of executing JS. Fall back to `node` on PATH.
+ */
+export function resolveNodeBinary(options = {}) {
+  if (options.nodeBin) return String(options.nodeBin);
+  const candidate = String(options.execPath ?? process.execPath ?? '').trim();
+  if (candidate && NODE_BINARY_RE.test(path.basename(candidate))) {
+    return candidate;
+  }
+  return 'node';
+}
+
 export function runGpsCli(args, options = {}) {
   const home = options.home || resolveWebsiteGpsHome(options);
   const cliPath = resolveSiteAssetPath(home, 'core/cli.mjs');
-  const nodeBin = options.nodeBin || process.execPath || 'node';
+  const argv = Array.isArray(args) ? args.map((v) => String(v)) : [];
+
+  const canRunInProcess =
+    options.inProcess !== false &&
+    !options.spawnSyncFn &&
+    !options.nodeBin &&
+    !options.cwd &&
+    (!options.env || options.env === process.env) &&
+    isSameDirectory(home, SELF_GPS_HOME);
+
+  if (canRunInProcess) {
+    const res = runCli(argv);
+    const outText = String(res.output || '');
+    const isOk = res.exitCode === EXIT_OK;
+    const trimmed = outText.trim();
+    const isJsonOutput = trimmed.startsWith('{') || trimmed.startsWith('[');
+    return {
+      status: typeof res.exitCode === 'number' ? res.exitCode : 1,
+      stdout: isOk ? outText : '',
+      stderr: isOk ? '' : outText,
+      json: isJsonOutput ? res.envelope ?? null : null,
+      error: null,
+    };
+  }
+
+  const nodeBin = resolveNodeBinary(options);
   const spawnFn = options.spawnSyncFn || spawnSync;
   const res = spawnFn(nodeBin, [cliPath, ...args], {
     cwd: options.cwd || home,
