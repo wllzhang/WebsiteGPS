@@ -184,10 +184,10 @@ test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerpri
     assert.ok(blStrat.slots.optional.includes('save_draft_btn'));
 
     // Exact honest fingerprint counts:
-    // Douyin: 24 in upload_publish.json + 2 in shell.json (resume_stash_banner, resume_stash_edit_btn) = 26 (+ existing creator_sidebar = 27)
+    // Douyin: 25 in upload_publish.json (+cover_modal_file_input) + 2 in shell.json (resume_stash_banner, resume_stash_edit_btn) = 27 (+ existing creator_sidebar = 28)
     const dyPageFps = collectAllLocators(dyPage).filter(([, s]) => Boolean(s.fingerprint));
     const dyShellFps = collectAllLocators(dyShell).filter(([, s]) => Boolean(s.fingerprint));
-    assert.equal(dyPageFps.length, 24);
+    assert.equal(dyPageFps.length, 25);
     assert.equal(dyShellFps.length, 3);
     assert.equal(dyPage.overlays.cover_vert_upsell_modal.locators.cover_upsell_skip_btn.fingerprint, undefined);
 
@@ -251,11 +251,20 @@ test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerpri
     w.document.body.innerHTML = `
       <div id="root">
         <div class="editor-form">
-          <input class="semi-input" type="text" placeholder="填写作品标题，为作品获得更多流量" />
+          <input id="main-title" class="semi-input" type="text" placeholder="填写作品标题，为作品获得更多流量" />
+          <input id="paid-title" class="semi-input" type="text" placeholder="请输入付费场景下的视频标题" style="display:none" />
           <div class="zone-container editor-kit-container" contenteditable="true" data-slate-editor="true"></div>
+          <div id="topic-suggest" class="mention-suggest-mount-dom">#猫咪日常</div>
+          <div class="bg-hidden-upload"><input id="bg-img-input" type="file" accept="image/png,image/jpeg" /></div>
           <div class="cover-slots">
-            <div id="slot-4-3">横封面4:3</div>
-            <div id="slot-3-4">竖封面3:4</div>
+            <div class="cover-control-h">
+              <div class="cover-box"><img id="slot-4-3" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" /><div>选择封面</div></div>
+              <div class="control-row"><div id="tip-4-3">横封面4:3</div></div>
+            </div>
+            <div class="cover-control-v">
+              <div class="cover-box"><img id="slot-3-4" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" /><div>选择封面</div></div>
+              <div class="control-row"><div id="tip-3-4">竖封面3:4</div></div>
+            </div>
           </div>
           <section class="declaration-row">
             <span class="row-title">自主声明</span>
@@ -281,10 +290,17 @@ test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerpri
           <label id="ai-opt" class="semi-radio"><input type="radio" /><span>内容由AI生成</span></label>
           <button id="ai-confirm" type="button">确定</button>
         </div>
-        <div class="semi-modal" role="dialog" id="cover-studio">
+        <div class="dy-creator-content-modal" id="cover-studio">
+          <div class="ai-ref-upload"><input id="ai-ref-img-input" type="file" accept="image/png,image/jpeg" /></div>
           <span id="tab-h">设置 横 封面</span>
           <div id="tab-v" role="button">设置 竖 封面</div>
-          <div id="tab-up">上传封面</div>
+          <div class="cover-upload-panel">
+            <div id="tab-up">上传封面</div>
+            <div class="semi-upload">
+              <input id="cover-modal-input" class="semi-upload-hidden-input" type="file" accept="image/png,image/jpeg" />
+              <div id="cover-drop-hint">点击上传文件或拖拽文件到这里</div>
+            </div>
+          </div>
           <button id="cover-finish" type="button">完成</button>
         </div>
         <div class="semi-modal" role="dialog" id="cover-crop">
@@ -294,6 +310,8 @@ test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerpri
       </div>
     `;
     mockRect(w.document.body, { left: 0, top: 0, width: 1280, height: 800 });
+    mockRect(w.document.getElementById('main-title'), { left: 100, top: 40, width: 420, height: 32 });
+    mockRect(w.document.getElementById('topic-suggest'), { left: 100, top: 110, width: 320, height: 180 });
     mockRect(w.document.querySelector('.declaration-row'), { left: 100, top: 200, width: 480, height: 44 });
     mockRect(w.document.querySelector('.declaration-row .row-title'), { left: 104, top: 208, width: 80, height: 24 });
     mockRect(w.document.querySelector('.visibility-row'), { left: 100, top: 280, width: 480, height: 44 });
@@ -302,13 +320,20 @@ test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerpri
     mockRect(w.document.getElementById('vis-pub'), { left: 140, top: 284, width: 70, height: 32 });
     mockRect(w.document.getElementById('vis-fri'), { left: 220, top: 284, width: 80, height: 32 });
     mockRect(w.document.getElementById('ai-trigger'), { left: 220, top: 204, width: 200, height: 32 });
-    mockRect(w.document.getElementById('slot-4-3'), { left: 120, top: 150, width: 80, height: 24 });
-    mockRect(w.document.getElementById('slot-3-4'), { left: 220, top: 150, width: 80, height: 24 });
+    mockRect(w.document.querySelector('.cover-control-h'), { left: 120, top: 120, width: 160, height: 147 });
+    mockRect(w.document.querySelector('.cover-control-v'), { left: 300, top: 120, width: 90, height: 147 });
+    mockRect(w.document.getElementById('slot-4-3'), { left: 120, top: 120, width: 160, height: 120 });
+    mockRect(w.document.getElementById('tip-4-3'), { left: 120, top: 244, width: 64, height: 21 });
+    mockRect(w.document.getElementById('slot-3-4'), { left: 300, top: 120, width: 90, height: 120 });
+    mockRect(w.document.getElementById('tip-3-4'), { left: 300, top: 244, width: 64, height: 21 });
     mockRect(w.document.getElementById('ai-opt'), { left: 300, top: 300, width: 220, height: 32 });
     mockRect(w.document.getElementById('ai-confirm'), { left: 520, top: 420, width: 64, height: 32 });
     mockRect(w.document.getElementById('tab-h'), { left: 300, top: 100, width: 80, height: 24 });
     mockRect(w.document.getElementById('tab-v'), { left: 400, top: 100, width: 80, height: 24 });
-    mockRect(w.document.getElementById('tab-up'), { left: 450, top: 400, width: 64, height: 24 });
+    mockRect(w.document.querySelector('.cover-upload-panel'), { left: 440, top: 380, width: 180, height: 90 });
+    mockRect(w.document.querySelector('#cover-studio .semi-upload'), { left: 445, top: 410, width: 160, height: 48 });
+    mockRect(w.document.getElementById('tab-up'), { left: 450, top: 385, width: 64, height: 20 });
+    mockRect(w.document.getElementById('cover-drop-hint'), { left: 450, top: 415, width: 150, height: 24 });
     mockRect(w.document.getElementById('crop-save'), { left: 500, top: 450, width: 56, height: 32 });
     mockRect(w.document.getElementById('cover-finish'), { left: 560, top: 520, width: 64, height: 32 });
     mockRect(w.document.getElementById('btn-stash'), { left: 260, top: 640, width: 84, height: 36 });
@@ -317,6 +342,8 @@ test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerpri
 
     const dyAudit = w.__gps.audit(
       {
+        title_input: dyPage.locators.title_input,
+        caption_topic_suggest_box: dyPage.locators.caption_topic_suggest_box,
         visibility_private_radio: dyPage.locators.visibility_private_radio,
         ai_disclosure_trigger: dyPage.locators.ai_disclosure_trigger,
         ai_disclosure_option_ai_generated: dyPage.overlays.ai_disclosure_modal.locators.ai_disclosure_option_ai_generated,
@@ -326,12 +353,22 @@ test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerpri
         cover_modal_horiz_tab: dyPage.overlays.cover_studio_modal.locators.cover_modal_horiz_tab,
         cover_modal_vert_tab: dyPage.overlays.cover_studio_modal.locators.cover_modal_vert_tab,
         cover_modal_upload_tab: dyPage.overlays.cover_studio_modal.locators.cover_modal_upload_tab,
+        cover_modal_file_input: dyPage.overlays.cover_studio_modal.locators.cover_modal_file_input,
         cover_crop_save_btn: dyPage.overlays.cover_crop_submodal.locators.cover_crop_save_btn,
         cover_modal_finish_btn: dyPage.overlays.cover_studio_modal.locators.cover_modal_finish_btn,
         save_draft_btn: dyPage.locators.save_draft_btn,
       },
       { selfHeal: false, includeRect: true }
     );
+
+    // Title input matches strictly main 作品标题 (ignores hidden paid-video title input)
+    assert.equal(dyAudit.results.title_input.status, 'ok');
+    assert.equal(dyAudit.results.title_input.matches_count, 1);
+    assert.equal(elByRef(w, dyAudit.results.title_input.ref).id, 'main-title');
+
+    // Live #topic autocomplete dropdown
+    assert.equal(dyAudit.results.caption_topic_suggest_box.status, 'ok');
+    assert.equal(elByRef(w, dyAudit.results.caption_topic_suggest_box.ref).id, 'topic-suggest');
 
     // Visibility private label (checkbox-backed, NOT role=radio)
     assert.equal(dyAudit.results.visibility_private_radio.status, 'ok');
@@ -346,12 +383,13 @@ test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerpri
     assert.equal(elByRef(w, dyAudit.results.ai_disclosure_option_ai_generated.ref).id, 'ai-opt');
     assert.equal(elByRef(w, dyAudit.results.ai_disclosure_confirm_btn.ref).id, 'ai-confirm');
 
-    // Dual-slot cover studio: slots -> tabs -> upload -> nested crop 保存 -> main 完成
+    // Dual-slot cover studio: clickable img cards -> tabs -> scoped cover_modal_file_input -> nested crop 保存 -> main 完成
     assert.equal(elByRef(w, dyAudit.results.cover_horiz_4_3_slot.ref).id, 'slot-4-3');
     assert.equal(elByRef(w, dyAudit.results.cover_vert_3_4_slot.ref).id, 'slot-3-4');
     assert.equal(elByRef(w, dyAudit.results.cover_modal_horiz_tab.ref).id, 'tab-h');
     assert.equal(elByRef(w, dyAudit.results.cover_modal_vert_tab.ref).id, 'tab-v');
     assert.equal(elByRef(w, dyAudit.results.cover_modal_upload_tab.ref).id, 'tab-up');
+    assert.equal(elByRef(w, dyAudit.results.cover_modal_file_input.ref).id, 'cover-modal-input');
     assert.equal(elByRef(w, dyAudit.results.cover_crop_save_btn.ref).id, 'crop-save');
     assert.equal(elByRef(w, dyAudit.results.cover_modal_finish_btn.ref).id, 'cover-finish');
 
@@ -360,7 +398,7 @@ test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerpri
     w.__gps.dispose();
     w.close();
 
-    // 2. Post-stash redirect URL & zero-modal resume banner verification
+    // 2. Post-stash redirect URL & zero-modal resume banner verification (live <span> leaf inside wrapper <div>)
     const mStash = matchUrl('https://creator.douyin.com/creator-micro/content/upload?enter_from=publish', {
       sitesDir: SITES_DIR,
     });
@@ -376,11 +414,15 @@ test('Same-Host auth_redirect_paths, Douyin & Bilibili Drift Fixes, 48-Fingerpri
     });
     wPost.document.documentElement.lang = 'zh-CN';
     wPost.document.body.innerHTML = `
-      <div id="banner">你还有上次未发布的视频，是否继续编辑？ <span id="resume-btn" role="button">继续编辑</span> <span>放弃</span></div>
+      <div class="hint-wrap">
+        <div><svg></svg><span id="banner">你还有上次未发布的视频，是否继续编辑？</span></div>
+        <span id="resume-btn" role="button">继续编辑</span>
+        <span>放弃</span>
+      </div>
     `;
     mockRect(wPost.document.body, { left: 0, top: 0, width: 1280, height: 800 });
-    mockRect(wPost.document.getElementById('banner'), { left: 120, top: 80, width: 900, height: 40 });
-    mockRect(wPost.document.getElementById('resume-btn'), { left: 920, top: 90, width: 60, height: 20 });
+    mockRect(wPost.document.getElementById('banner'), { left: 137, top: 141, width: 266, height: 20 });
+    mockRect(wPost.document.getElementById('resume-btn'), { left: 759, top: 141, width: 56, height: 19 });
     wPost.eval(RADAR_SRC);
 
     assert.equal(wPost.document.querySelectorAll('.semi-modal, [role="dialog"]').length, 0);

@@ -64,10 +64,9 @@
       }
     },
     "resume_stash_banner": {
-      "description": "Top banner on /creator-micro/content/upload?enter_from=publish indicating a single-slot stashed draft is persisted and resumable.",
+      "description": "Top banner on /creator-micro/content/upload?enter_from=publish indicating a single-slot stashed draft is persisted and resumable (tag-agnostic so both live <span> leaf and wrapper <div> match cleanly).",
       "primary": {
         "type": "text_bounds",
-        "tag": "div",
         "text": {
           "zh": [
             "你还有上次未发布的视频",
