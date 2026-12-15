@@ -274,9 +274,9 @@
       }
     },
     "cover_studio_modal": {
-      "description": "Unified dual-slot cover studio modal opened from 横封面4:3 or 竖封面3:4, exposing 设置横封面 / 设置竖封面 tabs, 上传封面, and top-level commit button 完成.",
+      "description": "Unified dual-slot cover studio modal opened from 横封面4:3 or 竖封面3:4, exposing 设置横封面 / 设置竖封面 tabs, 上传封面, cover_modal_file_input, and top-level commit button 完成.",
       "kind": "modal",
-      "detect_locator": ".semi-modal, [role='dialog']",
+      "detect_locator": ".dy-creator-content-modal, .semi-modal, [role='dialog']",
       "locators": {
         "cover_modal_horiz_tab": {
           "description": "Horizontal 4:3 cover tab inside the unified cover studio modal (设置横封面 / 设置 横 封面).",
@@ -606,6 +606,95 @@
               "w": 0.0253,
               "h": 0.0181
             }
+          }
+        },
+        "cover_modal_file_input": {
+          "description": "Scoped image file input inside cover_studio_modal's 上传封面 panel (anchored to 点击上传文件或拖拽文件到这里 / 上传封面 so it never collides with off-modal background image inputs or AI-cover reference inputs).",
+          "primary": {
+            "type": "anchored",
+            "anchor": {
+              "text": {
+                "zh": [
+                  "点击上传文件或拖拽文件到这里",
+                  "上传封面"
+                ],
+                "en": [
+                  "Upload Cover"
+                ]
+              }
+            },
+            "container": {
+              "max_depth": 5,
+              "min_width": 80
+            },
+            "target": {
+              "type": "css",
+              "selector": "input.semi-upload-hidden-input[type='file'][accept*='image'], input[type='file'][accept*='image']"
+            }
+          },
+          "allow_methods": [
+            "upload"
+          ],
+          "status": "verified",
+          "verify_count": 1,
+          "fingerprint": {
+            "tag": "input",
+            "role": "textbox",
+            "stableAttrs": {
+              "accept": "image/png,image/jpeg,image/jpg,image/bmp,image/webp,image/tif",
+              "type": "file",
+              "autocomplete": "off",
+              "tabindex": "-1"
+            },
+            "semanticClasses": [
+              "semi-upload-hidden-input"
+            ],
+            "text": "",
+            "ariaName": "",
+            "anchorLabel": "",
+            "iconSig": "",
+            "siblingIndex": 0,
+            "siblingCount": 2,
+            "ancestorSig": [
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal-wrap"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal",
+                  "dy-creator-content-modal-small"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "dy-creator-content-modal-content",
+                  "dy-creator-content-modal-content-height-set"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "dy-creator-content-modal-body",
+                "semanticClasses": [
+                  "dy-creator-content-modal-body"
+                ]
+              },
+              {
+                "tag": "div",
+                "semanticClasses": []
+              },
+              {
+                "tag": "div",
+                "semanticClasses": [
+                  "semi-upload"
+                ]
+              }
+            ],
+            "lang": "zh-cn"
           }
         },
         "cover_modal_finish_btn": {
@@ -1111,11 +1200,21 @@
   },
   "locators": {
     "title_input": {
-      "description": "Work title input (video <=30 chars, image_text <=20 chars, emoji weight 2).",
+      "description": "Work title input (video <=30 chars, image_text <=20 chars, emoji weight 2); scoped to 作品标题 so it never collides with hidden paid-video title input.",
       "primary": {
         "type": "css",
-        "selector": "input.semi-input[placeholder*='作品标题'], input[placeholder*='作品标题'], input[placeholder*='标题']"
+        "selector": "input.semi-input[placeholder*='作品标题'], input[placeholder*='作品标题']"
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "input[placeholder*='标题']"
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
       "allow_methods": [
         "fill",
         "read",
@@ -1298,42 +1397,70 @@
       }
     },
     "cover_horiz_4_3_slot": {
-      "description": "Horizontal 4:3 cover slot trigger (横封面4:3) on post-upload form opening unified cover_studio_modal.",
+      "description": "Clickable horizontal 4:3 cover preview card anchored to 横封面4:3 (clicking the caption label alone does not open cover_studio_modal; clicking its sibling preview img/card opens the modal before and after upload).",
       "primary": {
-        "type": "text_bounds",
-        "tag": "div",
-        "text": {
-          "zh": [
-            "横封面4:3"
-          ],
-          "en": [
-            "Horizontal Cover 4:3"
-          ]
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "横封面4:3"
+            ],
+            "en": [
+              "Horizontal Cover 4:3"
+            ]
+          }
         },
-        "match": "exact",
-        "leaf_only": true
+        "container": {
+          "max_depth": 3,
+          "min_width": 80
+        },
+        "target": {
+          "type": "css",
+          "selector": "img"
+        }
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "text_bounds",
+            "tag": "div",
+            "text": {
+              "zh": [
+                "横封面4:3"
+              ],
+              "en": [
+                "Horizontal Cover 4:3"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": true
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
       "allow_methods": [
         "click",
         "read"
       ],
       "status": "verified",
-      "verify_count": 1,
+      "verify_count": 2,
       "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
+        "tag": "img",
+        "role": "img",
+        "stableAttrs": {
+          "aria-hidden": "true",
+          "draggable": "false",
+          "crossorigin": "use-credentials"
+        },
         "semanticClasses": [],
-        "text": "横封面4:3",
+        "text": "",
         "ariaName": "",
         "anchorLabel": "",
         "iconSig": "",
         "siblingIndex": 0,
         "siblingCount": 1,
         "ancestorSig": [
-          {
-            "tag": "div"
-          },
           {
             "tag": "div"
           },
@@ -1374,58 +1501,87 @@
             "semanticClasses": []
           },
           {
+            "tag": "div"
+          },
+          {
             "tag": "div",
-            "semanticClasses": [
-              "controlContainer-psV7_j"
-            ]
+            "semanticClasses": []
           }
         ],
         "lang": "zh-cn",
         "bboxNorm": {
           "x": 0.3553,
-          "y": 0.4885,
-          "w": 0.0325,
-          "h": 0.0237
+          "y": 0.42,
+          "w": 0.083,
+          "h": 0.135
         }
       }
     },
     "cover_vert_3_4_slot": {
-      "description": "Vertical 3:4 cover slot trigger (竖封面3:4) on post-upload form opening unified cover_studio_modal.",
+      "description": "Clickable vertical 3:4 cover preview card anchored to 竖封面3:4 (clicking the caption label alone does not open cover_studio_modal; clicking its sibling preview img/card opens the modal before and after upload).",
       "primary": {
-        "type": "text_bounds",
-        "tag": "div",
-        "text": {
-          "zh": [
-            "竖封面3:4"
-          ],
-          "en": [
-            "Vertical Cover 3:4"
-          ]
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "竖封面3:4"
+            ],
+            "en": [
+              "Vertical Cover 3:4"
+            ]
+          }
         },
-        "match": "exact",
-        "leaf_only": true
+        "container": {
+          "max_depth": 3,
+          "min_width": 80
+        },
+        "target": {
+          "type": "css",
+          "selector": "img"
+        }
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "text_bounds",
+            "tag": "div",
+            "text": {
+              "zh": [
+                "竖封面3:4"
+              ],
+              "en": [
+                "Vertical Cover 3:4"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": true
+          },
+          "status": "verified",
+          "hits": 1
+        }
+      ],
       "allow_methods": [
         "click",
         "read"
       ],
       "status": "verified",
-      "verify_count": 1,
+      "verify_count": 2,
       "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
+        "tag": "img",
+        "role": "img",
+        "stableAttrs": {
+          "aria-hidden": "true",
+          "draggable": "false",
+          "crossorigin": "use-credentials"
+        },
         "semanticClasses": [],
-        "text": "竖封面3:4",
+        "text": "",
         "ariaName": "",
         "anchorLabel": "",
         "iconSig": "",
         "siblingIndex": 0,
         "siblingCount": 1,
         "ancestorSig": [
-          {
-            "tag": "div"
-          },
           {
             "tag": "div"
           },
@@ -1466,20 +1622,34 @@
             "semanticClasses": []
           },
           {
+            "tag": "div"
+          },
+          {
             "tag": "div",
-            "semanticClasses": [
-              "controlContainer-psV7_j"
-            ]
+            "semanticClasses": []
           }
         ],
         "lang": "zh-cn",
         "bboxNorm": {
           "x": 0.4438,
-          "y": 0.4885,
-          "w": 0.0325,
-          "h": 0.0237
+          "y": 0.42,
+          "w": 0.047,
+          "h": 0.135
         }
       }
+    },
+    "caption_topic_suggest_box": {
+      "description": "Live #topic autocomplete dropdown container mounted after typing #<topic> inside caption_editor; press Enter when visible to bind a blue data-mention='#' topic chip.",
+      "primary": {
+        "type": "css",
+        "selector": "div.mention-suggest-mount-dom"
+      },
+      "allow_methods": [
+        "wait",
+        "read"
+      ],
+      "status": "verified",
+      "verify_count": 1
     },
     "collection_trigger": {
       "description": "Collection selector trigger (请选择合集) inside semi-select control.",
@@ -2642,5 +2812,5 @@
       }
     }
   },
-  "updated_at": "2026-12-14T10:15:00Z"
+  "updated_at": "2026-12-15T07:45:00Z"
 }
