@@ -173,16 +173,30 @@ test('Complete 18-Domain / 26-Subapp Atlas Verification', async (t) => {
     assert.deepEqual(Array.from(rdRes.data.comments), ['Great architecture!']);
     wr.close();
 
-    // 4. GitHub repo runner (happy path + empty 404 DOM must return EMPTY_RESULT)
+    // 4. GitHub repo runner (happy path, Primer React topics + org-transfer redirect, and empty 404 DOM)
     const ghRunner = fs.readFileSync(path.join(SITES_DIR, 'github.com/capabilities/read_repo_meta/runner.js'), 'utf8');
     const wg = new Window({ url: 'https://github.com/octocat/hello-world' });
-    wg.document.body.innerHTML = '<span id="repo-stars-counter-star" title="12,345">12.3k</span><span id="repo-network-counter" title="1,200">1.2k</span><div class="BorderGrid-cell"><p class="f4">Sample repo</p></div><a class="topic-tag">agents</a>';
+    wg.document.body.innerHTML = '<span id="repo-stars-counter-star" title="12,345">12.3k</span><span id="repo-network-counter" title="1,200">1.2k</span><div class="BorderGrid-cell"><p class="f4">Sample repo</p></div><a class="topic-tag">agents</a><a href="/topics/browser-automation">browser-automation</a>';
     wg.eval(ghRunner);
     const ghRes = wg.__gpsRunners['github.com/read_repo_meta'].readRepoMeta({ owner: 'octocat', repo: 'hello-world' });
     assert.equal(ghRes.ok, true);
     assert.equal(ghRes.data.stars, '12,345');
-    assert.deepEqual(Array.from(ghRes.data.topics), ['agents']);
+    assert.deepEqual(Array.from(ghRes.data.topics), ['agents', 'browser-automation']);
     wg.close();
+
+    const wgRedirect = new Window({ url: 'https://github.com/react/react' });
+    wgRedirect.document.body.innerHTML = '<strong itemprop="name"><a href="/react/react">react</a></strong><span id="repo-stars-counter-star">253k</span><section><h2>About</h2><p>The library for web and native user interfaces.</p></section><a href="/topics/ui">ui</a>';
+    wgRedirect.eval(ghRunner);
+    const ghRedir = wgRedirect.__gpsRunners['github.com/read_repo_meta'].readRepoMeta({ owner: 'facebook', repo: 'react' });
+    assert.equal(ghRedir.ok, true);
+    assert.equal(ghRedir.data.full_name, 'react/react');
+    assert.equal(ghRedir.data.redirected_from, 'facebook/react');
+    assert.equal(ghRedir.data.description, 'The library for web and native user interfaces.');
+    assert.deepEqual(Array.from(ghRedir.data.topics), ['ui']);
+    const ghWrongRepo = wgRedirect.__gpsRunners['github.com/read_repo_meta'].readRepoMeta({ owner: 'nodejs', repo: 'node' });
+    assert.equal(ghWrongRepo.ok, false);
+    assert.equal(ghWrongRepo.error.code, 'EMPTY_RESULT');
+    wgRedirect.close();
 
     const wg404 = new Window({ url: 'https://github.com/octocat/missing' });
     wg404.document.body.innerHTML = '<main><h1>404 Not Found</h1></main>';

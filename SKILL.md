@@ -13,7 +13,7 @@ Pick the lightest path before loading priors or snapshots:
 
 | Path | When to Use | Entry Action |
 | :--- | :--- | :--- |
-| **`direct_fast_path`** | Mapped `runner.js`, `webmcp_native`, `page_state`, `page_fetch`, or `page_bridge` | Run directly (~0 DOM tokens; skip `GUIDE.md` & snapshots) |
+| **`direct_fast_path`** | Mapped `runner.js`, `webmcp_native`, `page_state`, `page_fetch`, or `page_bridge` | Run directly (~0 DOM tokens; skip `GUIDE.md` & snapshots): load `<site.dir>/capabilities/<cap_id>/runner.js` from disk, evaluate in page, call `window.__gpsRunners['<site_id>/<cap_id>'][entry](args)` |
 | **`guided_ui`** | Complex multi-step portals, Shadow DOM, iframes, overlays, or form constraints | `cli.mjs match "<url>"` (default compact ~400 tok), then `--selectors --slots <names>` + `inspect <cap>` once to avoid multi-round snapshot & retry snowballing |
 | **`light_radar`** | Simple 1–3 step pages (`route_hint.strategy === "light_radar"`) or unmapped sites (`EMPTY_RESULT`) | Bypass `GUIDE.md` & full page maps; inject `core/dom_radar.js` from disk and use `snapshot({ maxTokens: 800, interactiveOnly: true })` + `{ withDiff: true }` |
 

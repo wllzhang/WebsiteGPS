@@ -17,18 +17,35 @@
   function readRepoMeta(args = {}) {
     const starsEl = document.querySelector('#repo-stars-counter-star, button[aria-label^="Star "], a[href$="/stargazers"]');
     const forksEl = document.querySelector('#repo-network-counter, a[href$="/forks"]');
-    const aboutEl = document.querySelector('.BorderGrid-cell p.f4, [data-testid="repo-description"]');
+    let aboutEl = document.querySelector('.BorderGrid-cell p.f4, [data-testid="repo-description"]');
+    if (!aboutEl) {
+      const aboutHeading = Array.from(document.querySelectorAll('h2')).find(
+        (h) => String(h.textContent || '').trim() === 'About'
+      );
+      if (aboutHeading && aboutHeading.parentElement) {
+        aboutEl = aboutHeading.parentElement.querySelector('p');
+      }
+    }
     const readmeEl = document.querySelector('article.markdown-body');
     const titleLink = document.querySelector('strong[itemprop="name"] a, #repository-container-header strong a');
 
     const hasLiveRepoMarker = Boolean(starsEl || forksEl || titleLink || aboutEl || readmeEl);
+    const pathRepoPath = extractRepoFromPathname();
     const domRepoPath = titleLink
       ? String(titleLink.getAttribute('href') || '').replace(/^\/+|\/+$/g, '')
-      : extractRepoFromPathname();
+      : pathRepoPath;
     const reqRepoPath = args.owner && args.repo ? `${args.owner}/${args.repo}` : '';
-    const fullName = reqRepoPath || domRepoPath;
+    const isStaleDom = Boolean(titleLink && pathRepoPath && domRepoPath && domRepoPath.toLowerCase() !== pathRepoPath.toLowerCase());
+    const sameRepoSlugRedirect = Boolean(
+      reqRepoPath &&
+      domRepoPath &&
+      !isStaleDom &&
+      domRepoPath.toLowerCase() !== reqRepoPath.toLowerCase() &&
+      domRepoPath.split('/')[1]?.toLowerCase() === String(args.repo).toLowerCase()
+    );
+    const fullName = sameRepoSlugRedirect ? domRepoPath : (reqRepoPath || domRepoPath);
 
-    if (!hasLiveRepoMarker || !fullName) {
+    if (!hasLiveRepoMarker || !fullName || isStaleDom) {
       return {
         ok: false,
         strategy_used: 'dom_extract',
@@ -38,7 +55,7 @@
       };
     }
 
-    if (reqRepoPath && domRepoPath && domRepoPath.toLowerCase() !== reqRepoPath.toLowerCase()) {
+    if (reqRepoPath && domRepoPath && domRepoPath.toLowerCase() !== reqRepoPath.toLowerCase() && !sameRepoSlugRedirect) {
       return {
         ok: false,
         strategy_used: 'dom_extract',
@@ -58,9 +75,12 @@
         ? String(metaDesc.getAttribute('content') || '').trim()
         : '';
 
-    const topics = Array.from(document.querySelectorAll('a.topic-tag'))
-      .map((a) => String(a.textContent || '').trim())
-      .filter(Boolean);
+    const topicSet = new Set();
+    for (const a of document.querySelectorAll('a.topic-tag, a[href^="/topics/"]')) {
+      const label = String(a.textContent || '').trim();
+      if (label) topicSet.add(label);
+    }
+    const topics = Array.from(topicSet);
 
     const rawStars = starsEl ? String(starsEl.getAttribute('title') || starsEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
     const starsMatch = rawStars.match(/\(([^)]+)\)/) || rawStars.match(/([\d.,]+[kKmM]?)/);
@@ -70,18 +90,23 @@
     const forksMatch = rawForks.match(/([\d.,]+[kKmM]?)/);
     const forks = forksMatch ? forksMatch[1] : rawForks;
 
+    const data = {
+      full_name: fullName,
+      description,
+      stars,
+      forks,
+      topics,
+    };
+    if (sameRepoSlugRedirect) {
+      data.redirected_from = reqRepoPath;
+    }
+
     return {
       ok: true,
       strategy_used: 'dom_extract',
       fell_back_from: [],
       match_level: 'exact',
-      data: {
-        full_name: fullName,
-        description,
-        stars,
-        forks,
-        topics,
-      },
+      data,
     };
   }
 
