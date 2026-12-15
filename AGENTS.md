@@ -1,11 +1,14 @@
 # WebsiteGPS — Repository Agent Instructions
 
-Browser-agnostic, model-agnostic GPS navigation and self-healing capability priors for AI browser agents (Node `>= 20`, ESM, zero runtime dependencies).
+Battle-tested, zero-runtime-dependency DOM toolkit & high-value portal site-quirk map for building, repairing, and running deterministic browser CLI scripts (Node `>= 20`, ESM).
+
+> **Project SSOT**: Read [SSOT.md](SSOT.md) first for positioning, downstream production compatibility boundaries, Tier A/B/C module classification (including frozen legacy modules), and maintenance rules.
 
 ## Directory Layout
 
-- `SPEC.md` — Active v1.1 single source of truth (5-layer architecture, GPS neutrality, 6-strategy ladder, DOM radar contract, dual-mode Dynamic Denominator self-healing formula, optional env/motion slices, W3C WebMCP contract, 5 typed error codes).
-- `SKILL.md` — Top-level agent skill entrypoint (heuristic 3-path routing, default-compact progressive disclosure workflow, browser-neutral `dom_radar.js` usage, safety & read-only workspace rules).
+- `SSOT.md` — **Project Positioning, Asset Tiering & Maintenance SSOT** (authoritative source for what to invest in, what is frozen, downstream compatibility contracts, and event-driven maintenance SOP).
+- `SPEC.md` — Technical protocol specification (`v1.1` schemas, 4 locator primitives, `dom_radar.js` contract, self-healing math, optional env/motion slices, W3C WebMCP contract, 5 typed error codes; subordinate to `SSOT.md` on product scope).
+- `SKILL.md` — Top-level agent skill entrypoint (when-to-use decision table, CLI & `window.__gps` cheat-sheets, read-only workspace rules).
 - `schemas/` — 4 strict JSON Schema Draft 2020-12 files (`site`, `page`, `locators`, `capability`; `v: 1`, `additionalProperties: false`).
 - `core/` — Zero-dependency runtime modules:
   - `dom_radar.js` & `radar_loader.mjs` — Pure browser-standard IIFE (non-enumerable `window.__gps` + `dispose()`): DOM Clobbering guard, multi-root Shadow DOM / `<slot>` / iframe traversal, 4 locator primitives, 0-token fingerprint self-healing, coordinate aiming (`aim()` + opt-in `setReadOnly()`), tiered `maxTokens` snapshot, action-coupled `{ withDiff: true }` atoms (`setControlledValue`, `fillRichParagraphs`, `selectOption`, `dispatchMouseSequence`, `waitVisible`, `waitGone`, `waitEnabled`, `probeFloatingFeedback`), W3C `document.modelContext` + declarative `<form toolname>` probe; `radar_loader.mjs` provides disk-path loading, SHA-256 hashing, and ASI-safe lexical minification.
@@ -41,3 +44,4 @@ npm run skill:bundle        # Build verified read-only skill bundle under .cache
 3. **Fail-Closed Privacy & Security**: Never commit credentials, cookies, tokens, PII, personal paths, CAPTCHA-bypass logic, or hashed bundler CSS classes into `sites/`. Always run `npm run validate:registry && npm run matrix:sync && npm run doctor && npm test` after changing site maps.
 4. **Three-Artifact Separation & Honest Lifecycle**: Site capabilities strictly separate `GUIDE.md`, declarative `*.json`, and optional pure browser-native `runner.js`. Cold-start maps stay `status: "draft"` (`verify_count: 0`) until promoted via live zero-recovery replay; never hand-fabricate or reverse-engineer `fingerprint` objects from `primary` selectors, and keep `inputSchema.properties` strictly aligned with real mapped locators or runner parameters.
 5. **W3C WebMCP & GPS Neutrality**: Probe `document.modelContext` strictly (never `navigator.modelContext`). Capabilities use neutral action IDs, expose factual `modes`, `annotations.consequentialHint`, `checkpoints`, and `retry_policy`, keep terminal buttons in `slots.optional`, and omit hardcoded `default_mode` — the caller/user decides which steps to execute and where to stop; emit `outcome: "unknown"` on indeterminate post-dispatch errors.
+6. **Respect Tier C Freeze & Downstream Compatibility (`SSOT.md`)**: Never break Tier A production contracts (`core/dom_radar.js`, `env_probe.js`, `env_guard.mjs`, `human_motion.mjs`, `matcher.mjs`, `cli.mjs`, `errors.mjs`, `stats.mjs`, `sites/**`). Do NOT add new features to frozen Tier C modules (`core/compiler.mjs`, `core/trace.mjs`, `core/healer.mjs`, `core/stats.mjs`, `scripts/benchmark.mjs`) or expand Tier 2/3 public/draft sites without an explicit real workflow need.

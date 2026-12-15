@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Community: LINUX DO](https://img.shields.io/badge/Community-LINUX_DO-0f172a?logo=linux&logoColor=white)](https://linux.do)
 
-[简体中文](README.md) · [English](README.en.md) · [Agent Install Guide](INSTALL.md) · [Specification](SPEC.md) · [Agent Skill](SKILL.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [LINUX DO](https://linux.do)
+[简体中文](README.md) · [English](README.en.md) · [Project SSOT](SSOT.md) · [Agent Install Guide](INSTALL.md) · [Specification](SPEC.md) · [Agent Skill](SKILL.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [LINUX DO](https://linux.do)
 
 </div>
 

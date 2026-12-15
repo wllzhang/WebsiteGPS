@@ -37,6 +37,7 @@
     "core/",
     "schemas/",
     "sites/",
+    "SSOT.md",
     "SKILL.md",
     "SPEC.md",
     "INSTALL.md",

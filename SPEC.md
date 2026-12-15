@@ -1,9 +1,10 @@
-# WebsiteGPS Specification (v1.1)
+# WebsiteGPS Technical Specification (v1.1)
 
-> **Status**: Active Single Source of Truth (v1.1)  
+> **Role**: Technical Protocol Specification (schemas, DOM radar contract, self-healing math, error codes, WebMCP)  
+> **Project Positioning & Maintenance SSOT**: See [SSOT.md](SSOT.md) (authoritative for product scope, module freeze boundaries, and downstream compatibility)  
 > **Schema Version**: `v: 1` (JSON Schema Draft 2020-12)
 
-WebsiteGPS is a browser-agnostic, model-agnostic navigation and capability-prior specification for AI browser agents. It cleanly separates concise human/agent operational guidance (`GUIDE.md`), strict declarative data (`*.json`), and optional pure browser-native helpers (`runner.js`).
+WebsiteGPS is a browser-agnostic, model-agnostic DOM toolkit and site-quirk/locator specification for building, repairing, and running deterministic browser CLI scripts. It cleanly separates concise human/agent operational guidance (`GUIDE.md`), strict declarative data (`*.json`), and optional pure browser-native helpers (`runner.js`).
 
 **Core Design Principles (v1.1)**:
 1. **Pure GPS Neutrality**: Site maps describe *where pages, controls, constraints, and available termination stops (`modes`) live*. Maps use neutral capability IDs (e.g. `publish_video`, `publish_note`, `compose_email`), place terminal buttons (both draft and submit/publish/send) in `slots.optional`, and omit hardcoded `default_mode` policies — **the caller or user decides which steps to execute and where to stop**.
