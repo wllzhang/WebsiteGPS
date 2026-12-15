@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-15T04:56:50.374Z",
+  "generated_at": "2026-12-15T05:27:04.805Z",
   "summary": {
     "sites": 18,
     "subapps": 26,
@@ -1525,16 +1525,14 @@
         "site_id": "xiaohongshu.com/creator",
         "id": "read_creator_analytics",
         "title": "Read Xiaohongshu Creator Analytics",
-        "description": "Reads Xiaohongshu creator profile, account overview, per-note analytics table, inspiration topics (including 知识 category), and official events across 6 same-origin /api/galaxy/* endpoints with zero-hash DOM fallback.",
+        "description": "Reads Xiaohongshu creator identity via unsigned HTTP-200 /api/galaxy/* endpoints and extracts KPI overview, per-note analytics table, inspiration topics, and official events via zero-hash DOM runner (avoiding HTTP 406 signed datacenter endpoints).",
         "status": "verified",
         "strategies": [
           "page_fetch",
           "page_fetch",
+          "dom_extract",
           "page_fetch",
-          "page_fetch",
-          "page_fetch",
-          "page_fetch",
-          "dom_extract"
+          "page_fetch"
         ],
         "annotations": {
           "readOnlyHint": true,

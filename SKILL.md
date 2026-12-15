@@ -19,6 +19,16 @@ Its real role is helping developers and coding agents **build and repair determi
 | **Mapped `runner.js` / `page_state` / `page_fetch` / `page_bridge` helper** | Load `<site.dir>/capabilities/<cap_id>/runner.js` from disk and invoke `window.__gpsRunners['<site_id>/<cap_id>'][entry](args)` directly inside your driver script. |
 | **Unmapped complex page (Shadow DOM / iframes / overlays)** | Inject `core/dom_radar.js` from disk and use `snapshot({ maxTokens: 800, interactiveOnly: true })`, `showOverlay()`, or `netTapStart()` while developing the script. |
 
+## Site Drift 5-Minute Repair SOP
+
+When a downstream deterministic CLI breaks after a portal UI update:
+
+1. **Read known quirks first**: `node core/cli.mjs inspect <site>/<cap> --guide-only --raw` and `node core/cli.mjs match "<url>" --selectors`.
+2. **Audit live DOM without masking drift**: inject `core/dom_radar.js` from disk and run `window.__gps.audit(pageLocators, { selfHeal: false })` to see the exact failing slot(s).
+3. **Locate replacement safely**: run `window.__gps.snapshot({ maxTokens: 1200, interactiveOnly: true })` (plus `showOverlay()` for visual confirmation or `netTapStart()` for API changes) and capture real fingerprints via `window.__gps.fingerprint(el)`.
+4. **Update map before business script**: update `sites/<site>/capabilities/<cap>/GUIDE.md`, `pages/**/*.json` (zero hash classes, zero fabricated fingerprints), and optional `runner.js`.
+5. **Verify & sync**: run `npm run validate:registry && npm run matrix:check && npm run doctor && npm test`, commit/push `main`, refresh via Skills Manager, then re-verify the downstream script.
+
 ## 6 Non-Negotiable Operational Rules
 
 1. **Read-Only Skill Tree**: Never write inside installed skill paths (`.skills-manager`, `.gemini/config/skills`, `node_modules`). Write runtime state exclusively to `~/.websitegps/` (or `--workspace <dir>`, `0700`/`0600`).

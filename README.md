@@ -102,6 +102,7 @@ window.__gps.netTapStart();                              // 被动嗅探 fetch/X
 ```
 
 可选切片调用：
+- **公共只读桥接工具**：在业务脚本里 `import { resolveWebsiteGpsHome, loadSiteBundle, injectDomRadar, runPageEnvCheck, createCdpMotionAdapter } from 'websitegps/bridge-utils'`，复用技能目录发现、防越界加载、顶层 CDP 注入与日志脱敏。
 - **只读环境自检**：在页面求值 `core/env_probe.js` 获取信号 JSON，运行 `node core/cli.mjs env-check --signals signals.json --report`。
 - **拟人化输入**：在脚本里 `import { createMotionDriver } from 'websitegps/human-motion'`，接管你浏览器驱动的原生鼠标/键盘事件。
 

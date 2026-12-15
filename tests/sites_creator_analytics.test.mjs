@@ -219,19 +219,26 @@ test('5 Self-Media Platforms read_creator_analytics Maps, 23/32 Verified, auth_r
       }
     }
 
-    // Xiaohongshu covers all 6 /api/galaxy/* same-origin read-only endpoints
+    // Xiaohongshu keeps verified unsigned HTTP-200 + optional endpoints, excludes HTTP-406 signed datacenter endpoints, and ships runner.js
     const xhsCap = readJson('xiaohongshu.com/creator/capabilities/read_creator_analytics/capability.json');
     const xhsEndpoints = new Set(xhsCap.strategies.filter((s) => s.type === 'page_fetch').map((s) => s.endpoint));
     for (const ep of [
       '/api/galaxy/user/info',
       '/api/galaxy/creator/home/personal_info',
-      '/api/galaxy/v2/creator/datacenter/account/base',
-      '/api/galaxy/creator/datacenter/note/analyze/list',
       '/api/galaxy/creator/select/topic/detail',
       '/api/galaxy/v2/creator/activity_center/list',
     ]) {
       assert.ok(xhsEndpoints.has(ep), `Missing XHS /api/galaxy endpoint: ${ep}`);
     }
+    for (const blocked406 of [
+      '/api/galaxy/v2/creator/datacenter/account/base',
+      '/api/galaxy/creator/datacenter/note/analyze/list',
+    ]) {
+      assert.equal(xhsEndpoints.has(blocked406), false, `XHS capability.json must not declare HTTP-406 signed endpoint as raw page_fetch: ${blocked406}`);
+    }
+    const xhsDomStrat = xhsCap.strategies.find((s) => s.type === 'dom_extract');
+    assert.equal(xhsDomStrat?.runner, 'runner.js');
+    assert.equal(xhsDomStrat?.entry, 'readCreatorAnalytics');
 
     // WeChat MP preserves home_new_article_entry with zero regression and includes /misc in path_prefixes
     const mpSite = readJson('weixin.qq.com/mp/site.json');

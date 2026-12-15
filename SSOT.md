@@ -38,7 +38,7 @@ WebsiteGPS 是一个**零运行时依赖的浏览器 DOM 实战底座 + 高价�
   - `core/dom_radar.js`（顶层注入后非枚举挂载 `window.__gps`，包含 `resolveLocator`、`audit`、`aim`、`setReadOnly`、`dispose`、`snapshot`、`showOverlay`、`hideOverlay`、`netTapStart`、`netTapDump`、`netTapStop`、`probeWebMCP` 与交互原语）
   - `core/env_probe.js` + `core/env_guard.mjs`（零 DOM 变更、零 `window` 残留环境探针与风险评估）
   - `core/human_motion.mjs`（`createMotionDriver` 及轨迹/滚轮/按键规划导出）
-  - `core/matcher.mjs`、`core/errors.mjs`、`core/stats.mjs`（保留导出与 `--record` 兼容）
+  - `core/matcher.mjs`、`core/errors.mjs`、`core/bridge_utils.mjs`、`core/stats.mjs`（保留导出与 `--record` 兼容）
 - **稳定目录结构**：
   - `sites/<eTLD+1>/[subapp/]pages/**`
   - `sites/<eTLD+1>/[subapp/]capabilities/<cap_id>/{GUIDE.md,capability.json[,runner.js]}`
@@ -53,7 +53,7 @@ WebsiteGPS 是一个**零运行时依赖的浏览器 DOM 实战底座 + 高价�
 
 | 分级 | 模块 | 定位与职责 | 维护策略 |
 | :---: | :--- | :--- | :--- |
-| **Tier A · 核心底座** *(高优先保护)* | `core/dom_radar.js`, `core/radar_loader.mjs`<br>`core/env_probe.js`, `core/env_guard.mjs`<br>`core/human_motion.mjs`<br>`core/matcher.mjs`, `core/cli.mjs`, `core/errors.mjs` | 直接被生产 CLI 与开发调试高频调用的硬核基础设施 | **持续维护与保护**：只做真站 Bug 修复、兼容性增强与精简优化；严守零运行时依赖 |
+| **Tier A · 核心底座** *(高优先保护)* | `core/dom_radar.js`, `core/radar_loader.mjs`<br>`core/env_probe.js`, `core/env_guard.mjs`<br>`core/human_motion.mjs`<br>`core/bridge_utils.mjs`<br>`core/matcher.mjs`, `core/cli.mjs`, `core/errors.mjs` | 直接被生产 CLI 与开发调试高频调用的硬核基础设施 | **持续维护与保护**：只做真站 Bug 修复、兼容性增强与精简优化；严守零运行时依赖 |
 | **Tier B · 质量门控** *(按需维护)* | `core/validator.mjs`, `core/schema_engine.mjs`, `schemas/*.json`<br>`scripts/generate-matrix.mjs`, `scripts/run-tests.mjs`, `scripts/build-skill-bundle.mjs` | 静态防泄密、哈希类名拦截、Schema 校验、`registry.json` 编译、README 矩阵同步与单测 | **按需维护**：保障仓内地图干净、CI 稳定，不主动加复杂度 |
 | **Tier C · 历史冻结区** *(只保兼容 · 禁止扩写)* | `core/compiler.mjs`, `core/trace.mjs`<br>`core/healer.mjs`<br>`core/stats.mjs`<br>`scripts/benchmark.mjs` | 早期“AI 自动探索蒸馏 / 2-hit 投票落盘自愈 / 省 Token 小票 / 合成基准”构想遗留模块 | **严格冻结**：保留以维持测试与下游容错调用兼容；**禁止再投入新特性或拿来对外宣传**；`benchmark.mjs` 仅降级为 CI 内部回归单测 |
 
@@ -71,14 +71,14 @@ WebsiteGPS 是一个**零运行时依赖的浏览器 DOM 实战底座 + 高价�
 
 遵循“**先解决真实痛点，再谈抽象；没业务痛点就不动代码**”，当前只保留 4 项明确高价值优化：
 
-1. **P0 · 修复已实测暴露的 Tier 1 地图/脚本陈旧点**
-   - 例如 `xiaohongshu.com/creator/read_creator_analytics` 中已实测返回 HTTP 406 的无签名 datacenter 接口，在 `GUIDE.md` 之外同步校准 `capability.json` 策略优先级与页面采集指引，避免下游或编码 Agent 继续白撞 406。
+1. **P0 · 修复已实测暴露的 Tier 1 地图/脚本陈旧点** *(已完成首轮小红书 406 校准，后续随改版持续触发)*
+   - `xiaohongshu.com/creator/read_creator_analytics` 已移除会触发 HTTP 406 的两个无签名 datacenter 接口，补齐纯浏览器只读 `runner.js`（仅走已验证 HTTP 200 身份接口 + `/new/home` 与 `/statistics/data-analysis` DOM 提取）并同步校准 `capability.json` 与 `GUIDE.md`。
    - 对其他 Tier 1 后台，每逢下游真实执行遇到改版，即刻将新坑位沉淀进 `GUIDE.md` 并更新真实元素指纹。
-2. **P1 · 沉淀一层极薄的公共桥接助手（消除多业务仓复制粘贴）**
-   - 多个下游业务仓目前各自重复维护 ~250–300 行相似的桥接代码（定位技能目录、校验核心文件、按路径读取 `dom_radar.js`/`env_probe.js`、拼接 CDP 注入与日志脱敏）。
-   - 可在 `core/` 增补一个零依赖、浏览器驱动无关的轻量辅助导出（如 `websitegps/bridge-utils`，仅做安全路径定位、资产加载、最小结果校验与脱敏，不耦合具体浏览器进程管理），把重复胶水收口到一处。
-3. **P1 · 固化“站点改版 5 分钟排错 SOP”**
-   - 在 `SKILL.md` / 贡献文档里明确改版定位路径：`cli.mjs inspect --guide-only --raw` → 注入 `dom_radar.js` 跑 `audit(locators, { selfHeal: false })` + `showOverlay()` → 更新 `sites/` → 跑 4 条本地门控 → 回归业务脚本。
+2. **P1 · 沉淀一层极薄的公共桥接助手（消除多业务仓复制粘贴）** *(底座已完成，待下游业务仓按需切换)*
+   - 已在 `core/bridge_utils.mjs`（导出 `websitegps/bridge-utils`）提供零依赖、驱动无关的共享桥接底座（安全技能目录发现、防越界/防符号链接逃逸加载、`loadSiteBundle()`、精确 `AUTH_REQUIRED (77)` 路由匹配、日志/URL 脱敏、顶层 CDP 注入与 `createCdpMotionAdapter`）。
+   - 下游业务仓迁移时只需保留本仓业务配置表，不再重复维护 ~250–300 行通用桥接胶水。
+3. **P1 · 固化“站点改版 5 分钟排错 SOP”** *(已写入 [SKILL.md](SKILL.md))*
+   - 已固化 5 步标准排错流程：`cli.mjs inspect --guide-only --raw` → 注入 `dom_radar.js` 跑 `audit({ selfHeal: false })` + `showOverlay()` → 更新 `sites/` → 跑 4 条本地门控 → 同步 Skills Manager 并回归业务脚本。
 4. **P2 · 远期 `v1.0` 瘦身窗口（非当前必做）**
    - 仅当所有下游业务仓均已移除 `stats --record` 调用、且确认不再需要 `compiler`/`healer` 时，再在大版本中成片移除 Tier C 冻结代码；在此之前，**稳定压倒洁癖**。
 

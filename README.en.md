@@ -102,6 +102,7 @@ window.__gps.netTapStart();                              // Passive fetch/XHR ta
 ```
 
 Optional slices:
+- **Shared read-only bridge helpers**: `import { resolveWebsiteGpsHome, loadSiteBundle, injectDomRadar, runPageEnvCheck, createCdpMotionAdapter } from 'websitegps/bridge-utils'` for safe skill discovery, traversal-safe asset loading, top-level CDP injection, and log redaction.
 - **Read-only environment probe**: evaluate `core/env_probe.js` in page and run `node core/cli.mjs env-check --signals signals.json --report`.
 - **Humanized motion**: `import { createMotionDriver } from 'websitegps/human-motion'` and wrap your driver's native mouse/keyboard primitives.
 
