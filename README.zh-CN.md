@@ -4,8 +4,8 @@
 
 ### ⚡ 省 Token · ⏱️ 省时间 · 💰 省费用
 
-**AI 浏览器 Agent 的开源 JIT 确定性导航、0-Token 自愈先验与页内降噪雷达**  
-*浏览器中立 · 模型中立 · 零运行时依赖*
+**帮你和 AI 更快写出、更好维护确定性浏览器 CLI 脚本的实战 DOM 底座与避坑地图**  
+*覆盖中文创作者平台真实坑位（Shadow DOM / Wujie / ProseMirror / 签名接口 406 / 离屏假 Tab）· 浏览器中立 · 模型中立 · 零运行时依赖*
 
 [![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Zero_Runtime_Deps-0-brightgreen)](package.json)
@@ -20,9 +20,13 @@
 
 ## 🎯 为什么需要 WebsiteGPS？
 
-通用 A11y / 视觉浏览器 Agent 擅长**冷路径临时探索**陌生网站；但到了**高频、多步、高后果**的真实生产任务（多端创作者后台发布、数据巡检、电子签约、网页邮箱），每轮重吞整页 DOM 或截图不仅**白烧数千 Token、拉高费用**，还会因为多轮 LLM 推理往返与反复试错**拖慢到分钟级耗时**，且极易在 Shadow DOM / iframe / 哈希类名和串行步骤上累加失误率。
+> **两阶段真实定位（开发 vs. 运行）**
+> - **开发 / 修脚本阶段（AI 辅助）**：编码 Agent 查阅 `GUIDE.md`、`sites/` 避坑地图并调用 `core/dom_radar.js` DOM 零件，少走盲试弯路，更快写出或修复确定性自动化脚本。
+> - **日常运行阶段（生产 CLI 直跑，0 大模型 Token）**：一旦固化成业务 CLI 脚本（运行时直接复用 `core/dom_radar.js` / `env_probe.js` / `human_motion.mjs` 与 `sites/` 定位器），每日重复任务实现 **0 大模型 Token**、秒级稳定执行；一次性普通浏览直接裸用浏览器即可，大众站通用命令可直接用 OpenCLI 等社区工具，不重复造轮子。
 
-WebsiteGPS 定位为已有浏览器 Agent（Playwright MCP、Chrome DevTools MCP、Puppeteer、`agent-browser`、`ego-browser`）的 **JIT 确定性加速与自愈层**——**既省 Token、省费用，更大幅省时间**（砍掉多轮整页快照与盲试往返，把分钟级摸索压成秒级确定性直达）：
+通用 A11y / 视觉浏览器 Agent 擅长**冷路径临时探索**陌生网站；但到了**高频、多步、高后果**的真实生产任务（多端创作者后台发布、数据巡检、电子签约、网页邮箱），每次都让大模型重吞整页 DOM 或截图不仅**白烧数千 Token、拉高费用**，还会因为多轮推理往返与反复试错**拖慢到分钟级耗时**，并反复踩进中文创作者平台的真实坑位——Shadow DOM、Wujie 微前端、ProseMirror 富文本、签名接口 406、离屏假 Tab、iframe 与哈希类名。
+
+WebsiteGPS 定位为**帮你和 AI 更快写出、更好维护确定性浏览器 CLI 脚本的实战 DOM 底座与避坑地图**，可配合已有浏览器驱动（Playwright MCP、Chrome DevTools MCP、Puppeteer、`agent-browser`、`ego-browser`）使用，用可沉淀的确定性零件与站点地图替代每轮重复摸索：
 
 1. **热路径（命中已收录地图）→ O(1) 路由 + 确定性直达**：直接按地址栏真实根域名（`eTLD+1`）定位切片，自动剥离多语言路径，按 **6 级策略降级链**执行（`webmcp_native → page_state → page_fetch → page_bridge → dom_extract → slot_workflow`），内置 `AUTH_REQUIRED` / `SECURITY_BLOCK` / `outcome: "unknown"` 防误操作护栏。
 2. **UI 漂移（网站改版）→ 浏览器内 0-Token 自愈 + 视觉桥接兜底**：`core/dom_radar.js` 基于动态分母归一化 + `ancestorSig` LCS + Top1–Top2 Margin 护栏（常规 `≥ 0.65 / 0.08`，跨语言 `≥ 0.78 / 0.10`）原地完成 0-Token 自愈，仅在动作后 `verify` 通过后写入私密工作区覆盖层（`~/.websitegps/overlays/`，`0700`/`0600`）。遇到彻底重构或视觉歧义时，调用 `window.__gps.showOverlay()` 即可一键叠加与 `e0..eN` RefBook 对齐的 Set-of-Marks 编号框，无缝交由多模态视觉模型兜底。

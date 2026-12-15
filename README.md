@@ -4,8 +4,8 @@
 
 ### ⚡ Save Tokens · ⏱️ Save Time · 💰 Save Cost
 
-**JIT deterministic navigation, 0-token self-healing priors, and in-page DOM radar for AI Browser Agents**  
-*Browser-agnostic · Model-agnostic · Zero runtime dependencies*
+**A battle-tested DOM toolkit & site-quirk map that helps developers and AI agents build and maintain deterministic browser CLI scripts**  
+*Avoid real-world creator-portal traps (Shadow DOM / Wujie / ProseMirror / signed-API 406 / off-screen tabs) · Browser-agnostic · Model-agnostic · Zero runtime dependencies*
 
 [![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
 [![Zero Dependencies](https://img.shields.io/badge/Zero_Runtime_Deps-0-brightgreen)](package.json)
@@ -20,9 +20,13 @@
 
 ## 🎯 Why WebsiteGPS?
 
-General-purpose A11y and vision browser agents excel at **cold-path exploration** on unfamiliar websites, but on **high-frequency, high-consequence workflows** (multi-step publishing, analytics dashboards, e-signing, webmail), re-reading raw DOM or screenshots on every turn **burns thousands of tokens, inflates cost, and stretches tasks into minutes** of repeated LLM round-trips and retries—while struggling with Shadow DOM / iframes / hashed CSS classes and compounding per-step error rates.
+> **The Two-Phase Reality**
+> - **Build / Repair time (with AI)**: use `GUIDE.md`, `sites/` quirk maps, and `core/dom_radar.js` so coding agents write or repair deterministic automation scripts faster with fewer blind retries.
+> - **Run time (production CLI, 0 LLM tokens)**: once codified into your own deterministic CLI scripts (using `core/dom_radar.js` / `env_probe.js` / `human_motion.mjs` + `sites/` selectors at runtime), repeated daily jobs execute at **0 LLM tokens** and seconds-level speed; for one-off generic public browsing or ready-made mainstream-site commands, use bare browser tools or dedicated CLI catalogs (e.g. OpenCLI) directly.
 
-WebsiteGPS acts as a **JIT deterministic acceleration & self-healing layer** alongside your existing browser agent (Playwright MCP, Chrome DevTools MCP, Puppeteer, `agent-browser`, or `ego-browser`) — **saving tokens, wall-clock time, and API cost** by replacing multi-round DOM trial-and-error with seconds-level deterministic execution:
+General-purpose A11y and vision browser agents excel at **cold-path exploration** on unfamiliar websites, but on **high-frequency, high-consequence workflows** (multi-step publishing, analytics dashboards, e-signing, webmail), letting an LLM re-read raw DOM or screenshots on every run **burns thousands of tokens, inflates cost, and stretches tasks into minutes** of repeated round-trips—while tripping over real-world Chinese creator-portal traps like Shadow DOM, Wujie micro-frontends, ProseMirror editors, signed-API HTTP 406 rejections, off-screen fake tabs, iframes, and hashed CSS classes.
+
+WebsiteGPS is a **battle-tested DOM toolkit & site-quirk map** alongside your existing browser driver (Playwright MCP, Chrome DevTools MCP, Puppeteer, `agent-browser`, or `ego-browser`) — helping developers and AI agents **build, run, and maintain deterministic browser CLI scripts** instead of repeating multi-round DOM trial-and-error:
 
 1. **Hot Paths (Mapped Sites) → O(1) Routing & Deterministic Execution**: Look up any URL by its real root domain (`eTLD+1`), strip locale prefixes, and follow a deterministic **6-strategy fallback chain** (`webmcp_native → page_state → page_fetch → page_bridge → dom_extract → slot_workflow`) with typed `AUTH_REQUIRED` / `SECURITY_BLOCK` / `outcome: "unknown"` guardrails.
 2. **UI Drift (Redesigned Pages) → 0-Token In-Page Self-Healing + Vision Bridge**: `core/dom_radar.js` heals drifted selectors locally inside the browser via Dynamic Denominator Normalization + `ancestorSig` LCS + Top1–Top2 margin guards (normal `≥ 0.65 / 0.08`, cross-locale `≥ 0.78 / 0.10`), persisting verified heals only after post-action `verify` into your private `~/.websitegps/` overlay (`0700`/`0600`). When a page undergoes a structural overhaul, `window.__gps.showOverlay()` renders Set-of-Marks badges tied directly to the live `e0..eN` RefBook so multimodal vision models can step in seamlessly.

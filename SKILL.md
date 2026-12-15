@@ -5,7 +5,7 @@ description: Browser-agnostic, model-agnostic GPS navigation and self-healing ca
 
 # WebsiteGPS (`websitegps`)
 
-JIT deterministic navigation and self-healing layer for any browser driver (Playwright, Chrome DevTools MCP, Puppeteer, `agent-browser`, `ego-browser`) and any LLM.
+JIT deterministic navigation and self-healing layer for any browser driver (Playwright, Chrome DevTools MCP, Puppeteer, `agent-browser`, `ego-browser`) and any LLM. Its primary ROI is helping developers and coding agents **build and maintain deterministic browser CLI scripts (0-token runtime)** while avoiding documented real-world site traps (Shadow DOM, Wujie, ProseMirror, signed-API 406, off-screen tabs).
 
 ## Heuristic Routing Entry Table (3 Paths)
 
