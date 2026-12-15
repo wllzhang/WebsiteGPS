@@ -59,25 +59,41 @@ flowchart LR
 
 ---
 
-## 📊 可复现离线基准评测
+## 📊 基准评测（真机实测对照 + 离线 CI 回归门控）
 
-在本地直接执行 `npm ci && npm run benchmark` 即可 100% 复现以下实测指标（基于离线 Happy-DOM 实跑 `core/dom_radar.js`、`core/matcher.mjs` 与正式 `sites/` 地图）：
+### 1. 真机受控 A/B 对照实测（真浏览器 · 真实 Agent 账单）
 
-| 评测场景 | 原始基线 | WebsiteGPS | 实测结果 | CI 门控 |
+实测日期：**2026-12-15**，在真实 **Ego Lite（`ego-browser` v2.3.1）** 浏览器中对 4 个完全公开的只读网页任务做同台对照（同一模型 **Gemini 4 Neon**、每次全新空上下文会话、顺序串行执行，两组提取结果 JSON 100% 一致）。**裸跑组不设任何限制**（可自由使用 `page.snapshot()` 与 `page.evaluate()`）；**WebsiteGPS 组每次都老实承担完整的冷启动先验开销**（读 `SKILL.md` + `cli.mjs match` + `inspect`）。Token 为会话日志直接记录的模型真实账单总计（`uncached_input + cache_read + output`）：
+
+| 真机公开任务 | 裸跑 `ego-browser`（轮次 · 总 Token · 耗时） | WebsiteGPS + `ego-browser`（轮次 · 总 Token · 耗时） | 实测变化（`GPS vs 裸跑`） |
+| :--- | :--- | :--- | :--- |
+| 🎬 **YouTube 单页提取**（`watch?v=dQw4w9WgXcQ`） | 9 轮 · 207,612 tok · 75s | **6 轮 · 154,629 tok** · 102s | **↓ 33.3% 轮次 · ↓ 25.5% Token** |
+| 📺 **Bilibili 单页提取**（`video/BV1GJ411x7h7`） | 9 轮 · **171,974 tok** · 67s | **8 轮** · 187,877 tok · 67s | **↓ 11.1% 轮次 · ↑ 9.2% Token** *（单页冷启动盈亏平衡案例）* |
+| 📦 **GitHub 3 仓库批量提取**（`node`、`react`、`vscode`） | 12 轮 · 350,413 tok · 106s | **8 轮 · 181,858 tok** · 130s | **↓ 33.3% 轮次 · ↓ 48.1% Token**（上下文增量 **↓ 55.5%**） |
+| 🧩 **Reddit Shadow DOM 长帖 + 5 条评论**（`r/pics/92dd8`） | 9 轮 · 211,613 tok · 84s | **7 轮 · 167,858 tok · 83s** | **↓ 22.2% 轮次 · ↓ 20.7% Token · ↓ 1.2% 耗时** |
+| **4 项公开任务合计** | **39 轮 · 941,612 tok · 332s** | **29 轮 · 692,222 tok · 382s** | **↓ 25.6% 轮次 · ↓ 26.5% 总 Token**（非缓存输入 **↓ 14.8%**） |
+
+> **诚实复盘：**
+> - **真正大幅省 Token 的场景**：多页批量任务（GitHub 3 仓库总 Token **↓ 48.1%**、上下文增量 **↓ 55.5%**）以及 Shadow DOM / 重型 SPA（Reddit / YouTube 轮次 **↓ 22%–33%**、总 Token **↓ 20.7%–25.5%**）。
+> - **单页冷启动的真实边界**：对于 B 站这种大模型预训练阶段早已背熟 `window.__INITIAL_STATE__` 的单页读任务，单次冷加载 `SKILL.md` + `match` + `inspect` 会多花 `+9.2%` Token——这也印证了 [SKILL.md](SKILL.md) 明确要求「1–3 步简单页跳过先验、直接走 `light_radar`」的路由边界。
+> - **壁钟耗时说明**：在重推理模型的单次冷启动会话里，前置 CLI 查询与写脚本思考时间会抵消部分往返节省（`382s` vs `332s`）；真正的提速主要体现在多步复杂交互（避免盲摸返工）与批量/脚本化复用场景。
+
+### 2. 离线核心组件微基准（`npm run benchmark` · CI 回归门控）
+
+在本地执行 `npm ci && npm run benchmark` 可 100% 复现以下离线指标（基于 Happy-DOM 合成 HTML 夹具实跑 `core/dom_radar.js`、`core/matcher.mjs` 与正式 `sites/` 地图）。_注：下表为**单步载荷对比原始 HTML**（`chars/4` 估算）的 CI 防退化门控——其中第 3 行（`86 tok`）仅统计单次 `audit()` 返回体，不含前置 `match`/`inspect` 起步先验（完整多轮端到端账单见上方真机实测表）。_
+
+| 微基准场景 | 原始 HTML 基线 | WebsiteGPS | 实测结果 | CI 门控 |
 | :--- | ---: | ---: | :--- | :---: |
-| 🧩 复杂 Shadow DOM 列表（40 张噪声卡片） | 6,157 tok | **403 tok** | **↓ 93.45% Token** | ✅ ≥ 85% |
-| 📡 创作者工作台（零先验 `dom_radar` 快照） | 1,346 tok | **529 tok** | **↓ 60.70% Token** | — |
-| 🗺️ 创作者工作台（命中地图先验 Audit） | 1,346 tok | **86 tok** | **↓ 93.61% Token** | — |
+| 🧩 复杂 Shadow DOM 列表（40 张噪声卡片） | 6,157 tok | **403 tok** | **↓ 93.45% 载荷** | ✅ ≥ 85% |
+| 📡 创作者工作台（零先验 `dom_radar` 快照） | 1,346 tok | **529 tok** | **↓ 60.70% 载荷** | — |
+| 🗺️ 创作者工作台（命中地图单次 `audit()` 返回体） | 1,346 tok | **86 tok** | **↓ 93.61% 载荷** | — |
 | ⚡ 动作耦合增量 Diff（`withDiff: true`） | 529 tok | **16 tok** | **↓ 96.98% vs 全量快照** | — |
 | 🩹 0-Token 本地 DOM 突变自愈 | 4 项突变 | **4 / 4 命中** | **100% 自愈**（零误配） | ✅ ≥ 85% |
 | 🛡️ 跨语言歧义同级按钮防护（`zh → ja`） | 1 组歧义对 | **0 误点** | **0% 误点**（`ambiguous_margin`） | ✅ = 0% |
 
 > `npm test` 中的 20 项完整 DOM 突变回归测试进一步验证了 **100%（20/20）** 本地 0-Token 自愈命中率与 **0%（0/4）** 跨语言歧义误点率。
->
-> **同任务对照 A/B 评测（`npm run benchmark:ab`）：** 运行 `npm run benchmark:ab` 可对比「裸浏览器 vs WebsiteGPS」在 3 类典型任务（直连提取、带 `aria-hidden`/伪装按钮陷阱的重型 SPA 表单、以及诚实展示起步税的 1 步未映射简单页）上的多轮累计上下文 Token 与误点率；如需跑真实大模型实测（采集真实 API `usage` 账单与壁钟耗时），可直接接入任意 OpenAI 兼容接口：
-> `node scripts/ab-benchmark.mjs --live --base-url <url> --model <model> --api-key <key>`。
 
-### 🧾 离线实测效能小票样例（省 Token · 省时间 · 省费用）
+### 🧾 离线实测效能小票样例（`npm run benchmark`）
 
 _通过 `npm run benchmark` 或 `node core/cli.mjs stats --receipt` 查看。离线基准仅统计实测 Token 节省（因未模拟线上网络与 LLM 往返耗时，`Time Saved` 显示 `0.0s (est. vs baseline)`）；线上真实执行时通过 `node core/cli.mjs stats --record ...` 会记录真实耗时差，并将失败/未知结果的消耗扣除计入净节省。_
 

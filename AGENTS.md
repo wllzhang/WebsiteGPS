@@ -17,7 +17,7 @@ Browser-agnostic, model-agnostic GPS navigation and self-healing capability prio
   - `validator.mjs` & `schema_engine.mjs` — Zero-dependency Draft 2020-12 validator, hash-class linter, `runner.js` syntax + `depends_on`/`trigger_locator`/`guide` integrity checks, fail-closed PII/secret/abuse scanner, `--allow-removals=N` gate, atomic 3-tier `sites/registry.json` compiler.
   - `stats.mjs`, `errors.mjs`, `cli.mjs` — Local `0700`/`0600` honest Token Savings Ledger & receipt (`stats_v: 2`, ok-scoped gross savings, wasted/net tracking, legacy overrun recovery), 5 typed error codes (`ARGUMENT_ERROR`, `EMPTY_RESULT`, `AUTH_REQUIRED`, `SECURITY_BLOCK`, `EVAL_ERROR`), compact-by-default CLI (`list | match [--selectors] [--slots <a,b>] [--full] [--include-fingerprints] [--pretty] | inspect [--guide-only [--raw]] | radar [--path|--print --minify] [--raw] | heal-apply | heal-export | compile | promote | validate | doctor | stats [--site] [--since] | env-check`).
 - `sites/` — Production site maps organized by real `eTLD+1` root domain (multi-app split vs flat) + auto-compiled `sites/registry.json`.
-- `scripts/` — `benchmark.mjs` (reproducible offline benchmark & CI gates), `ab-benchmark.mjs` (controlled Bare vs WebsiteGPS A/B harness: offline protocol sim + live OpenAI-compatible API), `generate-matrix.mjs` (`README.md` / `README.zh-CN.md` matrix sync & drift check), `build-skill-bundle.mjs`, and `run-tests.mjs` (cross-platform Node 20/22 test discovery runner).
+- `scripts/` — `benchmark.mjs` (reproducible offline micro-benchmark & CI gates), `generate-matrix.mjs` (`README.md` / `README.zh-CN.md` matrix sync & drift check), `build-skill-bundle.mjs`, and `run-tests.mjs` (cross-platform Node 20/22 test discovery runner).
 - `tests/` — Offline test suites (`node --test`, `happy-dom` devDependency only) + `tests/fixtures/`.
 
 ## Verification Commands
@@ -29,9 +29,8 @@ npm run validate:registry   # Validate and recompile sites/registry.json
 npm run doctor              # Full environment, schema, registry-sync, and workspace diagnostics
 npm run matrix:sync         # Sync site coverage tables in README.md and README.zh-CN.md
 npm run matrix:check        # Fail if README matrices drift from sites/registry.json
-npm run benchmark           # Print reproducible Markdown benchmark report & receipt
+npm run benchmark           # Print reproducible offline micro-benchmark report & receipt
 npm run benchmark:ci        # Enforce >=85% compression, >=85% healing, 0% mis-click gates
-npm run benchmark:ab        # Run controlled Bare vs WebsiteGPS A/B benchmark (offline sim or --live)
 npm run skill:bundle        # Build verified read-only skill bundle under .cache/skill-bundle
 ```
 
