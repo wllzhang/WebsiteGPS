@@ -461,7 +461,8 @@ function isSameDirectory(dirA, dirB) {
 export function resolveNodeBinary(options = {}) {
   if (options.nodeBin) return String(options.nodeBin);
   const candidate = String(options.execPath ?? process.execPath ?? '').trim();
-  if (candidate && NODE_BINARY_RE.test(path.basename(candidate))) {
+  const baseName = candidate.split(/[\\/]/).pop() || '';
+  if (candidate && NODE_BINARY_RE.test(baseName)) {
     return candidate;
   }
   return 'node';

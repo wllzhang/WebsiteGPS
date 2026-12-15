@@ -301,6 +301,7 @@ test('P1 · core/bridge_utils.mjs shared read-only bridge helpers', async (t) =>
       'C:\\Program Files\\nodejs\\node.exe',
     );
     assert.equal(resolveNodeBinary({ execPath: '/usr/local/bin/node22' }), '/usr/local/bin/node22');
+    assert.equal(resolveNodeBinary({ execPath: '/usr/bin/node/' }), 'node');
     assert.equal(resolveNodeBinary({ nodeBin: '/custom/node', execPath: 'ego.exe' }), '/custom/node');
 
     const spawned = [];
