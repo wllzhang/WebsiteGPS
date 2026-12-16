@@ -4045,6 +4045,60 @@
         "lang": ""
       }
     },
+    "schedule_radio_timed": {
+      "description": "Scheduled publish radio input (定时 / 定时发表) inside wujie-app shadowRoot (.post-time-wrap). Enabling scheduled publish automatically disables save_draft_btn.",
+      "root_hint": "shadow:wujie-app",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "定时",
+              "定时发表"
+            ],
+            "en": [
+              "Schedule"
+            ]
+          }
+        },
+        "container": {
+          "selector": "label.weui-desktop-form__check-label",
+          "max_depth": 3
+        },
+        "target": {
+          "type": "css",
+          "selector": "input[type='radio'].weui-desktop-form__radio"
+        },
+        "root_hint": "shadow:wujie-app"
+      },
+      "allow_methods": [
+        "click",
+        "check"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "schedule_time_input": {
+      "description": "Scheduled publish datetime input (YYYY-MM-DD HH:MM) revealed inside .post-time-wrap after enabling schedule_radio_timed.",
+      "root_hint": "shadow:wujie-app",
+      "primary": {
+        "type": "css",
+        "selector": ".post-time-wrap input[type='text'], .post-time-wrap input[placeholder*='时间'], .post-time-wrap input:not([type='radio'])",
+        "root_hint": "shadow:wujie-app"
+      },
+      "depends_on": [
+        "schedule_radio_timed"
+      ],
+      "allow_methods": [
+        "click",
+        "fill",
+        "type",
+        "press",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
     "mobile_preview_btn": {
       "description": "Mobile preview button (\"手机预览\") in .form-btns.",
       "root_hint": "shadow:wujie-app",
@@ -4425,5 +4479,5 @@
       }
     }
   },
-  "updated_at": "2026-12-14T11:10:00Z"
+  "updated_at": "2026-12-16T21:50:00Z"
 }

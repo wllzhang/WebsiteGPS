@@ -49,15 +49,19 @@
       },
       "location": {
         "type": "string",
-        "description": "Optional location label selected via location_trigger -> location_dropdown (e.g. \"不显示位置\")."
+        "description": "Optional location label selected via location_trigger -> location_dropdown. Channels auto-fills the host city by default; explicitly pass \"不显示位置\" when location privacy is required."
       },
       "original": {
         "type": "boolean",
-        "description": "When true, clicks original_checkbox and completes the 2-step \"原创权益\" modal (original_modal_agree_checkbox -> original_modal_confirm_btn)."
+        "description": "Account-gated optional control: when true AND .declare-original-checkbox is rendered on the account, clicks original_checkbox and completes the 2-step \"原创权益\" modal; if absent (account has not unlocked originality), record original_not_unlocked and proceed without failing."
       },
       "ai_generated": {
         "type": "boolean",
         "description": "When true, opens video_annotation_trigger (.mark-tag-select) and clicks leaf video_annotation_ai_option (\"含AI生成内容\")."
+      },
+      "schedule_time": {
+        "type": "string",
+        "description": "Optional scheduled publish time formatted as YYYY-MM-DD HH:MM via schedule_radio_timed and schedule_time_input (enabling schedule automatically disables save_draft_btn)."
       }
     },
     "required": [
@@ -106,6 +110,8 @@
           "video_annotation_trigger",
           "video_annotation_ai_option",
           "schedule_radio_immediate",
+          "schedule_radio_timed",
+          "schedule_time_input",
           "mobile_preview_btn",
           "bgm_search_input",
           "save_draft_btn",
@@ -137,6 +143,21 @@
         "kind": "max_chars",
         "limit": 22,
         "description": "Upper ceiling is 22 chars in image_text mode (finderNewLifeCreate); video mode short title is capped at 16 chars."
+      },
+      {
+        "field": "title",
+        "kind": "format",
+        "description": "Short title enforces a strict symbol whitelist (only 《》, quotes, :, +, ?, %, ℃, and space; forbids ! / ！ and other punctuation). Invalid symbols trigger a validation error that disables the orange 发表 button."
+      },
+      {
+        "field": "schedule_time",
+        "kind": "mutex",
+        "description": "Enabling scheduled publish (定时发表) and filling YYYY-MM-DD HH:MM automatically grays out/disables save_draft_btn (保存草稿); stop at ready_handoff or proceed to submit instead of clicking save_draft_btn."
+      },
+      {
+        "field": "original",
+        "kind": "custom",
+        "description": "Account-gated capability: .declare-original-checkbox is omitted from DOM on accounts that have not unlocked originality privileges. Check presence first; if absent, record original_not_unlocked and continue without blocking publish."
       }
     ]
   },
@@ -147,11 +168,11 @@
     "notes": "Clicking 保存草稿 stays on /platform/post/create without guaranteed persistent toast; verify /platform/post/draftListManager (.post-draft-item) before retrying. Caller controls whether to save draft or publish."
   },
   "verify": {
-    "description": "Clicking 保存草稿 stays on /platform/post/create without guaranteed persistent .weui-desktop-toast; navigate to /platform/post/draftListManager and verify .post-draft-item (draft_rows) persisted with updated draft count and cover (channels_toast is optional secondary signal only).",
+    "description": "In draft mode, clicking 保存草稿 stays on /platform/post/create; navigate to /platform/post/draftListManager and verify .post-draft-item (draft_rows). In submit mode (immediate or scheduled), clicking enabled orange 发表 redirects URL to https://channels.weixin.qq.com/platform/post/list.",
     "strategy": "dom_state",
     "locator": "draft_rows",
     "exclude_editable": true,
     "timeout_ms": 15000
   },
-  "updated_at": "2026-12-14T11:10:00Z"
+  "updated_at": "2026-12-16T21:50:00Z"
 }

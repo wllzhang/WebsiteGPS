@@ -44,7 +44,11 @@
       },
       "creator_declaration": {
         "type": "string",
-        "description": "Optional unified 创作声明 choice (e.g. original, ai_generated, repost, or none) selected via creator_declaration_input."
+        "description": "Optional unified 创作声明 choice (e.g. original, ai_generated, repost, or none) selected via creator_declaration_input inside .statement-main (below * 标题, NOT inside 更多设置)."
+      },
+      "schedule_time": {
+        "type": "string",
+        "description": "Optional scheduled publish time formatted as YYYY-MM-DD HH:MM via schedule_switch and schedule_time_input."
       }
     },
     "required": [
@@ -80,6 +84,10 @@
           "creator_declaration_opt_ai",
           "creator_declaration_opt_repost",
           "more_settings_toggle",
+          "schedule_switch",
+          "schedule_time_input",
+          "geetest_captcha_panel",
+          "submit_success_banner",
           "draft_edit_link",
           "save_draft_btn",
           "publish_btn"
@@ -90,7 +98,16 @@
   "modes": [
     "draft",
     "ready_handoff",
-    "submit"
+    "submit",
+    "checkpoint"
+  ],
+  "checkpoints": [
+    {
+      "id": "geetest_captcha_gate",
+      "kind": "captcha_gate",
+      "description": "Geetest slider challenge (.geetest_panel / .geetest_box) may appear when submitting; halt immediately for human completion.",
+      "page_ref": "video_upload"
+    }
   ],
   "constraints": {
     "max_chars": 80,
@@ -111,11 +128,11 @@
     "notes": "Check /platform/upload-manager/article?group=draft before retrying to avoid duplicate submissions; caller controls whether to save draft or submit."
   },
   "verify": {
-    "description": "After clicking 存草稿, page redirects to /platform/upload-manager/article?group=draft where the saved draft renders with draft_edit_link (a.bcc-cmadc-btn.edit) without disturbing existing drafts.",
+    "description": "In draft mode, clicking 存草稿 redirects to /platform/upload-manager/article?group=draft showing draft_edit_link (a.bcc-cmadc-btn.edit). In submit mode (immediate or scheduled), page displays 稿件投递成功 (submit_success_banner); halt at geetest_captcha_gate if .geetest_panel / .geetest_box appears.",
     "strategy": "dom_state",
     "locator": "draft_edit_link",
     "exclude_editable": true,
     "timeout_ms": 20000
   },
-  "updated_at": "2026-12-14T10:15:00Z"
+  "updated_at": "2026-12-16T21:50:00Z"
 }

@@ -48,7 +48,7 @@
       },
       "ai_generated": {
         "type": "boolean",
-        "description": "When true, marks AI-synthesized disclosure under content_type_select (添加内容类型声明)."
+        "description": "When true, opens content_type_select (.declaration-control .d-select) and selects content_type_option_ai (笔记含AI合成内容)."
       },
       "location": {
         "type": "string",
@@ -57,6 +57,10 @@
       "visibility": {
         "type": "string",
         "description": "Optional visibility setting via visibility_select (公开可见 / 仅自己可见 / 仅互关好友可见)."
+      },
+      "schedule_time": {
+        "type": "string",
+        "description": "Optional scheduled publish time formatted as YYYY-MM-DD HH:MM via schedule_switch and schedule_time_input; submit via AX role:button[name=\"定时发布\"] (schedule_publish_btn)."
       }
     },
     "required": [
@@ -104,12 +108,16 @@
           "original_modal_checkbox",
           "original_confirm_btn",
           "content_type_select",
+          "content_type_option_ai",
           "location_select",
           "visibility_select",
+          "schedule_switch",
+          "schedule_time_input",
           "dismiss_guide_btn",
           "publish_btn_host",
           "save_draft_role_btn",
           "publish_btn",
+          "schedule_publish_btn",
           "draft_box_entry_btn",
           "draft_box_card_item"
         ]
@@ -136,6 +144,11 @@
         "kind": "max_chars",
         "limit": 20,
         "description": "Xiaohongshu note titles follow weighted Chinese/English 20-unit platform counter."
+      },
+      {
+        "field": "topics",
+        "kind": "custom",
+        "description": "When picking from #creator-editor-topic-container .item, MUST exclude items matching /新建话题/ (zero-traffic self-created tags often at index 0) and prefer official topics displaying real traffic counts (/浏览|讨论/)."
       }
     ]
   },
@@ -146,11 +159,11 @@
     "notes": "Check the 100-item draft quota and 草稿箱(<N>) drawer before retrying; caller decides whether to save draft or publish."
   },
   "verify": {
-    "description": "After clicking AX role:button[name=\"暂存离开\"] inside closed shadow <xhs-publish-btn>, page returns to upload surface with incremented 草稿箱(<N>) badge and draft drawer (.d-drawer.draft-drawer / .d-modal) lists the saved .draft-title-text card.",
+    "description": "In draft mode, clicking AX role:button[name=\"暂存离开\"] inside <xhs-publish-btn> returns to upload surface with incremented 草稿箱(<N>) badge. In submit mode (immediate or scheduled), URL redirects to https://creator.xiaohongshu.com/publish/success?... displaying 发布成功.",
     "strategy": "dom_state",
     "locator": "draft_box_entry_btn",
     "exclude_editable": true,
     "timeout_ms": 15000
   },
-  "updated_at": "2026-12-14T10:00:00Z"
+  "updated_at": "2026-12-16T21:50:00Z"
 }

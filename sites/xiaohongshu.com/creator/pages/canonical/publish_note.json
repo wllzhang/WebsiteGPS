@@ -91,7 +91,7 @@
           }
         },
         "topic_tippy_item": {
-          "description": "Clickable topic suggestion item inside #creator-editor-topic-container binding <a class=\"tiptap-topic\">.",
+          "description": "Clickable topic suggestion item inside #creator-editor-topic-container binding <a class=\"tiptap-topic\">. MUST exclude items matching /新建话题/ (zero-traffic self-created tags often placed at index 0) and prefer official topics showing traffic counts (/浏览|讨论/).",
           "primary": {
             "type": "css",
             "selector": "#creator-editor-topic-container .item, .tippy-content .items .item"
@@ -405,6 +405,63 @@
               "h": 0.0265
             }
           }
+        }
+      }
+    },
+    "content_type_dropdown": {
+      "description": "Options menu (.d-options) opened by content_type_select (.declaration-control .d-select), listing 虚构演绎，仅供娱乐, 笔记含AI合成内容, 内容包含营销广告, and 内容来源声明.",
+      "kind": "popover",
+      "detect_locator": ".d-options",
+      "locators": {
+        "content_type_option_ai": {
+          "description": "AI-synthesized content disclosure option (笔记含AI合成内容) inside .d-options dropdown.",
+          "primary": {
+            "type": "text_bounds",
+            "text": {
+              "zh": [
+                "笔记含AI合成内容"
+              ],
+              "en": [
+                "AI-generated content"
+              ]
+            },
+            "match": "exact",
+            "leaf_only": false
+          },
+          "fallbacks": [
+            {
+              "locator": {
+                "type": "anchored",
+                "anchor": {
+                  "css": ".d-options"
+                },
+                "container": {
+                  "selector": ".d-options",
+                  "max_depth": 2
+                },
+                "target": {
+                  "type": "text_bounds",
+                  "text": {
+                    "zh": [
+                      "笔记含AI合成内容"
+                    ]
+                  },
+                  "match": "contains",
+                  "leaf_only": false
+                }
+              },
+              "status": "probation"
+            }
+          ],
+          "depends_on": [
+            "content_type_select"
+          ],
+          "allow_methods": [
+            "click",
+            "select"
+          ],
+          "status": "draft",
+          "verify_count": 0
         }
       }
     }
@@ -2288,7 +2345,7 @@
       "verify_count": 1
     },
     "publish_btn": {
-      "description": "Browser accessibility (AX) role button for Publish (发布) inside closed shadowRoot <xhs-publish-btn> (terminal action in slots.optional; caller decides whether to save draft or publish).",
+      "description": "Browser accessibility (AX) role button for immediate Publish (发布) inside closed shadowRoot <xhs-publish-btn> (terminal action in slots.optional; when scheduling is enabled, use schedule_publish_btn role:button[name=\"定时发布\"] instead).",
       "primary": {
         "type": "role_name",
         "role": "button",
@@ -2310,7 +2367,113 @@
       ],
       "status": "draft",
       "verify_count": 0
+    },
+    "schedule_switch": {
+      "description": "In-form scheduled publish toggle (.post-time-switch-container .d-switch). Distinct from the bottom red AX button role:button[name=\"定时发布\"].",
+      "primary": {
+        "type": "css",
+        "selector": ".post-time-switch-container .d-switch"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "anchored",
+            "anchor": {
+              "text": {
+                "zh": [
+                  "定时发布"
+                ]
+              },
+              "exact": false
+            },
+            "container": {
+              "selector": ".post-time-switch-container, .custom-switch-card",
+              "max_depth": 4
+            },
+            "target": {
+              "type": "css",
+              "selector": ".d-switch"
+            }
+          },
+          "status": "probation"
+        }
+      ],
+      "depends_on": [
+        "image_file_input"
+      ],
+      "allow_methods": [
+        "click",
+        "check",
+        "uncheck"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "schedule_time_input": {
+      "description": "Scheduled publish datetime input revealed inside .post-time-switch-container after enabling schedule_switch.",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "定时发布"
+            ]
+          },
+          "exact": false
+        },
+        "container": {
+          "selector": ".post-time-switch-container, .publish-page-content-settings-content",
+          "max_depth": 5
+        },
+        "target": {
+          "type": "css",
+          "selector": "input[type='text'], input.d-text"
+        }
+      },
+      "depends_on": [
+        "schedule_switch"
+      ],
+      "allow_methods": [
+        "click",
+        "fill",
+        "type",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "schedule_publish_btn": {
+      "description": "Bottom red scheduled-submit AX button inside closed shadowRoot <xhs-publish-btn> (role:button[name=\"定时发布\"], sibling of role:button[name=\"暂存离开\"]). NEVER use generic text=\"定时发布\" — that hits .post-time-switch-container / .custom-switch-text-content and turns scheduling OFF.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": {
+          "zh": [
+            "定时发布"
+          ],
+          "en": [
+            "Schedule Publish"
+          ]
+        },
+        "exact": true
+      },
+      "rejected": [
+        {
+          "selector": ".post-time-switch-container .custom-switch-text-content",
+          "reason": "In-form schedule switch label sharing text 定时发布; clicking it toggles scheduling OFF instead of submitting."
+        }
+      ],
+      "depends_on": [
+        "publish_btn_host",
+        "schedule_switch"
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
-  "updated_at": "2026-12-14T10:00:00Z"
+  "updated_at": "2026-12-16T21:50:00Z"
 }

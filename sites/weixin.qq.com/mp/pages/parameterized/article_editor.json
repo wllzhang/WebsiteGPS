@@ -359,6 +359,20 @@
               "h": 0.0394
             }
           }
+        },
+        "cover_picker_thumb_item": {
+          "description": "Selectable library image thumbnail (.weui-desktop-img-picker__img-thumb) inside cover_picker_modal.",
+          "primary": {
+            "type": "css",
+            "selector": ".weui-desktop-dialog_img-picker .weui-desktop-img-picker__img-thumb"
+          },
+          "allow_methods": [
+            "click",
+            "read",
+            "wait"
+          ],
+          "status": "draft",
+          "verify_count": 0
         }
       }
     },
@@ -829,16 +843,31 @@
               "h": 0.0394
             }
           }
+        },
+        "original_reward_switch": {
+          "description": "Reward/appreciation toggle (#js_reward_switch) inside original_modal; defaults to ON and blocks submission on accounts without an activated reward account — explicitly turn OFF before clicking 确定.",
+          "primary": {
+            "type": "css",
+            "selector": "#js_reward_switch, .claim__original-dialog input.js_reward_switch, .original_dialog input[id*='reward_switch']"
+          },
+          "allow_methods": [
+            "click",
+            "check",
+            "uncheck",
+            "read"
+          ],
+          "status": "draft",
+          "verify_count": 0
         }
       }
     },
     "publish_settings_modal": {
-      "description": "Publish settings dialog allowing mass-notify toggle and scheduled time configuration while stopping before final publish.",
+      "description": "Publish settings dialog allowing mass-notify toggle (switches[0]) and scheduled publish toggle (switches[1]). CRITICAL: turning ON 定时发表 automatically flips 群发通知 ON; hard-assert mass_notify_switch.checked === false && schedule_publish_switch.checked === true before clicking 发表 when no_mass_notify is required.",
       "kind": "modal",
       "detect_locator": ".weui-desktop-dialog, [role='dialog'][aria-modal='true']",
       "locators": {
         "mass_notify_switch": {
-          "description": "Mass notification toggle switch inside publish settings dialog.",
+          "description": "Mass notification toggle switch (群发通知, switches[0]) inside publish settings dialog. Auto-enabled by platform when 定时发表 is turned on — must explicitly re-check checked===false for no_mass_notify runs.",
           "primary": {
             "type": "anchored",
             "anchor": {
@@ -863,9 +892,149 @@
           "allow_methods": [
             "click",
             "check",
-            "uncheck"
+            "uncheck",
+            "read"
           ],
           "status": "draft"
+        },
+        "schedule_publish_switch": {
+          "description": "Scheduled publish toggle switch (定时发表, switches[1]) inside publish settings dialog.",
+          "primary": {
+            "type": "anchored",
+            "anchor": {
+              "text": {
+                "zh": [
+                  "定时发表"
+                ],
+                "en": [
+                  "Schedule Publish"
+                ]
+              }
+            },
+            "container": {
+              "max_depth": 4,
+              "min_width": 160
+            },
+            "target": {
+              "type": "role_name",
+              "role": "switch"
+            }
+          },
+          "fallbacks": [
+            {
+              "locator": {
+                "type": "anchored",
+                "anchor": {
+                  "text": {
+                    "zh": [
+                      "定时发表"
+                    ]
+                  }
+                },
+                "container": {
+                  "max_depth": 4,
+                  "min_width": 160
+                },
+                "target": {
+                  "type": "css",
+                  "selector": "input.weui-desktop-switch__input"
+                }
+              },
+              "status": "probation"
+            }
+          ],
+          "allow_methods": [
+            "click",
+            "check",
+            "uncheck",
+            "read"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        },
+        "publish_modal_submit_btn": {
+          "description": "Primary 发表 button inside publish_settings_modal that advances to publish_secondary_confirm_modal.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "发表"
+              ],
+              "en": [
+                "Publish"
+              ]
+            },
+            "exact": true
+          },
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        }
+      }
+    },
+    "publish_secondary_confirm_modal": {
+      "description": "Second-step confirmation dialog after clicking 发表 in publish_settings_modal; verify text explicitly includes 未开启群发通知 (when no_mass_notify=true) before clicking 继续发表.",
+      "kind": "modal",
+      "detect_locator": ".weui-desktop-dialog",
+      "locators": {
+        "publish_continue_btn": {
+          "description": "Secondary confirmation button (继续发表) advancing to admin_verify_qr_modal.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "继续发表"
+              ],
+              "en": [
+                "Continue Publish"
+              ]
+            },
+            "exact": true
+          },
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        }
+      }
+    },
+    "admin_verify_qr_modal": {
+      "description": "Mandatory human-in-the-loop admin WeChat QR verification gate (div.dialog_wrp, title 微信验证, copy 扫码后，请联系管理员进行验证) rendered after clicking 继续发表. Export img[src*='safeqrcode'] via in-page <canvas>.toDataURL('image/png') if tab is background-throttled or remote scan is needed.",
+      "kind": "modal",
+      "detect_locator": "div.dialog_wrp img[src*='safeqrcode']",
+      "locators": {
+        "admin_verify_qr_dialog": {
+          "description": "WeChat verification dialog container (div.dialog_wrp) hosting the admin QR challenge.",
+          "primary": {
+            "type": "css",
+            "selector": "div.dialog_wrp"
+          },
+          "allow_methods": [
+            "wait",
+            "read"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        },
+        "admin_verify_qr_img": {
+          "description": "Admin verification QR image (img[src*='safeqrcode']) inside div.dialog_wrp; draw to <canvas> toDataURL('image/png') for zero-screenshot export.",
+          "primary": {
+            "type": "css",
+            "selector": "div.dialog_wrp img[src*='safeqrcode'], img[src*='safeqrcode']"
+          },
+          "allow_methods": [
+            "wait",
+            "read"
+          ],
+          "status": "draft",
+          "verify_count": 0
         }
       }
     }
@@ -2846,5 +3015,5 @@
       }
     }
   },
-  "updated_at": "2026-12-14T10:00:00Z"
+  "updated_at": "2026-12-16T21:50:00Z"
 }

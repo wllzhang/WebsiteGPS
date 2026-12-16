@@ -55,6 +55,14 @@
       "ai_generated": {
         "type": "boolean",
         "description": "When true, selects AI-generated disclosure in #js_claim_source_area."
+      },
+      "no_mass_notify": {
+        "type": "boolean",
+        "description": "When true, enforces mass_notify_switch.checked === false inside publish_settings_modal (re-checked AFTER enabling schedule_publish_switch, since enabling 定时发表 auto-enables 群发通知)."
+      },
+      "schedule_time": {
+        "type": "string",
+        "description": "Optional scheduled publish time formatted as YYYY-MM-DD HH:MM configured inside publish_settings_modal after saving draft first."
       }
     },
     "required": [
@@ -84,16 +92,23 @@
           "cover_option_from_library",
           "cover_picker_dialog",
           "cover_picker_local_file_input",
+          "cover_picker_thumb_item",
           "cover_picker_next_btn",
           "cover_crop_dialog",
           "cover_crop_confirm_btn",
           "original_declare_btn",
           "original_modal_dialog",
+          "original_reward_switch",
           "original_modal_confirm_btn",
           "comment_area",
           "comment_switch_input",
           "claim_source_area",
           "mass_notify_switch",
+          "schedule_publish_switch",
+          "publish_modal_submit_btn",
+          "publish_continue_btn",
+          "admin_verify_qr_dialog",
+          "admin_verify_qr_img",
           "save_draft_btn",
           "publish_btn",
           "draft_cards"
@@ -104,7 +119,16 @@
   "modes": [
     "draft",
     "ready_handoff",
-    "submit"
+    "submit",
+    "checkpoint"
+  ],
+  "checkpoints": [
+    {
+      "id": "admin_qr_verify_gate",
+      "kind": "custom",
+      "description": "Admin WeChat QR verification dialog (div.dialog_wrp, '微信验证' / '扫码后，请联系管理员进行验证', img[src*='safeqrcode']) triggered after clicking 继续发表; pause for human QR scan (export via canvas if background-throttled).",
+      "page_ref": "article_editor"
+    }
   ],
   "constraints": {
     "max_chars": 64,
@@ -120,6 +144,11 @@
         "kind": "max_chars",
         "limit": 120,
         "description": "WeChat Official Account article digest (#js_description) must not exceed 120 characters."
+      },
+      {
+        "field": "no_mass_notify",
+        "kind": "custom",
+        "description": "Turning ON 定时发表 (switches[1]) automatically flips 群发通知 (switches[0]) to ON; hard-assert mass_notify_switch.checked === false && schedule_publish_switch.checked === true before clicking 发表, and confirm 未开启群发通知 in the secondary modal."
       }
     ]
   },
@@ -130,7 +159,7 @@
     "notes": "Check Draft Box (/cgi-bin/appmsg?type=77&action=list_card) before retrying to avoid duplicate drafts; caller decides whether to save draft or proceed to publish."
   },
   "verify": {
-    "description": "Visible status/toast confirms \"已保存\" (ignoring hidden .weui-desktop-tips like \"自动保存\"), URL transitions from appmsg_edit_v2&isNew=1 to appmsg_edit&action=edit&appmsgid=<ID>, and Draft Box renders .weui-desktop-card.",
+    "description": "In draft mode, visible status confirms \"已保存\", URL transitions to appmsg_edit&action=edit&appmsgid=<ID>, and Draft Box renders .weui-desktop-card. In scheduled submit mode, after admin QR scan on admin_qr_verify_gate, page redirects to mp.weixin.qq.com/cgi-bin/home showing scheduled row (e.g. 明天 HH:MM 未开启群发通知).",
     "strategy": "floating_feedback",
     "locator": "mp_toast",
     "expected_text": {
@@ -145,5 +174,5 @@
     "exclude_editable": true,
     "timeout_ms": 15000
   },
-  "updated_at": "2026-12-14T10:00:00Z"
+  "updated_at": "2026-12-16T21:50:00Z"
 }

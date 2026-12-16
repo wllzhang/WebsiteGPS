@@ -57,6 +57,10 @@
       "ai_generated": {
         "type": "boolean",
         "description": "When true, opens 请选择自主声明 modal, selects 内容由AI生成, and clicks 确定."
+      },
+      "schedule_time": {
+        "type": "string",
+        "description": "Optional scheduled publish time formatted as YYYY-MM-DD HH:MM via publish_schedule_radio and schedule_time_input (dismiss Semi DatePicker via Escape, never click left whitespace)."
       }
     },
     "required": [
@@ -95,6 +99,8 @@
           "visibility_private_radio",
           "publish_now_radio",
           "publish_schedule_radio",
+          "schedule_time_input",
+          "schedule_time_tab",
           "ai_disclosure_trigger",
           "ai_disclosure_option_ai_generated",
           "ai_disclosure_confirm_btn",
@@ -155,11 +161,11 @@
     "notes": "Douyin has no multi-slot draft box: 暂存离开 immediately overwrites the single /content/upload stash slot with 0 modals. Caller decides whether to hold on page, stash, or publish."
   },
   "verify": {
-    "description": "After clicking 暂存离开 (0 modals), page redirects directly to /creator-micro/content/upload?enter_from=publish displaying top resume_stash_banner (你还有上次未发布的视频，是否继续编辑？ / 继续编辑 / 放弃).",
+    "description": "In draft mode, clicking 暂存离开 (0 modals) redirects to /creator-micro/content/upload?enter_from=publish displaying top resume_stash_banner (你还有上次未发布的视频，是否继续编辑？). In submit mode (immediate or scheduled), clicking enabled 发布 redirects to /creator-micro/content/manage?enter_from=publish showing 发布成功.",
     "strategy": "dom_state",
     "locator": "resume_stash_banner",
     "exclude_editable": true,
     "timeout_ms": 15000
   },
-  "updated_at": "2026-12-15T07:45:00Z"
+  "updated_at": "2026-12-16T21:50:00Z"
 }

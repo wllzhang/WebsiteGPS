@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "generated_at": "2026-12-16T08:17:01.465Z",
+  "generated_at": "2026-12-16T13:58:00.587Z",
   "summary": {
     "sites": 18,
     "subapps": 26,
@@ -862,7 +862,8 @@
         "modes": [
           "draft",
           "ready_handoff",
-          "submit"
+          "submit",
+          "checkpoint"
         ],
         "default_mode": null,
         "retry_policy": "check_first",
@@ -1540,7 +1541,8 @@
         "modes": [
           "draft",
           "ready_handoff",
-          "submit"
+          "submit",
+          "checkpoint"
         ],
         "default_mode": null,
         "retry_policy": "check_first",

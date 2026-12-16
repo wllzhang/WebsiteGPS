@@ -752,6 +752,26 @@
           }
         }
       }
+    },
+    "geetest_captcha_gate": {
+      "description": "Geetest slider verification gate (.geetest_panel / .geetest_box) that may appear upon video submission; halt immediately for human completion (never automate bypass).",
+      "kind": "modal",
+      "detect_locator": ".geetest_panel, .geetest_box",
+      "locators": {
+        "geetest_captcha_panel": {
+          "description": "Visible Geetest slider challenge container indicating a mandatory human checkpoint.",
+          "primary": {
+            "type": "css",
+            "selector": ".geetest_panel, .geetest_box"
+          },
+          "allow_methods": [
+            "wait",
+            "read"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        }
+      }
     }
   },
   "locators": {
@@ -1762,6 +1782,13 @@
           },
           "status": "verified",
           "hits": 1
+        },
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".statement-main .bcc-select-input-wrap"
+          },
+          "status": "probation"
         }
       ],
       "allow_methods": [
@@ -1874,7 +1901,7 @@
       }
     },
     "creator_declaration_opt_ai": {
-      "description": "Unified 创作声明 dropdown option for AI-generated content (含AI生成内容).",
+      "description": "Unified 创作声明 dropdown option for AI-generated content (含AI生成内容) inside .statement-main (renders as <article> or li.bcc-option; verify .statement-main .bcc-select-input-inner value updates to 含AI生成内容).",
       "primary": {
         "type": "text_bounds",
         "tag": "article",
@@ -1889,6 +1916,32 @@
         "match": "exact",
         "leaf_only": false
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "anchored",
+            "anchor": {
+              "css": ".statement-main"
+            },
+            "container": {
+              "selector": ".statement-main",
+              "max_depth": 2
+            },
+            "target": {
+              "type": "text_bounds",
+              "tag": "li",
+              "text": {
+                "zh": [
+                  "含AI生成内容"
+                ]
+              },
+              "match": "exact",
+              "leaf_only": false
+            }
+          },
+          "status": "probation"
+        }
+      ],
       "allow_methods": [
         "click",
         "select"
@@ -2516,7 +2569,7 @@
       }
     },
     "publish_btn": {
-      "description": "Final Submit / Publish video control (<div class=\"submit-actions\">立即投稿</div>; caller decides whether to save draft or submit).",
+      "description": "Final Submit / Publish video control (<div class=\"submit-actions\"> or <span class=\"submit-add\">立即投稿</span>; ignore false outer [role=\"dialog\"] containers; caller decides whether to save draft or submit).",
       "primary": {
         "type": "text_bounds",
         "tag": "div",
@@ -2536,7 +2589,7 @@
         {
           "locator": {
             "type": "css",
-            "selector": "div.submit-actions"
+            "selector": "span.submit-add, div.submit-actions"
           },
           "status": "verified",
           "hits": 1
@@ -2775,7 +2828,94 @@
           "h": 0.0408
         }
       }
+    },
+    "schedule_switch": {
+      "description": "Scheduled publishing toggle (定时发布) enabling scheduled release date/time inputs.",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "定时发布"
+            ],
+            "en": [
+              "Schedule"
+            ]
+          },
+          "exact": false
+        },
+        "container": {
+          "max_depth": 4,
+          "min_width": 120
+        },
+        "target": {
+          "type": "css",
+          "selector": "input[type='checkbox'], .bcc-switch, [role='switch']"
+        }
+      },
+      "allow_methods": [
+        "click",
+        "check",
+        "uncheck"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "schedule_time_input": {
+      "description": "Scheduled release date/time input revealed after enabling schedule_switch.",
+      "primary": {
+        "type": "anchored",
+        "anchor": {
+          "text": {
+            "zh": [
+              "定时发布"
+            ]
+          },
+          "exact": false
+        },
+        "container": {
+          "max_depth": 5,
+          "min_width": 200
+        },
+        "target": {
+          "type": "css",
+          "selector": "input[type='text'], .date-picker-input, .time-picker-input"
+        }
+      },
+      "depends_on": [
+        "schedule_switch"
+      ],
+      "allow_methods": [
+        "click",
+        "fill",
+        "type",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "submit_success_banner": {
+      "description": "Post-submission confirmation text (稿件投递成功) confirming immediate or scheduled Bilibili video submission.",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "稿件投递成功"
+          ],
+          "en": [
+            "Submitted successfully"
+          ]
+        },
+        "match": "contains",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "wait",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
     }
   },
-  "updated_at": "2026-12-14T10:15:00Z"
+  "updated_at": "2026-12-16T21:50:00Z"
 }
