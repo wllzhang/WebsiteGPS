@@ -19,6 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runCli } from './cli.mjs';
 import { EXIT_CODES } from './errors.mjs';
+import { stripLocaleFromUrl } from './matcher.mjs';
 import { buildRadarConfigureScript, hasDomHints } from './radar_loader.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -538,11 +539,197 @@ export function runGpsCli(args, options = {}) {
   };
 }
 
+const SAME_HOST_AUTH_PATH_RE = /(?:^|\/|-|_)(login|signin|passport|sso|oauth|auth)(?:$|\/|-|_)/i;
+
+function normalizePathForAuthRule(rawPath) {
+  const trimmed = String(rawPath || '').trim().toLowerCase();
+  if (!trimmed) return '';
+  const withSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withSlash.length > 1 ? withSlash.replace(/\/+$/, '') : withSlash;
+}
+
+function pathMatchesAuthRule(pathname, rule) {
+  const normR = normalizePathForAuthRule(rule);
+  if (!normR) return false;
+  const normP = normalizePathForAuthRule(pathname || '/');
+  if (normP === normR) return true;
+  if (normR === '/') return normP.startsWith('/');
+  return normP.startsWith(`${normR}/`);
+}
+
+function findMatchedAuthPathRule(authPaths, candidatePaths) {
+  if (!Array.isArray(authPaths) || authPaths.length === 0) return null;
+  for (const rule of authPaths) {
+    if (typeof rule !== 'string' || !rule.trim()) continue;
+    if (candidatePaths.some((p) => pathMatchesAuthRule(p, rule))) return rule;
+  }
+  return null;
+}
+
+/**
+ * Pure-memory, zero-subprocess, site-agnostic auth-redirect detector.
+ * Matches `auth_redirect_hosts` (exact or `*.subdomain` wildcard, case-insensitive)
+ * and `auth_redirect_paths` (same-host path/prefix match, case-insensitive,
+ * query/hash stripped, BCP-47 locale prefix aware) with 100% parity to `core/matcher.mjs`.
+ *
+ * Accepts either a `site.json` object, a `loadSiteBundle()` bundle, or a plain rules object
+ * `{ auth_redirect_hosts?: string[], auth_redirect_paths?: string[], domains?: string[] }`.
+ */
+export function isAuthRedirectUrl(rawUrl, rules) {
+  const noAuth = {
+    authRequired: false,
+    exitCode: EXIT_OK,
+    reason: null,
+    matchedHost: null,
+    matchedPath: null,
+  };
+  if (!rawUrl || !rules || typeof rules !== 'object') {
+    return noAuth;
+  }
+
+  const rawStr = String(rawUrl).trim();
+  if (!rawStr) return noAuth;
+
+  let parsedRaw;
+  try {
+    parsedRaw = new URL(rawStr);
+  } catch {
+    return noAuth;
+  }
+
+  let normUrlObj = parsedRaw;
+  try {
+    normUrlObj = stripLocaleFromUrl(rawStr).url;
+  } catch {
+    normUrlObj = parsedRaw;
+  }
+
+  const hostname = String(normUrlObj.hostname || '').trim().toLowerCase().replace(/\.$/, '');
+  if (!hostname) return noAuth;
+
+  const siteFallback = rules.site && typeof rules.site === 'object' ? rules.site : null;
+  const authHosts = Array.isArray(rules.auth_redirect_hosts)
+    ? rules.auth_redirect_hosts
+    : Array.isArray(rules.authRedirectHosts)
+      ? rules.authRedirectHosts
+      : Array.isArray(siteFallback?.auth_redirect_hosts)
+        ? siteFallback.auth_redirect_hosts
+        : [];
+  const authPaths = Array.isArray(rules.auth_redirect_paths)
+    ? rules.auth_redirect_paths
+    : Array.isArray(rules.authRedirectPaths)
+      ? rules.authRedirectPaths
+      : Array.isArray(siteFallback?.auth_redirect_paths)
+        ? siteFallback.auth_redirect_paths
+        : [];
+  const domains = Array.isArray(rules.domains)
+    ? rules.domains
+    : Array.isArray(siteFallback?.domains)
+      ? siteFallback.domains
+      : [];
+
+  if (authHosts.length === 0 && authPaths.length === 0) {
+    return noAuth;
+  }
+
+  const normPath = normUrlObj.pathname || '/';
+  const rawPath = parsedRaw.pathname || '/';
+  const candidatePaths = normPath === rawPath ? [normPath] : [normPath, rawPath];
+  const hasDomains = domains.length > 0;
+  const isSiteDomain = hasDomains && domains.some((d) => hostMatchesRuleSimple(hostname, d));
+
+  if (isSiteDomain) {
+    const matchedPath = findMatchedAuthPathRule(authPaths, candidatePaths);
+    if (matchedPath) {
+      return {
+        authRequired: true,
+        exitCode: EXIT_AUTH_REQUIRED,
+        reason: `Matched auth_redirect_paths rule "${matchedPath}" on ${hostname}`,
+        matchedHost: null,
+        matchedPath,
+      };
+    }
+
+    const matchedSameHostRule = authHosts.find((h) => hostMatchesRuleSimple(hostname, h)) || null;
+    if (matchedSameHostRule && candidatePaths.some((p) => SAME_HOST_AUTH_PATH_RE.test(p))) {
+      return {
+        authRequired: true,
+        exitCode: EXIT_AUTH_REQUIRED,
+        reason: `Matched same-host auth_redirect_hosts rule "${matchedSameHostRule}" on auth path ${normPath}`,
+        matchedHost: hostname,
+        matchedPath: null,
+      };
+    }
+
+    return noAuth;
+  }
+
+  const matchedHostRule = authHosts.find((h) => hostMatchesRuleSimple(hostname, h)) || null;
+  if (matchedHostRule) {
+    return {
+      authRequired: true,
+      exitCode: EXIT_AUTH_REQUIRED,
+      reason: `Matched auth_redirect_hosts rule "${matchedHostRule}"`,
+      matchedHost: hostname,
+      matchedPath: null,
+    };
+  }
+
+  if (!hasDomains) {
+    const matchedPath = findMatchedAuthPathRule(authPaths, candidatePaths);
+    if (matchedPath) {
+      return {
+        authRequired: true,
+        exitCode: EXIT_AUTH_REQUIRED,
+        reason: `Matched auth_redirect_paths rule "${matchedPath}"`,
+        matchedHost: null,
+        matchedPath,
+      };
+    }
+  }
+
+  return noAuth;
+}
+
 /**
  * Match a URL using `core/cli.mjs match <url> --compact` and precisely classify
  * exit-77 `AUTH_REQUIRED`, exit-66 `EMPTY_RESULT`, and matched site/page slices.
+ * When `options.siteSpec` is provided, short-circuits auth-redirect URLs in pure
+ * memory via `isAuthRedirectUrl` without invoking the CLI.
  */
 export function matchUrlWithGps(url, options = {}) {
+  if (options.siteSpec) {
+    const authCheck = isAuthRedirectUrl(url, options.siteSpec);
+    if (authCheck.authRequired) {
+      let parsedHost = null;
+      let parsedPath = null;
+      try {
+        const { url: normUrl } = stripLocaleFromUrl(String(url || '').trim());
+        parsedHost = normUrl.hostname.toLowerCase() || null;
+        parsedPath = normUrl.pathname || null;
+      } catch {
+        // Ignore parse failure (already validated by isAuthRedirectUrl)
+      }
+      const spec =
+        options.siteSpec?.site && typeof options.siteSpec.site === 'object'
+          ? options.siteSpec.site
+          : options.siteSpec;
+      const safeUrl = sanitizeUrlForLog(url);
+      return {
+        ok: false,
+        authRequired: true,
+        exitCode: EXIT_AUTH_REQUIRED,
+        code: 'AUTH_REQUIRED',
+        url: safeUrl,
+        siteId: spec?.id || options.siteSpec?.siteSubapp || null,
+        redirectHost: authCheck.matchedHost || parsedHost,
+        redirectPath: authCheck.matchedPath ? parsedPath : null,
+        matchedAuthPath: authCheck.matchedPath,
+        message: authCheck.reason || `AUTH_REQUIRED for ${safeUrl}`,
+        raw: null,
+      };
+    }
+  }
   const args = ['match', String(url || ''), '--compact'];
   if (options.sitesDir) args.push('--sites-dir', String(options.sitesDir));
   if (options.selectors) args.push('--selectors');
@@ -667,8 +854,8 @@ function loadRegistrySync(gpsHome) {
 }
 
 function hostMatchesRuleSimple(hostname, rule) {
-  const h = String(hostname || '').toLowerCase();
-  const r = String(rule || '').toLowerCase();
+  const h = String(hostname || '').trim().toLowerCase().replace(/\.$/, '');
+  const r = String(rule || '').trim().toLowerCase().replace(/\.$/, '');
   if (!h || !r) return false;
   if (h === r) return true;
   if (r.startsWith('*.')) {

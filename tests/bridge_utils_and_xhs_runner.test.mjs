@@ -19,6 +19,7 @@ import {
   extractRejectedSelectors,
   injectCapabilityRunner,
   injectDomRadar,
+  isAuthRedirectUrl,
   isValidWebsiteGpsDir,
   loadCapabilityGuide,
   loadSiteBundle,
@@ -338,6 +339,129 @@ test('P1 · core/bridge_utils.mjs shared read-only bridge helpers', async (t) =>
     assert.equal(deep.nested.token, '[REDACTED]');
     assert.equal(deep.nested.note.includes('123456'), false);
     assert.equal(deep.ok, true);
+  });
+
+  await t.test('isAuthRedirectUrl detects auth redirects in pure memory and short-circuits matchUrlWithGps({ siteSpec })', async () => {
+    const genericRules = {
+      domains: ['app.example.com'],
+      auth_redirect_hosts: ['sso.example.com', '*.auth.example.com'],
+      auth_redirect_paths: ['/login.html', '/login', '/auth'],
+    };
+
+    // 1. Exact host match (case-insensitive, query & hash stripped)
+    const exactHost = isAuthRedirectUrl('https://SSO.EXAMPLE.COM/oauth2?token=abc#state', genericRules);
+    assert.equal(exactHost.authRequired, true);
+    assert.equal(exactHost.exitCode, EXIT_AUTH_REQUIRED);
+    assert.equal(exactHost.matchedHost, 'sso.example.com');
+    assert.equal(exactHost.matchedPath, null);
+    assert.ok(exactHost.reason && exactHost.reason.includes('sso.example.com'));
+
+    // 2. Wildcard subdomain host match (matches subdomain and apex, rejects lookalike suffix)
+    const subHost = isAuthRedirectUrl('https://cn.auth.example.com/qr?next=/home', genericRules);
+    assert.equal(subHost.authRequired, true);
+    assert.equal(subHost.exitCode, EXIT_AUTH_REQUIRED);
+    assert.equal(subHost.matchedHost, 'cn.auth.example.com');
+    assert.equal(subHost.matchedPath, null);
+
+    const apexHost = isAuthRedirectUrl('https://auth.example.com/', genericRules);
+    assert.equal(apexHost.authRequired, true);
+    assert.equal(apexHost.exitCode, EXIT_AUTH_REQUIRED);
+    assert.equal(apexHost.matchedHost, 'auth.example.com');
+
+    const fakeSub = isAuthRedirectUrl('https://evilauth.example.com/login', genericRules);
+    assert.equal(fakeSub.authRequired, false);
+    assert.equal(fakeSub.exitCode, EXIT_OK);
+
+    // 3. Same-host path & path-prefix match (case-insensitive, query/hash/locale stripped, strict segment boundary)
+    const exactPath = isAuthRedirectUrl('https://app.example.com/LOGIN.HTML?next=%2Fdash#qr', genericRules);
+    assert.equal(exactPath.authRequired, true);
+    assert.equal(exactPath.exitCode, EXIT_AUTH_REQUIRED);
+    assert.equal(exactPath.matchedHost, null);
+    assert.equal(exactPath.matchedPath, '/login.html');
+
+    const prefixPath = isAuthRedirectUrl('https://app.example.com/zh-CN/login/qr/?from=web', genericRules);
+    assert.equal(prefixPath.authRequired, true);
+    assert.equal(prefixPath.exitCode, EXIT_AUTH_REQUIRED);
+    assert.equal(prefixPath.matchedPath, '/login');
+
+    const boundaryMiss = isAuthRedirectUrl('https://app.example.com/author/profile', genericRules);
+    assert.equal(boundaryMiss.authRequired, false);
+    assert.equal(boundaryMiss.exitCode, EXIT_OK);
+    assert.equal(boundaryMiss.reason, null);
+    assert.equal(boundaryMiss.matchedHost, null);
+    assert.equal(boundaryMiss.matchedPath, null);
+
+    // 4. Plain rules object without domains matches auth_redirect_paths on any host
+    const plainRules = { auth_redirect_hosts: ['passport.example.org'], auth_redirect_paths: ['/signin'] };
+    const plainPathHit = isAuthRedirectUrl('https://portal.example.org/signin/sms', plainRules);
+    assert.equal(plainPathHit.authRequired, true);
+    assert.equal(plainPathHit.exitCode, EXIT_AUTH_REQUIRED);
+    assert.equal(plainPathHit.matchedPath, '/signin');
+
+    // 5. Same-host domains + auth_redirect_hosts overlap (normal page stays non-auth, auth path triggers)
+    const overlapSpec = {
+      id: 'social.example.com',
+      domains: ['social.example.com', 'www.social.example.com'],
+      auth_redirect_hosts: ['social.example.com', 'www.social.example.com'],
+      auth_redirect_paths: ['/i/flow/login', '/login'],
+    };
+    assert.equal(isAuthRedirectUrl('https://social.example.com/home', overlapSpec).authRequired, false);
+    assert.equal(isAuthRedirectUrl('https://social.example.com/i/flow/login', overlapSpec).authRequired, true);
+    assert.equal(isAuthRedirectUrl('https://social.example.com/oauth/authorize', overlapSpec).authRequired, true);
+
+    // 6. Normal URL, invalid URL, and empty rules return non-auth cleanly without throwing
+    for (const nonAuth of [
+      isAuthRedirectUrl('https://app.example.com/dashboard?tab=overview', genericRules),
+      isAuthRedirectUrl('not-a-valid-url', genericRules),
+      isAuthRedirectUrl('', genericRules),
+      isAuthRedirectUrl('about:blank', genericRules),
+      isAuthRedirectUrl('https://sso.example.com/login', null),
+      isAuthRedirectUrl('https://sso.example.com/login', {}),
+    ]) {
+      assert.deepEqual(nonAuth, {
+        authRequired: false,
+        exitCode: EXIT_OK,
+        reason: null,
+        matchedHost: null,
+        matchedPath: null,
+      });
+    }
+
+    // 7. Works with real loadSiteBundle() output and short-circuits matchUrlWithGps({ siteSpec }) with zero CLI calls
+    const xhsBundle = await loadSiteBundle('xiaohongshu.com/creator', 'read_creator_analytics', {
+      home: REPO_ROOT,
+      pages: ['data_analysis'],
+    });
+    const bundleHit = isAuthRedirectUrl('https://creator.xiaohongshu.com/creator/login?token=secret123', xhsBundle);
+    assert.equal(bundleHit.authRequired, true);
+    assert.equal(bundleHit.exitCode, EXIT_AUTH_REQUIRED);
+    assert.equal(bundleHit.matchedPath, '/creator/login');
+
+    const shortCircuit = matchUrlWithGps('https://creator.xiaohongshu.com/creator/login?token=secret123', {
+      siteSpec: xhsBundle.site,
+      inProcess: false,
+      spawnSyncFn: () => {
+        throw new Error('Should short-circuit without spawning CLI');
+      },
+    });
+    assert.equal(shortCircuit.ok, false);
+    assert.equal(shortCircuit.authRequired, true);
+    assert.equal(shortCircuit.exitCode, EXIT_AUTH_REQUIRED);
+    assert.equal(shortCircuit.code, 'AUTH_REQUIRED');
+    assert.equal(shortCircuit.siteId, 'xiaohongshu.com/creator');
+    assert.equal(shortCircuit.redirectHost, 'creator.xiaohongshu.com');
+    assert.equal(shortCircuit.matchedAuthPath, '/creator/login');
+    assert.equal(shortCircuit.url.includes('secret123'), false);
+    assert.ok(shortCircuit.url.includes('REDACTED'));
+
+    // Non-auth URL with siteSpec still falls through to normal matchUrlWithGps resolution
+    const fallThrough = matchUrlWithGps('https://creator.xiaohongshu.com/statistics/data-analysis', {
+      home: REPO_ROOT,
+      siteSpec: xhsBundle.site,
+    });
+    assert.equal(fallThrough.ok, true);
+    assert.equal(fallThrough.exitCode, EXIT_OK);
+    assert.equal(fallThrough.pageId, 'data_analysis');
   });
 
   await t.test('supports idempotent top-level CDP injection, env check, motion adapter, and non-blocking telemetry', async () => {
