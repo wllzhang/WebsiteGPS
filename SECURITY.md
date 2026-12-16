@@ -2,17 +2,18 @@
 
 ## Scope & Core Principles
 
-WebsiteGPS is a browser-agnostic navigation protocol, schema suite, and in-page DOM radar designed for deterministic, low-token browser automation. It is **not** a credential vault, scraper farm, or anti-bot bypass tool.
+WebsiteGPS is a pure W3C/CDP browser DOM library (`core/`) and static site selector & pitfall atlas (`sites/`) for deterministic browser automation. It is **not** a credential vault, scraper farm, or anti-bot bypass tool.
 
 By design:
-- **Zero credentials or PII in site maps**: All site maps (`sites/`) are statically scanned by `core/validator.mjs` (`SECURITY_BLOCK`, exit code `78`), which blocks JWTs, cookies, Authorization headers, API keys, private keys, personal emails, mobile numbers, local filesystem paths, and CAPTCHA/anti-bot bypass logic.
-- **Read-only skill trees**: `core/healer.mjs`, `core/trace.mjs`, and `core/compiler.mjs` refuse to write into installed skill directories (`.skills-manager`, `.gemini/config/skills`, `node_modules`) and lock user workspace files (`~/.websitegps/`) to `0700`/`0600`.
-- **Non-intrusive diagnostics only**: `core/env_probe.js` performs read-only environment checks and never injects anti-detection stealth patches or CAPTCHA solvers.
-- **W3C WebMCP isolation**: `core/dom_radar.js` strictly enforces `tool.origin === location.origin`, filters `debugging: true` tools by default, truncates untrusted metadata, and surfaces `untrustedContentHint: true`.
+- **Zero credentials or PII in static site maps**: Every file under `sites/` is statically scanned by `scripts/doctor.mjs` (`npm run doctor`) and `tests/sites_integrity.test.mjs`, blocking bearer tokens, private keys, API key prefixes, local filesystem paths, executable `.js`/`.mjs` scripts, and hashed bundler selectors.
+- **Read-only library & skill tree**: WebsiteGPS has zero runtime write paths (`core/` is 100% read-only) and never modifies installed skill directories (`.skills-manager`, `.gemini/config/skills`, `node_modules`).
+- **Path-traversal & symlink-escape defense**: `core/bridge_utils.mjs` (`resolveSiteAssetPath`) blocks absolute paths, null bytes, `..` traversal, and symlink escapes outside the resolved WebsiteGPS root.
+- **Non-intrusive diagnostics only**: `core/env_probe.js` performs read-only environment checks with zero DOM mutations and zero `window` footprint; it never injects anti-detection stealth patches or CAPTCHA solvers.
+- **Redacted passive inspection**: `core/dom_radar.js` (`netTapStart` / `netTapDump`) strips credentials and sensitive query parameters (`token`, `sid`, `cookie`, `otp`, `key`, etc.) and defaults to schema-shape output without raw response bodies.
 
 ## Reporting a Vulnerability
 
-If you discover a security issue, credential/PII leak in a committed site map, or a flaw in `core/validator.mjs`, `core/dom_radar.js`, or `core/healer.mjs`:
+If you discover a security issue, credential/PII leak in a committed site map, or a flaw in `core/dom_radar.js` or `core/bridge_utils.mjs`:
 
 1. **Do not open a public issue with sensitive details or live credentials.**
 2. Use GitHub's **Private Vulnerability Reporting** (Security Advisories) on [`wllzhang/WebsiteGPS`](https://github.com/wllzhang/WebsiteGPS/security/advisories/new).
@@ -20,4 +21,4 @@ If you discover a security issue, credential/PII leak in a committed site map, o
 
 ## Acceptable Contributions
 
-Pull requests that add CAPTCHA solvers, anti-bot/fingerprint evasion patches, credential harvesting, or site maps containing real user IDs, session tokens, or private internal URLs will be rejected.
+Pull requests that add CAPTCHA solvers, anti-bot/fingerprint evasion patches, credential harvesting, executable `.js` files under `sites/`, or site maps containing real user IDs, session tokens, or private internal URLs will be rejected.

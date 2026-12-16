@@ -1,19 +1,19 @@
-name: New Site Map / Capability Request
-description: Propose or submit a new website map or capability compiled via trace -> compile -> promote
+name: New Site Atlas Proposal
+description: Propose or submit a production-verified static site atlas (GUIDE.md + selectors.json)
 labels: ["site-map", "enhancement"]
 body:
   - type: input
     id: domain
     attributes:
-      label: Root Domain & Optional Subapp
-      placeholder: "e.g. notion.so or github.com/issues"
+      label: Canonical Site ID (`<eTLD+1>[/<subapp>]`)
+      placeholder: "e.g. douyin.com/creator or letsign.com"
     validations:
       required: true
   - type: textarea
-    id: capabilities
+    id: pages
     attributes:
-      label: Target Capabilities (Neutral Action IDs)
-      placeholder: "e.g. read_page_meta, create_draft_note (state read-only vs consequential)"
+      label: Production Pages & Active Consumer
+      placeholder: "List the concrete pages verified in a real browser session and which script/workflow actively consumes them."
     validations:
       required: true
   - type: textarea

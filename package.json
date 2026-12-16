@@ -1,7 +1,7 @@
 {
   "name": "websitegps",
   "version": "0.2.0",
-  "description": "Pure W3C/CDP browser DOM toolkit and lean dogfooded site selector & pitfall atlas for AI browser agents.",
+  "description": "100% site-agnostic pure W3C/CDP browser DOM library (core/) and flat 9x2 static site selector & pitfall atlas (sites/) for deterministic 0-token browser automation.",
   "type": "module",
   "license": "MIT",
   "author": "wllzhang",
