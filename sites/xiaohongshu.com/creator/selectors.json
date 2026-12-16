@@ -58,7 +58,7 @@
         "original_wrapper": { "primary": { "type": "css", "selector": ".original-wrapper" } },
         "original_switch": {
           "primary": { "type": "css", "selector": ".original-wrapper .d-switch" },
-          "rejected": [".custom-switch-card .d-switch"]
+          "rejected": [".post-time-switch-container .d-switch"]
         },
         "original_modal_checkbox": { "primary": { "type": "css", "selector": ".originalContainer .d-checkbox-simulator" } },
         "content_type_select": {
@@ -84,10 +84,10 @@
           ]
         },
         "schedule_time_input": {
-          "primary": { "type": "css", "selector": ".post-time-wrapper input[type='text'].d-text" },
+          "primary": { "type": "css", "selector": ".post-time-wrapper input.d-text, .post-time-wrapper .d-datepicker-input-filter input" },
           "fallbacks": [
-            { "type": "css", "selector": ".post-time-wrapper input[type='text']" },
-            { "type": "anchored", "anchor": { "text": { "zh": ["定时发布"] }, "exact": false }, "container": { "selector": ".post-time-switch-container, .publish-page-content-settings-content", "max_depth": 5 }, "target": { "type": "css", "selector": "input[type='text'], input.d-text" } }
+            { "type": "css", "selector": ".post-time-wrapper input:not([type='hidden']):not([type='checkbox']):not([type='radio'])" },
+            { "type": "anchored", "anchor": { "text": { "zh": ["定时发布"] }, "exact": false }, "container": { "selector": ".publish-page-content-settings-content, .post-time-switch-container", "max_depth": 5 }, "target": { "type": "css", "selector": "input.d-text, input[type='text']" } }
           ]
         },
         "schedule_publish_btn": {

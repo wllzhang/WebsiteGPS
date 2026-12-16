@@ -101,19 +101,30 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
     w.document.body.innerHTML = `<wujie-app id="ch"></wujie-app>`;
     const sr = w.document.getElementById('ch').attachShadow({ mode: 'open' });
     sr.innerHTML = `
+      <div class="post-position-wrap">
+        <div class="position-display-wrap" id="loc-inner">深圳市</div>
+      </div>
+      <div class="mark-tag-options">
+        <div class="mark-tag-option" id="ai-opt"><span>含AI生成内容</span></div>
+      </div>
       <div class="post-time-wrap">
         <label class="weui-desktop-form__check-label"><input id="rad-now" type="radio" class="weui-desktop-form__radio" /><span>不定时</span></label>
         <label class="weui-desktop-form__check-label"><input id="rad-sched" type="radio" class="weui-desktop-form__radio" /><span>定时发表</span></label>
         <input id="sched-dt" type="text" placeholder="请选择发表时间" />
       </div>
     `;
-    for (const el of sr.querySelectorAll('label, input, span')) {
+    for (const el of sr.querySelectorAll('div, label, input, span')) {
       mockRect(el, { left: 100, top: 200, width: 140, height: 32 });
     }
     w.eval(RADAR_SRC);
 
     assert.equal(w.__gps.resolveLocator(chPage.locators.schedule_radio_timed).el.id, 'rad-sched');
     assert.equal(w.__gps.resolveLocator(chPage.locators.schedule_time_input).el.id, 'sched-dt');
+    assert.equal(w.__gps.resolveLocator(chPage.locators.location_trigger).el.id, 'loc-inner');
+    const aiOptHit = w.__gps.resolveLocator(chPage.overlays.video_annotation_dropdown.locators.video_annotation_ai_option);
+    assert.equal(aiOptHit.found, true);
+    assert.equal(aiOptHit.el.textContent.trim(), '含AI生成内容');
+    assert.equal((chPage.overlays.video_annotation_dropdown.locators.video_annotation_ai_option.rejected || []).includes("[class*='option']"), false);
     w.__gps.dispose();
     w.close();
   });
@@ -167,7 +178,7 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
     assert.equal(xhsSite.id, 'xiaohongshu.com/creator');
     assert.equal(xhsPage.locators.schedule_time_input.fingerprint, undefined);
 
-    // 1. Live DOM layout: .post-time-wrapper sibling with empty placeholder="" on input[type="text"].d-text
+    // 1. Live DOM layout: .post-time-wrapper sibling with <input class="d-text"> (no explicit type attr) + .original-wrapper wrapping .custom-switch-card
     const wLive = new Window({ url: 'https://creator.xiaohongshu.com/publish/publish?from=tab_switch', width: 1280, height: 800 });
     wLive.document.documentElement.lang = 'zh-CN';
     wLive.document.body.innerHTML = `
@@ -176,12 +187,17 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
           <div class="d-option">虚构演绎，仅供娱乐</div>
           <div class="d-option" id="opt-ai">笔记含AI合成内容</div>
         </div>
+        <div class="original-wrapper">
+          <div class="custom-switch-card">
+            <div class="d-switch" id="xhs-orig-sw"></div>
+          </div>
+        </div>
         <div class="post-time-switch-container">
           <span class="custom-switch-text-content" id="switch-label">定时发布</span>
           <div class="d-switch" id="xhs-sched-sw"></div>
         </div>
         <div class="post-time-wrapper">
-          <input class="d-text" type="text" placeholder="" id="xhs-sched-dt-live" />
+          <input class="d-text" placeholder="" id="xhs-sched-dt-live" />
         </div>
         <button id="bottom-sched-btn" type="button">定时发布</button>
       </div>
@@ -195,13 +211,17 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
       wLive.__gps.resolveLocator(xhsPage.overlays.content_type_dropdown.locators.content_type_option_ai).el.id,
       'opt-ai'
     );
+    const origHit = wLive.__gps.resolveLocator(xhsPage.locators.original_switch);
+    assert.equal(origHit.found, true);
+    assert.equal(origHit.el.id, 'xhs-orig-sw');
+    assert.equal((xhsPage.locators.original_switch.rejected || []).includes('.custom-switch-card .d-switch'), false);
     assert.equal(wLive.__gps.resolveLocator(xhsPage.locators.schedule_switch).el.id, 'xhs-sched-sw');
     const liveDtHit = wLive.__gps.resolveLocator(xhsPage.locators.schedule_time_input);
     assert.equal(liveDtHit.found, true);
     assert.equal(liveDtHit.match_level, 'exact');
     assert.equal(liveDtHit.el.id, 'xhs-sched-dt-live');
 
-    // Fallback 0: .post-time-wrapper input[type='text'] without .d-text class
+    // Fallback 0: .post-time-wrapper input without .d-text class
     wLive.document.getElementById('xhs-sched-dt-live').className = '';
     const wrapperFallbackHit = wLive.__gps.resolveLocator(xhsPage.locators.schedule_time_input);
     assert.equal(wrapperFallbackHit.found, true);

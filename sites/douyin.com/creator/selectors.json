@@ -87,11 +87,17 @@
         "caption_editor": { "primary": { "type": "css", "selector": "div.zone-container.editor-kit-container, .zone-container[contenteditable='true'], [role='textbox'][contenteditable='true']" } },
         "cover_horiz_4_3_slot": {
           "primary": { "type": "anchored", "anchor": { "text": { "zh": ["横封面4:3"], "en": ["Horizontal Cover 4:3"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "img" } },
-          "fallbacks": [{ "type": "text_bounds", "tag": "div", "text": { "zh": ["横封面4:3"], "en": ["Horizontal Cover 4:3"] }, "match": "exact", "leaf_only": true }]
+          "fallbacks": [
+            { "type": "anchored", "anchor": { "text": { "zh": ["横封面4:3"], "en": ["Horizontal Cover 4:3"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "[class*='cover-preview'], [class*='cover-box'], [class*='upload']" } },
+            { "type": "text_bounds", "tag": "div", "text": { "zh": ["横封面4:3"], "en": ["Horizontal Cover 4:3"] }, "match": "exact", "leaf_only": true }
+          ]
         },
         "cover_vert_3_4_slot": {
           "primary": { "type": "anchored", "anchor": { "text": { "zh": ["竖封面3:4"], "en": ["Vertical Cover 3:4"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "img" } },
-          "fallbacks": [{ "type": "text_bounds", "tag": "div", "text": { "zh": ["竖封面3:4"], "en": ["Vertical Cover 3:4"] }, "match": "exact", "leaf_only": true }]
+          "fallbacks": [
+            { "type": "anchored", "anchor": { "text": { "zh": ["竖封面3:4"], "en": ["Vertical Cover 3:4"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "[class*='cover-preview'], [class*='cover-box'], [class*='upload']" } },
+            { "type": "text_bounds", "tag": "div", "text": { "zh": ["竖封面3:4"], "en": ["Vertical Cover 3:4"] }, "match": "exact", "leaf_only": true }
+          ]
         },
         "caption_topic_suggest_box": { "primary": { "type": "css", "selector": "div.mention-suggest-mount-dom" } },
         "collection_trigger": { "primary": { "type": "text_bounds", "tag": "div", "text": { "zh": ["请选择合集"], "en": ["Select collection"] }, "match": "exact", "leaf_only": true } },

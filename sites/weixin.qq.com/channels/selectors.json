@@ -76,7 +76,7 @@
             "video_annotation_ai_option": {
               "root_hint": "shadow:wujie-app",
               "primary": { "type": "anchored", "anchor": { "css": ".mark-tag-options" }, "container": { "selector": ".mark-tag-options", "max_depth": 3 }, "target": { "type": "text_bounds", "text": { "zh": ["含AI生成内容"], "en": ["AI-generated content"] }, "match": "exact", "leaf_only": true }, "root_hint": "shadow:wujie-app" },
-              "rejected": [".mark-tag-options", "[class*='option']"]
+              "rejected": [".mark-tag-options"]
             }
           }
         }
@@ -102,7 +102,11 @@
           "primary": { "type": "css", "selector": ".horizon-cover-wrap .horizon-img-wrap", "root_hint": "shadow:wujie-app" },
           "rejected": [".horizon-cover-wrap .edit-btn"]
         },
-        "location_trigger": { "root_hint": "shadow:wujie-app", "primary": { "type": "css", "selector": ".post-position-wrap", "root_hint": "shadow:wujie-app" } },
+        "location_trigger": {
+          "root_hint": "shadow:wujie-app",
+          "primary": { "type": "css", "selector": ".post-position-wrap .position-display-wrap, .post-position-wrap .weui-desktop-form__dropdown", "root_hint": "shadow:wujie-app" },
+          "fallbacks": [{ "type": "css", "selector": ".post-position-wrap", "root_hint": "shadow:wujie-app" }]
+        },
         "collection_select": { "root_hint": "shadow:wujie-app", "primary": { "type": "css", "selector": ".post-album-wrap", "root_hint": "shadow:wujie-app" } },
         "link_select": { "root_hint": "shadow:wujie-app", "primary": { "type": "anchored", "anchor": { "text": { "zh": ["链接"], "en": ["Link"] }, "exact": true }, "container": { "selector": ".form-item.post-with-link", "max_depth": 3 }, "target": { "type": "css", "selector": ".form-item-body" }, "root_hint": "shadow:wujie-app" } },
         "activity_select": { "root_hint": "shadow:wujie-app", "primary": { "type": "anchored", "anchor": { "text": { "zh": ["活动"], "en": ["Activity"] }, "exact": true }, "container": { "selector": ".form-item", "max_depth": 3 }, "target": { "type": "css", "selector": ".form-item-body" }, "root_hint": "shadow:wujie-app" } },

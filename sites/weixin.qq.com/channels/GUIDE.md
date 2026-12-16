@@ -20,10 +20,10 @@
   - 弹窗 `.edit-cover-dialog` 内点 `.single-cover-uploader-wrap .wrap`（`上传封面`）+ `waitForFileChooser`；原比例 `1080×1440` / `1440×1080` 会跳过裁剪子弹窗（`裁剪封面图`）。
   - **矮视口内滚坑**：`.edit-cover-dialog .weui-desktop-dialog__wrp`（`scrollHeight ~838px`）在 ~649px 矮视口下会把 `.cover-set-footer` 的 `确认` 推出屏外；必须对 `cover_dialog_confirm_btn` 调 `scrollIntoView({ block: 'center' })`（滚动外层主窗口无效）。
 - **位置、账号分级原创声明、AI 标注与定时互斥**：
-  - **位置隐私**：视频号默认自动填本机所在城市！除非明确需要，务必点 `location_trigger`（`.post-position-wrap`）改选 **`不显示位置`**（`location_no_location_option`）。
+  - **位置隐私**：视频号默认自动填本机所在城市！除非明确需要，务必点 `location_trigger`（优先内部 `.post-position-wrap .position-display-wrap` / `.weui-desktop-form__dropdown`，窄视口下外层 `.post-position-wrap` 可能点不展开）改选 **`不显示位置`**（`location_no_location_option`）。
   - **原创声明（账号权限分级 + 两步弹窗）**：`.declare-original-checkbox` 仅对开通原创权限的账号渲染，缺失时记 `original_not_unlocked` 继续而非报错。存在时：① 点 `original_checkbox` 弹 `原创权益` 弹窗（`overlays.original_declaration_modal`）；② 勾选 `original_modal_agree_checkbox` 解除 `声明原创` 禁用；③ 点 `original_modal_confirm_btn`。
   - **视频标注（AI 声明）**：在原创下方点 `.mark-tag-select`（`video_annotation_trigger`）展开 `.mark-tag-options`，精确点叶子 `.mark-tag-option` 文本 **`含AI生成内容`**（`video_annotation_ai_option`）；切勿点父容器 `.mark-tag-options`（几何中心会误中 `内容包含营销广告`）。
-  - **定时发表与草稿互斥（CRITICAL）**：选 `schedule_radio_timed`（`定时发表`）并填 `schedule_time_input` 后，**`save_draft_btn`（`保存草稿`）会自动置灰禁用**！定时模式只能停在页面交接或点 `publish_btn`（`发表`）。
+  - **定时发表与草稿互斥（CRITICAL）**：选 `schedule_radio_timed`（`定时发表`）并填 `schedule_time_input` 后，**`save_draft_btn`（`保存草稿`）会自动置灰禁用**！且 `<dl>` 日期时间弹窗若仅改隐藏态 `<ol><li>` 会导致提交值回落默认时间，需打开可见 `<dl>` 对内层可写 `HH:MM` 输入框用原生 CDP 输入提交；完成后点 Shadow DOM 内安全标签 + `Escape` 收起日历浮层。定时模式只能停在页面交接或点 `publish_btn`（`发表`）。
 - **验收**：点 `保存草稿` 不会自动跳页且 Toast 不可靠，需进 `/platform/post/draftListManager`（`draft_list`）核验 `.post-draft-item`；点 `发表` 后验证跳转 `https://channels.weixin.qq.com/platform/post/list`。
 
 ## 数据巡检 (`platform_home`, `statistic_post`)

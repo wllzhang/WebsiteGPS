@@ -15,7 +15,7 @@
   - **严禁选中 `#xxx新建话题`**：短词（如 `#AI`）下拉首项常为零流量自建话题，必须过滤 `/新建话题/`，优先选带真实流量（`/浏览|讨论/`）的官方蓝标话题。
 - **多路 `.d-select` 与 `.d-switch` 严格作用域**：
   - 页内 5 个下拉共用 `.d-select`，必须按容器锚定：`content_type_select`（`.declaration-control .d-select` → `.d-options` 选 **`笔记含AI合成内容`**）、`location_select`（`.address-card-wrapper .d-select`）、`visibility_select`（`.permission-card-wrapper .d-select`）。
-  - 页内 3 个开关共用 `.d-switch`：原创限定 `.original-wrapper .d-switch`（弹窗 `.originalContainer` 勾 `.d-checkbox-simulator` 点 `声明原创`）；定时限定 `.post-time-switch-container .d-switch`，时间输入框为 `.post-time-wrapper input[type='text'].d-text`（实测 `placeholder=""` 为空，旧版回退在 `.post-time-switch-container` 内）。
+  - 页内 3 个开关共用 `.d-switch`：原创限定 `.original-wrapper .d-switch`（注意 `.original-wrapper` 内部包裹 `.custom-switch-card`，`rejected` 不可宽泛排 `.custom-switch-card .d-switch`，仅排 `.post-time-switch-container .d-switch`；弹窗 `.originalContainer` 勾 `.d-checkbox-simulator` 点 `声明原创`）；定时限定 `.post-time-switch-container .d-switch`，时间输入框为 `.post-time-wrapper input.d-text`（实测省略 `type="text"` 属性且 `placeholder=""` 为空，旧版回退在 `.post-time-switch-container` 内）。
 - **Closed Shadow DOM (`<xhs-publish-btn>`) 与「定时发布」消歧（P0）**：
   - 底部 **`暂存离开`**、**`发布`**（或开启定时后的 **`定时发布`**）封装在 `<xhs-publish-btn>` 的 **closed `shadowRoot`** 内，light-DOM `dom_radar.js` 无法穿透，必须通过浏览器无障碍角色调用：
     - 存草稿：`role:button[name="暂存离开"]`
