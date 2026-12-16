@@ -21,5 +21,5 @@
   - **超大附件**：走 `超大附件` → `.xmail-ui-popup`（含 `本地上传` / `拖拽上传` / `从「文件云盘」中选择` 与容量 `文件云盘：<used>/<total>`）→ `本地上传` + `waitForFileChooser()`。
   - **上传完成核验与文件名拼接**：两类附件均渲染 `.mail-compose-attach-card.attach-card-success`；由于文件名主体（`.attach-name`）与扩展名（`.attach-suffix`）分属两个兄弟 `<div>`，`innerText` 会在中间插空格，比对前须去除空白。超大附件在 `.attach-size` 中带保留天数（如 `(<size>, 30天)`），普通附件仅显示 `(<size>)`。
 - **草稿箱验收与发送**：
-  - 左侧栏 `data-sidebar-dir-id="4"`（`sidebar_drafts_nav`）直达 `#/list/4`（`drafts_list`），可核验 `.mail-list-page-item` 或勾选 `.xmail-ui-checkbox` + `drafts_toolbar_delete_btn`（`删除草稿`）清理。
+  - 左侧栏 `data-sidebar-dir-id="4"`（`sidebar_drafts_nav`）直达 `#/list/4`（`drafts_list`），可核验 `.mail-list-page-item` 或勾选 `.xmail-ui-checkbox` + `drafts_toolbar_delete_btn`（`删除草稿`）清理；注意窄视口（如 `854×437`）下 `删除草稿` 会折叠进工具栏 `更多`（`.ui-toolbar-ellipsis-more-item .xmail-ui-btn` → `.xmail-ui-popup .xmail-ui-panel-item`「删除草稿」→ 确认弹窗「删除」）。
   - 发送按钮为 `send_btn`（`.mail-compose-header .xmail-ui-btn.ui-btn-them-blue-lighten`，`发送`）；若提交后结果不确定，严禁盲目重发，先查草稿箱/已发送。

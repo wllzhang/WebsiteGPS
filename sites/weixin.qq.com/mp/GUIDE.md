@@ -31,7 +31,7 @@
 
 ## 数据巡检 (`mp_home`, `appmsg_analysis`)
 - **同源只读 JSON 接口**（内存附带 `token`）：
-  - `GET /cgi-bin/home`（`action`, `ajax=1`, `f=json`, `lang=zh_CN`）
+  - `GET /cgi-bin/home`（`action`, `ajax=1`, `f=json`, `lang=zh_CN`；实测 `action=get_home_data` 返回 `ret: 200009`，须以 DOM 提取兜底）
   - `GET /cgi-bin/appmsgpublish`（`ajax=1`, `begin`, `count`, `f=json`）
-  - `GET /cgi-bin/mppromotionorder`（`action`, `ajax=1`, `f=json` — 首页已无 `内容助推` 按钮，接口仍有效）
+  - `GET /cgi-bin/mppromotionorder`（`action`, `ajax=1`, `f=json`；首页已无 `内容助推` 按钮且 `action=list` 返回 `ret: 200009`，须以 DOM 提取为主）
   - `GET /misc/appmsganalysis` & `GET /misc/datacubequery` — 趋势与渠道分布（`搜一搜`/`公众号消息`/`公众号主页`/`推荐`/`其它`）。
