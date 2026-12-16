@@ -11,12 +11,12 @@
   - 底部 `更多设置（含声明与权益…）` 仅含水印/可见性/二创/互动开关。
   - 真正的 `* 创作声明` 在 `.statement-main`：点 `creator_declaration_input`（`input[placeholder="请选择符合您视频内容的创作声明"]` 或 `.statement-main .bcc-select-input-wrap`）展开 `.statement-main li.bcc-option`，选 **`含AI生成内容`**（`creator_declaration_opt_ai`，其余选项：`内容无需标注` / `含虚构演绎内容` / `内容为转载` / `内容为自制：未经作者允许，禁止转载`），验证 `.statement-main .bcc-select-input-inner` 的 `.value === '含AI生成内容'`。
 - **双比例封面弹窗 (`overlays.cover_crop_modal`)**：
-  - 点击 `cover_add_trigger`（`添加封面` / `更改封面`）后弹窗才挂载 `#editor_4_3`（`cover_4_3_tab`）与 `#editor_16_9`（`cover_16_9_tab`）。
+  - 点击 `cover_add_trigger`（优先 `.cover-empty-pill, .cover-empty, .cover-slot`，窄视口下勿点外层 `div` 祖先否则易被左侧栏遮挡）后弹窗才挂载 `#editor_4_3`（`cover_4_3_tab`）与 `#editor_16_9`（`cover_16_9_tab`）。
   - 弹窗内点 `上传封面`（`cover_modal_upload_tab`）配 `waitForFileChooser()`（或直挂 `cover_modal_file_input`），按需勾选 **`双比例同步改动`**（`cover_dual_sync_toggle`），最后点 **`<div class="button submit">完成</div>`**（`cover_confirm_btn` 是 `<div>`，非 `<button>`）。
 - **标签 (`<= 10`) — 双输入框消歧与自动注入默认标签清理**：
   - `input.input-val[placeholder*="回车键Enter"]` 命中 2 个输入框；始终锚定 `*标签` 取首个 `rect.width > 40` 的可见输入框（`tag_input`）。
   - 视频解析完后 B 站会自动注入无关默认标签（如 `校园` / `生活记录` / `记录`），其 `.label-item-v2-container` 内联 `<svg>` 关闭图标缺少原生 `.click()`；先用 `svgEl.dispatchEvent(new MouseEvent('click', { bubbles: true }))` 清空再回车写入目标标签。
-- **Quill 简介与定时发布**：`desc_editor`（`div.ql-editor`）聚焦后用 `insertText` / 富文本写入；定时发布打开 `schedule_switch` 并填 `schedule_time_input`（`YYYY-MM-DD HH:MM`）。
+- **Quill 简介与定时发布**：`desc_editor`（`div.ql-editor`）聚焦后用 `insertText` / 富文本写入；定时发布开关为 `.time-switch-wrp .switch-container`（激活态 `.switch-container-active`）；**时区框陷阱**：`.d-time-container` 内第一个 `<input>` 是时区 `(UTC+08:00)...`，真实日期/时间控件是 `div.date-picker-date > p.date-show` 与 `div.date-picker-timer > p.date-show`（展开 `.time-picker-panel-select-wrp` 需真实 CDP 鼠标点击提交）。
 - **草稿、投稿与极验检查点**：
   - **存草稿**：点 `save_draft_btn`（`<span class="submit-draft">`）后跳 `/platform/upload-manager/article?group=draft`，可见 `draft_edit_link`（`a.bcc-cmadc-btn.edit`）。
   - **立即投稿**：`publish_btn`（`span.submit-add`）点击后同时监听 **`.geetest_panel` / `.geetest_box`**（`overlays.geetest_captcha_gate` — 遇验证码立刻暂停交人工，严禁绕过）和 **`稿件投递成功`**（`submit_success_banner`）。

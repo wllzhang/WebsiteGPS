@@ -10,11 +10,12 @@
 - **双 `.ProseMirror` 严格隔离（P0）**：
   - MP v2 同页挂载**两个** `.ProseMirror[contenteditable="true"]`：第 0 个是标题 `#js_title_main .ProseMirror`（`article_title_input`，<=64 字，不可用 `HTMLInputElement.prototype.value` 否则抛 `Illegal invocation`，须用 `CDP Input.insertText` 或 `fillRichParagraphs`），第 1 个是正文 `#ueditor_0 .ProseMirror[contenteditable="true"]`（`article_body_editor`）。
   - **严禁**使用裸 `.ProseMirror[contenteditable="true"]`——会命中标题框把整篇正文贴进标题！
+- **首页新开页签 (`target=_blank`)**：在 `mp_home` 点击 `home_new_article_entry`（`文章`）会在新标签页打开 `appmsg_edit_v2`，脚本必须显式切换至新页签再等待双 `.ProseMirror` 挂载。
 - **纯浏览器本地传图与富文本 HTML 流程（免 IP 白名单）**：
-  1. 通过 `#js_editor_insertimage input[type='file']`（`toolbar_local_image_file_input`, `multiple=true`）批量上传本地图片至 `mmbiz.qpic.cn`。
+  1. 必须先 `focus` 正文 `.ProseMirror`（索引 1），再通过 `#js_editor_insertimage input[type='file']`（`toolbar_local_image_file_input`, `multiple=true`）批量上传本地图片至 `mmbiz.qpic.cn`（回填耗时常 >2s，建议轮询上限 `>= 12s`；素材库缩略图 `/300?` 须替换为 `/0?` 原图）。
   2. **Separator 陷阱**：每张插图后附带空 `<img class="ProseMirror-separator">`，采集图片 URL 必须用 `#ueditor_0 .ProseMirror img:not(.ProseMirror-separator)`。
   3. 用真实 `mmbiz.qpic.cn` URL 替换排版 `<section>` HTML，**剥离 `data-local-path` 等本机路径属性**后经剪贴板粘贴进 `#ueditor_0 .ProseMirror`。
-- **封面上传与裁剪**：悬停 `#js_cover_area` → 点 `#js_cover_null a.js_imagedialog`（`从图片库选择`）→ 用 `.weui-desktop-dialog_img-picker input[type='file']` 上传或选 `.weui-desktop-img-picker__img-thumb` → `下一步` → `.cover-edit-dialog` 内点 `确认`。
+- **封面上传与裁剪**：悬停 `#js_cover_area` → 点 `#js_cover_null a.js_imagedialog` / `.js_cover_null_pop a.js_imagedialog`（`从图片库选择`；位于 CSS `:hover` 浮层，未悬停时矩形为 `0×0`，可直接 DOM `.click()`）→ 用 `.weui-desktop-dialog_img-picker input[type='file']` 上传或选 `.weui-desktop-img-picker__img-thumb` → `下一步` → `.cover-edit-dialog` 内点 `确认`。
 - **原创声明与 `js_reward_switch` 默认开启坑**：
   - 入口为 `<div class="js_unset_original_title">`（非 `<button>`）。
   - 弹窗 `.claim__original-dialog` 内：**① 切勿点协议 `<label>` 中心**（会点到嵌套 `<a>` 弹新标签页，须直点复选框）；**② 致命默认坑：`#js_reward_switch`（赞赏开关）默认 ON**，未开通赞赏的账号若不关闭会拦截提交，点击 `确定` 前务必显式关闭 `js_reward_switch`。

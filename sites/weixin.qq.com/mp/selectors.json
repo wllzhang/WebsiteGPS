@@ -104,10 +104,10 @@
           }
         },
         "admin_verify_qr_modal": {
-          "detect": "div.dialog_wrp img[src*='safeqrcode']",
+          "detect": "div.dialog_wrp img[src*='safeqrcode'], div.dialog_wrp img[src*='/safe/safeqrcode']",
           "locators": {
             "admin_verify_qr_dialog": { "primary": { "type": "css", "selector": "div.dialog_wrp" } },
-            "admin_verify_qr_img": { "primary": { "type": "css", "selector": "div.dialog_wrp img[src*='safeqrcode'], img[src*='safeqrcode']" } }
+            "admin_verify_qr_img": { "primary": { "type": "css", "selector": "div.dialog_wrp img[src*='/safe/safeqrcode'], div.dialog_wrp img[src*='safeqrcode'], img[src*='safeqrcode']" } }
           }
         }
       },
@@ -132,7 +132,7 @@
         "toolbar_local_image_file_input": { "primary": { "type": "css", "selector": "#js_editor_insertimage input[type='file'], #js_editor_insertimage ul.tpl_dropdown_menu input[type='file']" } },
         "cover_area_trigger": { "primary": { "type": "css", "selector": "#js_cover_area, .setting-group__cover.setting-group__cover_primary" } },
         "cover_option_from_library": {
-          "primary": { "type": "css", "selector": "#js_cover_null a.js_imagedialog, a.pop-opr__button.js_imagedialog" },
+          "primary": { "type": "css", "selector": "#js_cover_null a.js_imagedialog, .js_cover_null_pop a.js_imagedialog, a.pop-opr__button.js_imagedialog" },
           "fallbacks": [{ "type": "role_name", "role": "link", "name": { "zh": ["从图片库选择"], "en": ["Choose from Library"] } }]
         },
         "original_declare_btn": {

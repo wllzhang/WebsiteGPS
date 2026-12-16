@@ -88,14 +88,14 @@
         "cover_horiz_4_3_slot": {
           "primary": { "type": "anchored", "anchor": { "text": { "zh": ["横封面4:3"], "en": ["Horizontal Cover 4:3"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "img" } },
           "fallbacks": [
-            { "type": "anchored", "anchor": { "text": { "zh": ["横封面4:3"], "en": ["Horizontal Cover 4:3"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "[class*='cover-preview'], [class*='cover-box'], [class*='upload']" } },
+            { "type": "anchored", "anchor": { "text": { "zh": ["横封面4:3"], "en": ["Horizontal Cover 4:3"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "[class*='cover-']:not([class*='tip']), [class*='cover-preview'], [class*='cover-box'], [class*='upload']" } },
             { "type": "text_bounds", "tag": "div", "text": { "zh": ["横封面4:3"], "en": ["Horizontal Cover 4:3"] }, "match": "exact", "leaf_only": true }
           ]
         },
         "cover_vert_3_4_slot": {
           "primary": { "type": "anchored", "anchor": { "text": { "zh": ["竖封面3:4"], "en": ["Vertical Cover 3:4"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "img" } },
           "fallbacks": [
-            { "type": "anchored", "anchor": { "text": { "zh": ["竖封面3:4"], "en": ["Vertical Cover 3:4"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "[class*='cover-preview'], [class*='cover-box'], [class*='upload']" } },
+            { "type": "anchored", "anchor": { "text": { "zh": ["竖封面3:4"], "en": ["Vertical Cover 3:4"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "[class*='cover-']:not([class*='tip']), [class*='cover-preview'], [class*='cover-box'], [class*='upload']" } },
             { "type": "text_bounds", "tag": "div", "text": { "zh": ["竖封面3:4"], "en": ["Vertical Cover 3:4"] }, "match": "exact", "leaf_only": true }
           ]
         },

@@ -40,8 +40,11 @@
         "upload_area": { "primary": { "type": "css", "selector": ".bcc-upload-wrapper div.upload-area" } },
         "title_input": { "primary": { "type": "css", "selector": "input.input-val[placeholder*='稿件标题'], input[placeholder*='请输入稿件标题'], input[maxlength='80']" } },
         "cover_add_trigger": {
-          "primary": { "type": "text_bounds", "tag": "div", "text": { "zh": ["添加封面", "更改封面"], "en": ["Add Cover", "Change Cover"] }, "match": "contains", "leaf_only": false },
-          "fallbacks": [{ "type": "css", "selector": "div.cover-main" }]
+          "primary": { "type": "css", "selector": ".cover-empty-pill, .cover-empty, .cover-slot" },
+          "fallbacks": [
+            { "type": "text_bounds", "tag": "div", "text": { "zh": ["添加封面", "更改封面"], "en": ["Add Cover", "Change Cover"] }, "match": "contains", "leaf_only": false },
+            { "type": "css", "selector": "div.cover-main" }
+          ]
         },
         "partition_select_trigger": {
           "primary": { "type": "anchored", "anchor": { "text": { "zh": ["分区", "*分区"], "en": ["Category"] }, "exact": false }, "container": { "max_depth": 5, "min_width": 160 }, "target": { "type": "css", "selector": "div.selector-container" } },
@@ -60,9 +63,9 @@
           ]
         },
         "creator_declaration_opt_ai": {
-          "primary": { "type": "text_bounds", "tag": "article", "text": { "zh": ["含AI生成内容"], "en": ["Contains AI-generated content"] }, "match": "exact", "leaf_only": false },
+          "primary": { "type": "anchored", "anchor": { "css": ".statement-main" }, "container": { "selector": ".statement-main", "max_depth": 2 }, "target": { "type": "text_bounds", "tag": "li", "text": { "zh": ["含AI生成内容"] }, "match": "exact", "leaf_only": false } },
           "fallbacks": [
-            { "type": "anchored", "anchor": { "css": ".statement-main" }, "container": { "selector": ".statement-main", "max_depth": 2 }, "target": { "type": "text_bounds", "tag": "li", "text": { "zh": ["含AI生成内容"] }, "match": "exact", "leaf_only": false } }
+            { "type": "text_bounds", "tag": "article", "text": { "zh": ["含AI生成内容"], "en": ["Contains AI-generated content"] }, "match": "exact", "leaf_only": false }
           ]
         },
         "creator_declaration_opt_original": { "primary": { "type": "text_bounds", "tag": "article", "text": { "zh": ["内容为自制：未经作者允许，禁止转载", "内容为自制"], "en": ["Original"] }, "match": "contains", "leaf_only": false } },
@@ -83,8 +86,18 @@
           ]
         },
         "draft_edit_link": { "primary": { "type": "css", "selector": "a.bcc-cmadc-btn.edit" } },
-        "schedule_switch": { "primary": { "type": "anchored", "anchor": { "text": { "zh": ["定时发布"], "en": ["Schedule"] }, "exact": false }, "container": { "max_depth": 4, "min_width": 120 }, "target": { "type": "css", "selector": "input[type='checkbox'], .bcc-switch, [role='switch']" } } },
-        "schedule_time_input": { "primary": { "type": "anchored", "anchor": { "text": { "zh": ["定时发布"] }, "exact": false }, "container": { "max_depth": 5, "min_width": 200 }, "target": { "type": "css", "selector": "input[type='text'], .date-picker-input, .time-picker-input" } } },
+        "schedule_switch": {
+          "primary": { "type": "css", "selector": ".time-switch-wrp .switch-container" },
+          "fallbacks": [
+            { "type": "anchored", "anchor": { "text": { "zh": ["定时发布"], "en": ["Schedule"] }, "exact": false }, "container": { "max_depth": 4, "min_width": 120 }, "target": { "type": "css", "selector": "input[type='checkbox'], .bcc-switch, [role='switch']" } }
+          ]
+        },
+        "schedule_time_input": {
+          "primary": { "type": "css", "selector": ".d-time-container div.date-picker-date, .d-time-container div.date-picker-timer" },
+          "fallbacks": [
+            { "type": "anchored", "anchor": { "text": { "zh": ["定时发布"] }, "exact": false }, "container": { "max_depth": 5, "min_width": 200 }, "target": { "type": "css", "selector": "input[type='text'], .date-picker-input, .time-picker-input" } }
+          ]
+        },
         "submit_success_banner": { "primary": { "type": "text_bounds", "text": { "zh": ["稿件投递成功"], "en": ["Submitted successfully"] }, "match": "contains", "leaf_only": true } }
       }
     },
