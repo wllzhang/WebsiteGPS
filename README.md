@@ -128,8 +128,8 @@ npm test
 | 站点 (`eTLD+1`) | 子应用与能力 | 策略阶梯 | 状态 / 健康分 |
 | :--- | :--- | :--- | :---: |
 | **amazon.com** | **kdp/** `publish_ebook` | `slot_workflow` | 🟡 草案 |
-| **bilibili.com** | **member/** `publish_video`, `read_creator_analytics`<br>**www/** `read_video` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
-| **douyin.com** | **creator/** `publish_video`, `read_creator_analytics`<br>**www/** `search_videos` | `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **bilibili.com** | **member/** `manage_comments`, `publish_video`, `read_creator_analytics`<br>**www/** `read_video` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **douyin.com** | **creator/** `manage_comments`, `publish_video`, `read_creator_analytics`<br>**www/** `search_videos` | `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
 | **fanqienovel.com** | **reader/** `read_book_meta`<br>**writer/** `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.97 |
 | **github.com** | `read_repo_meta` | `dom_extract` | 🟢 1.00 |
 | **google.com** | **flow/** `generate_image`, `generate_video`, `inspect_project`, `upscale_video`<br>**mail/** `compose_email` *(草案)* | `dom_extract` · `slot_workflow` | 🟢 0.95 |
@@ -138,15 +138,15 @@ npm test
 | **qq.com** | **mail/** `compose_email` | `slot_workflow` | 🟢 0.97 |
 | **reddit.com** | `read_thread` | `page_fetch` · `dom_extract` | 🟢 1.00 |
 | **v2ex.com** | `read_topic` | `dom_extract` | 🟢 1.00 |
-| **weixin.qq.com** | **article/** `read_article`<br>**channels/** `publish_post`, `read_creator_analytics`<br>**mp/** `publish_article`, `read_creator_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
-| **x.com** | `publish_post` | `slot_workflow` | 🟢 0.95 |
-| **xiaohongshu.com** | **creator/** `publish_note`, `read_creator_analytics`<br>**www/** `read_note` | `page_state` · `page_fetch` · `page_bridge` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **weixin.qq.com** | **article/** `read_article`<br>**channels/** `manage_comments`, `publish_post`, `read_creator_analytics`<br>**mp/** `manage_comments`, `publish_article`, `read_creator_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
+| **x.com** | `engage_post` *(草案)*, `publish_post`, `read_timeline_and_notifications` *(草案)* | `dom_extract` · `slot_workflow` | 🟢 0.95 |
+| **xiaohongshu.com** | **creator/** `manage_comments`, `publish_note`, `read_creator_analytics`<br>**www/** `read_note` | `page_state` · `page_fetch` · `page_bridge` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
 | **ximalaya.com** | `publish_audio` | `slot_workflow` | 🟡 草案 |
 | **xueqiu.com** | `read_stock_quote` | `page_fetch` · `dom_extract` | 🟢 1.00 |
 | **youtube.com** | **studio/** `publish_video` *(草案)*<br>**www/** `read_video_meta` | `page_state` · `dom_extract` · `slot_workflow` | 🟢 1.00 |
 | **zhihu.com** | `read_question_or_article` | `dom_extract` | 🟢 1.00 |
 
-> 自动编译自 `sites/registry.json`：共 **18** 个根域名 / **26** 个子应用切片 / **38** 项能力（**34** 项已验证 · **4** 项草案，100% 通过 Schema 与脱敏校验）。
+> 自动编译自 `sites/registry.json`：共 **18** 个根域名 / **26** 个子应用切片 / **45** 项能力（**34** 项已验证 · **11** 项草案，100% 通过 Schema 与脱敏校验）。
 <!-- websitegps:matrix:end -->
 
 ---

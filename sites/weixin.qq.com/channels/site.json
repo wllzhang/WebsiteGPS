@@ -65,6 +65,16 @@
       ],
       "description": "Verified Channels post analytics (/platform/statistic/post) inside shadow:wujie-app with 单篇视频 tab and table.ant-table-fixed rows.",
       "status": "verified"
+    },
+    {
+      "id": "comment_manage",
+      "kind": "canonical",
+      "path": "pages/canonical/comment_manage.json",
+      "url_patterns": [
+        "https://channels.weixin.qq.com/platform/comment"
+      ],
+      "description": "Channels comment center (/platform/comment) inside shadow:wujie-app with 视频/图文 tabs, feed comment counters, and /login.html auth-redirect detection.",
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -81,7 +91,14 @@
       "title": "Read WeChat Channels Creator Analytics",
       "description": "Penetrates <wujie-app> open shadowRoot via dom_radar.js#getShadowHostDocument to read Channels home overview, switch to the 单篇视频 tab, extract table.ant-table-fixed / tbody tr.ant-table-row per-video stats, and query same-origin auth_data & notification_list APIs.",
       "status": "verified"
+    },
+    {
+      "id": "manage_comments",
+      "path": "capabilities/manage_comments/capability.json",
+      "title": "Inspect WeChat Channels Comments & Auth Gate",
+      "description": "Inspects WeChat Channels comment center (/platform/comment) inside wujie-app open shadowRoot across 视频 and 图文 tabs while deterministically surfacing frequent /login.html session expiry as AUTH_REQUIRED (77).",
+      "status": "draft"
     }
   ],
-  "updated_at": "2026-12-14T12:30:00Z"
+  "updated_at": "2026-12-16T08:15:00Z"
 }

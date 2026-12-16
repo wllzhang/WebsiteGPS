@@ -1,0 +1,96 @@
+{
+  "v": 1,
+  "id": "engage_post",
+  "title": "Engage with X Post (Reply, Like, Quote, Bookmark)",
+  "description": "Maps X post engagement actions across timeline, notifications, and status detail pages: inline/modal Reply, Like/Unlike, Quote Post via repost menu, Bookmark, and rate-limit circuit-breaker detection.",
+  "status": "draft",
+  "verify_count": 0,
+  "guide": "GUIDE.md",
+  "pages": [
+    "home_timeline",
+    "notifications",
+    "post_detail",
+    "compose_post"
+  ],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": true,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "tweet_url": {
+        "type": "string",
+        "description": "Canonical X status URL (https://x.com/:handle/status/:tweet_id) when engaging on post_detail."
+      },
+      "action": {
+        "type": "string",
+        "description": "Requested engagement action ('reply', 'like', 'quote', or 'bookmark')."
+      },
+      "text": {
+        "type": "string",
+        "description": "Reply or Quote commentary text (required for 'reply' and 'quote' actions)."
+      }
+    },
+    "required": [
+      "action"
+    ],
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Locate target article[data-testid='tweet'] on home_timeline, notifications, or post_detail; inspect rate_limit_or_alert_banner; execute caller-selected optional engagement exit (inline/modal reply, like, quote post, or bookmark) and verify DOM state transition.",
+      "slots": {
+        "required": [
+          "primary_column",
+          "tweet_card"
+        ],
+        "optional": [
+          "reply_btn",
+          "mention_reply_btn",
+          "inline_reply_textarea",
+          "inline_reply_submit_btn",
+          "modal_reply_textarea",
+          "modal_reply_submit_btn",
+          "retweet_btn",
+          "repost_confirm_item",
+          "quote_post_item",
+          "like_btn",
+          "bookmark_btn",
+          "tweet_textarea",
+          "post_btn",
+          "rate_limit_or_alert_banner"
+        ]
+      }
+    }
+  ],
+  "modes": [
+    "ready_handoff",
+    "submit",
+    "checkpoint"
+  ],
+  "checkpoints": [
+    {
+      "id": "x_rate_limit_or_challenge",
+      "kind": "captcha_gate",
+      "description": "Triggered when X displays a human verification challenge, account lock banner, rate-limit toast, or 'You are unable to follow or reply' error; stop immediately without retrying."
+    }
+  ],
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 0,
+    "cooldown_ms": 35000,
+    "notes": "Apply randomized 35-90s spacing between replies; never auto-retry indeterminate submits (outcome: 'unknown') without checking the status thread first; immediately trip circuit breaker on any rate-limit or restriction banner."
+  },
+  "verify": {
+    "description": "For reply/quote: modal closes or submitted text appears in thread and toast confirms post sent. For like/bookmark: data-testid flips to 'unlike' or 'removeBookmark'.",
+    "strategy": "dom_state",
+    "locator": "tweet_card",
+    "exclude_editable": true,
+    "timeout_ms": 15000
+  },
+  "updated_at": "2026-12-16T08:15:00Z"
+}

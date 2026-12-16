@@ -51,6 +51,18 @@
       ],
       "description": "Verified Bilibili content management manuscript list (.article-list_wrap, .article-card, .meta-footer).",
       "status": "verified"
+    },
+    {
+      "id": "comment_manage",
+      "kind": "canonical",
+      "path": "pages/canonical/comment_manage.json",
+      "url_patterns": [
+        "https://member.bilibili.com/platform/comment/article",
+        "https://member.bilibili.com/platform/comment/video",
+        "https://member.bilibili.com/platform/comment"
+      ],
+      "description": "Bilibili Creator comment management page hosting 用户可见评论/待精选评论, 视频评论/专栏评论, and .comment-list-item cards.",
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -67,9 +79,16 @@
       "title": "Read Bilibili Creator Analytics",
       "description": "Reads Bilibili creator identity, home overview totals/daily deltas, paginated manuscript performance stats, and live activity entries (热门活动 / 创作激励) via credentialed page_fetch with DOM fallback.",
       "status": "verified"
+    },
+    {
+      "id": "manage_comments",
+      "path": "capabilities/manage_comments/capability.json",
+      "title": "Inspect and Reply to Bilibili Creator Comments",
+      "description": "Inspects Bilibili Member comments across 用户可见评论 / 待精选评论 and 视频评论 / 专栏评论 tabs, scopes replies to .reply.action a (avoiding .ci-title-split collisions), and supports verified inline replies.",
+      "status": "draft"
     }
   ],
-  "updated_at": "2026-12-14T12:30:00Z",
+  "updated_at": "2026-12-16T08:15:00Z",
   "health_score": 0.96,
   "auth_redirect_paths": [
     "/login"

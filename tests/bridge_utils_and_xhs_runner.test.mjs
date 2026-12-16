@@ -258,6 +258,9 @@ test('P1 · core/bridge_utils.mjs shared read-only bridge helpers', async (t) =>
     const chBundle = await loadSiteBundle('weixin.qq.com/channels', 'publish_post', { home: REPO_ROOT });
     assert.equal(chBundle.verified, true);
     assert.equal(chBundle.pages.post_create.root_hint, 'shadow:wujie-app');
+    const chCommentsDraft = await loadSiteBundle('weixin.qq.com/channels', 'manage_comments', { home: REPO_ROOT });
+    assert.equal(chCommentsDraft.verified, false);
+    assert.equal(chCommentsDraft.pageStatuses.comment_manage, 'draft');
     const flattened = collectPageLocators({
       root_hint: 'shadow:wujie-app',
       locators: { btn: { primary: { type: 'css', selector: 'button' }, rejected: [{ selector: '.bad' }] } },

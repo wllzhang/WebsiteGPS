@@ -1,0 +1,83 @@
+{
+  "v": 1,
+  "id": "manage_comments",
+  "title": "Inspect and Reply to Bilibili Creator Comments",
+  "description": "Inspects Bilibili Member comments across 用户可见评论 / 待精选评论 and 视频评论 / 专栏评论 tabs, scopes replies to .reply.action a (avoiding .ci-title-split collisions), and supports verified inline replies.",
+  "status": "draft",
+  "verify_count": 0,
+  "guide": "GUIDE.md",
+  "pages": [
+    "comment_manage"
+  ],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": true,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "category": {
+        "type": "string",
+        "description": "Comment category tab to inspect ('video' for 视频评论 or 'article' for 专栏评论)."
+      },
+      "include_pending_featured": {
+        "type": "boolean",
+        "description": "Whether to also switch to and inspect 待精选评论."
+      },
+      "search_keyword": {
+        "type": "string",
+        "description": "Optional search keyword entered into search_comment_input."
+      },
+      "reply_text": {
+        "type": "string",
+        "description": "Optional reply text filled into reply_textarea when replying to a comment."
+      }
+    },
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Verify nav session with credentials:'include', inspect 视频评论 / 专栏评论 and 用户可见评论 / 待精选评论 on /platform/comment/article, read .comment-list-item .ci-content, and optionally click .reply.action a -> reply_textarea -> reply_submit_btn.",
+      "slots": {
+        "required": [
+          "tab_visible_comments",
+          "tab_video_comments"
+        ],
+        "optional": [
+          "tab_pending_featured",
+          "tab_article_comments",
+          "search_comment_input",
+          "filter_select_input",
+          "comment_card",
+          "comment_content",
+          "comment_reply_btn",
+          "comment_like_btn",
+          "reply_textarea",
+          "reply_submit_btn"
+        ]
+      }
+    }
+  ],
+  "modes": [
+    "read",
+    "ready_handoff",
+    "submit"
+  ],
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 0,
+    "cooldown_ms": 5000,
+    "notes": "Re-read .comment-list-item or https://message.bilibili.com/#/reply before retrying an indeterminate reply submit (outcome: 'unknown')."
+  },
+  "verify": {
+    "description": "Comment list or toast confirms reply posted without error.",
+    "strategy": "dom_state",
+    "locator": "comment_card",
+    "exclude_editable": true,
+    "timeout_ms": 15000
+  },
+  "updated_at": "2026-12-16T08:15:00Z"
+}

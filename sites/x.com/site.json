@@ -3,7 +3,7 @@
   "id": "x.com",
   "root_domain": "x.com",
   "title": "X (Twitter)",
-  "description": "Single-app flat map for X composer modal drafting (<=4 images or 1 video) and unsent drafts verification.",
+  "description": "Single-app flat map for X composer modal drafting/publishing, home timeline & notifications inspection, and post engagement (reply, like, quote, bookmark).",
   "domains": [
     "x.com",
     "www.x.com"
@@ -41,6 +41,43 @@
       ],
       "description": "Saved unsent drafts list used to verify draft persistence.",
       "status": "verified"
+    },
+    {
+      "id": "home_timeline",
+      "kind": "canonical",
+      "path": "pages/canonical/home_timeline.json",
+      "url_patterns": [
+        "https://x.com/home",
+        "https://www.x.com/home"
+      ],
+      "description": "Authenticated X home feed hosting For You / Following tabs, tweet cards, action buttons, and rate-limit banners.",
+      "status": "draft"
+    },
+    {
+      "id": "notifications",
+      "kind": "canonical",
+      "path": "pages/canonical/notifications.json",
+      "url_patterns": [
+        "https://x.com/notifications",
+        "https://www.x.com/notifications",
+        "https://x.com/notifications/mentions",
+        "https://www.x.com/notifications/mentions",
+        "https://x.com/notifications/verified",
+        "https://www.x.com/notifications/verified"
+      ],
+      "description": "Notifications timeline (/notifications and /notifications/mentions) listing replies, mentions, and activity items.",
+      "status": "draft"
+    },
+    {
+      "id": "post_detail",
+      "kind": "parameterized",
+      "path": "pages/parameterized/post_detail.json",
+      "url_patterns": [
+        "https://x.com/:handle/status/:tweet_id",
+        "https://www.x.com/:handle/status/:tweet_id"
+      ],
+      "description": "Individual status page (/:handle/status/:tweet_id) hosting focal tweet, inline reply composer, and engagement controls.",
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -50,9 +87,23 @@
       "title": "Publish or Draft X Post",
       "description": "Modal X composer workflow supporting text, up to 4 images or 1 video, unsent draft saving/verification, and caller-driven post publishing.",
       "status": "verified"
+    },
+    {
+      "id": "read_timeline_and_notifications",
+      "path": "capabilities/read_timeline_and_notifications/capability.json",
+      "title": "Read X Timeline & Notifications",
+      "description": "Read-only inspection of X Following/For You feeds (/home) and All/Mentions notifications (/notifications, /notifications/mentions) with session and rate-limit banner detection.",
+      "status": "draft"
+    },
+    {
+      "id": "engage_post",
+      "path": "capabilities/engage_post/capability.json",
+      "title": "Engage with X Post (Reply, Like, Quote, Bookmark)",
+      "description": "Maps X post engagement actions across timeline, notifications, and status detail pages: inline/modal Reply, Like/Unlike, Quote Post via repost menu, Bookmark, and rate-limit circuit-breaker detection.",
+      "status": "draft"
     }
   ],
-  "updated_at": "2026-12-14T15:52:21.033Z",
+  "updated_at": "2026-12-16T08:15:00Z",
   "auth_redirect_paths": [
     "/i/flow/login",
     "/login"

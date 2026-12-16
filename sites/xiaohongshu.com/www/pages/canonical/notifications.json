@@ -1,0 +1,253 @@
+{
+  "v": 1,
+  "id": "notifications",
+  "kind": "canonical",
+  "title": "Xiaohongshu Notifications & Comment Modal",
+  "description": "Xiaohongshu web notification center (/notification) hosting 评论和@ / 赞和收藏 / 新增关注 tabs, notification cards, right-side note thumbnails, and the #noteContainer comment reply modal.",
+  "status": "draft",
+  "verify_count": 0,
+  "url_patterns": [
+    "https://www.xiaohongshu.com/notification",
+    "https://xiaohongshu.com/notification"
+  ],
+  "wait_ready": {
+    "locator": "notification_list_container",
+    "timeout_ms": 15000
+  },
+  "overlays": {
+    "note_detail_modal": {
+      "description": "Note detail modal (#noteContainer / .note-detail-mask) opened by clicking a notification item's right-side cover thumbnail to inspect slides, existing author replies, and submit targeted replies.",
+      "kind": "modal",
+      "detect_locator": "#noteContainer, .note-detail-mask",
+      "locators": {
+        "note_modal_root": {
+          "description": "Root container of the opened note detail modal.",
+          "primary": {
+            "type": "css",
+            "selector": "#noteContainer, .note-detail-mask"
+          },
+          "allow_methods": [
+            "read",
+            "wait"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        },
+        "note_slider_next_btn": {
+          "description": "Right arrow control advancing image-carousel slides inside the note detail modal.",
+          "primary": {
+            "type": "css",
+            "selector": ".arrow-controller.right, .swiper-button-next"
+          },
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        },
+        "note_comment_item": {
+          "description": "Top-level or nested comment card inside #noteContainer.",
+          "primary": {
+            "type": "css",
+            "selector": "#noteContainer .comment-item, #noteContainer .comment-item-sub"
+          },
+          "allow_methods": [
+            "read",
+            "wait"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        },
+        "note_expand_replies_btn": {
+          "description": "Expand collapsed sub-replies trigger (展开N条回复) inside #noteContainer.",
+          "primary": {
+            "type": "text_bounds",
+            "text": {
+              "pattern": "^展开\\s*\\d+\\s*条回复$"
+            },
+            "match": "regex",
+            "leaf_only": true
+          },
+          "allow_methods": [
+            "click",
+            "read",
+            "wait"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        },
+        "note_comment_reply_btn": {
+          "description": "Per-comment reply trigger inside a matched .comment-item / .comment-item-sub.",
+          "primary": {
+            "type": "css",
+            "selector": "#noteContainer .comment-item .reply.icon-container, #noteContainer .comment-item .interactions .reply"
+          },
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        },
+        "comment_reply_input": {
+          "description": "Contenteditable reply input inside #noteContainer (#content-textarea / p.content-input); check data-placeholder/placeholder confirms '回复 <user>' before pasting.",
+          "primary": {
+            "type": "css",
+            "selector": "#content-textarea, p.content-input"
+          },
+          "depends_on": [
+            "note_comment_reply_btn"
+          ],
+          "allow_methods": [
+            "click",
+            "focus",
+            "type",
+            "fill",
+            "read",
+            "wait"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        },
+        "comment_reply_submit_btn": {
+          "description": "Enabled '发送' submit button inside the note modal reply bar.",
+          "primary": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "发送"
+              ],
+              "en": [
+                "Send"
+              ]
+            },
+            "exact": true
+          },
+          "depends_on": [
+            "comment_reply_input"
+          ],
+          "allow_methods": [
+            "click",
+            "wait"
+          ],
+          "status": "draft",
+          "verify_count": 0
+        }
+      }
+    }
+  },
+  "locators": {
+    "tab_comments_and_mentions": {
+      "description": "Comments and @mentions tab (评论和@) on /notification.",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "评论和@"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".reds-tab-item.tab-item"
+          },
+          "status": "probation",
+          "hits": 0
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "tab_likes_and_collects": {
+      "description": "Likes and collects tab (赞和收藏) on /notification.",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "赞和收藏"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "tab_new_followers": {
+      "description": "New followers tab (新增关注) on /notification.",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "新增关注"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "notification_list_container": {
+      "description": "Notification list content wrapper (.tabs-content-container inside .notification-page).",
+      "primary": {
+        "type": "css",
+        "selector": ".notification-page .tabs-content-container, .tabs-content-container"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "notification_item_card": {
+      "description": "Individual notification row (.container inside .tabs-content-container).",
+      "primary": {
+        "type": "css",
+        "selector": ".tabs-content-container .container"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "notification_reply_btn": {
+      "description": "Direct reply trigger (.action-reply) on a notification row.",
+      "primary": {
+        "type": "css",
+        "selector": ".tabs-content-container .action-reply"
+      },
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    }
+  },
+  "updated_at": "2026-12-16T08:15:00Z"
+}

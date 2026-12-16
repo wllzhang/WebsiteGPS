@@ -1,0 +1,156 @@
+{
+  "v": 1,
+  "id": "post_detail",
+  "kind": "parameterized",
+  "title": "X Post Detail & Inline Reply",
+  "description": "Individual status page (/:handle/status/:tweet_id) hosting focal tweet context, thread replies, inline reply composer, and engagement buttons.",
+  "status": "draft",
+  "verify_count": 0,
+  "url_patterns": [
+    "https://x.com/:handle/status/:tweet_id",
+    "https://www.x.com/:handle/status/:tweet_id"
+  ],
+  "wait_ready": {
+    "locator": "primary_column",
+    "timeout_ms": 15000
+  },
+  "locators": {
+    "primary_column": {
+      "description": "Main central column on a post detail page.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='primaryColumn']"
+      },
+      "allow_methods": [
+        "wait",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "tweet_card": {
+      "description": "Focal tweet and thread reply cards on the status page.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='primaryColumn'] article[data-testid='tweet']"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "tweet_text": {
+      "description": "Body text inside focal or reply tweet cards.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='primaryColumn'] article[data-testid='tweet'] [data-testid='tweetText']"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "inline_reply_textarea": {
+      "description": "Inline reply rich-text composer below the focal tweet on a status page.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='primaryColumn'] [data-testid='tweetTextarea_0']"
+      },
+      "allow_methods": [
+        "click",
+        "focus",
+        "type",
+        "fill",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "inline_reply_submit_btn": {
+      "description": "Inline Reply submit button paired with inline_reply_textarea (distinct from modal [data-testid='tweetButton']).",
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='primaryColumn'] [data-testid='tweetButtonInline']"
+      },
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "reply_btn": {
+      "description": "Reply action icon button on a tweet card (opens modal reply composer).",
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='primaryColumn'] article[data-testid='tweet'] [data-testid='reply']"
+      },
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "retweet_btn": {
+      "description": "Repost/Quote menu trigger on a tweet card.",
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='primaryColumn'] article[data-testid='tweet'] [data-testid='retweet'], [data-testid='primaryColumn'] article[data-testid='tweet'] [data-testid='unretweet']"
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "like_btn": {
+      "description": "Like toggle button on a tweet card (like vs unlike).",
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='primaryColumn'] article[data-testid='tweet'] [data-testid='like'], [data-testid='primaryColumn'] article[data-testid='tweet'] [data-testid='unlike']"
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "bookmark_btn": {
+      "description": "Bookmark toggle button on a tweet card (bookmark vs removeBookmark).",
+      "primary": {
+        "type": "css",
+        "selector": "[data-testid='primaryColumn'] article[data-testid='tweet'] [data-testid='bookmark'], [data-testid='primaryColumn'] article[data-testid='tweet'] [data-testid='removeBookmark']"
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "rate_limit_or_alert_banner": {
+      "description": "Alert or toast banner signaling rate limits, missing posts, or send errors.",
+      "primary": {
+        "type": "css",
+        "selector": "[role='alert'], [data-testid='toast']"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    }
+  },
+  "updated_at": "2026-12-16T08:15:00Z"
+}

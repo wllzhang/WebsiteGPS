@@ -64,6 +64,16 @@
       ],
       "description": "Verified Douyin Arithmetic Index hotspot table (.byted-table-cell-head) and 关键词 tab.",
       "status": "verified"
+    },
+    {
+      "id": "comment_manage",
+      "kind": "canonical",
+      "path": "pages/canonical/comment_manage.json",
+      "url_patterns": [
+        "https://creator.douyin.com/creator-micro/interactive/comment"
+      ],
+      "description": "Douyin Creator comment management page (/creator-micro/interactive/comment) with work-selector modal, tabpanel list, and inline per-comment reply editors.",
+      "status": "draft"
     }
   ],
   "capabilities": [
@@ -80,9 +90,16 @@
       "title": "Read Douyin Creator Analytics",
       "description": "Reads Douyin creator identity, home 7-day overview, per-work performance metrics (plays, completion rate, 2s bounce rate, fans gained), and Arithmetic Index hotspots/keywords via page_fetch + hash-free dom_extract.",
       "status": "verified"
+    },
+    {
+      "id": "manage_comments",
+      "path": "capabilities/manage_comments/capability.json",
+      "title": "Inspect and Reply to Douyin Creator Comments",
+      "description": "Navigates /creator-micro/interactive/comment, switches works via 选择作品 modal, inspects existing replies, scopes inline reply editors without hitting the top comment box, and submits verified replies.",
+      "status": "draft"
     }
   ],
-  "updated_at": "2026-12-14T12:30:00Z",
+  "updated_at": "2026-12-16T08:15:00Z",
   "health_score": 0.96,
   "auth_redirect_paths": [
     "/login",

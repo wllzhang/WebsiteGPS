@@ -1,0 +1,237 @@
+{
+  "v": 1,
+  "id": "comment_manage",
+  "kind": "canonical",
+  "title": "Bilibili Creator Comment Management",
+  "description": "Bilibili Member studio comment manager (/platform/comment/article) hosting 用户可见评论 / 待精选评论 sub-tabs, 视频评论 / 专栏评论 category tabs, search/filter controls, and .comment-list-item cards.",
+  "status": "draft",
+  "verify_count": 0,
+  "url_patterns": [
+    "https://member.bilibili.com/platform/comment/article",
+    "https://member.bilibili.com/platform/comment/video",
+    "https://member.bilibili.com/platform/comment"
+  ],
+  "wait_ready": {
+    "locator": "tab_visible_comments",
+    "timeout_ms": 15000
+  },
+  "locators": {
+    "tab_visible_comments": {
+      "description": "Top sub-tab showing publicly visible comments (用户可见评论, a.link-top-item).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "用户可见评论"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": "a.link-top-item.active, a.link-top-item"
+          },
+          "status": "probation",
+          "hits": 0
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "tab_pending_featured": {
+      "description": "Top sub-tab showing pending/curated comments awaiting creator review (待精选评论, a.link-top-item).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "待精选评论"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "tab_video_comments": {
+      "description": "Category tab switching to video comments (视频评论).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "视频评论"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "tab_article_comments": {
+      "description": "Category tab switching to column/article comments (专栏评论).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "专栏评论"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "search_comment_input": {
+      "description": "Search input filtering video/article comments (input.bcc-input-inner).",
+      "primary": {
+        "type": "css",
+        "selector": "input.bcc-input-inner"
+      },
+      "allow_methods": [
+        "fill",
+        "type",
+        "focus",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "filter_select_input": {
+      "description": "Dropdown filter trigger (全部评论 / 未回复 / 已回复, input.bcc-select-input-inner).",
+      "primary": {
+        "type": "css",
+        "selector": "input.bcc-select-input-inner"
+      },
+      "allow_methods": [
+        "click",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "comment_card": {
+      "description": "Individual comment row container (.comment-list-item).",
+      "primary": {
+        "type": "css",
+        "selector": ".comment-list-item"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "comment_content": {
+      "description": "Comment text content inside .comment-list-item (.ci-content).",
+      "primary": {
+        "type": "css",
+        "selector": ".comment-list-item .ci-content"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "comment_reply_btn": {
+      "description": "Interactive '回复' action link inside .ci-action (.reply.action a); MUST be used instead of bare text '回复' to avoid hitting non-interactive span.ci-title-split inside .ci-title.",
+      "primary": {
+        "type": "css",
+        "selector": ".comment-list-item .reply.action a, .comment-list-item .reply.action"
+      },
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "comment_like_btn": {
+      "description": "Like action button inside .comment-list-item (.like.action a).",
+      "primary": {
+        "type": "css",
+        "selector": ".comment-list-item .like.action a, .comment-list-item .like.action"
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "reply_textarea": {
+      "description": "Inline reply textarea mounted inside the active .comment-list-item after clicking comment_reply_btn.",
+      "primary": {
+        "type": "css",
+        "selector": ".comment-list-item textarea, textarea.bcc-textarea-inner"
+      },
+      "depends_on": [
+        "comment_reply_btn"
+      ],
+      "allow_methods": [
+        "click",
+        "focus",
+        "fill",
+        "type",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "reply_submit_btn": {
+      "description": "Reply submit button paired with reply_textarea.",
+      "primary": {
+        "type": "role_name",
+        "role": "button",
+        "name": {
+          "zh": [
+            "发送",
+            "回复",
+            "发表评论"
+          ],
+          "en": [
+            "Send",
+            "Reply"
+          ]
+        }
+      },
+      "depends_on": [
+        "reply_textarea"
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    }
+  },
+  "updated_at": "2026-12-16T08:15:00Z"
+}

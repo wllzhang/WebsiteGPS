@@ -1,0 +1,92 @@
+{
+  "v": 1,
+  "id": "manage_comments",
+  "title": "Inspect and Reply to WeChat MP Comments and Messages",
+  "description": "Navigates from mp_home via the 互动管理 sidebar (preserving ephemeral session tokens in-browser) to inspect 留言 (/misc/appmsgcomment) and 私信 (/cgi-bin/message, including 未读 filter) and reply cleanly.",
+  "status": "draft",
+  "verify_count": 0,
+  "guide": "GUIDE.md",
+  "pages": [
+    "mp_home",
+    "comment_manage",
+    "message_manage"
+  ],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": true,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "include_private_messages": {
+        "type": "boolean",
+        "description": "Whether to also navigate to 私信 (/cgi-bin/message) and inspect unread messages."
+      },
+      "unread_only": {
+        "type": "boolean",
+        "description": "Whether to toggle the 未读 filter on /cgi-bin/message."
+      },
+      "search_keyword": {
+        "type": "string",
+        "description": "Optional search keyword entered into comment_search_input on /misc/appmsgcomment."
+      },
+      "reply_text": {
+        "type": "string",
+        "description": "Optional reply text to enter into the comment reply box."
+      }
+    },
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Start on mp_home, expand 互动管理 (sidebar_interaction_menu), follow sidebar_comments_link (/misc/appmsgcomment) and optionally sidebar_messages_link (/cgi-bin/message) so the live session token stays in-browser, read comments/messages, and optionally submit a reply.",
+      "slots": {
+        "required": [
+          "mp_sidebar",
+          "sidebar_interaction_menu",
+          "sidebar_comments_link",
+          "comment_list_container"
+        ],
+        "optional": [
+          "sidebar_messages_link",
+          "tab_published_content",
+          "tab_comment_settings",
+          "comment_search_input",
+          "comment_article_list",
+          "comment_reply_trigger",
+          "comment_reply_textarea",
+          "comment_reply_submit_btn",
+          "private_message_scope",
+          "tab_recent_messages",
+          "tab_starred_messages",
+          "filter_unread_toggle",
+          "message_user_item",
+          "message_content",
+          "message_reply_submit_btn"
+        ]
+      }
+    }
+  ],
+  "modes": [
+    "read",
+    "ready_handoff",
+    "submit"
+  ],
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 0,
+    "cooldown_ms": 5000,
+    "notes": "Never persist or log the ephemeral MP URL token parameter; re-check comment_list_container before retrying any indeterminate submit (outcome: 'unknown')."
+  },
+  "verify": {
+    "description": "Submitted reply renders inside .comment-list-container or .private-message-scope without error toast.",
+    "strategy": "dom_state",
+    "locator": "comment_list_container",
+    "exclude_editable": true,
+    "timeout_ms": 15000
+  },
+  "updated_at": "2026-12-16T08:15:00Z"
+}

@@ -1,0 +1,182 @@
+{
+  "v": 1,
+  "id": "comment_manage",
+  "kind": "canonical",
+  "title": "WeChat MP Article Comment Management (留言)",
+  "description": "Official Account article comment console (/misc/appmsgcomment) hosting 已发表内容 / 留言设置 tabs, search panel, article list, and .comment-list-container.",
+  "status": "draft",
+  "verify_count": 0,
+  "url_patterns": [
+    "https://mp.weixin.qq.com/misc/appmsgcomment"
+  ],
+  "wait_ready": {
+    "locator": "comment_list_container",
+    "timeout_ms": 15000
+  },
+  "locators": {
+    "tab_published_content": {
+      "description": "Published content comments tab (已发表内容, .weui-desktop-tab__nav).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "已发表内容"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".weui-desktop-tab__nav_current, .weui-desktop-tab__nav"
+          },
+          "status": "probation",
+          "hits": 0
+        }
+      ],
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "tab_comment_settings": {
+      "description": "Comment policy settings tab (留言设置).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "留言设置"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "comment_search_input": {
+      "description": "Search input inside .weui-desktop-search on /misc/appmsgcomment.",
+      "primary": {
+        "type": "css",
+        "selector": ".weui-desktop-search input"
+      },
+      "allow_methods": [
+        "fill",
+        "type",
+        "focus",
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "comment_list_container": {
+      "description": "Main comment list wrapper (.comment-list-container / .comment-list-wrp).",
+      "primary": {
+        "type": "css",
+        "selector": ".comment-list-container, .comment-list-wrp"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "comment_article_list": {
+      "description": "Published articles list selector on /misc/appmsgcomment (.comment-article-list / .comment-articles).",
+      "primary": {
+        "type": "css",
+        "selector": ".comment-article-list, .comment-articles"
+      },
+      "allow_methods": [
+        "read",
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "comment_reply_trigger": {
+      "description": "Reply action trigger on an article comment item ('回复').",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "回复"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "comment_reply_textarea": {
+      "description": "Reply text box inside the comment reply panel.",
+      "primary": {
+        "type": "css",
+        "selector": ".comment-list-container textarea, .weui-desktop-form__textarea"
+      },
+      "depends_on": [
+        "comment_reply_trigger"
+      ],
+      "allow_methods": [
+        "click",
+        "focus",
+        "fill",
+        "type",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "comment_reply_submit_btn": {
+      "description": "Primary submit button inside the comment reply box (.weui-desktop-btn_primary).",
+      "primary": {
+        "type": "css",
+        "selector": ".comment-list-container .weui-desktop-btn_primary"
+      },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "role_name",
+            "role": "button",
+            "name": {
+              "zh": [
+                "确定",
+                "发送",
+                "回复"
+              ]
+            }
+          },
+          "status": "probation",
+          "hits": 0
+        }
+      ],
+      "depends_on": [
+        "comment_reply_textarea"
+      ],
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    }
+  },
+  "updated_at": "2026-12-16T08:15:00Z"
+}
