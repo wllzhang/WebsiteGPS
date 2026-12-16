@@ -86,6 +86,7 @@
           "cover_modal_horiz_tab",
           "cover_modal_vert_tab",
           "cover_modal_upload_tab",
+          "cover_modal_upload_trigger",
           "cover_modal_file_input",
           "cover_crop_save_btn",
           "cover_modal_finish_btn",
@@ -167,5 +168,5 @@
     "exclude_editable": true,
     "timeout_ms": 15000
   },
-  "updated_at": "2026-12-16T21:50:00Z"
+  "updated_at": "2026-12-17T00:30:00Z"
 }

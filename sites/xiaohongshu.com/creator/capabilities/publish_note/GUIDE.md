@@ -15,7 +15,7 @@
   - Clicking `content_type_select` opens `.d-options` (`overlays.content_type_dropdown`) with 4 choices: `虚构演绎，仅供娱乐`, **`笔记含AI合成内容`** (`content_type_option_ai`), `内容包含营销广告`, and `内容来源声明`.
 - **Originality Switch & Schedule Switch**:
   - Three `.d-switch` toggles exist (originality, allow-copy, schedule). Always scope originality strictly to `.original-wrapper .d-switch` (`original_switch`), then inside `.originalContainer` check `.d-checkbox-simulator` (`original_modal_checkbox`) and click `声明原创` (`original_confirm_btn`).
-  - Scope scheduled publish strictly to `.post-time-switch-container .d-switch` (`schedule_switch`) + `schedule_time_input`.
+  - Scope scheduled publish strictly to `.post-time-switch-container .d-switch` (`schedule_switch`) + `schedule_time_input` (`.post-time-wrapper input[type='text'].d-text` / `.post-time-wrapper input[type='text']`, whose live `placeholder` is empty `""`).
 
 ## Closed Shadow DOM (`<xhs-publish-btn>`) & Scheduled Submit Disambiguation
 - Live Xiaohongshu creator pages currently report **`has_pinia: false`** (`store_ids: []`), so `runner.js#probeCreatorBridge()` degrades cleanly to DOM-only `match_level: "stable"` (checking `<xhs-publish-btn>`, title/TipTap inputs, and bound `a.tiptap-topic` count).

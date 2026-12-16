@@ -29,31 +29,41 @@ function mockRect(el, { left, top, width, height }) {
 }
 
 test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', async (t) => {
-  await t.test('Douyin: resolves schedule_time_input, Semi DatePicker HH:MM tab, and + 上传封面 trigger', () => {
+  await t.test('Douyin: resolves schedule_time_input, Semi DatePicker HH:MM tab, and filmstrip + 上传封面 trigger', () => {
     const dyPage = readJson('douyin.com/creator/pages/canonical/upload_publish.json');
     const dyCap = readJson('douyin.com/creator/capabilities/publish_video/capability.json');
 
     assert.ok(dyCap.inputSchema.properties.schedule_time);
     assert.equal(dyPage.locators.schedule_time_input.fingerprint, undefined);
+    const dyStrat = dyCap.strategies.find((s) => s.type === 'slot_workflow');
+    assert.ok(dyStrat.slots.optional.includes('cover_modal_upload_trigger'));
+    assert.ok(dyStrat.slots.optional.includes('cover_modal_file_input'));
+    assert.equal(dyPage.overlays.cover_studio_modal.locators.cover_modal_upload_trigger.fingerprint, undefined);
 
     const w = new Window({ url: 'https://creator.douyin.com/creator-micro/content/publish', width: 1280, height: 680 });
     w.document.documentElement.lang = 'zh-CN';
     w.document.body.innerHTML = `
       <div id="root">
+        <div id="offmodal-decoy">上传封面</div>
         <input id="sched-input" placeholder="日期和时间" value="2026-12-17 09:30" />
         <div class="semi-portal-inner">
           <div class="datepicker-footer"><span id="hhmm-tab">09:30</span></div>
         </div>
-        <div role="dialog" id="cover-dlg">
-          <div class="upload-tips-wrapper"><span id="plus-upload">+ 上传封面</span></div>
+        <div class="dy-creator-content-modal" role="dialog" id="cover-dlg">
+          <div class="filmstrip-strip">
+            <div class="upload-tips-wrapper"><span id="plus-upload">+ 上传封面</span></div>
+          </div>
         </div>
       </div>
     `;
     mockRect(w.document.body, { left: 0, top: 0, width: 1280, height: 680 });
+    mockRect(w.document.getElementById('offmodal-decoy'), { left: 10, top: 10, width: 80, height: 24 });
     mockRect(w.document.getElementById('sched-input'), { left: 300, top: 500, width: 220, height: 32 });
     mockRect(w.document.querySelector('.semi-portal-inner'), { left: 300, top: 200, width: 280, height: 280 });
     mockRect(w.document.getElementById('hhmm-tab'), { left: 360, top: 440, width: 48, height: 24 });
-    mockRect(w.document.getElementById('plus-upload'), { left: 500, top: 300, width: 96, height: 24 });
+    mockRect(w.document.getElementById('cover-dlg'), { left: 200, top: 60, width: 800, height: 540 });
+    mockRect(w.document.querySelector('.upload-tips-wrapper'), { left: 500, top: 300, width: 96, height: 60 });
+    mockRect(w.document.getElementById('plus-upload'), { left: 500, top: 318, width: 96, height: 24 });
     w.eval(RADAR_SRC);
 
     assert.equal(w.__gps.resolveLocator(dyPage.locators.schedule_time_input).el.id, 'sched-input');
@@ -61,10 +71,22 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
       w.__gps.resolveLocator(dyPage.overlays.schedule_datepicker_popover.locators.schedule_time_tab).el.id,
       'hhmm-tab'
     );
+    const triggerHit = w.__gps.resolveLocator(dyPage.overlays.cover_studio_modal.locators.cover_modal_upload_trigger);
+    assert.equal(triggerHit.found, true);
+    assert.equal(triggerHit.match_level, 'exact');
+    assert.equal(triggerHit.el.id, 'plus-upload', 'Must resolve modal-scoped + 上传封面 card, ignoring off-modal decoy');
     assert.equal(
       w.__gps.resolveLocator(dyPage.overlays.cover_studio_modal.locators.cover_modal_upload_tab).el.id,
-      'plus-upload'
+      'offmodal-decoy'
     );
+
+    // Fallback check when modal upload card text is replaced by icon-only upload-tips wrapper
+    w.document.getElementById('plus-upload').textContent = '+';
+    const triggerFallback = w.__gps.resolveLocator(dyPage.overlays.cover_studio_modal.locators.cover_modal_upload_trigger);
+    assert.equal(triggerFallback.found, true);
+    assert.equal(triggerFallback.match_level, 'stable');
+    assert.ok(triggerFallback.el.className.includes('upload-tips'));
+
     w.__gps.dispose();
     w.close();
   });
@@ -145,16 +167,17 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
     w.close();
   });
 
-  await t.test('Xiaohongshu: disambiguates in-form schedule_switch vs bottom AX schedule_publish_btn and resolves content_type_option_ai', () => {
+  await t.test('Xiaohongshu: resolves .post-time-wrapper schedule_time_input (empty placeholder) + legacy fallback, disambiguates schedule_switch vs bottom AX schedule_publish_btn, and resolves content_type_option_ai', () => {
     const xhsPage = readJson('xiaohongshu.com/creator/pages/canonical/publish_note.json');
     const xhsCap = readJson('xiaohongshu.com/creator/capabilities/publish_note/capability.json');
 
     assert.ok(xhsCap.inputSchema.properties.schedule_time);
     assert.ok(xhsCap.constraints.rules.some((r) => r.field === 'topics' && r.description.includes('新建话题')));
 
-    const w = new Window({ url: 'https://creator.xiaohongshu.com/publish/publish?from=tab_switch', width: 1280, height: 800 });
-    w.document.documentElement.lang = 'zh-CN';
-    w.document.body.innerHTML = `
+    // 1. Live DOM layout: .post-time-wrapper sibling with empty placeholder="" on input[type="text"].d-text
+    const wLive = new Window({ url: 'https://creator.xiaohongshu.com/publish/publish?from=tab_switch', width: 1280, height: 800 });
+    wLive.document.documentElement.lang = 'zh-CN';
+    wLive.document.body.innerHTML = `
       <div class="publish-page">
         <div class="d-options">
           <div class="d-option">虚构演绎，仅供娱乐</div>
@@ -163,27 +186,64 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
         <div class="post-time-switch-container">
           <span class="custom-switch-text-content" id="switch-label">定时发布</span>
           <div class="d-switch" id="xhs-sched-sw"></div>
-          <input class="d-text" type="text" id="xhs-sched-dt" />
+        </div>
+        <div class="post-time-wrapper">
+          <input class="d-text" type="text" placeholder="" id="xhs-sched-dt-live" />
         </div>
         <button id="bottom-sched-btn" type="button">定时发布</button>
       </div>
     `;
-    for (const el of w.document.querySelectorAll('.publish-page, .publish-page *')) {
+    for (const el of wLive.document.querySelectorAll('.publish-page, .publish-page *')) {
       mockRect(el, { left: 100, top: 200, width: 200, height: 36 });
     }
-    w.eval(RADAR_SRC);
+    wLive.eval(RADAR_SRC);
 
     assert.equal(
-      w.__gps.resolveLocator(xhsPage.overlays.content_type_dropdown.locators.content_type_option_ai).el.id,
+      wLive.__gps.resolveLocator(xhsPage.overlays.content_type_dropdown.locators.content_type_option_ai).el.id,
       'opt-ai'
     );
-    assert.equal(w.__gps.resolveLocator(xhsPage.locators.schedule_switch).el.id, 'xhs-sched-sw');
-    assert.equal(w.__gps.resolveLocator(xhsPage.locators.schedule_time_input).el.id, 'xhs-sched-dt');
-    const submitHit = w.__gps.resolveLocator(xhsPage.locators.schedule_publish_btn);
+    assert.equal(wLive.__gps.resolveLocator(xhsPage.locators.schedule_switch).el.id, 'xhs-sched-sw');
+    const liveDtHit = wLive.__gps.resolveLocator(xhsPage.locators.schedule_time_input);
+    assert.equal(liveDtHit.found, true);
+    assert.equal(liveDtHit.match_level, 'exact');
+    assert.equal(liveDtHit.el.id, 'xhs-sched-dt-live');
+
+    // Fallback 0: .post-time-wrapper input[type='text'] without .d-text class
+    wLive.document.getElementById('xhs-sched-dt-live').className = '';
+    const wrapperFallbackHit = wLive.__gps.resolveLocator(xhsPage.locators.schedule_time_input);
+    assert.equal(wrapperFallbackHit.found, true);
+    assert.equal(wrapperFallbackHit.match_level, 'stable');
+    assert.equal(wrapperFallbackHit.el.id, 'xhs-sched-dt-live');
+
+    const submitHit = wLive.__gps.resolveLocator(xhsPage.locators.schedule_publish_btn);
     assert.equal(submitHit.found, true);
     assert.equal(submitHit.el.id, 'bottom-sched-btn', 'Must resolve strictly to role:button[name="定时发布"], NEVER the switch label');
-    w.__gps.dispose();
-    w.close();
+    wLive.__gps.dispose();
+    wLive.close();
+
+    // 2. Legacy layout fallback: input nested directly inside .post-time-switch-container without .post-time-wrapper
+    const wLegacy = new Window({ url: 'https://creator.xiaohongshu.com/publish/publish?from=tab_switch', width: 1280, height: 800 });
+    wLegacy.document.documentElement.lang = 'zh-CN';
+    wLegacy.document.body.innerHTML = `
+      <div class="publish-page">
+        <div class="post-time-switch-container">
+          <span class="custom-switch-text-content" id="switch-label">定时发布</span>
+          <div class="d-switch" id="xhs-sched-sw"></div>
+          <input class="d-text" type="text" id="xhs-sched-dt-legacy" />
+        </div>
+      </div>
+    `;
+    for (const el of wLegacy.document.querySelectorAll('.publish-page, .publish-page *')) {
+      mockRect(el, { left: 100, top: 200, width: 200, height: 36 });
+    }
+    wLegacy.eval(RADAR_SRC);
+
+    const legacyDtHit = wLegacy.__gps.resolveLocator(xhsPage.locators.schedule_time_input);
+    assert.equal(legacyDtHit.found, true);
+    assert.equal(legacyDtHit.match_level, 'stable');
+    assert.equal(legacyDtHit.el.id, 'xhs-sched-dt-legacy');
+    wLegacy.__gps.dispose();
+    wLegacy.close();
   });
 
   await t.test('WeChat MP: resolves js_reward_switch, publish_settings_modal switches, secondary 继续发表, and admin_qr_verify_gate safeqrcode', () => {

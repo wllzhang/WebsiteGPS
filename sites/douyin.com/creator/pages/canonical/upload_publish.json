@@ -274,7 +274,7 @@
       }
     },
     "cover_studio_modal": {
-      "description": "Unified dual-slot cover studio modal opened from 横封面4:3 or 竖封面3:4, exposing 设置横封面 / 设置竖封面 tabs, + 上传封面, cover_modal_file_input, and top-level commit button 完成 (container is not always .semi-modal-content; match [role='dialog'] containing 设置竖封面/设置横封面 or .dy-creator-content-modal).",
+      "description": "Unified dual-slot cover studio modal opened from 横封面4:3 or 竖封面3:4, exposing 设置横封面 / 设置竖封面 tabs, filmstrip + 上传封面 FileChooser trigger card (cover_modal_upload_trigger), legacy cover_modal_file_input, and top-level commit button 完成 (new cover modal omits a persistent visible file input; open cover_horiz_4_3_slot and cover_vert_3_4_slot independently and wait for modal close after each 完成).",
       "kind": "modal",
       "detect_locator": ".dy-creator-content-modal, [role='dialog'], .semi-modal",
       "locators": {
@@ -617,6 +617,74 @@
               "h": 0.0181
             }
           }
+        },
+        "cover_modal_upload_trigger": {
+          "description": "Filmstrip right-hand '+ 上传封面' upload card trigger inside the new Douyin cover studio modal that directly opens a native FileChooser (replaces the removed persistent cover_modal_file_input; pair click with FileChooser interception, and open cover_horiz_4_3_slot / cover_vert_3_4_slot independently waiting for modal close).",
+          "primary": {
+            "type": "anchored",
+            "anchor": {
+              "css": ".dy-creator-content-modal, [role='dialog'], .semi-modal"
+            },
+            "container": {
+              "selector": ".dy-creator-content-modal, [role='dialog'], .semi-modal",
+              "max_depth": 2
+            },
+            "target": {
+              "type": "text_bounds",
+              "text": {
+                "zh": [
+                  "+ 上传封面",
+                  "上传封面"
+                ],
+                "en": [
+                  "Upload Cover"
+                ]
+              },
+              "match": "exact",
+              "leaf_only": true
+            }
+          },
+          "fallbacks": [
+            {
+              "locator": {
+                "type": "css",
+                "selector": ".dy-creator-content-modal [class*='upload-tips'], [role='dialog'] [class*='upload-tips'], .semi-modal [class*='upload-tips']"
+              },
+              "status": "probation"
+            },
+            {
+              "locator": {
+                "type": "anchored",
+                "anchor": {
+                  "css": ".dy-creator-content-modal, [role='dialog'], .semi-modal"
+                },
+                "container": {
+                  "selector": ".dy-creator-content-modal, [role='dialog'], .semi-modal",
+                  "max_depth": 2
+                },
+                "target": {
+                  "type": "text_bounds",
+                  "text": {
+                    "zh": [
+                      "上传封面"
+                    ],
+                    "en": [
+                      "Upload Cover"
+                    ]
+                  },
+                  "match": "contains",
+                  "leaf_only": true
+                }
+              },
+              "status": "probation"
+            }
+          ],
+          "allow_methods": [
+            "click",
+            "upload"
+          ],
+          "status": "draft",
+          "verify_count": 0
         },
         "cover_modal_file_input": {
           "description": "Scoped image file input inside cover_studio_modal's 上传封面 panel (anchored to 点击上传文件或拖拽文件到这里 / 上传封面 so it never collides with off-modal background image inputs or AI-cover reference inputs).",
@@ -2878,5 +2946,5 @@
       }
     }
   },
-  "updated_at": "2026-12-16T21:50:00Z"
+  "updated_at": "2026-12-17T00:30:00Z"
 }

@@ -2410,26 +2410,42 @@
       "verify_count": 0
     },
     "schedule_time_input": {
-      "description": "Scheduled publish datetime input revealed inside .post-time-switch-container after enabling schedule_switch.",
+      "description": "Scheduled publish datetime input revealed inside .post-time-wrapper after enabling schedule_switch (live input[type=\"text\"].d-text has empty placeholder=\"\"; keeps legacy anchored locator inside .post-time-switch-container as fallback).",
       "primary": {
-        "type": "anchored",
-        "anchor": {
-          "text": {
-            "zh": [
-              "定时发布"
-            ]
-          },
-          "exact": false
-        },
-        "container": {
-          "selector": ".post-time-switch-container, .publish-page-content-settings-content",
-          "max_depth": 5
-        },
-        "target": {
-          "type": "css",
-          "selector": "input[type='text'], input.d-text"
-        }
+        "type": "css",
+        "selector": ".post-time-wrapper input[type='text'].d-text"
       },
+      "fallbacks": [
+        {
+          "locator": {
+            "type": "css",
+            "selector": ".post-time-wrapper input[type='text']"
+          },
+          "status": "probation"
+        },
+        {
+          "locator": {
+            "type": "anchored",
+            "anchor": {
+              "text": {
+                "zh": [
+                  "定时发布"
+                ]
+              },
+              "exact": false
+            },
+            "container": {
+              "selector": ".post-time-switch-container, .publish-page-content-settings-content",
+              "max_depth": 5
+            },
+            "target": {
+              "type": "css",
+              "selector": "input[type='text'], input.d-text"
+            }
+          },
+          "status": "legacy"
+        }
+      ],
       "depends_on": [
         "schedule_switch"
       ],
@@ -2475,5 +2491,5 @@
       "verify_count": 0
     }
   },
-  "updated_at": "2026-12-16T21:50:00Z"
+  "updated_at": "2026-12-17T00:30:00Z"
 }
