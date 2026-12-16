@@ -231,6 +231,18 @@ test('Issue #6 · core/bridge_utils.mjs#waitForDomSettle thin driver wrapper', a
     assert.equal(res.settled, false);
     assert.equal(res.reason, 'eval_error');
     assert.match(res.error, /Execution context was destroyed/);
+
+    // Also verify non-throwing settled:false (e.g. root_not_found / timeout) always populates error alongside reason
+    const notSettledPage = {
+      async evaluate() {
+        return { settled: false, elapsedMs: 12, mutations: 0, ignoredMutations: 0, reason: 'root_not_found' };
+      },
+    };
+    const nsRes = await waitForDomSettle(notSettledPage, { autoInject: false, quietMs: 50, timeoutMs: 300 });
+    assert.equal(nsRes.ok, false);
+    assert.equal(nsRes.settled, false);
+    assert.equal(nsRes.reason, 'root_not_found');
+    assert.equal(nsRes.error, 'root_not_found');
   });
 });
 

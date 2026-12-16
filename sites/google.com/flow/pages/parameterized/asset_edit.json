@@ -1161,6 +1161,7 @@
         "focus",
         "read"
       ],
+      "fill_strategy": "execCommand",
       "status": "verified",
       "verify_count": 1,
       "fingerprint": {

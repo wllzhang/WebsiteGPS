@@ -394,6 +394,36 @@ test('Fanqie Writer Publish & Short-Sign Backfill, 26 Fingerprints & Promotion',
       const aimed = w.__gps.aim({ story_title_input: pubPage.locators.story_title_input }, { selfHeal: false });
       assert.doesNotThrow(() => JSON.stringify(aimed));
       assert.ok(Array.isArray(aimed.results.story_title_input.rect.frames));
+
+      // 9. story_body_editor explicitly binds fill_strategy: 'dom' (preserved by CLI --slots)
+      // so long-form 300+ paragraph ProseMirror drafts bypass per-paragraph execCommand cleanly
+      assert.equal(pubPage.locators.story_body_editor.fill_strategy, 'dom');
+      const cliSlots = runCli([
+        'match',
+        'https://fanqienovel.com/main/writer/publish-short/12345',
+        '--slots',
+        'story_body_editor',
+        '--sites-dir',
+        SITES_DIR,
+      ]);
+      assert.equal(cliSlots.exitCode, 0, cliSlots.output);
+      assert.equal(cliSlots.envelope.data.page.locators.story_body_editor.fill_strategy, 'dom');
+
+      const pmEl = w.document.createElement('div');
+      pmEl.className = 'ProseMirror';
+      pmEl.setAttribute('contenteditable', 'true');
+      w.document.body.appendChild(pmEl);
+      let execCalled = 0;
+      w.document.execCommand = () => {
+        execCalled++;
+        return false;
+      };
+      const fillRes = w.__gps.fillRichParagraphs(pubPage.locators.story_body_editor, ['\u3000\u3000第一段', '\u3000\u3000第二段']);
+      assert.equal(fillRes.ok, true);
+      assert.equal(fillRes.method, 'dom');
+      assert.equal(execCalled, 0, 'Fanqie story_body_editor must bind fill_strategy="dom" directly without calling execCommand');
+      assert.equal(pmEl.querySelectorAll('p').length, 2);
+      assert.equal(pmEl.querySelectorAll('p')[0].textContent, '\u3000\u3000第一段');
     } finally {
       w.close();
     }

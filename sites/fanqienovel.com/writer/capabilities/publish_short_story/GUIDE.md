@@ -26,4 +26,4 @@
 
 ## Operational Caveats
 - **Never scan editor body text for error strings**: always use `window.__gps.probeFloatingFeedback()` (`exclude_editable: true`) so story prose mentioning words like "失败" or "限制" never triggers false-positive failure detection.
-- **Rich-text paragraphs**: use `window.__gps.fillRichParagraphs()` or native line-by-line input so ProseMirror preserves `<p>` paragraph boundaries.
+- **Rich-text paragraphs**: `story_body_editor` explicitly binds `"fill_strategy": "dom"` so `window.__gps.fillRichParagraphs(locators.story_body_editor, paragraphs)` writes structured `<p>` nodes directly without hitting per-paragraph `execCommand` `verify_mismatch` on 300+ paragraph ProseMirror manuscripts.

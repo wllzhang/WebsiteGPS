@@ -85,6 +85,7 @@ Defined formally in `schemas/locators.schema.json`:
 ### Required/Optional Locator Metadata
 - `root_hint`: Optional multi-root traversal filter, e.g. `shadow:wujie-app`, `iframe:.editor-frame`, or chained `shadow:wujie-app >> iframe:iframe[name="main"]`.
 - `allow_methods`: Explicit permitted interaction primitives (`click`, `fill`, `type`, `select`, `check`, `uncheck`, `upload`, `hover`, `press`, `read`, `wait`, `focus`, `rich_fill`, `mouse_seq`).
+- `fill_strategy`: Optional explicit browser-level rich-text write primitive (`'dom' | 'execCommand'`, strictly whitelisted in `schemas/locators.schema.json` to prevent option bloat). Consumed automatically by `window.__gps.fillRichParagraphs()` with precedence `opts.strategy > spec.fill_strategy > spec.strategy > 'auto'`.
 - `depends_on`: Array of prerequisite locator IDs or overlay/mode IDs that must be revealed/expanded first (e.g. opening an "Advanced Settings" drawer).
 - `status`: `'draft' | 'verified'` and `verify_count`.
 - `i18n`: Multi-locale synonym map `{ "<lang>": ["..."] }`, prioritized against `document.documentElement.lang`.
@@ -131,7 +132,7 @@ Defined formally in `schemas/locators.schema.json`:
 - Stealth Lifecycle & Read-Only Guard: `setReadOnly(flag)`, `isReadOnly()`, `dispose()`
 - Generic Synthetic Interaction Atoms (all support `{ withDiff: true }`; blocked with `READ_ONLY_MODE` + `rect` when `setReadOnly(true)` is active):
   - `setControlledValue(target, value, opts)` — prototype value setter + React `_valueTracker` reset + `input`/`change` events
-  - `fillRichParagraphs(target, paragraphsOrText, opts)` — ProseMirror / `contenteditable` `<p>` paragraph writer
+  - `fillRichParagraphs(target, paragraphsOrText, opts)` — ProseMirror / `contenteditable` `<p>` paragraph writer with strictly capped `O(1)` browser strategies (`'dom'` | `'execCommand'`, default `'auto'`), resolved in priority order `opts.strategy > spec.fill_strategy > spec.strategy > 'auto'`. In unpinned `'auto'` mode, if `execCommand` encounters `verify_mismatch`, it smoothly falls back to the built-in `'dom'` write path and reports `fallback_from: 'execCommand'`, `fallback_reason: 'verify_mismatch'`; when `'execCommand'` is explicitly pinned, it fails closed without mutating editor children and returns both `error` and `reason`.
   - `selectOption(target, valueOrLabel, opts)` — native `<select>` (prototype value setter + `<optgroup disabled>` guard) and ARIA `listbox`/`menu`/`radiogroup` option selector
   - `dispatchMouseSequence(target, opts)` — `pointerdown` → `mousedown` → `pointerup` → `mouseup` → `click` with iframe-adjusted coordinates
   - `waitVisible(targetOrLocator, opts)` / `waitGone(targetOrLocator, opts)` — bounded polling waiters for element mount/visibility or disappearance/detachment
@@ -139,6 +140,11 @@ Defined formally in `schemas/locators.schema.json`:
   - `settle(opts)` — `MutationObserver`-driven DOM quiet waiter (`{ quietMs, timeoutMs, root, ignoreAttributes, ignoreSelectors }`, ShadowRoot-aware, isolates `style`/`class` jitter by default, fail-closed on timeout; also exposed as `waitForDomSettle(page, opts)` in `core/bridge_utils.mjs`)
   - `probeFloatingFeedback(opts)` — captures visible toasts/alerts/popups/modals while **explicitly excluding `[contenteditable]`, `<textarea>`, and `<input>` editor bodies**
 - W3C WebMCP: `probeWebMCP(opts)`, `executeWebMCP(toolName, args, opts)`
+
+**Core Anti-Regression, `O(1)` Primitive Cap & Failure Contract**:
+- **`O(1)` Core Freeze vs. `O(N)` Site Isolation**: `core/dom_radar.js` exposes only a small, fixed set of browser-level physical primitives whose default behaviors are frozen once battle-tested. Never modify a core default to accommodate one site at the expense of another, and never add site-specific strategy flags to `core/` — bind verified sites via schema-whitelisted `fill_strategy` (`"dom"` | `"execCommand"`) and keep `O(N)` site-specific interaction sequences (popover dismissal, hashtag chips, crop dialogs, modal ordering) in site `GUIDE.md` or downstream drivers.
+- **Diagnostic `{ ok: false }` Contract**: Every `{ ok: false }` return from `dom_radar.js` and `bridge_utils.mjs` MUST include a non-empty `error` field (consistent with `reason` when `reason` is present) so downstream callers never log `unknown`.
+- **Real-Browser Verification Floor**: Offline `happy-dom` tests are necessary but not sufficient for `core/dom_radar.js` / `core/bridge_utils.mjs` changes; verify at least one live downstream browser workflow after core runtime edits.
 
 **Synthetic vs. Native Execution Boundary**:
 - **Low-risk sites & offline tests**: Calling `dom_radar.js` synthetic atoms (`setControlledValue`, `fillRichParagraphs`, `dispatchMouseSequence`) directly is convenient and self-contained.

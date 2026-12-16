@@ -521,8 +521,8 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     assert.equal(ps[1].getAttribute('data-pm'), 'managed');
     assert.equal(editor.textContent, 'First paragraphSecond paragraph');
 
-    // (b) When execCommand returns true (editor accepted input) but resulting text mismatches,
-    // must return ok: false, reason: 'verify_mismatch' and MUST NOT wipe editor children!
+    // (b) When strategy: 'execCommand' is explicitly pinned and resulting text mismatches,
+    // must fail closed with ok: false, error + reason === 'verify_mismatch', and MUST NOT wipe editor children!
     editor.innerHTML = '<p data-pm="preserved">existing content</p>';
     doc.execCommand = (cmd) => {
       if (cmd === 'insertText') {
@@ -532,14 +532,24 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
       }
       return false;
     };
-    const mismatchRes = gps.fillRichParagraphs('#pm-editor', 'expected full text');
-    assert.equal(mismatchRes.ok, false);
-    assert.equal(mismatchRes.method, 'execCommand');
-    assert.equal(mismatchRes.reason, 'verify_mismatch');
-    assert.equal(editor.querySelectorAll('p[data-pm="preserved"]').length, 1, 'Editor children must NOT be wiped on verify_mismatch');
+    const strictMismatchRes = gps.fillRichParagraphs('#pm-editor', 'expected full text', { strategy: 'execCommand' });
+    assert.equal(strictMismatchRes.ok, false);
+    assert.equal(strictMismatchRes.method, 'execCommand');
+    assert.equal(strictMismatchRes.reason, 'verify_mismatch');
+    assert.equal(strictMismatchRes.error, 'verify_mismatch');
+    assert.equal(editor.querySelectorAll('p[data-pm="preserved"]').length, 1, 'Editor children must NOT be wiped on strict execCommand verify_mismatch');
     assert.equal(editor.textContent, 'truncated');
 
-    // (c) Partial insert that throws mid-loop must return exec_threw_partial and MUST NOT clobber editor DOM
+    // (b2) When strategy is NOT explicitly pinned (default 'auto'), verify_mismatch smoothly falls back
+    // to built-in 'dom' write path and reports fallback_from: 'execCommand' + fallback_reason: 'verify_mismatch'.
+    const autoFallbackRes = gps.fillRichParagraphs('#pm-editor', 'expected full text');
+    assert.equal(autoFallbackRes.ok, true);
+    assert.equal(autoFallbackRes.method, 'dom');
+    assert.equal(autoFallbackRes.fallback_from, 'execCommand');
+    assert.equal(autoFallbackRes.fallback_reason, 'verify_mismatch');
+    assert.equal(editor.textContent, 'expected full text');
+
+    // (c) Partial insert that throws mid-loop must return error + reason === 'exec_threw_partial' and MUST NOT clobber editor DOM
     editor.innerHTML = '<p data-pm="partial">initial</p>';
     let callIdx = 0;
     doc.execCommand = (cmd, _showUi, val) => {
@@ -554,9 +564,12 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     assert.equal(partialThrowRes.ok, false);
     assert.equal(partialThrowRes.method, 'execCommand');
     assert.equal(partialThrowRes.reason, 'exec_threw_partial');
+    assert.equal(partialThrowRes.error, 'exec_threw_partial');
     assert.equal(editor.querySelectorAll('p[data-pm="partial"]').length, 1, 'Partial insert throw must NOT fall back to DOM wipe');
 
-    // (d) Dropping U+3000 full-width CJK paragraph indent or collapsing two paragraphs into one must fail verify_mismatch
+    // (d) Dropping U+3000 full-width CJK paragraph indent or collapsing two paragraphs into one:
+    // - explicit strategy: 'execCommand' fails closed with error + reason === 'verify_mismatch'
+    // - default unpinned strategy smoothly falls back to 'dom' preserving indent and paragraph boundaries
     editor.innerHTML = '<p data-pm="indent"></p>';
     doc.execCommand = (cmd, _showUi, val) => {
       if (cmd === 'insertText') {
@@ -566,9 +579,16 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
       }
       return false;
     };
-    const indentLostRes = gps.fillRichParagraphs('#pm-editor', '\u3000\u3000第一段正文');
-    assert.equal(indentLostRes.ok, false);
-    assert.equal(indentLostRes.reason, 'verify_mismatch', 'Dropped U+3000 indent must be caught by verification');
+    const indentLostStrict = gps.fillRichParagraphs('#pm-editor', '\u3000\u3000第一段正文', { strategy: 'execCommand' });
+    assert.equal(indentLostStrict.ok, false);
+    assert.equal(indentLostStrict.reason, 'verify_mismatch', 'Dropped U+3000 indent must be caught by strict execCommand verification');
+    assert.equal(indentLostStrict.error, 'verify_mismatch');
+
+    const indentFallback = gps.fillRichParagraphs('#pm-editor', '\u3000\u3000第一段正文');
+    assert.equal(indentFallback.ok, true);
+    assert.equal(indentFallback.method, 'dom');
+    assert.equal(indentFallback.fallback_from, 'execCommand');
+    assert.equal(editor.textContent, '\u3000\u3000第一段正文');
 
     editor.innerHTML = '<p data-pm="merged"></p>';
     doc.execCommand = (cmd, _showUi, val) => {
@@ -582,9 +602,18 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
       }
       return false;
     };
-    const mergedParaRes = gps.fillRichParagraphs('#pm-editor', ['Para A', 'Para B']);
-    assert.equal(mergedParaRes.ok, false);
-    assert.equal(mergedParaRes.reason, 'verify_mismatch', 'Collapsed paragraphs in a single <p> must fail block verification');
+    const mergedParaStrict = gps.fillRichParagraphs('#pm-editor', ['Para A', 'Para B'], { strategy: 'execCommand' });
+    assert.equal(mergedParaStrict.ok, false);
+    assert.equal(mergedParaStrict.reason, 'verify_mismatch', 'Collapsed paragraphs in a single <p> must fail strict block verification');
+    assert.equal(mergedParaStrict.error, 'verify_mismatch');
+
+    const mergedParaFallback = gps.fillRichParagraphs('#pm-editor', ['Para A', 'Para B']);
+    assert.equal(mergedParaFallback.ok, true);
+    assert.equal(mergedParaFallback.method, 'dom');
+    assert.equal(mergedParaFallback.fallback_from, 'execCommand');
+    assert.equal(editor.querySelectorAll('p').length, 2);
+    assert.equal(editor.querySelectorAll('p')[0].textContent, 'Para A');
+    assert.equal(editor.querySelectorAll('p')[1].textContent, 'Para B');
 
     // (e) Common editor layouts (Chrome root-text + <div>, Draft.js lone wrapper, and <br> line-breaks) must pass!
     editor.innerHTML = '';
@@ -619,6 +648,84 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     };
     const brLayoutRes = gps.fillRichParagraphs('#pm-editor', ['Br A', 'Br B']);
     assert.equal(brLayoutRes.ok, true, 'insertLineBreak <p>a<br>b</p> layout must verify ok');
+
+    win.close();
+  });
+
+  it('fillRichParagraphs honors spec.fill_strategy precedence, rejects unknown strategies, and setControlledValue avoids Illegal invocation on non-input tags', () => {
+    const { win, doc, gps } = createRadarEnv(`
+      <div id="pm-editor" class="ProseMirror" contenteditable="true" role="textbox"><p>init</p></div>
+      <div id="custom-box"></div>
+    `);
+    const editor = doc.getElementById('pm-editor');
+
+    let execCount = 0;
+    doc.execCommand = (cmd, _showUi, val) => {
+      execCount++;
+      if (cmd === 'insertText') {
+        editor.innerHTML = `<p>${String(val || '')}</p>`;
+        return true;
+      }
+      return false;
+    };
+
+    // 1. spec.fill_strategy: 'dom' bypasses execCommand completely
+    const domSpec = {
+      primary: { type: 'css', selector: '#pm-editor' },
+      fill_strategy: 'dom',
+    };
+    const domSpecRes = gps.fillRichParagraphs(domSpec, ['\u3000\u3000段落一', '\u3000\u3000段落二']);
+    assert.equal(domSpecRes.ok, true);
+    assert.equal(domSpecRes.method, 'dom');
+    assert.equal(domSpecRes.fallback_from, undefined);
+    assert.equal(execCount, 0, 'spec.fill_strategy="dom" must bypass execCommand');
+    assert.equal(editor.querySelectorAll('p').length, 2);
+
+    // 2. opts.strategy overrides spec.fill_strategy (precedence: opts.strategy > spec.fill_strategy > default)
+    const overrideRes = gps.fillRichParagraphs(domSpec, 'Override to execCommand', { strategy: 'execCommand' });
+    assert.equal(overrideRes.ok, true);
+    assert.equal(overrideRes.method, 'execCommand');
+    assert.equal(execCount, 1);
+
+    // 3. spec.fill_strategy: 'execCommand' enforces strict verify_mismatch (no DOM fallback)
+    doc.execCommand = () => {
+      editor.innerHTML = '<p>mangled</p>';
+      return true;
+    };
+    const strictSpec = {
+      primary: { type: 'css', selector: '#pm-editor' },
+      fill_strategy: 'execCommand',
+    };
+    const strictSpecRes = gps.fillRichParagraphs(strictSpec, 'expected strict text');
+    assert.equal(strictSpecRes.ok, false);
+    assert.equal(strictSpecRes.error, 'verify_mismatch');
+    assert.equal(strictSpecRes.reason, 'verify_mismatch');
+    assert.equal(editor.textContent, 'mangled');
+
+    // 4. spec.strategy alias works when fill_strategy is omitted
+    execCount = 0;
+    doc.execCommand = () => {
+      execCount++;
+      return true;
+    };
+    const aliasSpecRes = gps.fillRichParagraphs(
+      { primary: { type: 'css', selector: '#pm-editor' }, strategy: 'dom' },
+      ['Alias P1']
+    );
+    assert.equal(aliasSpecRes.ok, true);
+    assert.equal(aliasSpecRes.method, 'dom');
+    assert.equal(execCount, 0);
+
+    // 5. Unknown / site-specific strategy fails closed with diagnostic error + reason
+    const badStratRes = gps.fillRichParagraphs('#pm-editor', 'hello', { strategy: 'site_specific_hack' });
+    assert.equal(badStratRes.ok, false);
+    assert.equal(badStratRes.error, 'UNSUPPORTED_FILL_STRATEGY');
+    assert.equal(badStratRes.reason, 'unsupported_fill_strategy');
+
+    // 6. setControlledValue does not invoke HTMLInputElement.prototype.value setter on non-<input> tags
+    const nonInputRes = gps.setControlledValue('#custom-box', 'safe-val');
+    assert.equal(nonInputRes.ok, true);
+    assert.equal(doc.getElementById('custom-box').value, 'safe-val');
 
     win.close();
   });

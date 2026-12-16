@@ -168,6 +168,7 @@
         "focus",
         "read"
       ],
+      "fill_strategy": "dom",
       "status": "verified",
       "verify_count": 1,
       "fingerprint": {

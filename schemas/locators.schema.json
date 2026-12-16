@@ -335,6 +335,11 @@
             ]
           }
         },
+        "fill_strategy": {
+          "type": "string",
+          "enum": ["dom", "execCommand"],
+          "description": "Explicit browser-level rich-text write primitive for this locator ('dom' or 'execCommand'). Strictly capped to O(1) core primitives; omit to use default auto-fallback."
+        },
         "depends_on": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 }

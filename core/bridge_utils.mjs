@@ -735,6 +735,7 @@ export async function waitForDomSettle(page, options = {}) {
       ignoredMutations: typeof res?.ignoredMutations === 'number' ? res.ignoredMutations : 0,
       ...(typeof res?.observedRoots === 'number' ? { observedRoots: res.observedRoots } : {}),
       ...(res?.reason ? { reason: res.reason } : {}),
+      ...(!settled ? { error: res?.reason || 'settle_failed' } : {}),
       ...(res?.diff ? { diff: res.diff } : {}),
     };
   } catch (err) {

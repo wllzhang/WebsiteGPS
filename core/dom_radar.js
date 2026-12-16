@@ -3274,7 +3274,10 @@
     const el = resolveTargetEl(target, opts);
     if (!el) return maybeAttachDiff({ ok: false, error: 'TARGET_NOT_FOUND' }, opts);
     if (isBlockedByReadOnly(opts)) {
-      return maybeAttachDiff({ ok: false, error: 'READ_ONLY_MODE', ref: assignRef(el), rect: getViewportRect(el) }, opts);
+      return maybeAttachDiff(
+        { ok: false, error: 'READ_ONLY_MODE', ref: assignRef(el), rect: serializeViewportRect(getViewportRect(el)) },
+        opts
+      );
     }
 
     const win = getOwnerWin(el);
@@ -3296,7 +3299,9 @@
           ? win.HTMLTextAreaElement && win.HTMLTextAreaElement.prototype
           : tag === 'select'
             ? win.HTMLSelectElement && win.HTMLSelectElement.prototype
-            : win.HTMLInputElement && win.HTMLInputElement.prototype;
+            : tag === 'input'
+              ? win.HTMLInputElement && win.HTMLInputElement.prototype
+              : null;
       const desc = proto ? Object.getOwnPropertyDescriptor(proto, 'value') : null;
       if (desc && typeof desc.set === 'function') setter = desc.set;
     } catch (_) {}
@@ -3332,11 +3337,46 @@
     return maybeAttachDiff({ ok: true, ref: assignRef(el), value: isPasswordInput(el) ? '••••••••' : strVal }, opts);
   }
 
+  // Strictly capped O(1) browser-level rich-text write strategies (never site-specific).
+  const FILL_RICH_STRATEGIES = new Set(['auto', 'dom', 'execCommand']);
+
+  function resolveFillStrategy(target, opts) {
+    if (opts && typeof opts.strategy === 'string' && opts.strategy.trim()) {
+      return opts.strategy.trim();
+    }
+    if (target && typeof target === 'object' && !isElementNode(target)) {
+      if (typeof target.fill_strategy === 'string' && target.fill_strategy.trim()) {
+        return target.fill_strategy.trim();
+      }
+      if (typeof target.strategy === 'string' && target.strategy.trim()) {
+        return target.strategy.trim();
+      }
+    }
+    return 'auto';
+  }
+
   function fillRichParagraphs(target, paragraphsOrText, opts) {
     const el = resolveTargetEl(target, opts);
     if (!el) return maybeAttachDiff({ ok: false, error: 'TARGET_NOT_FOUND' }, opts);
     if (isBlockedByReadOnly(opts)) {
-      return maybeAttachDiff({ ok: false, error: 'READ_ONLY_MODE', ref: assignRef(el), rect: getViewportRect(el) }, opts);
+      return maybeAttachDiff(
+        { ok: false, error: 'READ_ONLY_MODE', ref: assignRef(el), rect: serializeViewportRect(getViewportRect(el)) },
+        opts
+      );
+    }
+
+    const fillStrategy = resolveFillStrategy(target, opts);
+    if (!FILL_RICH_STRATEGIES.has(fillStrategy)) {
+      return maybeAttachDiff(
+        {
+          ok: false,
+          error: 'UNSUPPORTED_FILL_STRATEGY',
+          reason: 'unsupported_fill_strategy',
+          strategy: fillStrategy,
+          ref: assignRef(el),
+        },
+        opts
+      );
     }
 
     const doc = getOwnerDoc(el);
@@ -3347,12 +3387,18 @@
     const fullText = lines.join('\n');
 
     // Editor-native insertion path (ProseMirror / Tiptap / Lexical / Slate / Angular contenteditable):
-    // Prefer Selection + execCommand('insertText') when supported so framework EditorState transactions fire
-    // and dependent submit buttons enable cleanly. Fall back to structured <p> DOM replacement if unavailable.
+    // Strategy precedence: opts.strategy > spec.fill_strategy > spec.strategy > 'auto'.
+    // - 'dom': direct structured <p> DOM write path (bypasses execCommand).
+    // - 'execCommand': strict Selection + execCommand path (fails closed on verify_mismatch).
+    // - 'auto' (default): try execCommand first; smoothly fall back to 'dom' on unavailability or verify_mismatch.
     const ceAttr = getAttr(el, 'contenteditable');
     const isEditable =
       ceAttr === '' || (ceAttr && ceAttr.toLowerCase() === 'true') || Boolean(domGet(el, 'isContentEditable'));
-    const preferDom = opts && opts.strategy === 'dom';
+    const preferDom = fillStrategy === 'dom';
+    const strictExecCommand = fillStrategy === 'execCommand';
+    let fallbackFrom = null;
+    let fallbackReason = null;
+
     if (
       !preferDom &&
       isEditable &&
@@ -3408,7 +3454,14 @@
 
       if (threw && inserted) {
         return maybeAttachDiff(
-          { ok: false, ref: assignRef(el), paragraphs: lines.length, method: 'execCommand', reason: 'exec_threw_partial' },
+          {
+            ok: false,
+            error: 'exec_threw_partial',
+            reason: 'exec_threw_partial',
+            ref: assignRef(el),
+            paragraphs: lines.length,
+            method: 'execCommand',
+          },
           opts
         );
       }
@@ -3473,14 +3526,26 @@
             opts
           );
         }
-        return maybeAttachDiff(
-          { ok: false, ref: assignRef(el), paragraphs: lines.length, method: 'execCommand', reason: 'verify_mismatch' },
-          opts
-        );
+        if (strictExecCommand) {
+          return maybeAttachDiff(
+            {
+              ok: false,
+              error: 'verify_mismatch',
+              reason: 'verify_mismatch',
+              ref: assignRef(el),
+              paragraphs: lines.length,
+              method: 'execCommand',
+            },
+            opts
+          );
+        }
+        // Unpinned default ('auto'): smoothly fall back to the built-in structured <p> DOM write path.
+        fallbackFrom = 'execCommand';
+        fallbackReason = 'verify_mismatch';
       }
     }
 
-    // Spec-ordered fallback for headless DOMs or editors where execCommand is unavailable:
+    // Spec-ordered fallback for headless DOMs, explicit 'dom' strategy, or unpinned execCommand fallback:
     // dispatch beforeinput before mutating children, then input + change.
     const InputEv = win.InputEvent || win.Event;
     try {
@@ -3524,14 +3589,22 @@
     }
     el.dispatchEvent(new win.Event('change', { bubbles: true, composed: true }));
 
-    return maybeAttachDiff({ ok: true, ref: assignRef(el), paragraphs: lines.length, method: 'dom' }, opts);
+    const domRes = { ok: true, ref: assignRef(el), paragraphs: lines.length, method: 'dom' };
+    if (fallbackFrom) {
+      domRes.fallback_from = fallbackFrom;
+      if (fallbackReason) domRes.fallback_reason = fallbackReason;
+    }
+    return maybeAttachDiff(domRes, opts);
   }
 
   function dispatchMouseSequence(target, opts) {
     const el = resolveTargetEl(target, opts);
     if (!el) return maybeAttachDiff({ ok: false, error: 'TARGET_NOT_FOUND' }, opts);
     if (isBlockedByReadOnly(opts)) {
-      return maybeAttachDiff({ ok: false, error: 'READ_ONLY_MODE', ref: assignRef(el), rect: getViewportRect(el) }, opts);
+      return maybeAttachDiff(
+        { ok: false, error: 'READ_ONLY_MODE', ref: assignRef(el), rect: serializeViewportRect(getViewportRect(el)) },
+        opts
+      );
     }
 
     const win = getOwnerWin(el);
@@ -3673,11 +3746,14 @@
       items.find((o) => cleanText(domGet(o, 'textContent') || '') === wanted) ||
       items.find((o) => getAttr(o, 'aria-label') !== null && cleanText(getAttr(o, 'aria-label') || '') === wanted);
     if (!matchedItem && allowCI) {
-      matchedItem = items.find(
-        (o) =>
+      matchedItem = items.find((o) => {
+        const v = attrVal(o);
+        return (
+          (v !== null && v.toLowerCase() === wantedLower) ||
           cleanText(domGet(o, 'textContent') || '').toLowerCase() === wantedLower ||
           (getAttr(o, 'aria-label') !== null && cleanText(getAttr(o, 'aria-label') || '').toLowerCase() === wantedLower)
-      );
+        );
+      });
     }
     if (!matchedItem) {
       return maybeAttachDiff({ ok: false, error: 'OPTION_NOT_FOUND', ref: assignRef(el), wanted }, opts);
@@ -4366,9 +4442,13 @@
   function showOverlay(opts) {
     const options = opts || {};
     const doc = global.document;
-    if (!doc) return { ok: false, annotated: 0, truncated: false, refs: [] };
+    if (!doc) {
+      return { ok: false, error: 'DOCUMENT_UNAVAILABLE', reason: 'document_unavailable', annotated: 0, truncated: false, refs: [] };
+    }
     const host = domGet(doc, 'documentElement') || domGet(doc, 'body');
-    if (!host) return { ok: false, annotated: 0, truncated: false, refs: [] };
+    if (!host) {
+      return { ok: false, error: 'HOST_NOT_FOUND', reason: 'host_not_found', annotated: 0, truncated: false, refs: [] };
+    }
 
     hideOverlay();
 
