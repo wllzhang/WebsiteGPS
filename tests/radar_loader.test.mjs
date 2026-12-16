@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { Window } from 'happy-dom';
 import { getRadarPath, getRadarSource, getRadarStats, minifyBrowserJs } from '../core/radar_loader.mjs';
-import { runCli } from '../core/cli.mjs';
+import { runDoctor } from '../scripts/doctor.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -137,37 +137,23 @@ describe('core/radar_loader.mjs (Zero-Dependency Driver Loader & ASI-Safe Minifi
     }
   });
 
-  it('exposes CLI `radar` metadata, --path --raw, --print --minify --raw, and doctor minified stats', () => {
-    const meta = runCli(['radar']);
-    assert.equal(meta.exitCode, 0);
-    assert.equal(meta.envelope.data.script, undefined, 'Default `radar` must NOT dump JS source into LLM context');
-    assert.ok(meta.envelope.data.minified_bytes < meta.envelope.data.raw_bytes);
+  it('exposes radar stats, disk path, minified source, and doctor minified metrics cleanly', () => {
+    const stats = getRadarStats();
+    assert.ok(stats.minified_bytes < stats.raw_bytes);
+    assert.equal(fs.existsSync(getRadarPath()), true);
+    assert.ok(getRadarSource({ minify: true }).length < getRadarSource({ minify: false }).length);
 
-    const pathRaw = runCli(['radar', '--path', '--raw']);
-    assert.equal(pathRaw.exitCode, 0);
-    assert.equal(pathRaw.output, getRadarPath());
-
-    const minRaw = runCli(['radar', '--print', '--minify', '--raw']);
-    assert.equal(minRaw.exitCode, 0);
-    assert.equal(minRaw.output, getRadarSource({ minify: true }));
-
-    // Flag validation & --raw=false truthiness
-    assert.equal(runCli(['radar', '--path', '--print']).exitCode, 2);
-    assert.equal(runCli(['radar', '--minify']).exitCode, 2);
-    assert.equal(runCli(['radar', '--raw']).exitCode, 2);
-    const notRaw = runCli(['radar', '--print', '--raw=false']);
-    assert.equal(notRaw.exitCode, 0);
-    assert.doesNotThrow(() => JSON.parse(notRaw.output), '--raw=false must return JSON envelope, not raw JS');
-
-    const doc = runCli(['doctor']);
+    const doc = runDoctor();
     assert.equal(doc.exitCode, 0);
-    assert.ok(doc.envelope.data.checks.dom_radar_minified_bytes > 0);
-    assert.ok(doc.envelope.data.checks.dom_radar_minify_savings_pct >= 15);
+    assert.ok(doc.data.checks.dom_radar_minified_bytes > 0);
+    assert.ok(doc.data.checks.dom_radar_minify_savings_pct >= 15);
   });
 
-  it('package.json maintains zero runtime dependencies, valid exports map, and clean npm files whitelist', () => {
+  it('package.json maintains zero runtime dependencies, no CLI bin wrapper, valid exports map, and clean npm files whitelist', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
     assert.equal(pkg.dependencies, undefined, 'Zero runtime dependencies hard constraint');
+    assert.equal(pkg.bin, undefined, 'No CLI bin wrapper allowed');
+    assert.equal(pkg.exports['./cli'], undefined, 'No ./cli export allowed');
     assert.ok(Array.isArray(pkg.files) && pkg.files.includes('core/') && pkg.files.includes('sites/'));
     assert.equal(pkg.files.includes('tests/'), false, 'tests/ must not be published in npm files whitelist');
     assert.ok(pkg.exports && typeof pkg.exports === 'object');

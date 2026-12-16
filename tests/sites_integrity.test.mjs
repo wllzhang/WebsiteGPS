@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listSites, loadSite, loadSiteGuide } from '../core/bridge_utils.mjs';
-import { runCli } from '../core/cli.mjs';
+import { runDoctor } from '../scripts/doctor.mjs';
 import { buildSkillBundle } from '../scripts/build-skill-bundle.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -55,8 +55,9 @@ function findForbiddenKeys(obj, forbidden, trail = '', hits = []) {
   return hits;
 }
 
-describe('Flat 9x2 Static Sites Atlas & Minimal CLI Integrity', () => {
-  it('contains EXACTLY 9 active sites x 2 static files = 18 files and ZERO .js files under sites/', () => {
+describe('Flat 9x2 Static Sites Atlas & Pure Library Integrity', () => {
+  it('contains EXACTLY 9 active sites x 2 static files = 18 files, ZERO .js files under sites/, and ZERO core/cli.mjs', () => {
+    assert.equal(fs.existsSync(path.join(REPO_ROOT, 'core', 'cli.mjs')), false, 'core/cli.mjs must be removed');
     assert.equal(fs.existsSync(path.join(SITES_DIR, 'registry.json')), false);
     for (const removed of FORBIDDEN_REMOVED_SITES) {
       assert.equal(fs.existsSync(path.join(SITES_DIR, ...removed.split('/'))), false, `Removed site must not exist: sites/${removed}`);
@@ -66,10 +67,6 @@ describe('Flat 9x2 Static Sites Atlas & Minimal CLI Integrity', () => {
     assert.equal(allFiles.length, 18, `Expected EXACTLY 18 files under sites/, found ${allFiles.length}`);
     assert.deepEqual(allFiles.filter((f) => /\.(?:m?js)$/.test(f)), [], 'ZERO .js/.mjs files allowed under sites/');
     assert.deepEqual(listSites(REPO_ROOT), EXPECTED_SITES);
-
-    const listRes = runCli(['list', '--sites-dir', SITES_DIR]);
-    assert.equal(listRes.exitCode, 0);
-    assert.deepEqual(listRes.envelope.data.sites.map((s) => s.id).sort(), EXPECTED_SITES);
   });
 
   it('every site leaf has crisp GUIDE.md + clean bloat-free selectors.json with valid pages and locators', async () => {
@@ -97,35 +94,26 @@ describe('Flat 9x2 Static Sites Atlas & Minimal CLI Integrity', () => {
     }
   });
 
-  it('CLI doctor, list, guide, selectors, radar, and build-skill-bundle all succeed cleanly', () => {
-    const doc = runCli(['doctor']);
+  it('scripts/doctor.mjs and build-skill-bundle succeed cleanly without core/cli.mjs', async () => {
+    const doc = runDoctor(SITES_DIR);
     assert.equal(doc.exitCode, 0);
-    assert.equal(doc.envelope.data.healthy, true);
-    assert.equal(doc.envelope.data.sites_count, 9);
-    assert.equal(doc.envelope.data.files_checked, 18);
-    assert.deepEqual(doc.envelope.data.errors, []);
+    assert.equal(doc.data.healthy, true);
+    assert.equal(doc.data.sites_count, 9);
+    assert.equal(doc.data.files_checked, 18);
+    assert.deepEqual(doc.data.errors, []);
 
-    const filtered = runCli(['list', '--site', 'douyin.com']);
-    assert.equal(filtered.exitCode, 0);
-    assert.deepEqual(filtered.envelope.data.sites.map((s) => s.id), ['douyin.com/creator']);
+    const guide = await loadSiteGuide(REPO_ROOT, 'douyin.com/creator');
+    assert.ok(guide.includes('688px') || guide.includes('689px'));
 
-    const guideRaw = runCli(['guide', 'douyin.com/creator', '--raw']);
-    assert.equal(guideRaw.exitCode, 0);
-    assert.ok(guideRaw.output.includes('688px') || guideRaw.output.includes('689px'));
-
-    const selPage = runCli(['selectors', 'douyin.com/creator', '--page', 'upload_publish']);
-    assert.equal(selPage.exitCode, 0);
-    assert.ok(selPage.envelope.data.locators.title_input);
-
-    const help = runCli(['--help']);
-    assert.equal(help.exitCode, 0);
-    assert.match(help.output, /WebsiteGPS CLI/);
+    const douyin = await loadSite(REPO_ROOT, 'douyin.com/creator');
+    assert.ok(douyin.pages.upload_publish.locators.title_input);
 
     const tmpOut = fs.mkdtempSync(path.join(os.tmpdir(), 'wgps-bundle-'));
     try {
       const built = buildSkillBundle(tmpOut);
       assert.equal(built.ok, true);
       assert.equal(fs.existsSync(path.join(tmpOut, 'core', 'dom_radar.js')), true);
+      assert.equal(fs.existsSync(path.join(tmpOut, 'core', 'cli.mjs')), false);
       assert.equal(fs.existsSync(path.join(tmpOut, 'sites', 'douyin.com', 'creator', 'selectors.json')), true);
       assert.equal(fs.existsSync(path.join(tmpOut, 'sites', 'douyin.com', 'creator', 'GUIDE.md')), true);
     } finally {

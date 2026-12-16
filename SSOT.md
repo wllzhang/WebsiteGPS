@@ -32,7 +32,7 @@ WebsiteGPS 只做两件高价值的事，绝不膨胀：
 
 ## 3. 活跃模块清单
 
-### `core/`（8 个精简零依赖模块）
+### `core/`（7 个精简零依赖库模块，无 CLI 外壳）
 | 模块 | 职责 |
 | :--- | :--- |
 | `core/dom_radar.js` | 纯 W3C 浏览器内雷达：`domGet`/`domCall`、多根遍历（Shadow DOM / `<slot>` / 同源 `<iframe>`）、4 类确定性定位原语、`audit`/`aim`、精简 `snapshot`（含 `indexed_text`）/`find`、正交交互原语、`settle`、`showOverlay`、`netTap*` |
@@ -41,7 +41,6 @@ WebsiteGPS 只做两件高价值的事，绝不膨胀：
 | `core/human_motion.mjs` | Bezier 轨迹、跨 OS 滚轮刻度、按键与 CJK IME 节奏规划 |
 | `core/radar_loader.mjs` | 磁盘加载、SHA-256 校验、ASI 安全压缩器与 `dom_hints` 配置脚本构建 |
 | `core/errors.mjs` | 5 类结构化错误码与 Unix sysexits 退出码映射 |
-| `core/cli.mjs` | 极简 CLI：`list` / `guide` / `selectors` / `radar` / `env-check` / `doctor` / `--help` |
 
 ### `sites/`（9 个活跃生产站点 × 2 静态文件 = 18 文件）
 - 创作者后台：`bilibili.com/member`, `douyin.com/creator`, `weixin.qq.com/channels`, `weixin.qq.com/mp`, `xiaohongshu.com/creator`
@@ -52,7 +51,7 @@ WebsiteGPS 只做两件高价值的事，绝不膨胀：
 
 ## 4. 事件驱动维护 SOP
 
-1. 业务脚本遇到平台改版 → 先读 `node core/cli.mjs guide <siteId> --raw` 并用 `window.__gps.audit()` + `snapshot({ format: 'indexed_text' })` 定位失效槽位。
+1. 业务脚本遇到平台改版 → 直接读 `sites/<siteId>/GUIDE.md` 并用 `window.__gps.audit()` + `snapshot({ format: 'indexed_text' })` / `find()` / `netTapStart()` 定位失效槽位。
 2. 更新对应 `sites/<siteId>/` 的 `GUIDE.md` 与 `selectors.json`（禁哈希类名、禁膨胀字段、禁 `.js`、禁凭据或本地路径）。
 3. 本地执行 `npm run doctor && npm test`，通过后提交推送 `main` 并经 Skills Manager 同步。
 4. 若修改了 `core/dom_radar.js` 或 `core/bridge_utils.mjs`，结案时必须提醒在真实浏览器会话中做一次端到端冒烟验证。

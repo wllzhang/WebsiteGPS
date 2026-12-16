@@ -14,16 +14,16 @@ Its job is helping developers and coding agents **build and repair deterministic
 | Scenario | Action |
 | :--- | :--- |
 | **One-off simple browsing** | Use your bare browser driver directly. |
-| **Building or repairing a deterministic script for a mapped portal** | Run `node core/cli.mjs guide <siteId> --raw` to read real pitfalls, load `selectors.json` via `core/bridge_utils.mjs` (`loadSite`), and reuse `core/dom_radar.js`, `env_probe.js`, `env_guard.mjs`, and `human_motion.mjs`. |
-| **Debugging an unmapped complex DOM (Shadow DOM / iframes / overlays)** | Inject `core/dom_radar.js` from disk and use `snapshot({ format: 'indexed_text' })`, `showOverlay()`, `settle()`, or `netTapStart()`. |
+| **Building or repairing a deterministic script for a mapped portal** | Read `sites/<siteId>/GUIDE.md` directly for real pitfalls, load `sites/<siteId>/selectors.json` via `core/bridge_utils.mjs` (`loadSite`), and reuse `core/dom_radar.js`, `env_probe.js`, `env_guard.mjs`, and `human_motion.mjs`. |
+| **Exploring or debugging an unmapped complex DOM (Shadow DOM / iframes / overlays)** | Inject `core/dom_radar.js` from disk via your browser driver and use `snapshot({ format: 'indexed_text' })`, `find()`, `showOverlay()`, `settle()`, or `netTapStart()` / `netTapDump()`. |
 
 ## Site Drift 5-Minute Repair SOP
 
 When a downstream deterministic CLI breaks after a portal UI update:
 
-1. **Read known pitfalls first**: `node core/cli.mjs guide <siteId> --raw`.
+1. **Read known pitfalls first**: read `sites/<siteId>/GUIDE.md` and `sites/<siteId>/selectors.json` directly from disk.
 2. **Audit live DOM deterministically**: inject `core/dom_radar.js` from disk and run `window.__gps.audit(site.pages.<pageId>.locators)` to pinpoint the exact broken slot(s).
-3. **Inspect live DOM**: use `window.__gps.snapshot({ format: 'indexed_text' })`, `showOverlay()`, or `netTapStart()` to identify stable semantic selectors (`data-testid`, `role_name`, `anchored`, `text_bounds`, or hash-free semantic CSS).
+3. **Explore live DOM**: use `window.__gps.snapshot({ format: 'indexed_text' })`, `find()`, `showOverlay()`, or `netTapStart()` / `netTapDump()` to identify stable semantic selectors (`data-testid`, `role_name`, `anchored`, `text_bounds`, or hash-free semantic CSS).
 4. **Update static map first, never patch `core/` for one site**: update `sites/<siteId>/GUIDE.md` and `sites/<siteId>/selectors.json` (zero hash classes, zero bloat keys, zero `.js` files under `sites/`).
 5. **Verify & sync**: run `npm run doctor && npm test`, commit/push `main`, sync via Skills Manager, then re-verify the downstream script.
 
@@ -39,15 +39,13 @@ When a downstream deterministic CLI breaks after a portal UI update:
    - Never treat bare `.weui-desktop-dialog` / `[role="dialog"]` as active without verifying computed visibility and non-zero bounding rect.
    - Honor human checkpoints (`geetest_captcha_gate`, `admin_qr_verify_gate`, SMS OTP).
 
-## CLI Cheat-Sheet (`node core/cli.mjs --help`)
+## Node ESM Bridge Cheat-Sheet (`core/bridge_utils.mjs`)
 
-```bash
-node core/cli.mjs list [--site <domain>]
-node core/cli.mjs guide <siteId> [--raw]
-node core/cli.mjs selectors <siteId> [--page <pageId>] [--raw]
-node core/cli.mjs radar [--path] [--print] [--minify] [--site <siteId>] [--raw]
-node core/cli.mjs env-check --signals <file> [--site <id>] [--region <auto|cn|global>] [--strict] [--report]
-node core/cli.mjs doctor
+```js
+import {
+  resolveWebsiteGpsHome, listSites, loadSite, loadSiteGuide,
+  isAuthRedirectUrl, injectDomRadar, runPageEnvCheck, createCdpMotionAdapter,
+} from './core/bridge_utils.mjs';
 ```
 
 ## In-Page `window.__gps` Cheat-Sheet

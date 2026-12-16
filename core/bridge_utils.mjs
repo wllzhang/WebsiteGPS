@@ -16,10 +16,10 @@ export const EXIT_ARGUMENT_ERROR = EXIT_CODES.ARGUMENT_ERROR;
 export const EXIT_EMPTY_RESULT = EXIT_CODES.EMPTY_RESULT;
 export const EXIT_AUTH_REQUIRED = EXIT_CODES.AUTH_REQUIRED;
 export const EXIT_SECURITY_BLOCK = EXIT_CODES.SECURITY_BLOCK;
-export const MINIMAL_CORE_FILES = Object.freeze(['core/cli.mjs', 'core/dom_radar.js']);
+export const MINIMAL_CORE_FILES = Object.freeze(['core/dom_radar.js', 'core/bridge_utils.mjs']);
 export const REQUIRED_CORE_FILES = Object.freeze([
   'core/dom_radar.js', 'core/bridge_utils.mjs', 'core/env_guard.mjs',
-  'core/env_probe.js', 'core/human_motion.mjs', 'core/errors.mjs', 'core/cli.mjs',
+  'core/env_probe.js', 'core/human_motion.mjs', 'core/errors.mjs',
 ]);
 
 const expandHome = (raw, home = os.homedir()) => {

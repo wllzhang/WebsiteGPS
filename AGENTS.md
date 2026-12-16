@@ -6,16 +6,15 @@ Pure W3C/CDP browser DOM toolkit (`core/`) and flat 9×2 static site selector & 
 
 ## Directory Layout
 
-- `core/` — 8 zero-dependency, 100% website-agnostic modules:
+- `core/` — 7 zero-dependency, 100% website-agnostic library modules (no CLI wrapper):
   - `dom_radar.js` — Single-file browser IIFE mounted non-enumerably at `window.__gps`: prototype-safe `domGet`/`domCall`, multi-root Shadow DOM / `<slot>` / same-origin `<iframe>` traversal, 4 deterministic locator primitives (`css`, `role_name`, `anchored`, `text_bounds`), deterministic `audit()`/`aim()`, compact `snapshot` (JSON + `indexed_text`)/`find`, orthogonal interaction atoms (`setControlledValue`, `fillRichParagraphs`, `selectOption`, `dispatchMouseSequence`, `waitVisible`, `waitGone`, `waitEnabled`, `settle`, `probeFloatingFeedback`), `showOverlay`/`hideOverlay`, `netTapStart`/`netTapStop`/`netTapDump`/`inferShape`, opt-in `configure(domHints)` & `dispose()`.
   - `bridge_utils.mjs` — Minimal read-only bridge (`resolveWebsiteGpsHome`, `listSites`, `loadSite`, `loadSiteGuide`, `collectPageLocators`, `extractRejectedSelectors`, pure-memory `isAuthRedirectUrl`, URL/log redaction, `evalTopLevelScript`, `injectDomRadar`, `injectScriptSource`, `waitForDomSettle`, `runPageEnvCheck`, `createCdpMotionAdapter`, `loadWebsiteGpsCore`).
   - `radar_loader.mjs` — Disk-path loader, SHA-256 hashing, ASI-safe JS minifier, `dom_hints` loader/configure helper.
   - `env_probe.js` & `env_guard.mjs` — Read-only zero-DOM-mutation environment probe and risk evaluator.
   - `human_motion.mjs` — Bezier pointer arcs, cross-OS wheel notches, keystroke & CJK IME pacing.
   - `errors.mjs` — 5 typed error codes (`ARGUMENT_ERROR`, `EMPTY_RESULT`, `AUTH_REQUIRED`, `SECURITY_BLOCK`, `EVAL_ERROR`).
-  - `cli.mjs` — Minimal CLI (`list | guide | selectors | radar | env-check | doctor | --help`).
 - `sites/` — Exactly 9 active production site leaves × 2 static files = 18 files (`GUIDE.md` + `selectors.json`), ZERO `.js` files.
-- `scripts/` — `run-tests.mjs` and `build-skill-bundle.mjs`.
+- `scripts/` — `doctor.mjs`, `run-tests.mjs`, and `build-skill-bundle.mjs`.
 - `tests/` — Offline test suites (`node --test`, `happy-dom` devDependency only), anchored by permanent gates `tests/core_purity.test.mjs` and `tests/sites_integrity.test.mjs`.
 
 ## Verification Commands

@@ -5,9 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
 import { evaluateEnvSignals } from '../core/env_guard.mjs';
-import { getRadarSource } from '../core/radar_loader.mjs';
+import { getRadarSource, loadSiteDomHints } from '../core/radar_loader.mjs';
 import { injectDomRadar, loadSite, runPageEnvCheck } from '../core/bridge_utils.mjs';
-import { runCli } from '../core/cli.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -527,11 +526,11 @@ describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / l
     assert.deepEqual(stdRes, { injected: false, reused: true });
     assert.equal(configuredPayloads.length, 0);
 
-    // 4. CLI radar --site propagates dom_hints cleanly
-    const cliRadarSite = runCli(['radar', '--print', '--minify', '--site', 'google.com/flow', '--sites-dir', SITES_DIR]);
-    assert.equal(cliRadarSite.exitCode, 0);
-    assert.ok(cliRadarSite.envelope.data.dom_hints.overlay_containers.includes('cdk-overlay'));
-    assert.ok(cliRadarSite.envelope.data.script.includes('cdk-overlay'));
+    // 4. radar_loader loadSiteDomHints + getRadarSource propagates dom_hints cleanly
+    const flowHints = loadSiteDomHints(SITES_DIR, 'google.com/flow');
+    assert.ok(flowHints.overlay_containers.includes('cdk-overlay'));
+    const flowRadarMin = getRadarSource({ minify: true, domHints: flowHints });
+    assert.ok(flowRadarMin.includes('cdk-overlay'));
 
     // 5. env_guard resolves region strictly from metadata/site list (zero hardcoded domain guessing)
     const baseSignals = {

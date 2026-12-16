@@ -16,17 +16,13 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "bin": {
-    "websitegps": "./core/cli.mjs"
-  },
   "exports": {
     ".": "./core/bridge_utils.mjs",
     "./bridge-utils": "./core/bridge_utils.mjs",
     "./radar": "./core/radar_loader.mjs",
     "./errors": "./core/errors.mjs",
     "./env-guard": "./core/env_guard.mjs",
-    "./human-motion": "./core/human_motion.mjs",
-    "./cli": "./core/cli.mjs"
+    "./human-motion": "./core/human_motion.mjs"
   },
   "files": [
     "core/",
@@ -38,7 +34,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "doctor": "node ./core/cli.mjs doctor",
+    "doctor": "node ./scripts/doctor.mjs",
     "test": "node ./scripts/run-tests.mjs",
     "skill:bundle": "node ./scripts/build-skill-bundle.mjs"
   },

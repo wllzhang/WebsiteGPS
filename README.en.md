@@ -16,7 +16,7 @@ WebsiteGPS is split into two strictly decoupled layers:
    - `core/bridge_utils.mjs`: Zero-dependency read-only bridge layer (`loadSite`, `loadSiteGuide`, `listSites`, pure-memory `isAuthRedirectUrl` with exact exit-77 auth detection, traversal-safe asset loaders, top-level CDP script injection `injectDomRadar` / `injectScriptSource`, native `createCdpMotionAdapter`, and sensitive URL/log redaction).
    - `core/env_probe.js` & `core/env_guard.mjs`: Zero-DOM-mutation, zero-window-footprint environment risk probe & evaluator.
    - `core/human_motion.mjs`: Bezier pointer arcs, cross-OS wheel notches, and keystroke / CJK IME pacing.
-   - `core/radar_loader.mjs`, `core/errors.mjs`, `core/cli.mjs`: ASI-safe lexical minifier, typed error taxonomy, and minimal CLI.
+   - `core/radar_loader.mjs`, `core/errors.mjs`: ASI-safe lexical minifier and typed error taxonomy.
 
 2. **`sites/` — 9 Production-Verified Flat Static Site Atlases (9 × 2 = 18 files, ZERO `.js` files)**
    - Each site leaf contains ONLY `GUIDE.md` (merged real-world pitfalls) and `selectors.json` (`domains`, `auth`, `dom_hints`, `shared_locators`, and `pages` with `primary` + unwrapped `fallbacks` + `rejected` guardrails — zero `fingerprint`/`description`/`hits`/`status` bloat).
@@ -35,23 +35,17 @@ Enforced permanently in CI by [`tests/core_purity.test.mjs`](tests/core_purity.t
 
 ## Quick Start
 
+```js
+import { listSites, loadSite, loadSiteGuide, injectDomRadar, isAuthRedirectUrl } from './core/bridge_utils.mjs';
+
+console.log(listSites());                                    // 9 active site IDs
+const guide = await loadSiteGuide(null, 'douyin.com/creator');
+const site  = await loadSite(null, 'douyin.com/creator');    // domains / auth / dom_hints / pages / locators
+const auth  = isAuthRedirectUrl(currentUrl, site);           // pure-memory auth redirect check (exitCode: 77)
+await injectDomRadar(page);                                  // top-level CDP inject + opt-in configure(dom_hints)
+```
+
 ```bash
-# List the 9 active sites and their pages
-node core/cli.mjs list
-
-# Read a site's merged pitfall guide
-node core/cli.mjs guide douyin.com/creator --raw
-
-# Read a site's or page's selectors.json
-node core/cli.mjs selectors douyin.com/creator --page upload_publish --raw
-
-# Locate or print minified dom_radar.js (with optional site dom_hints)
-node core/cli.mjs radar --path --raw
-node core/cli.mjs radar --print --minify --site google.com/flow
-
-# Evaluate browser environment probe signals
-node core/cli.mjs env-check --signals signals.json --report
-
 # Run repository doctor and offline tests
 npm run doctor
 npm test

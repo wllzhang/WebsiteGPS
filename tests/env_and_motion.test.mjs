@@ -24,7 +24,6 @@ import {
   resolveHumanConfig,
   splitHumanPhrases,
 } from '../core/human_motion.mjs';
-import { runCli } from '../core/cli.mjs';
 
 const RADAR_SRC = fs.readFileSync(path.resolve('core/dom_radar.js'), 'utf8');
 const PROBE_SRC = getEnvProbeScript();
@@ -359,48 +358,33 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
     assert.ok(standalone.aimDelayMs > 0 && standalone.holdMs > 0);
   });
 
-  it('CLI env-check evaluates signal JSON, formats report, prints probe, and blocks on critical risks', () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wgps-env-'));
-    try {
-      const sigPath = path.join(tmpDir, 'signals.json');
-      fs.writeFileSync(
-        sigPath,
-        JSON.stringify({
-          url: 'https://creator.douyin.com/creator-micro/content/upload',
-          engine: 'chromium',
-          webdriver: true,
-          cdpConsoleLeak: false,
-          automationGlobals: [],
-          hasChromeObject: true,
-          pluginsLength: 4,
-          visibilityState: 'visible',
-          hasFocus: true,
-          outerWidth: 1440,
-          outerHeight: 900,
-          innerWidth: 1440,
-          innerHeight: 820,
-          languages: ['zh-CN'],
-          timezone: 'Asia/Shanghai',
-          hardwareConcurrency: 12,
-        })
-      );
+  it('env_guard evaluates signal JSON, formats report, exports probe script, and blocks on critical risks', () => {
+    const probeScript = getEnvProbeScript();
+    assert.ok(Buffer.byteLength(probeScript, 'utf8') > 500);
 
-      const probeRes = runCli(['env-check', '--print-probe']);
-      assert.equal(probeRes.exitCode, 0);
-      assert.ok(probeRes.envelope.data.bytes > 500);
+    const signals = {
+      url: 'https://creator.douyin.com/creator-micro/content/upload',
+      engine: 'chromium',
+      webdriver: true,
+      cdpConsoleLeak: false,
+      automationGlobals: [],
+      hasChromeObject: true,
+      pluginsLength: 4,
+      visibilityState: 'visible',
+      hasFocus: true,
+      outerWidth: 1440,
+      outerHeight: 900,
+      innerWidth: 1440,
+      innerHeight: 820,
+      languages: ['zh-CN'],
+      timezone: 'Asia/Shanghai',
+      hardwareConcurrency: 12,
+    };
 
-      const reportRes = runCli(['env-check', '--signals', sigPath, '--report']);
-      assert.equal(reportRes.exitCode, 0);
-      assert.equal(reportRes.envelope.data.status, 'critical');
-      assert.equal(reportRes.envelope.data.blocked, true);
-      assert.match(reportRes.output, /WebsiteGPS Environment Risk Report/);
-
-      const blockedRes = runCli(['env-check', '--signals', sigPath, '--fail-on-block']);
-      assert.equal(blockedRes.exitCode, 78); // SECURITY_BLOCK
-      assert.equal(blockedRes.envelope.error.code, 'SECURITY_BLOCK');
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
+    const report = evaluateEnvSignals(signals);
+    assert.equal(report.status, 'critical');
+    assert.equal(report.blocked, true);
+    assert.match(formatEnvReport(report), /WebsiteGPS Environment Risk Report/);
   });
 
   it('dom_radar.js supports i18n on anchored locators cleanly', () => {

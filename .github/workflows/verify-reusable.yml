@@ -33,10 +33,6 @@ jobs:
       - name: Install dev dependencies
         run: npm ci
 
-      - name: Verify executable CLI shebang and LF line endings (POSIX)
-        if: runner.os != 'Windows'
-        run: ./core/cli.mjs --help > /dev/null
-
       - name: Run repository doctor (core files, active sites JSON, hygiene)
         run: npm run doctor
 

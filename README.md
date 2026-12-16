@@ -16,7 +16,7 @@ WebsiteGPS 分成严格解耦的两层：
    - `core/bridge_utils.mjs`：零依赖只读桥接层（`loadSite`、`loadSiteGuide`、`listSites`、纯内存 `isAuthRedirectUrl` 精确退出码 `77` 鉴权检测、路径防逃逸加载、顶层 CDP 注入 `injectDomRadar` / `injectScriptSource`、原生 `createCdpMotionAdapter` 与敏感日志脱敏）。
    - `core/env_probe.js` & `core/env_guard.mjs`：零 DOM 变更、零 `window` 残留环境风险探针与评估器。
    - `core/human_motion.mjs`：拟人轨迹、滚轮刻度与按键/CJK IME 节奏规划器。
-   - `core/radar_loader.mjs`、`core/errors.mjs`、`core/cli.mjs`：ASI 安全压缩器、结构化错误码与极简 CLI。
+   - `core/radar_loader.mjs`、`core/errors.mjs`：ASI 安全压缩器与结构化错误码。
 
 2. **`sites/` — 9 个真实生产验证的纯静态站点图谱（9 × 2 = 18 个文件，0 个 `.js`）**
    - 每个站点目录严格只有 2 个静态文件：`GUIDE.md`（合并后的全部实测踩坑笔记）+ `selectors.json`（紧凑的 `domains` / `auth` / `dom_hints` / `shared_locators` / `pages` 选择器与 `rejected` 护栏，零 `fingerprint`/`description`/`hits`/`status` 膨胀）。
@@ -51,23 +51,17 @@ WebsiteGPS 分成严格解耦的两层：
 
 ## 快速开始
 
+```js
+import { listSites, loadSite, loadSiteGuide, injectDomRadar, isAuthRedirectUrl } from './core/bridge_utils.mjs';
+
+console.log(listSites());                                    // 9 个活跃站点 ID
+const guide = await loadSiteGuide(null, 'douyin.com/creator');
+const site  = await loadSite(null, 'douyin.com/creator');    // domains / auth / dom_hints / pages / locators
+const auth  = isAuthRedirectUrl(currentUrl, site);           // 纯内存鉴权跳页检测 (exitCode: 77)
+await injectDomRadar(page);                                  // 顶层 CDP 注入 + 按需自动 configure(dom_hints)
+```
+
 ```bash
-# 查看 9 个活跃站点与页面切片
-node core/cli.mjs list
-
-# 读取站点完整踩坑指南 GUIDE.md
-node core/cli.mjs guide douyin.com/creator --raw
-
-# 读取站点或单页 selectors.json
-node core/cli.mjs selectors douyin.com/creator --page upload_publish --raw
-
-# 获取 dom_radar.js 路径或压缩源码（可选附带站点 dom_hints）
-node core/cli.mjs radar --path --raw
-node core/cli.mjs radar --print --minify --site google.com/flow
-
-# 评估环境探针信号
-node core/cli.mjs env-check --signals signals.json --report
-
 # 运行仓库自检与离线测试
 npm run doctor
 npm test
