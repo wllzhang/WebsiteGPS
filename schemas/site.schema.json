@@ -96,6 +96,52 @@
         "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
       }
     },
+    "locale_region": {
+      "type": "string",
+      "enum": ["cn", "global"],
+      "description": "Optional regional environment profile for env_guard locale/proxy consistency checks."
+    },
+    "multi_locale": {
+      "type": "boolean",
+      "description": "When true, validator warns on single-language primary CSS attribute selectors (aria-label/placeholder/title)."
+    },
+    "dom_hints": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional site/UI-library DOM hints forwarded to window.__gps.configure(dom_hints). Omit for standard W3C sites.",
+      "properties": {
+        "overlay_containers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "description": "Overlay container class names or prefixes for self-healing cross-layer guards."
+        },
+        "aria_hidden_visible_wrappers": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "description": "Exact class tokens of active visible overlay wrappers that erroneously keep aria-hidden='true'."
+        },
+        "disabled_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "description": "Exact class tokens indicating disabled controls beyond native disabled / aria-disabled."
+        },
+        "feedback_classes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 128 },
+          "description": "Class tokens or prefixes for floating toast/alert/feedback containers."
+        },
+        "hash_class_prefixes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "description": "Optional generated hash-class prefixes treated as volatile bundler classes."
+        }
+      }
+    },
     "status": {
       "type": "string",
       "enum": ["draft", "verified", "deprecated"]

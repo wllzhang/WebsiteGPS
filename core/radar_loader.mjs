@@ -404,6 +404,24 @@ function loadCached(opts = {}) {
   return cacheEntry;
 }
 
+const DOM_HINT_KEYS = [
+  'overlay_containers',
+  'aria_hidden_visible_wrappers',
+  'disabled_classes',
+  'feedback_classes',
+  'hash_class_prefixes',
+];
+
+export function hasDomHints(domHints) {
+  if (!domHints || typeof domHints !== 'object' || Array.isArray(domHints)) return false;
+  return DOM_HINT_KEYS.some((k) => Array.isArray(domHints[k]) && domHints[k].some((s) => typeof s === 'string' && s.trim()));
+}
+
+export function buildRadarConfigureScript(domHints) {
+  if (!hasDomHints(domHints)) return '';
+  return `;(function(g){if(g&&typeof g.configure==='function')g.configure(${JSON.stringify(domHints)});})(typeof window!=='undefined'?window.__gps:globalThis.__gps);\n`;
+}
+
 export function getRadarPath() {
   return RADAR_PATH;
 }
@@ -411,7 +429,10 @@ export function getRadarPath() {
 export function getRadarSource(opts = {}) {
   const wantMin = Boolean(opts.minify);
   const entry = loadCached({ needMin: wantMin });
-  return wantMin ? entry.min : entry.raw;
+  const base = wantMin ? entry.min : entry.raw;
+  const domHints = opts.domHints ?? opts.dom_hints ?? null;
+  if (!hasDomHints(domHints)) return base;
+  return base + buildRadarConfigureScript(domHints);
 }
 
 export function getRadarStats() {

@@ -13,18 +13,6 @@ import { extractRootDomain } from './matcher.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ENV_PROBE_PATH = path.join(__dirname, 'env_probe.js');
 
-const CN_ROOT_DOMAINS = new Set([
-  'bilibili.com',
-  'douyin.com',
-  'fanqienovel.com',
-  'letsign.com',
-  'weixin.qq.com',
-  'xiaohongshu.com',
-  'ximalaya.com',
-  'xueqiu.com',
-  'zhihu.com',
-]);
-
 const SEVERITY_ORDER = { critical: 4, high: 3, medium: 2, low: 1, info: 0 };
 
 let cachedProbeScript = null;
@@ -39,22 +27,103 @@ export function getEnvProbeScript() {
   return cachedProbeScript;
 }
 
-function resolveRegion(region, site, signalUrl) {
-  if (region && region !== 'auto') return String(region).toLowerCase();
-  const candidates = [];
-  if (site) candidates.push(String(site));
+function hostMatchesDomainRule(hostname, rule) {
+  const h = String(hostname || '').toLowerCase();
+  const r = String(rule || '').toLowerCase();
+  if (!h || !r) return false;
+  if (h === r) return true;
+  if (r.startsWith('*.')) {
+    const suffix = r.slice(1);
+    return h.endsWith(suffix) || h === r.slice(2);
+  }
+  return false;
+}
+
+function normalizeRegionToken(val) {
+  if (typeof val !== 'string') return '';
+  const norm = val.trim().toLowerCase();
+  return norm && norm !== 'auto' ? norm : '';
+}
+
+function lookupRegionInRegistry(registry, site, signalUrl) {
+  const entries = Array.isArray(registry)
+    ? registry
+    : Array.isArray(registry?.tiers?.subapps)
+      ? registry.tiers.subapps
+      : [];
+  if (entries.length === 0) return '';
+
+  const siteStr = typeof site === 'string' ? site.trim().toLowerCase() : '';
+  if (siteStr) {
+    const exact = entries.find((e) => e && String(e.id || '').toLowerCase() === siteStr);
+    const exactRegion = normalizeRegionToken(exact?.locale_region);
+    if (exactRegion) return exactRegion;
+
+    const hostOnly = siteStr.split('/')[0];
+    const rootOnly = extractRootDomain(hostOnly);
+    const byRoot = entries.find(
+      (e) =>
+        e &&
+        (String(e.root_domain || '').toLowerCase() === hostOnly ||
+          (rootOnly && String(e.root_domain || '').toLowerCase() === rootOnly)) &&
+        normalizeRegionToken(e.locale_region)
+    );
+    const rootRegion = normalizeRegionToken(byRoot?.locale_region);
+    if (rootRegion) return rootRegion;
+  }
+
   if (signalUrl) {
+    let hostname = '';
     try {
-      const u = new URL(String(signalUrl));
-      candidates.push(u.hostname);
-    } catch {}
+      hostname = new URL(String(signalUrl)).hostname.toLowerCase();
+    } catch {
+      hostname = '';
+    }
+    if (hostname) {
+      const byDomain = entries.find(
+        (e) =>
+          e &&
+          Array.isArray(e.domains) &&
+          e.domains.some((d) => hostMatchesDomainRule(hostname, d)) &&
+          normalizeRegionToken(e.locale_region)
+      );
+      const domRegion = normalizeRegionToken(byDomain?.locale_region);
+      if (domRegion) return domRegion;
+
+      const root = extractRootDomain(hostname);
+      const byRoot = entries.find(
+        (e) =>
+          e &&
+          (String(e.root_domain || '').toLowerCase() === hostname ||
+            (root && String(e.root_domain || '').toLowerCase() === root)) &&
+          normalizeRegionToken(e.locale_region)
+      );
+      const rootRegion = normalizeRegionToken(byRoot?.locale_region);
+      if (rootRegion) return rootRegion;
+    }
   }
-  for (const c of candidates) {
-    const host = c.split('/')[0].toLowerCase();
-    if (CN_ROOT_DOMAINS.has(host)) return 'cn';
-    const root = extractRootDomain(host);
-    if (root && CN_ROOT_DOMAINS.has(root)) return 'cn';
+  return '';
+}
+
+function resolveRegion(opts, signalUrl) {
+  const explicitExpected = normalizeRegionToken(opts.expectedRegion);
+  if (explicitExpected) return explicitExpected;
+
+  const explicitRegion = normalizeRegionToken(opts.region);
+  if (explicitRegion) return explicitRegion;
+
+  const directMetaRegion =
+    normalizeRegionToken(opts.locale_region) ||
+    normalizeRegionToken(opts.localeRegion) ||
+    normalizeRegionToken(opts.siteMeta?.locale_region) ||
+    (opts.site && typeof opts.site === 'object' ? normalizeRegionToken(opts.site.locale_region) : '');
+  if (directMetaRegion) return directMetaRegion;
+
+  if (opts.registry) {
+    const fromReg = lookupRegionInRegistry(opts.registry, opts.site, signalUrl);
+    if (fromReg) return fromReg;
   }
+
   return 'global';
 }
 
@@ -79,17 +148,37 @@ function summarizeFindings(findings) {
  * @param {object} signals - Raw signal object returned by env_probe.js
  * @param {object} [opts]
  * @param {'auto'|'cn'|'global'} [opts.region='auto'] - Locale/proxy expectation profile
- * @param {string} [opts.site=''] - Optional target root domain or subapp key (e.g. 'douyin.com/creator')
+ * @param {'cn'|'global'} [opts.expectedRegion] - Explicit expected locale region (overrides region/metadata)
+ * @param {'cn'|'global'} [opts.locale_region] - Site metadata locale_region (e.g. from site.json)
+ * @param {object} [opts.siteMeta] - Optional site.json metadata object containing `locale_region`
+ * @param {object} [opts.registry] - Optional compiled sites/registry.json for automatic URL/site region lookup
+ * @param {string|object} [opts.site=''] - Optional target root domain, subapp key (e.g. 'example.com/app'), or site.json object
  * @param {object} [opts.env=process.env] - Environment map checked for host proxy variables
  * @param {boolean} [opts.strict=false] - When true, high severity findings also trigger `blocked: true`
  */
-export function evaluateEnvSignals(signals = {}, { region = 'auto', site = '', env = process.env, strict = false } = {}) {
+export function evaluateEnvSignals(
+  signals = {},
+  {
+    region = 'auto',
+    expectedRegion = '',
+    locale_region = '',
+    localeRegion = '',
+    siteMeta = null,
+    registry = null,
+    site = '',
+    env = process.env,
+    strict = false,
+  } = {}
+) {
   const s = signals && typeof signals === 'object' ? signals : {};
   const findings = [];
   const push = (item) => findings.push(item);
 
   const engine = String(s.engine || 'unknown').toLowerCase();
-  const resolvedRegion = resolveRegion(region, site, s.url);
+  const resolvedRegion = resolveRegion(
+    { region, expectedRegion, locale_region, localeRegion, siteMeta, registry, site },
+    s.url
+  );
 
   // 1. Protocol & automation exposure signals
   if (s.webdriver === true) {

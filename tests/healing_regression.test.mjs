@@ -449,7 +449,8 @@ describe('0-Token Self-Healing Mutation Regression & Cross-Locale Margin Guard',
     eClosed.win.close();
   });
 
-  it('blocks Byte/Arco drawer overlay locators (including deeply nested wrappers) from cross-healing onto page chrome', () => {
+  it('blocks Byte/Arco drawer overlay locators (including deeply nested wrappers) from cross-healing onto page chrome when configured via dom_hints', () => {
+    const fanqieSite = JSON.parse(fs.readFileSync(path.resolve('sites/fanqienovel.com/writer/site.json'), 'utf8'));
     for (const wrapperClass of ['byte-drawer-wrapper', 'arco-drawer-wrapper']) {
       // Nest target 16 levels deep inside the drawer wrapper (exceeds old depth=12 cap!)
       const openNested = '<div class="drawer-layer">'.repeat(15);
@@ -464,6 +465,7 @@ describe('0-Token Self-Healing Mutation Regression & Cross-Locale Margin Guard',
         `,
         'zh-CN'
       );
+      eOpen.gps.configure(fanqieSite.dom_hints);
       const savedFp = eOpen.gps.fingerprint('button.cover-confirm-btn');
       assert.ok(savedFp.ancestorSig.length <= 20, 'ancestorSig must obey schema maxItems: 20');
       assert.ok(
@@ -483,6 +485,7 @@ describe('0-Token Self-Healing Mutation Regression & Cross-Locale Margin Guard',
         `,
         'zh-CN'
       );
+      eClosed.gps.configure(fanqieSite.dom_hints);
       const auditRes = eClosed.gps.audit({
         drawer_confirm_btn: {
           description: `Confirm button inside ${wrapperClass}`,
@@ -564,11 +567,13 @@ describe('0-Token Self-Healing Mutation Regression & Cross-Locale Margin Guard',
     eDeep.win.close();
 
     // 2. Deep overlay (>12 levels above button): overlay entry is preserved in sig[0] while keeping length === 12
+    const fanqieSite = JSON.parse(fs.readFileSync(path.resolve('sites/fanqienovel.com/writer/site.json'), 'utf8'));
     const openInner = Array.from({ length: 15 }, (_, i) => `<div class="inner-${i}">`).join('');
     const closeInner = '</div>'.repeat(15);
     const eDeepOv = mountPage(
       `<div class="byte-drawer-wrapper">${openInner}<button class="deep-confirm" type="button">Confirm</button>${closeInner}</div>`
     );
+    eDeepOv.gps.configure(fanqieSite.dom_hints);
     const deepOvFp = eDeepOv.gps.fingerprint('.deep-confirm');
     assert.equal(deepOvFp.ancestorSig.length, 12, 'Deep overlay capture must keep ancestorSig length at 12');
     assert.ok(
@@ -578,7 +583,16 @@ describe('0-Token Self-Healing Mutation Regression & Cross-Locale Margin Guard',
     );
     eDeepOv.win.close();
 
-    // 3. In-page trigger classes (el-popover__reference, ant-dropdown-trigger, ant-modal-close) must NOT be treated as overlays
+    // 2b. Standard W3C deep [role="dialog"] works zero-config without dom_hints
+    const eDeepW3c = mountPage(
+      `<div role="dialog">${openInner}<button class="deep-w3c-confirm" type="button">Confirm</button>${closeInner}</div>`
+    );
+    const deepW3cFp = eDeepW3c.gps.fingerprint('.deep-w3c-confirm');
+    assert.equal(deepW3cFp.ancestorSig.length, 12);
+    assert.equal(deepW3cFp.ancestorSig[0].role, 'dialog', 'Pure W3C role="dialog" must be preserved at sig[0] without configure()');
+    eDeepW3c.win.close();
+
+    // 3. In-page trigger classes (el-popover__reference, ant-dropdown-trigger, ant-modal-close) must NOT be treated as overlays even when configured
     const eTrigger = mountPage(`
       <main>
         <div class="el-popover__reference ant-dropdown-trigger">
@@ -586,6 +600,7 @@ describe('0-Token Self-Healing Mutation Regression & Cross-Locale Margin Guard',
         </div>
       </main>
     `);
+    eTrigger.gps.configure({ overlay_containers: ['el-popover', 'ant-dropdown', 'ant-modal'] });
     const triggerFp = eTrigger.gps.fingerprint('.open-menu-v1');
     eTrigger.win.close();
 

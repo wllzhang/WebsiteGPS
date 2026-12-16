@@ -18,11 +18,10 @@ const MULTI_PART_SUFFIXES = new Set([
   'co.kr', 'or.kr', 'go.kr', 'ne.kr',
   'com.au', 'net.au', 'org.au', 'edu.au', 'gov.au',
   'com.sg', 'com.my', 'com.br', 'com.mx', 'com.ar', 'co.in', 'co.nz', 'co.za',
-  'qq.com', // Special platform root grouping per WebsiteGPS SPEC (weixin.qq.com -> weixin.qq.com if dir exists, handled via candidate chain!)
+  'qq.com', // DNS multi-part platform suffix rule (splits 3-label platform subdomains like *.qq.com at eTLD+2)
 ]);
 
-// Note: weixin.qq.com is explicitly a level-1 root dir in SPEC.md.
-// So root-domain lookup checks exact host segments longest-suffix first against existing dirs
+// Root-domain lookup checks exact host segments longest-suffix first against existing dirs
 // AND falls back to eTLD+1 extraction.
 
 const LOCALE_SEGMENT_RE = /^[a-z]{2,3}(?:[-_][A-Za-z]{2,4})?(?:[-_][A-Za-z0-9]{2,4})?$/;
@@ -460,7 +459,7 @@ export function discoverAllSites(sitesDir) {
 function findRootDomainDir(sitesDir, hostname) {
   const host = hostname.toLowerCase();
   const parts = host.split('.');
-  // Check exact host first (handles e.g. weixin.qq.com), then progressively shorter suffixes down to eTLD+1
+  // Check exact host first (handles multi-part platform roots), then progressively shorter suffixes down to eTLD+1
   for (let i = 0; i <= parts.length - 2; i++) {
     const cand = parts.slice(i).join('.');
     const dir = path.join(sitesDir, cand);
@@ -535,8 +534,8 @@ export function matchUrl(rawUrl, opts = {}) {
   const rootHit = findRootDomainDir(sitesDir, hostname);
   let candidateApps = rootHit ? loadSiteAppsUnderDir(rootHit.dir) : [];
 
-  // If not found by O(1) root dir, check secondary domains (e.g. labs.google under google.com/flow)
-  // AND check auth_redirect_hosts across sites (e.g. sso.douyin.com, accounts.google.com)
+  // If not found by O(1) root dir, check secondary domains listed in site.domains
+  // AND check auth_redirect_hosts across sites (e.g. external SSO hosts)
   if (!candidateApps.length) {
     const allSites = discoverAllSites(sitesDir);
     const domainMatches = allSites.filter(({ site }) =>
@@ -652,6 +651,9 @@ export function matchUrl(rawUrl, opts = {}) {
         title: site.title,
         status: site.status,
         health_score: site.health_score ?? null,
+        ...(site.locale_region ? { locale_region: site.locale_region } : {}),
+        ...(site.multi_locale === true ? { multi_locale: true } : {}),
+        ...(site.dom_hints && Object.keys(site.dom_hints).length > 0 ? { dom_hints: site.dom_hints } : {}),
         dir: siteDir,
       },
       locale,
@@ -753,6 +755,9 @@ export function matchUrl(rawUrl, opts = {}) {
       title: site.title,
       status: site.status,
       health_score: site.health_score ?? null,
+      ...(site.locale_region ? { locale_region: site.locale_region } : {}),
+      ...(site.multi_locale === true ? { multi_locale: true } : {}),
+      ...(site.dom_hints && Object.keys(site.dom_hints).length > 0 ? { dom_hints: site.dom_hints } : {}),
       dir: siteDir,
     },
     locale,

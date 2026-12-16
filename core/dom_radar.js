@@ -271,18 +271,86 @@
     'show', 'showing', 'enter', 'leave', 'entering', 'leaving', 'current', 'pressed',
   ]);
 
-  const HASH_CLASS_PATTERNS = [
-    /^css-[a-z0-9]{4,}$/i,
-    /^sc-[a-zA-Z]{4,}$/,
-    /^jsx-\d{5,}$/,
-    /^_[a-zA-Z0-9]{5,}$/,
-    /__[a-zA-Z0-9_-]+___[a-zA-Z0-9]{4,}$/,
-    /^[a-zA-Z][a-zA-Z0-9_-]*[-_][0-9a-f]{6,}$/i,
-    /^[a-zA-Z][a-zA-Z0-9_-]*[-_][a-zA-Z0-9]{7,}$/, // mixed random token suffix checked with digit+letter mix below
-    /^s-[A-Za-z0-9_-]{6,}$/,
-    /^emotion-[a-z0-9]+$/i,
-    /^mui-[a-z0-9]{5,}$/i,
-  ];
+  // ── Optional Site DOM Hints (opt-in via window.__gps.configure(domHints)) ─
+  // Default state is strictly pure W3C HTML/ARIA + vendor-free semantic terms.
+  function createEmptyDomHints() {
+    return {
+      overlay_containers: [],
+      aria_hidden_visible_wrappers: [],
+      disabled_classes: [],
+      feedback_classes: [],
+      hash_class_prefixes: [],
+    };
+  }
+
+  function normalizeHintArray(arr) {
+    if (!Array.isArray(arr)) return [];
+    const out = [];
+    const seen = new Set();
+    for (let i = 0; i < arr.length; i++) {
+      const s = typeof arr[i] === 'string' ? arr[i].trim() : '';
+      if (!s || seen.has(s)) continue;
+      seen.add(s);
+      out.push(s);
+    }
+    return out;
+  }
+
+  let domHintsConfig = createEmptyDomHints();
+  let overlayHintTokens = [];
+  let ariaHiddenWrapperSet = new Set();
+  let disabledClassSet = new Set();
+  let feedbackHintTokens = [];
+  let hashClassPrefixes = [];
+
+  function resetDomHints() {
+    domHintsConfig = createEmptyDomHints();
+    overlayHintTokens = [];
+    ariaHiddenWrapperSet = new Set();
+    disabledClassSet = new Set();
+    feedbackHintTokens = [];
+    hashClassPrefixes = [];
+  }
+
+  function cloneDomHints() {
+    return {
+      overlay_containers: domHintsConfig.overlay_containers.slice(),
+      aria_hidden_visible_wrappers: domHintsConfig.aria_hidden_visible_wrappers.slice(),
+      disabled_classes: domHintsConfig.disabled_classes.slice(),
+      feedback_classes: domHintsConfig.feedback_classes.slice(),
+      hash_class_prefixes: domHintsConfig.hash_class_prefixes.slice(),
+    };
+  }
+
+  function configure(domHints) {
+    resetDomHints();
+    if (domHints && typeof domHints === 'object' && !Array.isArray(domHints)) {
+      domHintsConfig = {
+        overlay_containers: normalizeHintArray(domHints.overlay_containers),
+        aria_hidden_visible_wrappers: normalizeHintArray(domHints.aria_hidden_visible_wrappers),
+        disabled_classes: normalizeHintArray(domHints.disabled_classes),
+        feedback_classes: normalizeHintArray(domHints.feedback_classes),
+        hash_class_prefixes: normalizeHintArray(domHints.hash_class_prefixes),
+      };
+      overlayHintTokens = domHintsConfig.overlay_containers.map((s) => s.toLowerCase());
+      ariaHiddenWrapperSet = new Set(domHintsConfig.aria_hidden_visible_wrappers);
+      disabledClassSet = new Set(domHintsConfig.disabled_classes);
+      feedbackHintTokens = domHintsConfig.feedback_classes.map((s) => s.toLowerCase());
+      hashClassPrefixes = domHintsConfig.hash_class_prefixes.map((s) => s.toLowerCase());
+    }
+    return { ok: true, dom_hints: cloneDomHints() };
+  }
+
+  function matchesConfiguredPrefix(lowerToken, list) {
+    for (let i = 0; i < list.length; i++) {
+      const hint = list[i];
+      if (!hint) continue;
+      if (lowerToken === hint) return true;
+      if ((hint.endsWith('-') || hint.endsWith('_')) && lowerToken.startsWith(hint)) return true;
+      if (lowerToken.startsWith(hint + '-') || lowerToken.startsWith(hint + '_')) return true;
+    }
+    return false;
+  }
 
   function isHashClass(cls) {
     if (!cls || cls.length > 64) return true;
@@ -292,6 +360,15 @@
     if (/^_[a-zA-Z0-9]{6,}$/.test(cls)) return true;
     if (/__[a-zA-Z0-9_-]+___[a-zA-Z0-9]{4,}$/.test(cls)) return true;
     if (/^[a-zA-Z][a-zA-Z0-9_-]*[-_][0-9a-f]{6,}$/i.test(cls)) return true;
+    if (hashClassPrefixes.length > 0) {
+      const lower = cls.toLowerCase();
+      for (let i = 0; i < hashClassPrefixes.length; i++) {
+        const prefix = hashClassPrefixes[i];
+        if (lower.startsWith(prefix) && /^[a-z0-9]{5,}$/i.test(cls.slice(prefix.length))) {
+          return true;
+        }
+      }
+    }
     // Detect CSS-module suffix like btn_3x9K2a or card-9aB2cD (must contain BOTH digits and letters in suffix >= 5)
     const m = cls.match(/[-_]([a-zA-Z0-9]{5,})$/);
     if (m) {
@@ -307,7 +384,15 @@
     if (!id) return true;
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return true;
     if (/^:r[0-9a-z]+:$/i.test(id)) return true; // React useId()
-    if (/^(rc|arco|ant|el|mui|radix|headlessui)[-_][a-z0-9_-]*\d{2,}$/i.test(id)) return true;
+    if (hashClassPrefixes.length > 0) {
+      const lower = id.toLowerCase();
+      for (let i = 0; i < hashClassPrefixes.length; i++) {
+        const prefix = hashClassPrefixes[i];
+        if (lower.startsWith(prefix) && /^[a-z0-9_-]*\d{2,}$/i.test(id.slice(prefix.length))) {
+          return true;
+        }
+      }
+    }
     if (/^[a-zA-Z_-]*\d{5,}$/.test(id)) return true;
     if (isHashClass(id)) return true;
     return false;
@@ -579,28 +664,37 @@
     };
   }
 
-  // Broad overlay container matcher used ONLY for self-healing cross-layer guards
+  // Pure W3C/semantic overlay container matcher used for self-healing cross-layer guards
   // (excludes trigger/reference/close/button/icon tokens so in-page triggers aren't misclassified).
+  // Vendor-specific UI library classes are strictly opt-in via configure({ overlay_containers }).
+  const OVERLAY_NON_CONTAINER_SUFFIX_RE =
+    /[-_]+(?:trigger|reference(?:-wrapper)?|close|btn|button|icon|arrow|link|toggle|anchor|open)$/i;
   const OVERLAY_CONTAINER_CLASS_RE =
-    /^(?!.*[-_]+(?:trigger|reference(?:-wrapper)?|close|btn|button|icon|arrow|link|toggle|anchor|open)$)(?:cdk-overlay(?:[-_][a-z0-9_-]+)?|arco-(?:modal|drawer|popover)(?:[-_][a-z0-9_-]+)?|byte-(?:modal|drawer|popover)(?:[-_][a-z0-9_-]+)?|ant-(?:modal|drawer|popover|dropdown)(?:[-_][a-z0-9_-]+)?|el-(?:dialog|drawer|popover|overlay)(?:[-_][a-z0-9_-]+)?|mui-?modal(?:[-_][a-z0-9_-]+)?|modal-dialog|popover)$/i;
-  // Narrow exact-token allowlist used ONLY for the aria-hidden="true" visibility exemption
-  // (prevents resurrecting focus-trapped stacked MUI/Radix dialogs, opacity-0 popovers, or masks).
-  const ARIA_HIDDEN_OVERLAY_WRAPPER_RE =
-    /(?:^|\s)(?:byte-modal-wrapper|arco-modal-wrapper|byte-drawer-wrapper|arco-drawer-wrapper|ant-modal-wrap|ant-drawer|el-dialog__wrapper|el-overlay)(?:\s|$)/;
+    /^(?!.*[-_]+(?:trigger|reference(?:-wrapper)?|close|btn|button|icon|arrow|link|toggle|anchor|open)$)(?:modal-dialog|popover)$/i;
   const OVERLAY_TAG_RE = /(?:^dialog$|-(?:popover|dialog|modal)(?:-|$))/i;
   const OVERLAY_ROLES = new Set(['dialog', 'alertdialog', 'menu', 'listbox']);
+
+  function isOverlayContainerToken(token) {
+    if (typeof token !== 'string' || !token) return false;
+    if (OVERLAY_NON_CONTAINER_SUFFIX_RE.test(token)) return false;
+    if (OVERLAY_CONTAINER_CLASS_RE.test(token)) return true;
+    if (overlayHintTokens.length > 0 && matchesConfiguredPrefix(token.toLowerCase(), overlayHintTokens)) {
+      return true;
+    }
+    return false;
+  }
 
   function hasOverlayClass(clsOrTokens) {
     if (Array.isArray(clsOrTokens)) {
       for (let i = 0; i < clsOrTokens.length; i++) {
-        if (OVERLAY_CONTAINER_CLASS_RE.test(clsOrTokens[i])) return true;
+        if (isOverlayContainerToken(clsOrTokens[i])) return true;
       }
       return false;
     }
     if (typeof clsOrTokens !== 'string' || !clsOrTokens.trim()) return false;
     const parts = clsOrTokens.trim().split(/\s+/);
     for (let i = 0; i < parts.length; i++) {
-      if (OVERLAY_CONTAINER_CLASS_RE.test(parts[i])) return true;
+      if (isOverlayContainerToken(parts[i])) return true;
     }
     return false;
   }
@@ -626,10 +720,22 @@
   }
 
   function isVisibleAriaHiddenOverlayAncestor(cur, styleCache) {
+    // Pure W3C default: aria-hidden="true" hides ancestors unless explicitly exempted via
+    // configure({ aria_hidden_visible_wrappers: [...] }) for exact class tokens.
+    if (!ariaHiddenWrapperSet.size) return false;
     if (!cur || !isElementNode(cur)) return false;
     if (isElementInert(cur)) return false;
     const cls = typeof domGet(cur, 'className') === 'string' ? domGet(cur, 'className') : getAttr(cur, 'class') || '';
-    if (!ARIA_HIDDEN_OVERLAY_WRAPPER_RE.test(cls)) {
+    if (!cls || !cls.trim()) return false;
+    const tokens = cls.trim().split(/\s+/);
+    let matched = false;
+    for (let i = 0; i < tokens.length; i++) {
+      if (ariaHiddenWrapperSet.has(tokens[i])) {
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) {
       return false;
     }
     const cs = getStyle(cur, styleCache);
@@ -663,8 +769,8 @@
       if (isElementNode(cur)) {
         if (domGet(cur, 'hidden') || isElementInert(cur)) return true;
         if (getAttr(cur, 'aria-hidden') === 'true') {
-          // UI kits such as Byte Design / Arco sometimes leave aria-hidden="true" on active,
-          // visually rendered modal/drawer wrappers (.byte-modal-wrapper / .byte-drawer-wrapper).
+          // Optional site-configured exemption for UI frameworks that leave aria-hidden="true"
+          // on active, visually rendered overlay wrappers (configured via dom_hints).
           if (cur === el || !isVisibleAriaHiddenOverlayAncestor(cur, styleCache)) {
             return true;
           }
@@ -2463,7 +2569,7 @@
     if (sem.length) {
       let chosen = sem.slice(0, 6);
       if (sem.length > 6 && !hasOverlayClass(chosen)) {
-        const ov = sem.find((c) => OVERLAY_CONTAINER_CLASS_RE.test(c));
+        const ov = sem.find((c) => isOverlayContainerToken(c));
         if (ov) chosen = [ov].concat(sem.filter((c) => c !== ov).slice(0, 5));
       }
       entry.semanticClasses = chosen;
@@ -2641,7 +2747,7 @@
       num += 0.20 * clsSim;
     }
     const sim = den > 0 ? num / den : 0;
-    // Prevent unrelated generic containers (e.g. div.cdk-overlay-pane vs div.header-row)
+    // Prevent unrelated generic containers (e.g. div.overlay-pane vs div.header-row)
     // with completely disjoint semantic classes from inflating ancestorLCS above the 0.45 match floor.
     // Only apply when BOTH sides have non-empty semantic classes so class-removal redesigns
     // are not penalized below bare-vs-bare (0.5).
@@ -3636,14 +3742,21 @@
     return maybeAttachDiff({ ok: true, ref: assignRef(el), point: { x: rect.x, y: rect.y } }, opts);
   }
 
-  const UI_DISABLED_CLASS_RE =
-    /(?:^|\s)(?:arco-btn-disabled|byte-btn-disabled|ant-btn-disabled|el-button--disabled|mat-mdc-button-disabled|is-disabled)(?:\s|$)/;
+  const UI_DISABLED_CLASS_RE = /(?:^|\s)is-disabled(?:\s|$)/;
 
   function isControlDisabled(el) {
     if (!el) return true;
     if (domGet(el, 'disabled') || getAttr(el, 'aria-disabled') === 'true') return true;
     const cls = typeof domGet(el, 'className') === 'string' ? domGet(el, 'className') : getAttr(el, 'class') || '';
-    return UI_DISABLED_CLASS_RE.test(cls);
+    if (!cls) return false;
+    if (UI_DISABLED_CLASS_RE.test(cls)) return true;
+    if (disabledClassSet.size > 0) {
+      const tokens = cls.trim().split(/\s+/);
+      for (let i = 0; i < tokens.length; i++) {
+        if (disabledClassSet.has(tokens[i])) return true;
+      }
+    }
+    return false;
   }
 
   function isSelectOptionEnabled(optEl) {
@@ -4137,7 +4250,19 @@
     const items = [];
     const seenText = new Set();
 
-    const FEEDBACK_CLASS_RE = /(toast|message|notice|notify|snackbar|alert|popup|modal|weui-toast|weui-desktop-tips|js_tips|arco-message|ant-message|el-message)/i;
+    const FEEDBACK_CLASS_RE = /(toast|message|notice|notify|snackbar|alert|popup|modal)/i;
+
+    function matchesFeedbackClass(cls) {
+      if (!cls) return false;
+      if (FEEDBACK_CLASS_RE.test(cls)) return true;
+      if (feedbackHintTokens.length > 0) {
+        const tokens = cls.trim().split(/\s+/);
+        for (let i = 0; i < tokens.length; i++) {
+          if (matchesConfiguredPrefix(tokens[i].toLowerCase(), feedbackHintTokens)) return true;
+        }
+      }
+      return false;
+    }
 
     for (let r = 0; r < roots.length; r++) {
       const entries = collectComposedElements(roots[r], { includeFrames: true });
@@ -4164,7 +4289,7 @@
           ariaLive === 'assertive' ||
           ariaModal ||
           (tag === 'dialog' && (domGet(el, 'open') || hasAttr(el, 'open'))) ||
-          FEEDBACK_CLASS_RE.test(cls) ||
+          matchesFeedbackClass(cls) ||
           isHighFixed;
 
         if (!isFeedbackContainer) continue;
@@ -4888,7 +5013,8 @@
     aim,
     isHashClass,
     isHashId,
-    // Read-only aiming guard & stealth lifecycle
+    // Optional site DOM hints & read-only aiming guard / stealth lifecycle
+    configure,
     setReadOnly,
     isReadOnly,
     dispose() {
@@ -4896,6 +5022,7 @@
       hideOverlay();
       netTapStop();
       resetEpoch();
+      resetDomHints();
       readOnlyMode = false;
       try {
         if (global.__gps === api) {

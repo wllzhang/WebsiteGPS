@@ -16,6 +16,25 @@
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
+  "dom_hints": {
+    "overlay_containers": [
+      "ant-modal",
+      "ant-drawer",
+      "ant-popover",
+      "ant-dropdown"
+    ],
+    "aria_hidden_visible_wrappers": [
+      "ant-modal-wrap",
+      "ant-drawer"
+    ],
+    "disabled_classes": [
+      "ant-btn-disabled"
+    ],
+    "feedback_classes": [
+      "ant-message"
+    ]
+  },
   "status": "draft",
   "pages": [
     {

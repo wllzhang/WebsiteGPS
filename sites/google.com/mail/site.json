@@ -20,6 +20,8 @@
     "zh-CN",
     "ja"
   ],
+  "locale_region": "global",
+  "multi_locale": true,
   "status": "draft",
   "pages": [
     {

@@ -13,7 +13,9 @@
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
   "status": "verified",
+  "health_score": 0.96,
   "pages": [
     {
       "id": "contract_sign",
@@ -41,6 +43,5 @@
       "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T09:00:00Z",
-  "health_score": 0.96
+  "updated_at": "2026-12-14T09:00:00Z"
 }

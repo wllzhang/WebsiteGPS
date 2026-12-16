@@ -20,7 +20,33 @@
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
+  "dom_hints": {
+    "overlay_containers": [
+      "byte-modal",
+      "byte-drawer",
+      "byte-popover",
+      "arco-modal",
+      "arco-drawer",
+      "arco-popover"
+    ],
+    "aria_hidden_visible_wrappers": [
+      "byte-modal-wrapper",
+      "byte-drawer-wrapper",
+      "arco-modal-wrapper",
+      "arco-drawer-wrapper"
+    ],
+    "disabled_classes": [
+      "byte-btn-disabled",
+      "arco-btn-disabled"
+    ],
+    "feedback_classes": [
+      "byte-message",
+      "arco-message"
+    ]
+  },
   "status": "verified",
+  "health_score": 0.95,
   "shared": [
     "shared/shell.json"
   ],
@@ -155,6 +181,5 @@
       "description": "Third-party electronic contract signing domain opened after initiating a pending contract."
     }
   ],
-  "updated_at": "2026-12-14T09:00:00Z",
-  "health_score": 0.95
+  "updated_at": "2026-12-14T09:00:00Z"
 }

@@ -312,8 +312,12 @@ test('Fanqie Writer Publish & Short-Sign Backfill, 26 Fingerprints & Promotion',
         </div>
       `;
       w.eval(RADAR_SRC);
+      const fanqieSite = JSON.parse(
+        fs.readFileSync(path.join(SITES_DIR, 'fanqienovel.com/writer/site.json'), 'utf8')
+      );
+      w.__gps.configure(fanqieSite.dom_hints);
 
-      // 1. Byte Design visible .byte-modal-wrapper[aria-hidden="true"] must NOT blind role_name locators
+      // 1. Byte Design visible .byte-modal-wrapper[aria-hidden="true"] must NOT blind role_name locators when site dom_hints are configured
       const contRes = w.__gps.resolveLocator(pubPage.overlays.content_check_modal.locators.content_check_continue_btn);
       assert.equal(contRes.found, true, 'Expected 继续发布 inside visible aria-hidden Byte modal to resolve');
       assert.equal(contRes.el.textContent.trim(), '继续发布');

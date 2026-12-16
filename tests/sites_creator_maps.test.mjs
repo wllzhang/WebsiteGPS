@@ -192,10 +192,12 @@ test('Multi-App Creator Maps (WeChat 3-App, XHS Creator Bridge, Bilibili, Google
     assert.equal(blockedArt.error.code, 'SECURITY_BLOCK');
     wVerify.close();
 
-    // WeChat MP .weui-desktop-tips detected by probeFloatingFeedback()
+    // WeChat MP .weui-desktop-tips detected by probeFloatingFeedback() when configured with mp/site.json dom_hints
+    const mpSite = JSON.parse(fs.readFileSync(path.join(SITES_DIR, 'weixin.qq.com/mp/site.json'), 'utf8'));
     const wMp = new Window({ url: 'https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit' });
     wMp.document.body.innerHTML = '<div class="weui-desktop-tips">已保存为草稿</div>';
     wMp.eval(RADAR_SRC);
+    wMp.__gps.configure(mpSite.dom_hints);
     const fb = wMp.__gps.probeFloatingFeedback();
     assert.ok(fb.items.some((it) => it.text.includes('已保存为草稿')));
     wMp.close();

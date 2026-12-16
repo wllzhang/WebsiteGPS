@@ -14,7 +14,7 @@ import { compileTrajectory, promoteDraftToVerified } from './compiler.mjs';
 import { compileRegistry, validateSites } from './validator.mjs';
 import { formatReceipt, readLedger, recordRun, summarizeStats } from './stats.mjs';
 import { ENV_PROBE_PATH, evaluateEnvSignals, formatEnvReport, getEnvProbeScript } from './env_guard.mjs';
-import { getRadarPath, getRadarSource, getRadarStats } from './radar_loader.mjs';
+import { getRadarPath, getRadarSource, getRadarStats, hasDomHints } from './radar_loader.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -393,6 +393,17 @@ function computeRouteHint(res, sitesDir) {
   };
 }
 
+function slimSiteForCli(site) {
+  if (!site) return null;
+  return {
+    id: site.id,
+    status: site.status,
+    ...(site.locale_region ? { locale_region: site.locale_region } : {}),
+    ...(hasDomHints(site.dom_hints) ? { dom_hints: site.dom_hints } : {}),
+    dir: site.dir,
+  };
+}
+
 function slimMatchForCli(res, flags, sitesDir, requestedSlots = null) {
   if (!res) return res;
   const route_hint = computeRouteHint(res, sitesDir);
@@ -424,7 +435,7 @@ function slimMatchForCli(res, flags, sitesDir, requestedSlots = null) {
     }
     return {
       matched: res.matched,
-      site: res.site ? { id: res.site.id, status: res.site.status, dir: res.site.dir } : null,
+      site: slimSiteForCli(res.site),
       locale: res.locale,
       route_hint,
       page: {
@@ -518,7 +529,7 @@ function slimMatchForCli(res, flags, sitesDir, requestedSlots = null) {
     };
     return {
       matched: res.matched,
-      site: res.site ? { id: res.site.id, status: res.site.status, dir: res.site.dir } : null,
+      site: slimSiteForCli(res.site),
       locale: res.locale,
       route_hint,
       page: slimPage,
@@ -994,10 +1005,12 @@ function cmdEnvCheck(flags) {
     );
   }
 
+  const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
   const region = optionalStringFlag(flags, 'region') || 'auto';
   const site = optionalStringFlag(flags, 'site') || '';
   const strict = Boolean(flags.strict);
-  const evaluation = evaluateEnvSignals(rawSignals, { region, site, strict });
+  const registry = loadOrBuildRegistry(sitesDir);
+  const evaluation = evaluateEnvSignals(rawSignals, { region, site, strict, registry });
   const report = formatEnvReport(evaluation);
 
   if (flags['fail-on-block'] && evaluation.blocked) {
@@ -1034,7 +1047,8 @@ function cmdRadar(flags) {
   const printSource = isTrueFlag(flags, 'print');
   const pathOnly = isTrueFlag(flags, 'path');
   const raw = isTrueFlag(flags, 'raw');
-  const usage = 'Usage: websitegps radar [--path] [--print] [--minify] [--raw] [--pretty]';
+  const siteTarget = optionalStringFlag(flags, 'site');
+  const usage = 'Usage: websitegps radar [--path] [--print] [--minify] [--site <site_id>] [--raw] [--pretty]';
 
   if (pathOnly && printSource) {
     throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Cannot combine --path and --print. ${usage}`);
@@ -1048,18 +1062,36 @@ function cmdRadar(flags) {
   if (pathOnly) {
     return createSuccessEnvelope({ path: getRadarPath() });
   }
+  let domHints = null;
+  if (siteTarget) {
+    const sitesDir = path.resolve(optionalStringFlag(flags, 'sites-dir') || path.join(REPO_ROOT, 'sites'));
+    const reg = loadOrBuildRegistry(sitesDir);
+    const entry = (reg?.tiers?.subapps || []).find((s) => s && (s.id === siteTarget || s.root_domain === siteTarget));
+    if (!entry) {
+      throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Site not found: ${siteTarget}`);
+    }
+    if (hasDomHints(entry.dom_hints)) {
+      domHints = entry.dom_hints;
+    }
+  }
   const stats = getRadarStats();
   if (printSource) {
-    const script = getRadarSource({ minify });
+    const script = getRadarSource({ minify, domHints });
     return createSuccessEnvelope({
       path: stats.path,
       minified: minify,
       bytes: Buffer.byteLength(script, 'utf8'),
-      sha256: minify ? stats.minified_sha256 : stats.raw_sha256,
+      sha256: domHints ? null : (minify ? stats.minified_sha256 : stats.raw_sha256),
+      ...(siteTarget ? { site: siteTarget } : {}),
+      ...(domHints ? { dom_hints: domHints } : {}),
       script,
     });
   }
-  return createSuccessEnvelope(stats);
+  return createSuccessEnvelope({
+    ...stats,
+    ...(siteTarget ? { site: siteTarget } : {}),
+    ...(domHints ? { dom_hints: domHints } : {}),
+  });
 }
 
 export function runCli(argv) {

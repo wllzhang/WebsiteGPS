@@ -20,6 +20,31 @@
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
+  "dom_hints": {
+    "overlay_containers": [
+      "weui-desktop-dialog",
+      "weui-desktop-popover",
+      "ant-modal",
+      "ant-drawer",
+      "ant-popover",
+      "ant-dropdown"
+    ],
+    "aria_hidden_visible_wrappers": [
+      "ant-modal-wrap",
+      "ant-drawer"
+    ],
+    "disabled_classes": [
+      "weui-desktop-btn_disabled",
+      "ant-btn-disabled"
+    ],
+    "feedback_classes": [
+      "weui-toast",
+      "weui-desktop-toast",
+      "weui-desktop-tips",
+      "ant-message"
+    ]
+  },
   "status": "verified",
   "shared": [
     "shared/shell.json"

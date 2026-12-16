@@ -20,7 +20,9 @@
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
   "status": "verified",
+  "health_score": 1,
   "pages": [
     {
       "id": "book_detail",
@@ -56,6 +58,5 @@
       "status": "draft"
     }
   ],
-  "updated_at": "2026-12-14T02:50:00Z",
-  "health_score": 1
+  "updated_at": "2026-12-14T02:50:00Z"
 }

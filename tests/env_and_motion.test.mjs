@@ -134,7 +134,8 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
     assert.equal(firefoxClean.blocked, false);
     assert.equal(firefoxClean.findings.length, 0);
 
-    // CN site with non-CN locale + active proxy + software WebGL -> warn (and blocked in strict mode)
+    // CN site resolved from registry.json (or expectedRegion/locale_region) with non-CN locale + active proxy + software WebGL -> warn (and blocked in strict mode)
+    const registry = JSON.parse(fs.readFileSync(path.resolve('sites/registry.json'), 'utf8'));
     const cnRisk = evaluateEnvSignals(
       {
         url: 'https://creator.douyin.com/creator-micro/content/upload',
@@ -156,7 +157,7 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
         hardwareConcurrency: 8,
         webglRenderer: 'Google SwiftShader',
       },
-      { env: { HTTPS_PROXY: 'http://127.0.0.1:7890' }, strict: true }
+      { registry, env: { HTTPS_PROXY: 'http://127.0.0.1:7890' }, strict: true }
     );
     assert.equal(cnRisk.region, 'cn');
     assert.equal(cnRisk.status, 'warn');
@@ -165,6 +166,29 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
     assert.ok(codes.has('SOFTWARE_WEBGL_RENDERER'));
     assert.ok(codes.has('LOCALE_REGION_MISMATCH'));
     assert.ok(codes.has('CN_REGION_PROXY_ENV'));
+
+    // Explicit expectedRegion / locale_region also drives CN checks without registry
+    const explicitCn = evaluateEnvSignals(
+      {
+        url: 'https://unknown.example/app',
+        engine: 'firefox',
+        webdriver: false,
+        cdpConsoleLeak: false,
+        automationGlobals: [],
+        visibilityState: 'visible',
+        hasFocus: true,
+        outerWidth: 1440,
+        outerHeight: 900,
+        innerWidth: 1400,
+        innerHeight: 820,
+        languages: ['en-US'],
+        timezone: 'UTC',
+        hardwareConcurrency: 8,
+      },
+      { expectedRegion: 'cn', env: {} }
+    );
+    assert.equal(explicitCn.region, 'cn');
+    assert.ok(explicitCn.findings.some((f) => f.code === 'LOCALE_REGION_MISMATCH'));
   });
 
   it('dom_radar.js mounts non-enumerably, supports aim() rects, read-only guard, and clean dispose()', () => {
@@ -485,7 +509,8 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
           title: 'Demo',
           description: 'Demo multi-locale site.',
           domains: ['demo.google.com'],
-          locales: ['en', 'zh', 'ja'],
+          supported_locales: ['en', 'zh', 'ja'],
+          multi_locale: true,
           pages: [{ id: 'home', kind: 'canonical', path: 'pages/canonical/home.json' }],
           capabilities: [{ id: 'run_demo', path: 'capabilities/run_demo/capability.json' }],
           updated_at: '2026-12-14T00:00:00Z',

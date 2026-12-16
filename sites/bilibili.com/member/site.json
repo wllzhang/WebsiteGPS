@@ -14,11 +14,16 @@
   "auth_redirect_hosts": [
     "passport.bilibili.com"
   ],
+  "auth_redirect_paths": [
+    "/login"
+  ],
   "default_locale": "zh-CN",
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
   "status": "verified",
+  "health_score": 0.96,
   "pages": [
     {
       "id": "video_upload",
@@ -88,9 +93,5 @@
       "status": "draft"
     }
   ],
-  "updated_at": "2026-12-16T08:15:00Z",
-  "health_score": 0.96,
-  "auth_redirect_paths": [
-    "/login"
-  ]
+  "updated_at": "2026-12-16T08:15:00Z"
 }

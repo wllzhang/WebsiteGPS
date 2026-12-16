@@ -19,7 +19,9 @@
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
   "status": "verified",
+  "health_score": 1,
   "pages": [
     {
       "id": "search_results",
@@ -53,6 +55,5 @@
       "status": "verified"
     }
   ],
-  "updated_at": "2026-12-14T13:35:00Z",
-  "health_score": 1
+  "updated_at": "2026-12-14T13:35:00Z"
 }

@@ -12,10 +12,15 @@
     "/"
   ],
   "auth_redirect_hosts": [],
+  "auth_redirect_paths": [
+    "/login",
+    "/creator/login"
+  ],
   "default_locale": "zh-CN",
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
   "status": "verified",
   "health_score": 0.96,
   "pages": [
@@ -101,9 +106,5 @@
       "description": "Xiaohongshu main-web notification center (/notification) and #noteContainer modal used for creator comment triage and replies."
     }
   ],
-  "updated_at": "2026-12-16T08:15:00Z",
-  "auth_redirect_paths": [
-    "/login",
-    "/creator/login"
-  ]
+  "updated_at": "2026-12-16T08:15:00Z"
 }

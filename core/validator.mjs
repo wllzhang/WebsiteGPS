@@ -190,15 +190,6 @@ export function scanContentSecurity(content, filePath) {
   return findings;
 }
 
-const GLOBAL_MULTI_LOCALE_DOMAINS = new Set([
-  'amazon.com',
-  'github.com',
-  'google.com',
-  'reddit.com',
-  'x.com',
-  'youtube.com',
-]);
-
 const SINGLE_LANG_CSS_ATTR_RE =
   /(?:aria-label|placeholder|title)\s*[*^$~|]?=\s*['"][A-Za-z\u4e00-\u9fff\u3040-\u30ff][^'"]*['"]/i;
 
@@ -314,6 +305,11 @@ export function compileRegistry(siteRecords) {
       auth_redirect_hosts: site.auth_redirect_hosts || [],
       ...(Array.isArray(site.auth_redirect_paths) && site.auth_redirect_paths.length
         ? { auth_redirect_paths: site.auth_redirect_paths }
+        : {}),
+      ...(site.locale_region ? { locale_region: site.locale_region } : {}),
+      ...(site.multi_locale === true ? { multi_locale: true } : {}),
+      ...(site.dom_hints && typeof site.dom_hints === 'object' && Object.keys(site.dom_hints).length > 0
+        ? { dom_hints: site.dom_hints }
         : {}),
       status: site.status,
       health_score: site.health_score ?? null,
@@ -456,9 +452,7 @@ export function validateSites(opts = {}) {
       });
     }
 
-    const checkMultiLocaleCss =
-      GLOBAL_MULTI_LOCALE_DOMAINS.has(site.root_domain) ||
-      (Array.isArray(site.locales) && site.locales.length > 1);
+    const checkMultiLocaleCss = site.multi_locale === true;
 
     // Validate shared bundles
     const sharedLocatorKeys = new Set();

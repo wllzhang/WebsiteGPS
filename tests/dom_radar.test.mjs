@@ -463,11 +463,12 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     assert.equal(execCalls[0].cmd, 'insertText');
     assert.equal(doc.getElementById('rich-editor').textContent, 'ProseMirror native transaction prompt');
 
-    // 6. waitEnabled respects Angular Material mat-mdc-button-disabled class
+    // 6. waitEnabled respects configured disabled_classes (e.g. Angular Material mat-mdc-button-disabled via dom_hints)
     const matBtn = doc.createElement('button');
     matBtn.id = 'mat-submit';
     matBtn.className = 'mdc-icon-button mat-mdc-button-disabled';
     doc.body.appendChild(matBtn);
+    gps.configure({ disabled_classes: ['mat-mdc-button-disabled'] });
     setTimeout(() => { matBtn.classList.remove('mat-mdc-button-disabled'); }, 25);
     const matWait = await gps.waitEnabled('#mat-submit', { timeoutMs: 1000, intervalMs: 10 });
     assert.equal(matWait.ok, true);

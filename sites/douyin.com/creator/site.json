@@ -14,11 +14,32 @@
   "auth_redirect_hosts": [
     "sso.douyin.com"
   ],
+  "auth_redirect_paths": [
+    "/login",
+    "/creator-micro/login"
+  ],
   "default_locale": "zh-CN",
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
+  "dom_hints": {
+    "overlay_containers": [
+      "semi-modal",
+      "semi-sidesheet",
+      "semi-popover",
+      "semi-portal"
+    ],
+    "disabled_classes": [
+      "semi-button-disabled"
+    ],
+    "feedback_classes": [
+      "semi-toast",
+      "semi-notification"
+    ]
+  },
   "status": "verified",
+  "health_score": 0.96,
   "shared": [
     "shared/shell.json"
   ],
@@ -99,10 +120,5 @@
       "status": "draft"
     }
   ],
-  "updated_at": "2026-12-16T08:15:00Z",
-  "health_score": 0.96,
-  "auth_redirect_paths": [
-    "/login",
-    "/creator-micro/login"
-  ]
+  "updated_at": "2026-12-16T08:15:00Z"
 }

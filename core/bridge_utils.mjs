@@ -19,6 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runCli } from './cli.mjs';
 import { EXIT_CODES } from './errors.mjs';
+import { buildRadarConfigureScript, hasDomHints } from './radar_loader.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const SELF_GPS_HOME = path.resolve(__dirname, '..');
@@ -372,6 +373,9 @@ export async function loadSiteBundle(siteSubapp, capabilityId, options = {}) {
     nonConsequential,
     authRedirectHosts,
     authRedirectPaths,
+    localeRegion: siteJson.locale_region || null,
+    multiLocale: siteJson.multi_locale === true,
+    domHints: hasDomHints(siteJson.dom_hints) ? siteJson.dom_hints : null,
     verified,
   };
 }
@@ -596,6 +600,8 @@ export function matchUrlWithGps(url, options = {}) {
     url: sanitizeUrlForLog(url),
     siteId: payload?.data?.site?.id || null,
     siteStatus: payload?.data?.site?.status || null,
+    localeRegion: payload?.data?.site?.locale_region || null,
+    domHints: hasDomHints(payload?.data?.site?.dom_hints) ? payload.data.site.dom_hints : null,
     pageId: payload?.data?.page?.id || null,
     rootHint: payload?.data?.page?.root_hint || null,
     capabilities: payload?.data?.capabilities || [],
@@ -641,15 +647,155 @@ export async function evalTopLevelScript(page, scriptSource, options = {}) {
   throw new Error('Page driver supports neither page.cdp nor page.evaluate');
 }
 
+const registryCacheByHome = new Map();
+
+function loadRegistrySync(gpsHome) {
+  try {
+    const regPath = resolveSiteAssetPath(gpsHome, 'sites/registry.json');
+    if (!fs.existsSync(regPath)) return null;
+    const st = fs.statSync(regPath);
+    const prev = registryCacheByHome.get(regPath);
+    if (prev && prev.mtimeMs === st.mtimeMs && prev.size === st.size) {
+      return prev.data;
+    }
+    const data = JSON.parse(fs.readFileSync(regPath, 'utf8'));
+    registryCacheByHome.set(regPath, { mtimeMs: st.mtimeMs, size: st.size, data });
+    return data;
+  } catch {
+    return null;
+  }
+}
+
+function hostMatchesRuleSimple(hostname, rule) {
+  const h = String(hostname || '').toLowerCase();
+  const r = String(rule || '').toLowerCase();
+  if (!h || !r) return false;
+  if (h === r) return true;
+  if (r.startsWith('*.')) {
+    const suffix = r.slice(1);
+    return h.endsWith(suffix) || h === r.slice(2);
+  }
+  return false;
+}
+
+function resolveDomHintsFromRegistry(registry, { siteId = '', url = '' } = {}) {
+  const entries = Array.isArray(registry?.tiers?.subapps) ? registry.tiers.subapps : [];
+  if (!entries.length) return null;
+
+  const targetSite = String(siteId || '').trim().toLowerCase();
+  if (targetSite) {
+    const exact = entries.find((e) => e && String(e.id || '').toLowerCase() === targetSite);
+    if (exact && hasDomHints(exact.dom_hints)) return exact.dom_hints;
+  }
+
+  if (url) {
+    let parsed;
+    try {
+      parsed = new URL(String(url));
+    } catch {
+      parsed = null;
+    }
+    if (parsed) {
+      const hostname = parsed.hostname.toLowerCase();
+      const pathname = parsed.pathname || '/';
+      let best = null;
+      for (const entry of entries) {
+        if (!entry || !Array.isArray(entry.domains)) continue;
+        if (!entry.domains.some((d) => hostMatchesRuleSimple(hostname, d))) continue;
+        const prefixes = Array.isArray(entry.path_prefixes) && entry.path_prefixes.length ? entry.path_prefixes : ['/'];
+        let bestPrefLen = -1;
+        for (const pref of prefixes) {
+          if (pref === '/' || pathname === pref || pathname.startsWith(pref.endsWith('/') ? pref : pref + '/')) {
+            if (pref.length > bestPrefLen) bestPrefLen = pref.length;
+          }
+        }
+        if (bestPrefLen < 0) continue;
+        const score = (entry.domains.includes(hostname) ? 1000 : 0) + bestPrefLen;
+        if (!best || score > best.score) best = { score, entry };
+      }
+      if (best && hasDomHints(best.entry.dom_hints)) {
+        return best.entry.dom_hints;
+      }
+    }
+  }
+  return null;
+}
+
+async function resolveDomHintsForInjection(page, home, options = {}) {
+  if (options.domHints !== undefined) {
+    return hasDomHints(options.domHints) ? options.domHints : null;
+  }
+  if (options.dom_hints !== undefined) {
+    return hasDomHints(options.dom_hints) ? options.dom_hints : null;
+  }
+  const fromObj =
+    options.site?.dom_hints ??
+    options.bundle?.site?.dom_hints ??
+    options.bundle?.domHints ??
+    null;
+  if (hasDomHints(fromObj)) return fromObj;
+
+  const explicitSiteId = options.siteId || options.siteSubapp || options.bundle?.siteSubapp || '';
+  if (explicitSiteId) {
+    const reg = loadRegistrySync(home);
+    return resolveDomHintsFromRegistry(reg, { siteId: explicitSiteId });
+  }
+
+  if (options.autoConfigure !== false && page && typeof page.url === 'function') {
+    let curUrl = '';
+    try {
+      curUrl = String((await page.url()) || '');
+    } catch {
+      curUrl = '';
+    }
+    if (curUrl && /^https?:/i.test(curUrl)) {
+      const reg = loadRegistrySync(home);
+      return resolveDomHintsFromRegistry(reg, { url: curUrl });
+    }
+  }
+  return null;
+}
+
+async function applyDomHintsToPage(page, domHints) {
+  if (!hasDomHints(domHints)) return false;
+  if (page && typeof page.cdp === 'function') {
+    await evalTopLevelScript(page, buildRadarConfigureScript(domHints), {
+      returnByValue: false,
+      awaitPromise: false,
+    });
+    return true;
+  }
+  if (page && typeof page.evaluate === 'function') {
+    await page.evaluate((hints) => {
+      if (window.__gps && typeof window.__gps.configure === 'function') {
+        window.__gps.configure(hints);
+      }
+    }, domHints);
+    return true;
+  }
+  return false;
+}
+
 export async function injectDomRadar(page, gpsHome, options = {}) {
-  const already = await page.evaluate(() => Boolean(window.__gps && typeof window.__gps.audit === 'function'));
-  if (already) return { injected: false, reused: true };
   const home = gpsHome || resolveWebsiteGpsHome(options);
+  const domHints = await resolveDomHintsForInjection(page, home, options);
+  const already = await page.evaluate(() => Boolean(window.__gps && typeof window.__gps.audit === 'function'));
+  if (already) {
+    if (domHints) {
+      await applyDomHintsToPage(page, domHints);
+      return { injected: false, reused: true, configured: true };
+    }
+    return { injected: false, reused: true };
+  }
   const src = await loadSiteText(home, 'core/dom_radar.js');
   await evalTopLevelScript(page, src, { returnByValue: false, awaitPromise: false });
   const ok = await page.evaluate(() => Boolean(window.__gps && typeof window.__gps.audit === 'function'));
   if (!ok) {
     throw new Error('Failed to inject WebsiteGPS core/dom_radar.js: window.__gps not detected');
+  }
+  if (domHints) {
+    await applyDomHintsToPage(page, domHints);
+    return { injected: true, reused: false, configured: true };
   }
   return { injected: true, reused: false };
 }
@@ -779,9 +925,13 @@ export async function runPageEnvCheck(page, gpsHome, options = {}) {
     returnByValue: true,
     awaitPromise: false,
   });
+  const registry = options.registry ?? loadRegistrySync(home);
   const report = envGuard.evaluateEnvSignals(signals || {}, {
-    region: options.region || 'cn',
+    region: options.region || 'auto',
+    expectedRegion: options.expectedRegion || '',
+    locale_region: options.locale_region || options.siteMeta?.locale_region || '',
     site: options.site || '',
+    registry,
     strict: Boolean(options.strict),
     env: options.env || process.env,
   });

@@ -21,6 +21,16 @@
     "zh-CN",
     "ja"
   ],
+  "locale_region": "global",
+  "multi_locale": true,
+  "dom_hints": {
+    "overlay_containers": [
+      "cdk-overlay"
+    ],
+    "disabled_classes": [
+      "mat-mdc-button-disabled"
+    ]
+  },
   "status": "verified",
   "health_score": 0.95,
   "pages": [

@@ -25,6 +25,7 @@
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
   "status": "verified",
   "health_score": 0.97,
   "shared": [

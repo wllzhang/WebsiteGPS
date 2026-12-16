@@ -12,13 +12,20 @@
     "x.com",
     "www.x.com"
   ],
+  "auth_redirect_paths": [
+    "/i/flow/login",
+    "/login"
+  ],
   "default_locale": "en",
   "supported_locales": [
     "en",
     "zh-CN",
     "ja"
   ],
+  "locale_region": "global",
+  "multi_locale": true,
   "status": "verified",
+  "health_score": 0.95,
   "pages": [
     {
       "id": "compose_post",
@@ -103,10 +110,5 @@
       "status": "draft"
     }
   ],
-  "updated_at": "2026-12-16T08:15:00Z",
-  "auth_redirect_paths": [
-    "/i/flow/login",
-    "/login"
-  ],
-  "health_score": 0.95
+  "updated_at": "2026-12-16T08:15:00Z"
 }

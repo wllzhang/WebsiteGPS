@@ -14,7 +14,10 @@
   "supported_locales": [
     "en"
   ],
+  "locale_region": "global",
+  "multi_locale": true,
   "status": "verified",
+  "health_score": 1,
   "pages": [
     {
       "id": "post_comments",
@@ -38,6 +41,5 @@
       "status": "draft"
     }
   ],
-  "updated_at": "2026-12-14T02:50:00Z",
-  "health_score": 1
+  "updated_at": "2026-12-14T02:50:00Z"
 }

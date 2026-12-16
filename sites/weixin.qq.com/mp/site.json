@@ -14,10 +14,29 @@
     "/misc"
   ],
   "auth_redirect_hosts": [],
+  "auth_redirect_paths": [
+    "/cgi-bin/loginpage"
+  ],
   "default_locale": "zh-CN",
   "supported_locales": [
     "zh-CN"
   ],
+  "locale_region": "cn",
+  "dom_hints": {
+    "overlay_containers": [
+      "weui-desktop-dialog",
+      "weui-desktop-popover"
+    ],
+    "disabled_classes": [
+      "weui-desktop-btn_disabled"
+    ],
+    "feedback_classes": [
+      "weui-toast",
+      "weui-desktop-toast",
+      "weui-desktop-tips",
+      "js_tips"
+    ]
+  },
   "status": "verified",
   "health_score": 0.96,
   "shared": [
@@ -114,8 +133,5 @@
       "status": "draft"
     }
   ],
-  "updated_at": "2026-12-16T08:15:00Z",
-  "auth_redirect_paths": [
-    "/cgi-bin/loginpage"
-  ]
+  "updated_at": "2026-12-16T08:15:00Z"
 }
