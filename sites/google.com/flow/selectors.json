@@ -37,6 +37,7 @@
         "upload_media_btn": {
           "primary": { "type": "css", "selector": "flow-add-menu-popover-content button.sidebar-upload-btn" },
           "fallbacks": [
+            { "type": "css", "selector": "flow-mobile-add-menu button.upload-button" },
             { "type": "role_name", "role": "button", "name": { "en": ["upload Upload media", "Upload media"], "zh": ["upload 上传媒体", "上传媒体"], "ja": ["メディアをアップロード"] }, "exact": false }
           ]
         },
@@ -46,7 +47,7 @@
         },
         "asset_picker_listbox": {
           "primary": { "type": "css", "selector": "cdk-virtual-scroll-viewport.asset-list-viewport[role='listbox']" },
-          "fallbacks": [{ "type": "role_name", "role": "listbox", "name": { "en": ["Asset list"], "zh": ["素材列表"], "ja": ["アセットリスト"] } }]
+          "fallbacks": [{ "type": "role_name", "role": "listbox", "name": { "en": ["Asset list"], "zh": ["资源列表", "素材列表"], "ja": ["アセットリスト"] } }]
         },
         "asset_picker_search_input": { "primary": { "type": "css", "selector": "flow-add-menu-popover-content input.search-input" } },
         "settings_btn": {
@@ -103,7 +104,7 @@
       "urls": ["https://flow.google.com/project/:project_id/edit/:edit_id", "https://labs.google/fx/tools/flow/project/:project_id/edit/:edit_id", "https://labs.google/fx/:locale/tools/flow/project/:project_id/edit/:edit_id"],
       "locators": {
         "video_player": {
-          "primary": { "type": "css", "selector": "flow-scene-editor-canvas video.video-canvas" },
+          "primary": { "type": "css", "selector": "flow-scene-editor-canvas video.video-canvas, flow-video-editor video.main-video" },
           "fallbacks": [{ "type": "css", "selector": "video.video-element, video" }]
         },
         "download_btn": {
@@ -129,7 +130,10 @@
           "primary": { "type": "css", "selector": "flow-expandable-prompt button.expand-button" },
           "fallbacks": [{ "type": "role_name", "role": "button", "name": { "en": ["Expand prompt"] } }]
         },
-        "duration_timecode_label": { "primary": { "type": "css", "selector": "flow-playback-control span.duration-timecode-label" } },
+        "duration_timecode_label": {
+          "primary": { "type": "css", "selector": "flow-playback-control span.duration-timecode-label" },
+          "fallbacks": [{ "type": "css", "selector": "flow-video-playback-controls span.time-display" }]
+        },
         "edit_prompt_input": {
           "primary": { "type": "css", "selector": "flow-edit-video-prompt-box div.ProseMirror[role='textbox']" },
           "fallbacks": [{ "type": "role_name", "role": "textbox", "name": { "en": ["Describe how to edit this video…"] } }],

@@ -7,7 +7,7 @@
   - 若 `flow-agent-panel` 打开，`flow-prompt-box` 会被卸载；先点 `flow_agent_panel_close_btn`（`right_panel_close`）。
   - 若 `flow_agent_toggle_btn` 带 `.checked`，必须先关闭它，手动 `settings_btn` 与点数预览才会出现。
 - **点数预算门控**：`credit_preview`（`.cdk-overlay-pane span.credit-cost-label`，中英日多语 `N credits` / `N 个点数`）**仅在 Settings 弹窗打开期间挂载**，提交前必须核对 `<= max_credits`。
-- **无静态 `<input type="file">`** & **首次上传版权弹窗**：点击 `add_media_btn`（注意勿点右上角 `header_add_media_menu_btn`）后，点 `upload_media_btn`（`flow-add-menu-popover-content button.sidebar-upload-btn`，无 `aria-label`）动态唤起系统文件选择器，须提前挂 `waitForFileChooser()`。新账号首次上传会弹一次性 `"Rights to use this image"`（`overlays.upload_rights_consent_modal`），仅在素材有合法授权时点 `upload_rights_agree_btn`（`I agree` / `我同意`）。
+- **无静态 `<input type="file">`** & **首次上传版权弹窗**：点击 `add_media_btn`（注意勿点右上角 `header_add_media_menu_btn`）后，点 `upload_media_btn`（桌面端 `flow-add-menu-popover-content button.sidebar-upload-btn`，窄视口 `<flow-mobile-add-menu>` 内为 `button.upload-button`）动态唤起系统文件选择器，须提前挂 `waitForFileChooser()`。新账号首次上传会弹一次性 `"Rights to use this image"`（`overlays.upload_rights_consent_modal`），仅在素材有合法授权时点 `upload_rights_agree_btn`（`I agree` / `我同意`）。`zh-CN` 下素材列表 `aria-label` 为 `"资源列表"`。
 - **ProseMirror 输入与真实指针点击**：`prompt_input`（`flow-prompt-box div.ProseMirror[role='textbox']`）用 `fillRichParagraphs`（`execCommand('insertText')`）或原生粘贴才能让 Angular 表单解除 `generate_btn` 的 `mat-mdc-button-disabled`；`generate_btn` 必须用真实指针坐标点击（非合成 `el.click()`）。
 
 ## 生图 (`project_canvas` — Image 模式)
@@ -25,7 +25,7 @@
 - **画布视频卡片无 `<video>` 标签**：`project_canvas` 上生成的视频渲染为 `flow-video-tile img.thumbnail`（`alt="Generated video thumbnail"`）叠 `mat-icon` `play_circle`，没有 `<video>` 或 `<a href*="/edit/">`；点击卡片经 Angular 路由进 `asset_edit`。
 
 ## 视频超分与下载 (`asset_edit`)
-- **异步 `src` 水合**：进入 `/project/:project_id/edit/:edit_id` 后 `<video class="video-canvas video-element">` 先挂载、`src`（`https://flow-content.google/video/<uuid>`）稍后异步填充，必须等到 `video.currentSrc` 非空且就绪。
+- **异步 `src` 水合与新版/窄视口编辑器 DOM**：进入 `/project/:project_id/edit/:edit_id` 后 `<video>` 先挂载、`src`（`https://flow-content.google/video/<uuid>`）稍后异步填充，必须等到 `video.currentSrc` 非空且就绪。实测新版/窄视口编辑器视频挂载在 `flow-video-editor video.main-video`，时间码挂载在 `flow-video-playback-controls span.time-display`（格式 `"0:00 / 0:05"`）。
 - **无独立超分按钮**：超分藏在 `Download media` 菜单内：`270p Animated GIF` / `720p Original size` / `1080p Upscaled` / `4K Upscaled · 50 credits`。
 - **窄视口折叠菜单（CRITICAL）**：窄窗下 `flow-editor-header` 会把 `download_btn` 折叠进 `more_options_btn`（`More options` / `more_vert`），须先点 `more_options_btn` → `more_options_download_item`（`Download media`）再选分辨率子菜单。
 - **跨域下载**：直调 `fetch()` 拉取签名视频 URL 可能被 CORS 拦截，优先点击菜单项并捕获浏览器原生下载事件（`waitForEvent("download")`）。
