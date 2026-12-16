@@ -9,7 +9,7 @@
  *  - Structured `core/cli.mjs` runner + exact exit-77 `AUTH_REQUIRED` matcher
  *  - Sensitive URL / header / JSON field redaction for safe logs
  *  - Top-level CDP script injection (`dom_radar.js`, `runner.js`, `env_probe.js`)
- *  - Native CDP `Input.dispatchMouseEvent` adapter for `core/human_motion.mjs`
+ *  - Native CDP `Input.dispatchMouseEvent` / `Input.dispatchKeyEvent` / `Input.insertText` adapter for `core/human_motion.mjs`
  */
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
@@ -817,15 +817,298 @@ export async function runPageEnvCheck(page, gpsHome, options = {}) {
   };
 }
 
+const CDP_MODIFIER_BITS = Object.freeze({
+  alt: 1,
+  control: 2,
+  ctrl: 2,
+  meta: 4,
+  cmd: 4,
+  command: 4,
+  shift: 8,
+});
+
+const CDP_SPECIAL_KEYS = Object.freeze({
+  Enter: Object.freeze({ key: 'Enter', code: 'Enter', vk: 13, text: '\r', unmodifiedText: '\r' }),
+  '\n': Object.freeze({ key: 'Enter', code: 'Enter', vk: 13, text: '\r', unmodifiedText: '\r' }),
+  '\r': Object.freeze({ key: 'Enter', code: 'Enter', vk: 13, text: '\r', unmodifiedText: '\r' }),
+  Tab: Object.freeze({ key: 'Tab', code: 'Tab', vk: 9 }),
+  '\t': Object.freeze({ key: 'Tab', code: 'Tab', vk: 9 }),
+  Backspace: Object.freeze({ key: 'Backspace', code: 'Backspace', vk: 8 }),
+  Delete: Object.freeze({ key: 'Delete', code: 'Delete', vk: 46 }),
+  Escape: Object.freeze({ key: 'Escape', code: 'Escape', vk: 27 }),
+  Esc: Object.freeze({ key: 'Escape', code: 'Escape', vk: 27 }),
+  Space: Object.freeze({ key: ' ', code: 'Space', vk: 32, text: ' ', unmodifiedText: ' ' }),
+  ' ': Object.freeze({ key: ' ', code: 'Space', vk: 32, text: ' ', unmodifiedText: ' ' }),
+  ArrowLeft: Object.freeze({ key: 'ArrowLeft', code: 'ArrowLeft', vk: 37 }),
+  ArrowUp: Object.freeze({ key: 'ArrowUp', code: 'ArrowUp', vk: 38 }),
+  ArrowRight: Object.freeze({ key: 'ArrowRight', code: 'ArrowRight', vk: 39 }),
+  ArrowDown: Object.freeze({ key: 'ArrowDown', code: 'ArrowDown', vk: 40 }),
+  Home: Object.freeze({ key: 'Home', code: 'Home', vk: 36 }),
+  End: Object.freeze({ key: 'End', code: 'End', vk: 35 }),
+  PageUp: Object.freeze({ key: 'PageUp', code: 'PageUp', vk: 33 }),
+  PageDown: Object.freeze({ key: 'PageDown', code: 'PageDown', vk: 34 }),
+  Insert: Object.freeze({ key: 'Insert', code: 'Insert', vk: 45 }),
+  Shift: Object.freeze({ key: 'Shift', code: 'ShiftLeft', vk: 16, modifierBit: 8 }),
+  Control: Object.freeze({ key: 'Control', code: 'ControlLeft', vk: 17, modifierBit: 2 }),
+  Ctrl: Object.freeze({ key: 'Control', code: 'ControlLeft', vk: 17, modifierBit: 2 }),
+  Alt: Object.freeze({ key: 'Alt', code: 'AltLeft', vk: 18, modifierBit: 1 }),
+  Meta: Object.freeze({ key: 'Meta', code: 'MetaLeft', vk: 91, modifierBit: 4 }),
+  Command: Object.freeze({ key: 'Meta', code: 'MetaLeft', vk: 91, modifierBit: 4 }),
+  Cmd: Object.freeze({ key: 'Meta', code: 'MetaLeft', vk: 91, modifierBit: 4 }),
+});
+
+const CDP_US_PUNCTUATION = Object.freeze({
+  '-': Object.freeze({ code: 'Minus', vk: 189, unmodified: '-' }),
+  '=': Object.freeze({ code: 'Equal', vk: 187, unmodified: '=' }),
+  '[': Object.freeze({ code: 'BracketLeft', vk: 219, unmodified: '[' }),
+  ']': Object.freeze({ code: 'BracketRight', vk: 221, unmodified: ']' }),
+  '\\': Object.freeze({ code: 'Backslash', vk: 220, unmodified: '\\' }),
+  ';': Object.freeze({ code: 'Semicolon', vk: 186, unmodified: ';' }),
+  "'": Object.freeze({ code: 'Quote', vk: 222, unmodified: "'" }),
+  '`': Object.freeze({ code: 'Backquote', vk: 192, unmodified: '`' }),
+  ',': Object.freeze({ code: 'Comma', vk: 188, unmodified: ',' }),
+  '.': Object.freeze({ code: 'Period', vk: 190, unmodified: '.' }),
+  '/': Object.freeze({ code: 'Slash', vk: 191, unmodified: '/' }),
+  '!': Object.freeze({ code: 'Digit1', vk: 49, unmodified: '1', shift: true }),
+  '@': Object.freeze({ code: 'Digit2', vk: 50, unmodified: '2', shift: true }),
+  '#': Object.freeze({ code: 'Digit3', vk: 51, unmodified: '3', shift: true }),
+  '$': Object.freeze({ code: 'Digit4', vk: 52, unmodified: '4', shift: true }),
+  '%': Object.freeze({ code: 'Digit5', vk: 53, unmodified: '5', shift: true }),
+  '^': Object.freeze({ code: 'Digit6', vk: 54, unmodified: '6', shift: true }),
+  '&': Object.freeze({ code: 'Digit7', vk: 55, unmodified: '7', shift: true }),
+  '*': Object.freeze({ code: 'Digit8', vk: 56, unmodified: '8', shift: true }),
+  '(': Object.freeze({ code: 'Digit9', vk: 57, unmodified: '9', shift: true }),
+  ')': Object.freeze({ code: 'Digit0', vk: 48, unmodified: '0', shift: true }),
+  '_': Object.freeze({ code: 'Minus', vk: 189, unmodified: '-', shift: true }),
+  '+': Object.freeze({ code: 'Equal', vk: 187, unmodified: '=', shift: true }),
+  '{': Object.freeze({ code: 'BracketLeft', vk: 219, unmodified: '[', shift: true }),
+  '}': Object.freeze({ code: 'BracketRight', vk: 221, unmodified: ']', shift: true }),
+  '|': Object.freeze({ code: 'Backslash', vk: 220, unmodified: '\\', shift: true }),
+  ':': Object.freeze({ code: 'Semicolon', vk: 186, unmodified: ';', shift: true }),
+  '"': Object.freeze({ code: 'Quote', vk: 222, unmodified: "'", shift: true }),
+  '~': Object.freeze({ code: 'Backquote', vk: 192, unmodified: '`', shift: true }),
+  '<': Object.freeze({ code: 'Comma', vk: 188, unmodified: ',', shift: true }),
+  '>': Object.freeze({ code: 'Period', vk: 190, unmodified: '.', shift: true }),
+  '?': Object.freeze({ code: 'Slash', vk: 191, unmodified: '/', shift: true }),
+});
+
+function resolveCdpModifiers(modifiers) {
+  if (typeof modifiers === 'number' && Number.isFinite(modifiers)) {
+    return Math.trunc(modifiers) & 15;
+  }
+  const items = Array.isArray(modifiers)
+    ? modifiers
+    : typeof modifiers === 'string' && modifiers.trim()
+      ? modifiers.split(/[+,|\s]+/)
+      : [];
+  let mask = 0;
+  for (const item of items) {
+    const bit = CDP_MODIFIER_BITS[String(item || '').trim().toLowerCase()];
+    if (bit) mask |= bit;
+  }
+  return mask;
+}
+
+function resolveCdpKeyDescriptor(rawKey, extraModifiers = 0) {
+  if (rawKey === null || rawKey === undefined) return null;
+  const str = String(rawKey);
+  if (!str) return null;
+  const baseMods = resolveCdpModifiers(extraModifiers);
+
+  if (Object.prototype.hasOwnProperty.call(CDP_SPECIAL_KEYS, str)) {
+    const spec = CDP_SPECIAL_KEYS[str];
+    return {
+      key: spec.key,
+      code: spec.code,
+      vk: spec.vk,
+      text: spec.text,
+      unmodifiedText: spec.unmodifiedText,
+      modifiers: baseMods | (spec.modifierBit || 0),
+      nonAscii: false,
+    };
+  }
+
+  if (str.length === 1) {
+    const codePoint = str.charCodeAt(0);
+    if (codePoint >= 65 && codePoint <= 90) {
+      return {
+        key: str,
+        code: `Key${str}`,
+        vk: codePoint,
+        text: str,
+        unmodifiedText: str.toLowerCase(),
+        modifiers: baseMods | 8,
+        nonAscii: false,
+      };
+    }
+    if (codePoint >= 97 && codePoint <= 122) {
+      const upper = str.toUpperCase();
+      return {
+        key: str,
+        code: `Key${upper}`,
+        vk: upper.charCodeAt(0),
+        text: str,
+        unmodifiedText: str,
+        modifiers: baseMods,
+        nonAscii: false,
+      };
+    }
+    if (codePoint >= 48 && codePoint <= 57) {
+      return {
+        key: str,
+        code: `Digit${str}`,
+        vk: codePoint,
+        text: str,
+        unmodifiedText: str,
+        modifiers: baseMods,
+        nonAscii: false,
+      };
+    }
+    if (Object.prototype.hasOwnProperty.call(CDP_US_PUNCTUATION, str)) {
+      const p = CDP_US_PUNCTUATION[str];
+      return {
+        key: str,
+        code: p.code,
+        vk: p.vk,
+        text: str,
+        unmodifiedText: p.unmodified,
+        modifiers: baseMods | (p.shift ? 8 : 0),
+        nonAscii: false,
+      };
+    }
+    if (codePoint >= 0x20 && codePoint <= 0x7e) {
+      return {
+        key: str,
+        code: '',
+        vk: codePoint,
+        text: str,
+        unmodifiedText: str,
+        modifiers: baseMods,
+        nonAscii: false,
+      };
+    }
+  }
+
+  return {
+    key: str,
+    code: '',
+    vk: 0,
+    text: str,
+    unmodifiedText: str,
+    modifiers: baseMods,
+    nonAscii: true,
+  };
+}
+
 /**
- * Create a native CDP `Input.dispatchMouseEvent` adapter for `core/human_motion.mjs#createMotionDriver`.
- * Falls back safely when `page.cdp` is unavailable (e.g., offline unit mocks).
+ * Create a native CDP input adapter (`Input.dispatchMouseEvent`, `Input.dispatchKeyEvent`,
+ * `Input.insertText`) for `core/human_motion.mjs#createMotionDriver`.
+ * Supports mouse arcs, wheel notches, ASCII CHI keystrokes (`typeChar`), CJK IME chunk
+ * insertion (`insertText`), and explicit key helpers (`keyDown`, `keyUp`, `pressKey`).
+ * Falls back safely when `page.cdp` is unavailable (e.g., Playwright `page.keyboard` or offline mocks).
  */
 export function createCdpMotionAdapter(page, options = {}) {
   const hasCdp = Boolean(page && typeof page.cdp === 'function');
+  const hasKeyboard = Boolean(page && page.keyboard && typeof page.keyboard === 'object');
   const sleepFn = options.sleepFn || ((ms) => new Promise((r) => setTimeout(r, Math.max(0, Math.round(ms)))));
+  const defaultNewlineAsEnter = Boolean(options.newlineAsEnter);
   let lastX = 0;
   let lastY = 0;
+
+  async function keyDown(key, opts = {}) {
+    const desc = resolveCdpKeyDescriptor(key, opts.modifiers);
+    if (!desc) return;
+    const hasNonShiftMod = (desc.modifiers & (1 | 2 | 4)) !== 0;
+    const emitText = !hasNonShiftMod && typeof desc.text === 'string' && desc.text.length > 0 && opts.text !== false;
+    if (hasCdp) {
+      const params = {
+        type: emitText ? 'keyDown' : 'rawKeyDown',
+        key: desc.key,
+        modifiers: desc.modifiers,
+      };
+      if (desc.code) params.code = desc.code;
+      if (desc.vk) {
+        params.windowsVirtualKeyCode = desc.vk;
+        params.nativeVirtualKeyCode = desc.vk;
+      }
+      if (emitText) {
+        params.text = desc.text;
+        params.unmodifiedText = desc.unmodifiedText ?? desc.text;
+      }
+      await page.cdp('Input.dispatchKeyEvent', params);
+    } else if (hasKeyboard && typeof page.keyboard.down === 'function') {
+      await page.keyboard.down(desc.key);
+    }
+  }
+
+  async function keyUp(key, opts = {}) {
+    const desc = resolveCdpKeyDescriptor(key, opts.modifiers);
+    if (!desc) return;
+    if (hasCdp) {
+      const params = {
+        type: 'keyUp',
+        key: desc.key,
+        modifiers: desc.modifiers,
+      };
+      if (desc.code) params.code = desc.code;
+      if (desc.vk) {
+        params.windowsVirtualKeyCode = desc.vk;
+        params.nativeVirtualKeyCode = desc.vk;
+      }
+      await page.cdp('Input.dispatchKeyEvent', params);
+    } else if (hasKeyboard && typeof page.keyboard.up === 'function') {
+      await page.keyboard.up(desc.key);
+    }
+  }
+
+  async function pressKey(key, opts = {}) {
+    const desc = resolveCdpKeyDescriptor(key, opts.modifiers);
+    if (!desc) return;
+    const holdRaw = Number(opts.holdMs);
+    const holdMs = Number.isFinite(holdRaw) ? Math.max(0, Math.round(holdRaw)) : 0;
+    await keyDown(key, opts);
+    if (holdMs > 0) await sleepFn(holdMs);
+    await keyUp(key, opts);
+  }
+
+  async function insertText(text, opts = {}) {
+    if (text === null || text === undefined) return;
+    const str = String(text);
+    if (!str) return;
+    const newlineAsEnter = opts.newlineAsEnter !== undefined ? Boolean(opts.newlineAsEnter) : defaultNewlineAsEnter;
+    if (newlineAsEnter && /[\r\n]/.test(str)) {
+      const lines = str.split(/\r\n|\r|\n/);
+      const enterHoldMs = Number.isFinite(Number(opts.enterHoldMs)) ? Math.max(0, Math.round(Number(opts.enterHoldMs))) : 35;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i]) {
+          await insertText(lines[i], { ...opts, newlineAsEnter: false });
+        }
+        if (i < lines.length - 1) {
+          await pressKey('Enter', { holdMs: enterHoldMs });
+        }
+      }
+      return;
+    }
+    if (hasCdp) {
+      await page.cdp('Input.insertText', { text: str });
+    } else if (hasKeyboard && typeof page.keyboard.insertText === 'function') {
+      await page.keyboard.insertText(str);
+    } else if (hasKeyboard && typeof page.keyboard.type === 'function') {
+      await page.keyboard.type(str);
+    }
+  }
+
+  async function typeChar(char, opts = {}) {
+    if (char === null || char === undefined) return;
+    const str = String(char);
+    if (!str) return;
+    const desc = resolveCdpKeyDescriptor(str, opts.modifiers);
+    if (!desc || desc.nonAscii) {
+      await insertText(str, opts);
+      return;
+    }
+    await pressKey(str, opts);
+  }
 
   return {
     sleep: sleepFn,
@@ -883,6 +1166,11 @@ export function createCdpMotionAdapter(page, options = {}) {
         await page.evaluate((dy) => window.scrollBy(0, dy), Math.round(deltaY || 0));
       }
     },
+    keyDown,
+    keyUp,
+    pressKey,
+    insertText,
+    typeChar,
   };
 }
 

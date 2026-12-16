@@ -6,6 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
+import { createMotionDriver } from '../core/human_motion.mjs';
 import {
   EXIT_AUTH_REQUIRED,
   EXIT_EMPTY_RESULT,
@@ -421,5 +422,147 @@ test('P1 · core/bridge_utils.mjs shared read-only bridge helpers', async (t) =>
     } finally {
       fs.rmSync(tmpWs, { recursive: true, force: true });
     }
+  });
+
+  await t.test('createCdpMotionAdapter integrates with createMotionDriver for ASCII keystrokes, CJK ime_chunks, key helpers, and fallbacks', async () => {
+    const cdpCalls = [];
+    const sleeps = [];
+    const mockPage = {
+      async cdp(method, params) {
+        cdpCalls.push({ method, params });
+        return {};
+      },
+    };
+    const sleepFn = async (ms) => {
+      sleeps.push(ms);
+    };
+
+    const adapter = createCdpMotionAdapter(mockPage, { sleepFn });
+    const driver = createMotionDriver(adapter, { preset: 'fast', seed: 42 });
+
+    // 1. ASCII text -> CHI 2018 keystrokes via Input.dispatchKeyEvent (keyDown + hold + keyUp)
+    const asciiText = 'Hello, 123!\n';
+    const asciiPlan = await driver.typeText(asciiText);
+    assert.equal(asciiPlan.mode, 'keystrokes');
+    assert.ok(sleeps.length >= asciiText.length, 'should record key hold and inter-key gap delays');
+
+    const keyEvents = cdpCalls.filter((c) => c.method === 'Input.dispatchKeyEvent').map((c) => c.params);
+    assert.equal(keyEvents.length, asciiText.length * 2, 'each ASCII char emits keyDown + keyUp');
+    // 'H': shifted uppercase letter
+    assert.equal(keyEvents[0].type, 'keyDown');
+    assert.equal(keyEvents[0].key, 'H');
+    assert.equal(keyEvents[0].code, 'KeyH');
+    assert.equal(keyEvents[0].windowsVirtualKeyCode, 72);
+    assert.equal(keyEvents[0].modifiers, 8);
+    assert.equal(keyEvents[0].text, 'H');
+    assert.equal(keyEvents[0].unmodifiedText, 'h');
+    assert.equal(keyEvents[1].type, 'keyUp');
+    assert.equal(keyEvents[1].code, 'KeyH');
+
+    // '!': shifted punctuation Digit1
+    const bangDown = keyEvents.find((e) => e.type === 'keyDown' && e.key === '!');
+    assert.ok(bangDown);
+    assert.equal(bangDown.code, 'Digit1');
+    assert.equal(bangDown.windowsVirtualKeyCode, 49);
+    assert.equal(bangDown.modifiers, 8);
+    assert.equal(bangDown.unmodifiedText, '1');
+
+    // '\n': Enter with text '\r' and vkCode 13
+    const enterDown = keyEvents.find((e) => e.type === 'keyDown' && e.key === 'Enter');
+    assert.ok(enterDown);
+    assert.equal(enterDown.code, 'Enter');
+    assert.equal(enterDown.windowsVirtualKeyCode, 13);
+    assert.equal(enterDown.text, '\r');
+
+    // 2. Chinese / mixed CJK text -> ime_chunks via Input.insertText
+    cdpCalls.length = 0;
+    sleeps.length = 0;
+    const cnText = '今天天气真不错，我们用WebsiteGPS测试发稿！效果很稳定。';
+    const cnPlan = await driver.typeText(cnText);
+    assert.equal(cnPlan.mode, 'ime_chunks');
+    const insertedChunks = cdpCalls.filter((c) => c.method === 'Input.insertText').map((c) => c.params.text);
+    assert.ok(insertedChunks.length >= 3, 'CJK text should be split into multiple natural IME chunks');
+    assert.equal(insertedChunks.join(''), cnText);
+    assert.equal(sleeps.length, insertedChunks.length);
+
+    // 3. newlineAsEnter option splits multi-paragraph CJK text with Enter key events
+    cdpCalls.length = 0;
+    const richAdapter = createCdpMotionAdapter(mockPage, { sleepFn, newlineAsEnter: true });
+    await richAdapter.insertText('第一段。\n第二段。\r\n第三段');
+    assert.deepEqual(
+      cdpCalls.map((c) => (c.method === 'Input.insertText' ? `insert:${c.params.text}` : `${c.params.type}:${c.params.key}`)),
+      ['insert:第一段。', 'keyDown:Enter', 'keyUp:Enter', 'insert:第二段。', 'keyDown:Enter', 'keyUp:Enter', 'insert:第三段'],
+    );
+
+    // 4. Explicit key helpers: Ctrl+A (rawKeyDown without text), Backspace/Escape/Tab, non-ASCII typeChar
+    cdpCalls.length = 0;
+    await adapter.pressKey('a', { modifiers: ['Control'], holdMs: 40 });
+    await adapter.pressKey('Backspace');
+    await adapter.pressKey('Escape');
+    await adapter.pressKey('Tab');
+    await adapter.typeChar('赞');
+
+    const ctrlADown = cdpCalls[0].params;
+    assert.equal(ctrlADown.type, 'rawKeyDown');
+    assert.equal(ctrlADown.key, 'a');
+    assert.equal(ctrlADown.code, 'KeyA');
+    assert.equal(ctrlADown.windowsVirtualKeyCode, 65);
+    assert.equal(ctrlADown.modifiers, 2);
+    assert.equal(ctrlADown.text, undefined, 'Ctrl+A must not attach text payload');
+    assert.equal(cdpCalls[1].params.type, 'keyUp');
+
+    const specialDowns = cdpCalls
+      .filter((c) => c.method === 'Input.dispatchKeyEvent' && c.params.type === 'rawKeyDown')
+      .map((c) => `${c.params.key}:${c.params.windowsVirtualKeyCode}`);
+    assert.deepEqual(specialDowns, ['a:65', 'Backspace:8', 'Escape:27', 'Tab:9']);
+
+    const cjkCharInsert = cdpCalls.find((c) => c.method === 'Input.insertText');
+    assert.deepEqual(cjkCharInsert, { method: 'Input.insertText', params: { text: '赞' } });
+
+    // 5. Empty / null inputs are safe no-ops
+    cdpCalls.length = 0;
+    await adapter.insertText('');
+    await adapter.insertText(null);
+    await adapter.insertText(undefined);
+    await adapter.typeChar('');
+    await adapter.typeChar(null);
+    await adapter.pressKey('');
+    await adapter.keyDown(undefined);
+    await adapter.keyUp('');
+    assert.equal(cdpCalls.length, 0);
+
+    // 6. Playwright page.keyboard fallback when page.cdp is absent
+    const kbCalls = [];
+    const pwMockPage = {
+      keyboard: {
+        async down(k) { kbCalls.push(['down', k]); },
+        async up(k) { kbCalls.push(['up', k]); },
+        async insertText(t) { kbCalls.push(['insertText', t]); },
+      },
+    };
+    const pwAdapter = createCdpMotionAdapter(pwMockPage, { sleepFn });
+    await pwAdapter.typeChar('x', { holdMs: 25 });
+    await pwAdapter.insertText('中文测试');
+    assert.deepEqual(kbCalls, [
+      ['down', 'x'],
+      ['up', 'x'],
+      ['insertText', '中文测试'],
+    ]);
+
+    // 7. Missing both page.cdp and page.keyboard safely no-ops without throwing
+    const noopAdapter = createCdpMotionAdapter(null, { sleepFn });
+    await noopAdapter.typeChar('a', { holdMs: 10 });
+    await noopAdapter.insertText('测试');
+    await noopAdapter.pressKey('Enter');
+
+    // 8. CDP errors propagate cleanly instead of being swallowed
+    const brokenPage = {
+      async cdp() {
+        throw new Error('CDP session closed');
+      },
+    };
+    const brokenAdapter = createCdpMotionAdapter(brokenPage, { sleepFn });
+    await assert.rejects(() => brokenAdapter.insertText('hello'), /CDP session closed/);
+    await assert.rejects(() => brokenAdapter.typeChar('a'), /CDP session closed/);
   });
 });
