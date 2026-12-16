@@ -1,7 +1,7 @@
 {
   "name": "websitegps",
-  "version": "0.1.0",
-  "description": "JIT deterministic navigation, self-healing web capability priors, and zero-dependency in-page DOM radar for AI browser agents.",
+  "version": "0.2.0",
+  "description": "Pure W3C/CDP browser DOM toolkit and lean dogfooded site selector & pitfall atlas for AI browser agents.",
   "type": "module",
   "license": "MIT",
   "author": "wllzhang",
@@ -20,51 +20,35 @@
     "websitegps": "./core/cli.mjs"
   },
   "exports": {
-    ".": "./core/matcher.mjs",
-    "./matcher": "./core/matcher.mjs",
+    ".": "./core/bridge_utils.mjs",
+    "./bridge-utils": "./core/bridge_utils.mjs",
     "./radar": "./core/radar_loader.mjs",
-    "./healer": "./core/healer.mjs",
-    "./stats": "./core/stats.mjs",
-    "./validator": "./core/validator.mjs",
-    "./compiler": "./core/compiler.mjs",
     "./errors": "./core/errors.mjs",
-    "./trace": "./core/trace.mjs",
     "./env-guard": "./core/env_guard.mjs",
     "./human-motion": "./core/human_motion.mjs",
-    "./bridge-utils": "./core/bridge_utils.mjs",
     "./cli": "./core/cli.mjs"
   },
   "files": [
     "core/",
-    "schemas/",
     "sites/",
     "SSOT.md",
     "SKILL.md",
-    "SPEC.md",
-    "INSTALL.md",
     "README.md",
     "README.en.md",
     "LICENSE"
   ],
   "scripts": {
-    "validate": "node ./core/cli.mjs validate",
-    "validate:registry": "node ./core/cli.mjs validate --write-registry",
     "doctor": "node ./core/cli.mjs doctor",
-    "benchmark": "node ./scripts/benchmark.mjs",
-    "benchmark:ci": "node ./scripts/benchmark.mjs --assert --json",
-    "matrix": "node ./scripts/generate-matrix.mjs",
-    "matrix:sync": "node ./scripts/generate-matrix.mjs --sync README.md,README.en.md",
-    "matrix:check": "node ./scripts/generate-matrix.mjs --check README.md,README.en.md",
-    "skill:bundle": "node ./scripts/build-skill-bundle.mjs",
-    "test": "node ./scripts/run-tests.mjs"
+    "test": "node ./scripts/run-tests.mjs",
+    "skill:bundle": "node ./scripts/build-skill-bundle.mjs"
   },
   "keywords": [
     "browser-agent",
     "ai-agent",
     "agent-skills",
-    "self-healing",
-    "webmcp",
     "dom",
+    "cdp",
+    "w3c",
     "automation"
   ],
   "devDependencies": {

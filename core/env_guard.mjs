@@ -8,10 +8,35 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractRootDomain } from './matcher.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ENV_PROBE_PATH = path.join(__dirname, 'env_probe.js');
+
+const MULTI_PART_PUBLIC_SUFFIXES = new Set([
+  'co.uk', 'org.uk', 'ac.uk', 'gov.uk', 'me.uk',
+  'com.cn', 'net.cn', 'org.cn', 'gov.cn', 'edu.cn', 'ac.cn',
+  'com.hk', 'org.hk', 'edu.hk', 'gov.hk',
+  'com.tw', 'org.tw', 'edu.tw', 'gov.tw', 'net.tw',
+  'co.jp', 'ne.jp', 'or.jp', 'ac.jp', 'go.jp',
+  'co.kr', 'or.kr', 'go.kr', 'ne.kr',
+  'com.au', 'net.au', 'org.au', 'edu.au', 'gov.au',
+  'com.sg', 'com.my', 'com.br', 'com.mx', 'com.ar', 'co.in', 'co.nz', 'co.za',
+]);
+
+function extractRootDomain(hostname) {
+  const host = String(hostname || '').toLowerCase().replace(/\.$/, '');
+  if (!host) return '';
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host === 'localhost' || host.includes(':')) {
+    return host;
+  }
+  const parts = host.split('.');
+  if (parts.length <= 2) return host;
+  const lastTwo = parts.slice(-2).join('.');
+  if (MULTI_PART_PUBLIC_SUFFIXES.has(lastTwo) && parts.length >= 3) {
+    return parts.slice(-3).join('.');
+  }
+  return lastTwo;
+}
 
 const SEVERITY_ORDER = { critical: 4, high: 3, medium: 2, low: 1, info: 0 };
 

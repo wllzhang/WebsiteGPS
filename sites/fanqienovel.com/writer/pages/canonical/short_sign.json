@@ -5,7 +5,6 @@
   "title": "Fanqie Short Story Contract Management",
   "description": "Dedicated short-story contract signing table (/main/writer/short-sign) rendered with Arco Table, row-scoped icon-only triggers, and the .arco-drawer contract application overlay.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://fanqienovel.com/main/writer/short-sign",
     "https://fanqienovel.com/main/writer/short-sign/",
@@ -32,46 +31,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "arco-drawer",
-              "short-apply-sign-drawer",
-              "slideRight-appear-done",
-              "slideRight-enter-done"
-            ],
-            "text": "",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "serial-icon",
-            "siblingIndex": 1,
-            "siblingCount": 2,
-            "ancestorSig": [
-              {
-                "tag": "body",
-                "semanticClasses": [
-                  "serial-theme"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-wrapper"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.7002,
-              "y": 0,
-              "w": 0.2998,
-              "h": 1
-            }
-          }
+          "status": "verified"
         },
         "apply_drawer_footer": {
           "description": "Footer action bar inside .arco-drawer containing Cancel (取消) and Confirm (确定) buttons.",
@@ -83,64 +43,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "arco-drawer-footer"
-            ],
-            "text": "取消 确定",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 2,
-            "siblingCount": 3,
-            "ancestorSig": [
-              {
-                "tag": "body",
-                "semanticClasses": [
-                  "serial-theme"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer",
-                  "short-apply-sign-drawer",
-                  "slideRight-appear-done",
-                  "slideRight-enter-done"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-inner"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-scroll"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.7002,
-              "y": 0.9158,
-              "w": 0.2998,
-              "h": 0.0843
-            }
-          }
+          "status": "verified"
         },
         "apply_drawer_confirm_btn": {
           "description": "Primary Confirm button ('确定') in .arco-drawer-footer that submits Phase 1 contract application (sign_status 2 -> 3).",
@@ -169,75 +72,7 @@
             "click",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "button",
-            "role": "button",
-            "stableAttrs": {
-              "type": "button"
-            },
-            "semanticClasses": [
-              "arco-btn",
-              "arco-btn-primary",
-              "arco-btn-size-default",
-              "arco-btn-shape-square"
-            ],
-            "text": "确定",
-            "ariaName": "确定",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 1,
-            "siblingCount": 2,
-            "ancestorSig": [
-              {
-                "tag": "body",
-                "semanticClasses": [
-                  "serial-theme"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer",
-                  "short-apply-sign-drawer",
-                  "slideRight-appear-done",
-                  "slideRight-enter-done"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-inner"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-scroll"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-footer"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.9438,
-              "y": 0.9399,
-              "w": 0.045,
-              "h": 0.0361
-            }
-          }
+          "status": "verified"
         },
         "apply_drawer_cancel_btn": {
           "description": "Secondary Cancel button ('取消') in .arco-drawer-footer dismissing the contract application drawer without submitting.",
@@ -266,75 +101,7 @@
             "click",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "button",
-            "role": "button",
-            "stableAttrs": {
-              "type": "button"
-            },
-            "semanticClasses": [
-              "arco-btn",
-              "arco-btn-secondary",
-              "arco-btn-size-default",
-              "arco-btn-shape-square"
-            ],
-            "text": "取消",
-            "ariaName": "取消",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 2,
-            "ancestorSig": [
-              {
-                "tag": "body",
-                "semanticClasses": [
-                  "serial-theme"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer",
-                  "short-apply-sign-drawer",
-                  "slideRight-appear-done",
-                  "slideRight-enter-done"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-inner"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-scroll"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-footer"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.8913,
-              "y": 0.9399,
-              "w": 0.045,
-              "h": 0.0361
-            }
-          }
+          "status": "verified"
         },
         "apply_drawer_close_icon": {
           "description": "Top-right close icon (.arco-drawer-close-icon) dismissing the contract application drawer.",
@@ -346,65 +113,7 @@
             "click",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "span",
-            "role": "button",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "arco-icon-hover",
-              "arco-drawer-close-icon"
-            ],
-            "text": "",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "serial-icon",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body",
-                "semanticClasses": [
-                  "serial-theme"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer",
-                  "short-apply-sign-drawer",
-                  "slideRight-appear-done",
-                  "slideRight-enter-done"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-inner"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "arco-drawer-scroll"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.9803,
-              "y": 0.0281,
-              "w": 0.0075,
-              "h": 0.0161
-            }
-          }
+          "status": "verified"
         }
       }
     }
@@ -420,44 +129,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "muye-header"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "serial-theme"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app"
-          },
-          {
-            "tag": "div"
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0,
-          "y": 0,
-          "w": 1,
-          "h": 0.0803
-        }
-      }
+      "status": "verified"
     },
     "muye_header_nav": {
       "description": "Top writer navigation links wrapper (.muye-header-nav) inside .muye-header; rendered without ARIA role='navigation' or <nav>.",
@@ -469,68 +141,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "muye-header-nav"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "serial-theme"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "muye-header"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "muye-header-bg"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "muye-header-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "muye-header-content-right"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.5117,
-          "y": 0.0281,
-          "w": 0.192,
-          "h": 0.0201
-        }
-      }
+      "status": "verified"
     },
     "short_sign_table": {
       "description": "Arco Table listing short stories and contract status (columns: 短故事名称, 签约状态, 字数, 时间, 操作).",
@@ -542,69 +153,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 2,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "arco-table",
-          "arco-table-size-default",
-          "arco-table-hover",
-          "short-sign-table"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "serial-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "serial-theme"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "content",
-              "new-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "serial-card",
-              "serial-card-large",
-              "content-card-wrap",
-              "path-prefix-short-sign"
-            ]
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.3417,
-          "y": 0.257,
-          "w": 0.4337,
-          "h": 0.6721
-        }
-      }
+      "status": "verified"
     },
     "apply_contract_btn": {
       "description": "Row-scoped icon-only trigger (.short-sign-table-action:has(.serial-icon-general_qianyue) / .short-sign-table-action--unread) inside an eligible 可申请签约 (sign_status=2) tbody tr.arco-table-tr; excludes signed-row download icons.",
@@ -664,97 +213,6 @@
         "wait"
       ],
       "status": "verified",
-      "verify_count": 2,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "short-sign-table-action",
-          "short-sign-table-action--unread"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "serial-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin-children"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-inner"
-            ]
-          },
-          {
-            "tag": "table"
-          },
-          {
-            "tag": "tbody"
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": [
-              "arco-table-tr"
-            ]
-          },
-          {
-            "tag": "td",
-            "semanticClasses": [
-              "arco-table-td"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-cell"
-            ]
-          },
-          {
-            "tag": "span",
-            "semanticClasses": [
-              "arco-table-cell-wrap-value"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "short-sign-table-action-wrapper"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.7379,
-          "y": 0.3152,
-          "w": 0.0094,
-          "h": 0.0201
-        }
-      },
       "rejected": [
         {
           "selector": "svg.serial-icon-general_download.short-sign-table-action",
@@ -792,99 +250,7 @@
         "click",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "svg",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "serial-icon",
-          "serial-icon-general_qianyue"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "serial-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin-children"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-inner"
-            ]
-          },
-          {
-            "tag": "table"
-          },
-          {
-            "tag": "tbody"
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": [
-              "arco-table-tr"
-            ]
-          },
-          {
-            "tag": "td",
-            "semanticClasses": [
-              "arco-table-td"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-cell"
-            ]
-          },
-          {
-            "tag": "span",
-            "semanticClasses": [
-              "arco-table-cell-wrap-value"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "short-sign-table-action-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "short-sign-table-action",
-              "short-sign-table-action--unread"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.7379,
-          "y": 0.3152,
-          "w": 0.0094,
-          "h": 0.0201
-        }
-      }
+      "status": "verified"
     },
     "pending_sign_btn": {
       "description": "Row-scoped signing action (direct child svg.serial-icon.serial-icon-general_sign inside .short-sign-table-action-wrapper, NOT wrapped in .short-sign-table-action) inside a 待签约 (sign_status=4) tbody tr.arco-table-tr opening www.letsign.com/v2/open/sign; never falls back to bare .short-sign-table-action.",
@@ -938,101 +304,6 @@
         "wait"
       ],
       "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "svg",
-        "role": "button",
-        "stableAttrs": {
-          "viewbox": "0 0 32 32",
-          "fill": "currentColor",
-          "xmlns": "http://www.w3.org/2000/svg"
-        },
-        "semanticClasses": [
-          "serial-icon",
-          "serial-icon-general_sign"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "serial-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin-children"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-inner"
-            ]
-          },
-          {
-            "tag": "table"
-          },
-          {
-            "tag": "tbody"
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": [
-              "arco-table-tr"
-            ]
-          },
-          {
-            "tag": "td",
-            "semanticClasses": [
-              "arco-table-td"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-cell"
-            ]
-          },
-          {
-            "tag": "span",
-            "semanticClasses": [
-              "arco-table-cell-wrap-value"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "short-sign-table-action-wrapper"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.7379,
-          "y": 0.3152,
-          "w": 0.0094,
-          "h": 0.0201
-        }
-      },
       "rejected": [
         {
           "selector": "svg.serial-icon-general_download.short-sign-table-action",
@@ -1084,96 +355,6 @@
         "wait"
       ],
       "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "short-sign-table-action"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "serial-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin-children"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-inner"
-            ]
-          },
-          {
-            "tag": "table"
-          },
-          {
-            "tag": "tbody"
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": [
-              "arco-table-tr"
-            ]
-          },
-          {
-            "tag": "td",
-            "semanticClasses": [
-              "arco-table-td"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-cell"
-            ]
-          },
-          {
-            "tag": "span",
-            "semanticClasses": [
-              "arco-table-cell-wrap-value"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "short-sign-table-action-wrapper"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.7473,
-          "y": 0.3152,
-          "w": 0.0187,
-          "h": 0.0201
-        }
-      },
       "rejected": [
         {
           "selector": ".short-sign-table-action:has(.serial-icon-general_qianyue)",
@@ -1199,97 +380,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "short-sign-table-action-none"
-        ],
-        "text": "-",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin-children"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-inner"
-            ]
-          },
-          {
-            "tag": "table"
-          },
-          {
-            "tag": "tbody"
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": [
-              "arco-table-tr"
-            ]
-          },
-          {
-            "tag": "td",
-            "semanticClasses": [
-              "arco-table-td"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-cell"
-            ]
-          },
-          {
-            "tag": "span",
-            "semanticClasses": [
-              "arco-table-cell-wrap-value"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "short-sign-table-action-wrapper"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.7379,
-          "y": 0.3142,
-          "w": 0.0022,
-          "h": 0.0221
-        }
-      }
+      "status": "verified"
     },
     "signed_contract_download_icon": {
       "description": "Contract PDF download SVG icon on an already-signed (已签约, sign_status=5) row; shares .short-sign-table-action class.",
@@ -1302,99 +393,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "svg",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "serial-icon",
-          "serial-icon-general_download",
-          "short-sign-table-action"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "serial-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin-children"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-content-inner"
-            ]
-          },
-          {
-            "tag": "table"
-          },
-          {
-            "tag": "tbody"
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": [
-              "arco-table-tr"
-            ]
-          },
-          {
-            "tag": "td",
-            "semanticClasses": [
-              "arco-table-td"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table-cell"
-            ]
-          },
-          {
-            "tag": "span",
-            "semanticClasses": [
-              "arco-table-cell-wrap-value"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "short-sign-table-action-wrapper"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.7379,
-          "y": 0.372,
-          "w": 0.0094,
-          "h": 0.0201
-        }
-      }
+      "status": "verified"
     },
     "short_sign_pagination": {
       "description": "Pagination control below short_sign_table (.arco-table-pagination / .arco-pagination).",
@@ -1407,88 +406,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "arco-table-pagination",
-          "arco-table-pagination-center"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "serial-icon",
-        "siblingIndex": 1,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "serial-theme"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "content",
-              "new-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "serial-card",
-              "serial-card-large",
-              "content-card-wrap",
-              "path-prefix-short-sign"
-            ]
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-table",
-              "arco-table-size-default",
-              "arco-table-hover",
-              "short-sign-table"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "arco-spin-children"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.3417,
-          "y": 0.8649,
-          "w": 0.4337,
-          "h": 0.0643
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T09:00:00Z"

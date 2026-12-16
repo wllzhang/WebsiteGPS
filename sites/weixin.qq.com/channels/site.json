@@ -124,6 +124,5 @@
       "description": "Inspects WeChat Channels comment center (/platform/comment) inside wujie-app open shadowRoot across 视频 and 图文 tabs while deterministically surfacing frequent /login.html session expiry as AUTH_REQUIRED (77).",
       "status": "draft"
     }
-  ],
-  "updated_at": "2026-12-16T08:15:00Z"
+  ]
 }

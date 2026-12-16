@@ -23,8 +23,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1
+      "status": "verified"
     },
     "arco_toast": {
       "description": "Arco/Byte floating toast notification used to detect rate limits, validation errors, or save receipts.",
@@ -36,8 +35,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     }
   },
   "overlays": {

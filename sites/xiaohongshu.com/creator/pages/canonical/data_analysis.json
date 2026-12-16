@@ -5,7 +5,6 @@
   "title": "Xiaohongshu Note Data Analysis",
   "description": "Verified Xiaohongshu Creator per-note analytics table (/statistics/data-analysis) hosting table.d-new-table.d-table-fixed and column headers (曝光/观看/封面点击率/点赞/评论/收藏/涨粉/人均观看时长).",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://creator.xiaohongshu.com/statistics/data-analysis"
   ],
@@ -47,88 +46,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-tabs-header",
-          "d-clickable",
-          "d-tabs-header-card",
-          "d-tabs-header-card-default",
-          "--color-bg-fill-light"
-        ],
-        "text": "笔记数据",
-        "ariaName": "笔记数据",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "content-area",
-            "semanticClasses": []
-          },
-          {
-            "tag": "main",
-            "semanticClasses": [
-              "main-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "microapp-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "v-container",
-              "data-analysis-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs",
-              "d-tabs-top",
-              "analysis-tabs"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-nav-horizontal"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-headers-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-space",
-              "d-space-horizontal",
-              "d-space-align-start",
-              "d-tabs-headers",
-              "d-tabs-headers-card-top"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.1986,
-          "y": 0.1051,
-          "w": 0.1064,
-          "h": 0.0788
-        }
-      }
+      "status": "verified"
     },
     "metrics_table": {
       "description": "Per-note analytics table (table.d-new-table.d-table-fixed).",
@@ -140,83 +58,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "table",
-        "role": "table",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-new-table",
-          "d-table-fixed",
-          "d-table--fixed"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "microapp-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "v-container",
-              "data-analysis-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs",
-              "d-tabs-top",
-              "analysis-tabs"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-data-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table-v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table__content"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2198,
-          "y": 0.3908,
-          "w": 1,
-          "h": 1
-        }
-      }
+      "status": "verified"
     },
     "metrics_rows": {
       "description": "Per-note data rows (table.d-new-table tbody tr).",
@@ -228,80 +70,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "tr",
-        "role": "row",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 10,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs",
-              "d-tabs-top",
-              "analysis-tabs"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-data-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table-v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table__content"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "d-new-table",
-              "d-table-fixed",
-              "d-table--fixed"
-            ]
-          },
-          {
-            "tag": "tbody",
-            "semanticClasses": [
-              "d-table__body"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2198,
-          "y": 0.463,
-          "w": 1,
-          "h": 0.1551
-        }
-      }
+      "status": "verified"
     },
     "col_impressions": {
       "description": "曝光 column header.",
@@ -322,78 +91,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {
-          "data-key": "impCount"
-        },
-        "semanticClasses": [],
-        "text": "曝光",
-        "ariaName": "曝光",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 1,
-        "siblingCount": 12,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-data-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table-v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table__content"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "d-new-table",
-              "d-table-fixed",
-              "d-table--fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "d-table__header"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.5062,
-          "y": 0.3908,
-          "w": 0.1064,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     },
     "col_views": {
       "description": "观看 column header.",
@@ -414,78 +112,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {
-          "data-key": "readCount"
-        },
-        "semanticClasses": [],
-        "text": "观看",
-        "ariaName": "观看",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 2,
-        "siblingCount": 12,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-data-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table-v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table__content"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "d-new-table",
-              "d-table-fixed",
-              "d-table--fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "d-table__header"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.6126,
-          "y": 0.3908,
-          "w": 0.1064,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     },
     "col_cover_ctr": {
       "description": "封面点击率 column header.",
@@ -506,78 +133,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {
-          "data-key": "coverClickRate"
-        },
-        "semanticClasses": [],
-        "text": "封面点击率",
-        "ariaName": "封面点击率",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 3,
-        "siblingCount": 12,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-data-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table-v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table__content"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "d-new-table",
-              "d-table-fixed",
-              "d-table--fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "d-table__header"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.7189,
-          "y": 0.3908,
-          "w": 0.1277,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     },
     "col_likes": {
       "description": "点赞 column header.",
@@ -598,78 +154,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {
-          "data-key": "likeCount"
-        },
-        "semanticClasses": [],
-        "text": "点赞",
-        "ariaName": "点赞",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 4,
-        "siblingCount": 12,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-data-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table-v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table__content"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "d-new-table",
-              "d-table-fixed",
-              "d-table--fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "d-table__header"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.8466,
-          "y": 0.3908,
-          "w": 0.1064,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     },
     "col_comments": {
       "description": "评论 column header.",
@@ -690,78 +175,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {
-          "data-key": "commentCount"
-        },
-        "semanticClasses": [],
-        "text": "评论",
-        "ariaName": "评论",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 5,
-        "siblingCount": 12,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-data-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table-v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table__content"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "d-new-table",
-              "d-table-fixed",
-              "d-table--fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "d-table__header"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.953,
-          "y": 0.3908,
-          "w": 0.1064,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     },
     "col_favorites": {
       "description": "收藏 column header.",
@@ -782,78 +196,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {
-          "data-key": "favCount"
-        },
-        "semanticClasses": [],
-        "text": "收藏",
-        "ariaName": "收藏",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 6,
-        "siblingCount": 12,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-data-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table-v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table__content"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "d-new-table",
-              "d-table-fixed",
-              "d-table--fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "d-table__header"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 1,
-          "y": 0.3908,
-          "w": 0.1064,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     },
     "col_fans_gain": {
       "description": "涨粉 column header.",
@@ -874,78 +217,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {
-          "data-key": "increaseFansCount"
-        },
-        "semanticClasses": [],
-        "text": "涨粉",
-        "ariaName": "涨粉",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 7,
-        "siblingCount": 12,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-data-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table-v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table__content"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "d-new-table",
-              "d-table-fixed",
-              "d-table--fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "d-table__header"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 1,
-          "y": 0.3908,
-          "w": 0.1064,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     },
     "col_avg_watch_duration": {
       "description": "人均观看时长 column header.",
@@ -966,78 +238,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {
-          "data-key": "viewTimeAvg"
-        },
-        "semanticClasses": [],
-        "text": "人均观看时长",
-        "ariaName": "人均观看时长",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 9,
-        "siblingCount": 12,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "note-data-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table-v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-table__content"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "d-new-table",
-              "d-table-fixed",
-              "d-table--fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "d-table__header"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 1,
-          "y": 0.3908,
-          "w": 0.1277,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T12:30:00Z"

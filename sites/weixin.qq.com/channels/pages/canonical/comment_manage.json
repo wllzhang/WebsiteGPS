@@ -5,7 +5,6 @@
   "title": "WeChat Channels Comment Management",
   "description": "WeChat Channels comment center (/platform/comment) rendered inside wujie-app open shadowRoot with 视频 / 图文 tabs, feed comment totals, unread counters, and /login.html auth-redirect guard.",
   "status": "draft",
-  "verify_count": 0,
   "url_patterns": [
     "https://channels.weixin.qq.com/platform/comment"
   ],
@@ -27,8 +26,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "tab_video_comments": {
       "description": "Video comments tab (视频, li.weui-desktop-tab__nav) inside wujie-app shadowRoot.",
@@ -49,8 +47,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "tab_image_text_comments": {
       "description": "Image-text comments tab (图文, li.weui-desktop-tab__nav) inside wujie-app shadowRoot.",
@@ -71,8 +68,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_feed_list": {
       "description": "Per-post comment feed list container (.comment-feed-wrap) inside wujie-app shadowRoot.",
@@ -87,8 +83,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "feed_comment_total": {
       "description": "Per-feed total comment count badge (.feed-comment-total) inside wujie-app shadowRoot.",
@@ -101,8 +96,7 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "unread_comment_badge": {
       "description": "Unread comment counter badge (.unread-comment-number) inside wujie-app shadowRoot.",
@@ -115,8 +109,7 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     }
   },
   "updated_at": "2026-12-16T08:15:00Z"

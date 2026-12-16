@@ -4,66 +4,21 @@
   "title": "Search Douyin Videos",
   "description": "Extracts rendered Douyin video search cards from [id^='waterfall_item_'] (General tab) or [data-e2e='scroll-list'] li (Video tab) via signature-free shape-based DOM extraction.",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "search_results"
   ],
+  "modes": [
+    "read"
+  ],
   "annotations": {
     "readOnlyHint": true,
-    "untrustedContentHint": true,
-    "consequentialHint": false,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "keyword": {
-        "type": "string",
-        "description": "Search keyword query string."
-      },
-      "limit": {
-        "type": "integer",
-        "description": "Maximum number of video cards to extract (default 10)."
-      }
-    },
-    "required": [
-      "keyword"
-    ],
-    "additionalProperties": false
-  },
-  "outputSchema": {
-    "type": "object",
-    "properties": {
-      "keyword": {
-        "type": "string",
-        "description": "Normalized search keyword query."
-      },
-      "items": {
-        "type": "array",
-        "description": "Extracted video card records containing title, author, likes, duration, and href."
-      }
-    },
-    "required": [
-      "items"
-    ],
-    "additionalProperties": true
+    "consequentialHint": false
   },
   "strategies": [
     {
       "type": "dom_extract",
-      "description": "Extract rendered search cards from General masonry ([id^='waterfall_item_']) or Video list ([data-e2e='scroll-list'] li) without requiring signed XHR parameters.",
-      "runner": "runner.js",
-      "entry": "extractSearchCards"
+      "runner": "runner.js"
     }
-  ],
-  "modes": [
-    "read"
-  ],
-  "retry_policy": "as_is",
-  "verify": {
-    "description": "At least one search card item extracted without login or captcha gate.",
-    "strategy": "output_schema"
-  },
-  "updated_at": "2026-12-14T13:35:00Z"
+  ]
 }

@@ -180,6 +180,5 @@
       "$ref": "letsign.com#/capabilities/sign_contract",
       "description": "Third-party electronic contract signing domain opened after initiating a pending contract."
     }
-  ],
-  "updated_at": "2026-12-14T09:00:00Z"
+  ]
 }

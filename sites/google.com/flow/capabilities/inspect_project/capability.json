@@ -4,113 +4,22 @@
   "title": "Inspect Google Flow Project State",
   "description": "Read-only DOM extraction of Google Flow project_canvas assets (image tiles, video thumbnails, play overlays, /edit/ links), Settings summary, live credit_preview, and asset_edit video/prompt/upscale state.",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "project_canvas",
     "asset_edit"
   ],
+  "modes": [
+    "read"
+  ],
   "annotations": {
     "readOnlyHint": true,
-    "untrustedContentHint": true,
-    "consequentialHint": false,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "include_assets": {
-        "type": "boolean",
-        "description": "Whether to enumerate rendered image tiles and video thumbnails from the project grid (default: true)."
-      },
-      "max_assets": {
-        "type": "integer",
-        "description": "Maximum number of asset entries to return from the grid (default: 50)."
-      }
-    },
-    "additionalProperties": false
-  },
-  "outputSchema": {
-    "type": "object",
-    "properties": {
-      "page_kind": {
-        "type": "string",
-        "description": "Detected Flow view: 'project_canvas' or 'asset_edit'."
-      },
-      "project_id": {
-        "type": "string",
-        "description": "Project identifier parsed from the active URL pathname."
-      },
-      "edit_id": {
-        "type": "string",
-        "description": "Asset edit identifier when on asset_edit (empty string on project_canvas)."
-      },
-      "flow_agent_open": {
-        "type": "boolean",
-        "description": "True when flow-agent-panel is mounted open (unmounting flow-prompt-box until closed via flow_agent_panel_close_btn)."
-      },
-      "flow_agent_enabled": {
-        "type": "boolean",
-        "description": "True when Flow Agent panel is open or flow_agent_toggle_btn (button.switch.checked) is active (which hides manual settings_btn summary text)."
-      },
-      "settings_summary": {
-        "type": "string",
-        "description": "Visible summary label from flow-prompt-box button.settings-trigger-button when mounted."
-      },
-      "duration_seconds": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "description": "Parsed video clip duration in seconds from settings_summary or asset_edit duration_timecode_label, or null when unavailable."
-      },
-      "credit_preview_text": {
-        "type": "string",
-        "description": "Live credit cost text from span.credit-cost-label if the Settings popover is currently open."
-      },
-      "credit_cost": {
-        "type": [
-          "integer",
-          "null"
-        ],
-        "description": "Parsed integer credit cost from credit_preview_text, or null when popover is closed."
-      },
-      "asset_counts": {
-        "type": "object",
-        "description": "Counts of mounted image tiles, video tiles, and total assets."
-      },
-      "assets": {
-        "type": "array",
-        "description": "List of extracted image and video asset descriptors (kind, media_id, thumbnail_src, alt, title, is_generated, progress_pct, natural_width, natural_height, has_play_icon, edit_href)."
-      },
-      "active_video": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "description": "Video player src, video_ready flag, download_entry ('toolbar' | 'overflow' | 'none'), duration label/seconds, prompt text, and visible upscale menu options when on asset_edit."
-      }
-    },
-    "required": [
-      "page_kind"
-    ],
-    "additionalProperties": true
+    "consequentialHint": false
   },
   "strategies": [
     {
       "type": "dom_extract",
-      "description": "Pure browser-native read-only extraction of Flow project_canvas grid assets, Settings summary, credit_preview, and asset_edit metadata.",
-      "runner": "runner.js",
-      "entry": "inspectProject"
+      "runner": "runner.js"
     }
-  ],
-  "modes": [
-    "read"
-  ],
-  "retry_policy": "check_first",
-  "verify": {
-    "description": "Returns structured read-only project_canvas or asset_edit metadata with non-empty page_kind.",
-    "strategy": "output_schema"
-  },
-  "updated_at": "2026-12-15T04:15:00Z"
+  ]
 }

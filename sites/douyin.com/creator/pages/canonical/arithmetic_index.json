@@ -5,7 +5,6 @@
   "title": "Douyin Arithmetic Index (Hotspots & Keywords)",
   "description": "Verified Douyin Creator Arithmetic Index (/creator-micro/creator-count/arithmetic-index) exposing semantic .byted-table-cell-head hotspot table headers and the 关键词 tab.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://creator.douyin.com/creator-micro/creator-count/arithmetic-index"
   ],
@@ -30,85 +29,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "byted-table-cell",
-          "byted-table-cell-head",
-          "byted-table-cell-leaf",
-          "byted-table-cell-bottom",
-          "byted-table-cell-top"
-        ],
-        "text": "热点名称",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 4,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-loading",
-              "byted-loading-block"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-container",
-              "byted-table-container-row",
-              "byted-table-container-size-md"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-scroller"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-head"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column-visible"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column-scroller"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2427,
-          "y": 0.8504,
-          "w": 0.2008,
-          "h": 0.0755
-        }
-      }
+      "status": "verified"
     },
     "hotspot_name_col_head": {
       "description": "热点名称 column header inside the Arithmetic Index table (.byted-table-cell-head).",
@@ -139,85 +60,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "byted-table-cell",
-          "byted-table-cell-head",
-          "byted-table-cell-leaf",
-          "byted-table-cell-bottom",
-          "byted-table-cell-top"
-        ],
-        "text": "热点名称",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 4,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-loading",
-              "byted-loading-block"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-container",
-              "byted-table-container-row",
-              "byted-table-container-size-md"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-scroller"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-head"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column-visible"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column-scroller"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2427,
-          "y": 0.8504,
-          "w": 0.2008,
-          "h": 0.0755
-        }
-      }
+      "status": "verified"
     },
     "hotspot_index_col_head": {
       "description": "热点指数 column header inside the Arithmetic Index table (.byted-table-cell-head).",
@@ -248,85 +91,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "byted-table-cell",
-          "byted-table-cell-head",
-          "byted-table-cell-leaf",
-          "byted-table-cell-bottom",
-          "byted-table-cell-top"
-        ],
-        "text": "热点指数",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 2,
-        "siblingCount": 4,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-loading",
-              "byted-loading-block"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-container",
-              "byted-table-container-row",
-              "byted-table-container-size-md"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-scroller"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-head"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column-visible"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column-scroller"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.4436,
-          "y": 0.8504,
-          "w": 0.0665,
-          "h": 0.0755
-        }
-      }
+      "status": "verified"
     },
     "hotspot_delta_col_head": {
       "description": "指数变化 column header (.byted-table-cell-head.byted-table-cell-last).",
@@ -357,86 +122,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "byted-table-cell",
-          "byted-table-cell-head",
-          "byted-table-cell-last",
-          "byted-table-cell-leaf",
-          "byted-table-cell-bottom",
-          "byted-table-cell-top"
-        ],
-        "text": "指数变化",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 3,
-        "siblingCount": 4,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-loading",
-              "byted-loading-block"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-container",
-              "byted-table-container-row",
-              "byted-table-container-size-md"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-scroller"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-head"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column-visible"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "byted-table-column-scroller"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.51,
-          "y": 0.8504,
-          "w": 0.0665,
-          "h": 0.0755
-        }
-      }
+      "status": "verified"
     },
     "keyword_tab": {
       "description": "关键词 tab button switching Arithmetic Index to trending search keywords.",
@@ -477,66 +163,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "span",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "关键词",
-        "ariaName": "关键词",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 5,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "root",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "scroll-container",
-            "semanticClasses": [
-              "creatorIndex-hpgegp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "keywordContainer-RmN_W2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.4793,
-          "y": 0.3359,
-          "w": 0.0349,
-          "h": 0.0431
-        }
-      }
+      "status": "verified"
     },
     "metric_cards": {
       "description": "Arithmetic Index summary cards (article[class*=\"card\"]).",
@@ -548,55 +175,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "article",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 20,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "section",
-            "id": "creator-notice-panel",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ]
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T12:30:00Z"

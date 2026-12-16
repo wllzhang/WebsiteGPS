@@ -105,6 +105,5 @@
       "$ref": "xiaohongshu.com/www#/pages/notifications",
       "description": "Xiaohongshu main-web notification center (/notification) and #noteContainer modal used for creator comment triage and replies."
     }
-  ],
-  "updated_at": "2026-12-16T08:15:00Z"
+  ]
 }

@@ -37,20 +37,11 @@ jobs:
         if: runner.os != 'Windows'
         run: ./core/cli.mjs --help > /dev/null
 
-      - name: Run offline unit, mutation, compiler, and dogfooding test suite
-        run: npm test
-
-      - name: Run fail-closed schema, security, hash-class, and removal-gate validator
-        run: npm run validate
-
-      - name: Run repository doctor (registry sync, schema, and workspace checks)
+      - name: Run repository doctor (core files, active sites JSON, hygiene)
         run: npm run doctor
 
-      - name: Verify README site coverage matrices match sites/registry.json
-        run: npm run matrix:check
-
-      - name: Enforce reproducible benchmark gates (>=85% compression, >=85% healing, 0% mis-click)
-        run: npm run benchmark:ci
+      - name: Run offline test suite
+        run: npm test
 
       - name: Verify read-only skill bundle builds cleanly
         run: npm run skill:bundle

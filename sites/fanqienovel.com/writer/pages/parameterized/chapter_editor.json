@@ -5,7 +5,6 @@
   "title": "Fanqie Writer Chapter Editor",
   "description": "Long-form chapter drafting page parameterized by book_id and draft_id.",
   "status": "draft",
-  "verify_count": 0,
   "url_patterns": [
     "https://fanqienovel.com/main/writer/:book_id/publish/?draft_id=:draft_id",
     "https://www.fanqienovel.com/main/writer/:book_id/publish/?draft_id=:draft_id",
@@ -27,8 +26,7 @@
         "fill",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "chapter_body_editor": {
       "description": "ProseMirror rich-text chapter body editor.",
@@ -40,8 +38,7 @@
         "rich_fill",
         "focus"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "save_draft_btn": {
       "description": "Save chapter draft button.",
@@ -62,8 +59,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"

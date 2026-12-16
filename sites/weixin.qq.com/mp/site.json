@@ -132,6 +132,5 @@
       "description": "Navigates from mp_home via the 互动管理 sidebar (preserving ephemeral session tokens in-browser) to inspect 留言 (/misc/appmsgcomment) and 私信 (/cgi-bin/message, including 未读 filter) and reply cleanly.",
       "status": "draft"
     }
-  ],
-  "updated_at": "2026-12-16T08:15:00Z"
+  ]
 }

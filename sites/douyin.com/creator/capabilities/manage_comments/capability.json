@@ -4,43 +4,22 @@
   "title": "Inspect and Reply to Douyin Creator Comments",
   "description": "Navigates /creator-micro/interactive/comment, switches works via the 选择作品 modal, inspects existing replies, scopes inline reply editors without hitting the top comment box, and submits verified replies.",
   "status": "draft",
-  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "comment_manage"
   ],
+  "modes": [
+    "read",
+    "ready_handoff",
+    "submit"
+  ],
   "annotations": {
     "readOnlyHint": false,
-    "untrustedContentHint": true,
-    "consequentialHint": true,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "work_title_keyword": {
-        "type": "string",
-        "description": "Substring of the target work title to select inside the 选择作品 modal."
-      },
-      "search_keyword": {
-        "type": "string",
-        "description": "Optional keyword entered into search_comment_input to filter comments."
-      },
-      "target_comment_snippet": {
-        "type": "string",
-        "description": "Distinct snippet of the comment row to locate its scoped 回复 button."
-      },
-      "reply_text": {
-        "type": "string",
-        "description": "Reply text to paste into the inline reply editor (when replying)."
-      }
-    },
-    "additionalProperties": false
+    "consequentialHint": true
   },
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Switch works via select_work_btn -> last visible [role='dialog'], read comments in comment_tabpanel (expanding 查看N条回复 when present), scope target comment's 回复 button, paste into the bottom-most visible inline reply editor, and optionally submit via the bottom-most enabled 发送 button.",
       "slots": {
         "required": [
           "select_work_btn",
@@ -57,24 +36,5 @@
         ]
       }
     }
-  ],
-  "modes": [
-    "read",
-    "ready_handoff",
-    "submit"
-  ],
-  "retry_policy": "check_first",
-  "risk_control": {
-    "max_retries": 0,
-    "cooldown_ms": 5000,
-    "notes": "Always re-inspect comment_tabpanel and expand 查看N条回复 before retrying an indeterminate reply submit (outcome: 'unknown')."
-  },
-  "verify": {
-    "description": "Target comment block displays the submitted reply prefix, '回复成功' feedback, or incremented '查看N条回复' counter inside comment_tabpanel.",
-    "strategy": "dom_state",
-    "locator": "comment_tabpanel",
-    "exclude_editable": true,
-    "timeout_ms": 15000
-  },
-  "updated_at": "2026-12-16T08:15:00Z"
+  ]
 }

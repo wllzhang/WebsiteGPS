@@ -5,7 +5,6 @@
   "title": "LetSign Contract Signing Page",
   "description": "Four-state electronic contract signing page on www.letsign.com/v2/open/sign (query keys signCode/token): State 1 Data Security SMS OTP gate, State 2 multi-page image contract preview, State 3 Intent Verification SMS OTP modal, and State 4 signing result modal with auto-redirect.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://www.letsign.com/v2/open/sign?signCode=:signCode&token=:token",
     "https://www.letsign.com/v2/open/sign",
@@ -34,60 +33,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "ds-captcha-block__wrapper"
-            ],
-            "text": "接收的手机号码： 该手机号为合同发起方设置，如需修改请联系合同发起方 获取验证码 收不到短信，试试 语音验证码 确定",
-            "ariaName": "",
-            "anchorLabel": "数据安全验证通过验证维护您的文件数据安全",
-            "iconSig": "ds-captcha-block__invoice-icon",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div",
-                "id": "root"
-              },
-              {
-                "tag": "section",
-                "semanticClasses": [
-                  "letsign-layout",
-                  "letsign-layout-light"
-                ]
-              },
-              {
-                "tag": "main",
-                "semanticClasses": [
-                  "letsign-layout-content"
-                ]
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.4685,
-              "y": 0.4774,
-              "w": 0.253,
-              "h": 0.3057
-            }
-          }
+          "status": "verified"
         },
         "security_otp_input_wrapper": {
           "description": "State 1 grouped OTP input container (.ds-captcha-block__input) holding the 6-digit textbox and inline send trigger.",
@@ -99,69 +45,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "span",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "letsign-input-wrapper",
-              "letsign-input-wrapper-size-md",
-              "letsign-can-input-grouped",
-              "ds-captcha-block__input"
-            ],
-            "text": "获取验证码",
-            "ariaName": "",
-            "anchorLabel": "数据安全验证通过验证维护您的文件数据安全",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div",
-                "id": "root"
-              },
-              {
-                "tag": "section",
-                "semanticClasses": [
-                  "letsign-layout",
-                  "letsign-layout-light"
-                ]
-              },
-              {
-                "tag": "main",
-                "semanticClasses": [
-                  "letsign-layout-content"
-                ]
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "ds-captcha-block__wrapper"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.4685,
-              "y": 0.5647,
-              "w": 0.253,
-              "h": 0.0482
-            }
-          }
+          "status": "verified"
         },
         "security_otp_input": {
           "description": "State 1 container-scoped 6-digit SMS OTP input (.ds-captcha-block__input input.letsign-input, placeholder '数字验证码', letsign-input-size-md).",
@@ -192,89 +76,6 @@
             "wait"
           ],
           "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "input",
-            "role": "textbox",
-            "stableAttrs": {
-              "placeholder": "数字验证码",
-              "tabindex": "0",
-              "type": "text",
-              "maxlength": "6"
-            },
-            "semanticClasses": [
-              "letsign-input",
-              "letsign-input-size-md"
-            ],
-            "text": "",
-            "ariaName": "获取验证码",
-            "anchorLabel": "获取验证码",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div",
-                "id": "root"
-              },
-              {
-                "tag": "section",
-                "semanticClasses": [
-                  "letsign-layout",
-                  "letsign-layout-light"
-                ]
-              },
-              {
-                "tag": "main",
-                "semanticClasses": [
-                  "letsign-layout-content"
-                ]
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "ds-captcha-block__wrapper"
-                ]
-              },
-              {
-                "tag": "span",
-                "semanticClasses": [
-                  "letsign-input-wrapper",
-                  "letsign-input-wrapper-size-md",
-                  "letsign-can-input-grouped",
-                  "ds-captcha-block__input"
-                ]
-              },
-              {
-                "tag": "label",
-                "semanticClasses": [
-                  "letsign-input-inner__wrapper",
-                  "letsign-input-inner__wrapper-border",
-                  "letsign-input-inner__wrapper-size-md",
-                  "letsign-input-inner__wrapper-add-suffix"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.4774,
-              "y": 0.5723,
-              "w": 0.1803,
-              "h": 0.0331
-            }
-          },
           "rejected": [
             {
               "selector": ".ds-captcha-next__wrapper input.letsign-input",
@@ -321,89 +122,6 @@
             "read"
           ],
           "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "button",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "ds-captcha-block__form-send"
-            ],
-            "text": "获取验证码",
-            "ariaName": "获取验证码",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div",
-                "id": "root"
-              },
-              {
-                "tag": "section",
-                "semanticClasses": [
-                  "letsign-layout",
-                  "letsign-layout-light"
-                ]
-              },
-              {
-                "tag": "main",
-                "semanticClasses": [
-                  "letsign-layout-content"
-                ]
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "ds-captcha-block__wrapper"
-                ]
-              },
-              {
-                "tag": "span",
-                "semanticClasses": [
-                  "letsign-input-wrapper",
-                  "letsign-input-wrapper-size-md",
-                  "letsign-can-input-grouped",
-                  "ds-captcha-block__input"
-                ]
-              },
-              {
-                "tag": "label",
-                "semanticClasses": [
-                  "letsign-input-inner__wrapper",
-                  "letsign-input-inner__wrapper-border",
-                  "letsign-input-inner__wrapper-size-md",
-                  "letsign-input-inner__wrapper-add-suffix"
-                ]
-              },
-              {
-                "tag": "span",
-                "semanticClasses": [
-                  "letsign-input-suffix"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.6633,
-              "y": 0.5723,
-              "w": 0.0492,
-              "h": 0.0331
-            }
-          },
           "rejected": [
             {
               "selector": ".ds-captcha-next__form-send",
@@ -422,66 +140,7 @@
             "click",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "ds-captcha-block__invoice"
-            ],
-            "text": "收不到短信，试试 语音验证码",
-            "ariaName": "",
-            "anchorLabel": "数据安全验证通过验证维护您的文件数据安全",
-            "iconSig": "ds-captcha-block__invoice-icon",
-            "siblingIndex": 1,
-            "siblingCount": 2,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div",
-                "id": "root"
-              },
-              {
-                "tag": "section",
-                "semanticClasses": [
-                  "letsign-layout",
-                  "letsign-layout-light"
-                ]
-              },
-              {
-                "tag": "main",
-                "semanticClasses": [
-                  "letsign-layout-content"
-                ]
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "ds-captcha-block__wrapper"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.4685,
-              "y": 0.625,
-              "w": 0.253,
-              "h": 0.0331
-            }
-          }
+          "status": "verified"
         },
         "security_otp_confirm_btn": {
           "description": "State 1 Confirm button (button.ds-captcha-block__footer, text '确定') unlocking State 2 contract preview.",
@@ -522,72 +181,6 @@
             "wait"
           ],
           "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "button",
-            "role": "button",
-            "stableAttrs": {
-              "type": "button"
-            },
-            "semanticClasses": [
-              "letsign-btn",
-              "letsign-btn-size-md",
-              "letsign-btn-type-primary",
-              "letsign-btn-shape-angle",
-              "letsign-can-input-grouped",
-              "ds-captcha-block__footer"
-            ],
-            "text": "确定",
-            "ariaName": "确定",
-            "anchorLabel": "数据安全验证通过验证维护您的文件数据安全",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div",
-                "id": "root"
-              },
-              {
-                "tag": "section",
-                "semanticClasses": [
-                  "letsign-layout",
-                  "letsign-layout-light"
-                ]
-              },
-              {
-                "tag": "main",
-                "semanticClasses": [
-                  "letsign-layout-content"
-                ]
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "ds-captcha-block__wrapper"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.4685,
-              "y": 0.7063,
-              "w": 0.0703,
-              "h": 0.0482
-            }
-          },
           "rejected": [
             {
               "selector": ".ds-captcha-next__wrapper button.letsign-btn-type-primary",
@@ -618,55 +211,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "letsign-content-container",
-              "letsign-modal-content-container",
-              "letsign-modal",
-              "letsign-modal-size-sm",
-              "letsign-modal-show",
-              "ds-captcha-next__wrapper"
-            ],
-            "text": "意愿认证 已阅读并同意 电子牵用户协议 、 电子牵隐私政策 接收的手机号码： 获取验证码 收不到短信，试试 语音验证码 确定",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "letsign-icon",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-body",
-                  "letsign-modal-body-no-top"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.3315,
-              "y": 0.2712,
-              "w": 0.3373,
-              "h": 0.4578
-            }
-          }
+          "status": "verified"
         },
         "intent_modal_header": {
           "description": "State 3 modal header bar (.ds-captcha-next__wrapper .letsign-modal-content-header, text '意愿认证').",
@@ -678,62 +223,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "letsign-content-header",
-              "letsign-modal-content-header"
-            ],
-            "text": "意愿认证",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 1,
-            "siblingCount": 4,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-body",
-                  "letsign-modal-body-no-top"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-container",
-                  "letsign-modal-content-container",
-                  "letsign-modal",
-                  "letsign-modal-size-sm",
-                  "letsign-modal-show",
-                  "ds-captcha-next__wrapper"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.3315,
-              "y": 0.2712,
-              "w": 0.3373,
-              "h": 0.0904
-            }
-          }
+          "status": "verified"
         },
         "intent_modal_close_icon": {
           "description": "State 3 modal top-right dismiss icon (.ds-captcha-next__wrapper .letsign-modal-close-icon).",
@@ -745,77 +235,7 @@
             "click",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "span",
-            "role": "button",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "letsign-icon",
-              "letsign-icon-close-small",
-              "letsign-modal-close-icon"
-            ],
-            "text": "",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-body",
-                  "letsign-modal-body-no-top"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-container",
-                  "letsign-modal-content-container",
-                  "letsign-modal",
-                  "letsign-modal-size-sm",
-                  "letsign-modal-show",
-                  "ds-captcha-next__wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner",
-                  "letsign-modal-content-inner"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner-wrapper",
-                  "letsign-modal-content-inner-wrapper"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.6379,
-              "y": 0.3073,
-              "w": 0.0141,
-              "h": 0.0301
-            }
-          }
+          "status": "verified"
         },
         "intent_agreement_notice": {
           "description": "State 3 static user-agreement declaration (.ds-captcha-next__wrapper .ds-captcha-next__marked-title, '已阅读并同意 电子牵用户协议、电子牵隐私政策'); has_checkbox=false and requires_click=false (read-only notice, zero checkbox elements present).",
@@ -827,78 +247,7 @@
             "read",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "ds-captcha-next__marked-title"
-            ],
-            "text": "已阅读并同意 电子牵用户协议 、 电子牵隐私政策",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 3,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-body",
-                  "letsign-modal-body-no-top"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-container",
-                  "letsign-modal-content-container",
-                  "letsign-modal",
-                  "letsign-modal-size-sm",
-                  "letsign-modal-show",
-                  "ds-captcha-next__wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner",
-                  "letsign-modal-content-inner"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner-wrapper",
-                  "letsign-modal-content-inner-wrapper"
-                ]
-              },
-              {
-                "tag": "div"
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.3483,
-              "y": 0.3615,
-              "w": 0.3036,
-              "h": 0.0602
-            }
-          }
+          "status": "verified"
         },
         "intent_otp_input": {
           "description": "State 3 container-scoped 6-digit Intent SMS OTP input (.ds-captcha-next__wrapper input.letsign-input, placeholder '数字验证码', letsign-input-size-lg).",
@@ -929,101 +278,6 @@
             "wait"
           ],
           "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "input",
-            "role": "textbox",
-            "stableAttrs": {
-              "placeholder": "数字验证码",
-              "tabindex": "0",
-              "type": "text",
-              "maxlength": "6"
-            },
-            "semanticClasses": [
-              "letsign-input",
-              "letsign-input-size-lg"
-            ],
-            "text": "",
-            "ariaName": "获取验证码",
-            "anchorLabel": "获取验证码",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-body",
-                  "letsign-modal-body-no-top"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-container",
-                  "letsign-modal-content-container",
-                  "letsign-modal",
-                  "letsign-modal-size-sm",
-                  "letsign-modal-show",
-                  "ds-captcha-next__wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner",
-                  "letsign-modal-content-inner"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner-wrapper",
-                  "letsign-modal-content-inner-wrapper"
-                ]
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "span",
-                "semanticClasses": [
-                  "letsign-input-wrapper",
-                  "letsign-input-wrapper-size-lg",
-                  "letsign-can-input-grouped",
-                  "ds-captcha-next__input"
-                ]
-              },
-              {
-                "tag": "label",
-                "semanticClasses": [
-                  "letsign-input-inner__wrapper",
-                  "letsign-input-inner__wrapper-border",
-                  "letsign-input-inner__wrapper-size-lg",
-                  "letsign-input-inner__wrapper-add-suffix"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.3573,
-              "y": 0.5196,
-              "w": 0.1803,
-              "h": 0.0331
-            }
-          },
           "rejected": [
             {
               "selector": ".ds-captcha-block__input input.letsign-input",
@@ -1070,101 +324,6 @@
             "read"
           ],
           "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "button",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "ds-captcha-next__form-send"
-            ],
-            "text": "获取验证码",
-            "ariaName": "获取验证码",
-            "anchorLabel": "已阅读并同意 电子牵用户协议、电子牵隐私政策",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-body",
-                  "letsign-modal-body-no-top"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-container",
-                  "letsign-modal-content-container",
-                  "letsign-modal",
-                  "letsign-modal-size-sm",
-                  "letsign-modal-show",
-                  "ds-captcha-next__wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner",
-                  "letsign-modal-content-inner"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner-wrapper",
-                  "letsign-modal-content-inner-wrapper"
-                ]
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "span",
-                "semanticClasses": [
-                  "letsign-input-wrapper",
-                  "letsign-input-wrapper-size-lg",
-                  "letsign-can-input-grouped",
-                  "ds-captcha-next__input"
-                ]
-              },
-              {
-                "tag": "label",
-                "semanticClasses": [
-                  "letsign-input-inner__wrapper",
-                  "letsign-input-inner__wrapper-border",
-                  "letsign-input-inner__wrapper-size-lg",
-                  "letsign-input-inner__wrapper-add-suffix"
-                ]
-              },
-              {
-                "tag": "span",
-                "semanticClasses": [
-                  "letsign-input-suffix"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.5432,
-              "y": 0.5196,
-              "w": 0.0492,
-              "h": 0.0331
-            }
-          },
           "rejected": [
             {
               "selector": ".ds-captcha-block__form-send",
@@ -1183,90 +342,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "span",
-            "role": "button",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "ds-captcha-next__input-bottom-btn"
-            ],
-            "text": "语音验证码",
-            "ariaName": "语音验证码",
-            "anchorLabel": "已阅读并同意 电子牵用户协议、电子牵隐私政策",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-body",
-                  "letsign-modal-body-no-top"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-container",
-                  "letsign-modal-content-container",
-                  "letsign-modal",
-                  "letsign-modal-size-sm",
-                  "letsign-modal-show",
-                  "ds-captcha-next__wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner",
-                  "letsign-modal-content-inner"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner-wrapper",
-                  "letsign-modal-content-inner-wrapper"
-                ]
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "ds-captcha-next__input-bottom"
-                ]
-              },
-              {
-                "tag": "span",
-                "semanticClasses": [
-                  "ds-captcha-next__input-bottom-info"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.4298,
-              "y": 0.5798,
-              "w": 0.0492,
-              "h": 0.0234
-            }
-          }
+          "status": "verified"
         },
         "intent_modal_confirm_btn": {
           "description": "State 3 final legal signing confirm button (.ds-captcha-next__wrapper .letsign-modal-content-footer button.letsign-btn-type-primary, text '确定'); commits legally binding signature and transitions to State 4.",
@@ -1307,80 +383,6 @@
             "wait"
           ],
           "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "button",
-            "role": "button",
-            "stableAttrs": {
-              "type": "button"
-            },
-            "semanticClasses": [
-              "letsign-btn",
-              "letsign-btn-size-md",
-              "letsign-btn-type-primary",
-              "letsign-btn-shape-angle",
-              "letsign-can-input-grouped"
-            ],
-            "text": "确定",
-            "ariaName": "确定",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-body",
-                  "letsign-modal-body-no-top"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-container",
-                  "letsign-modal-content-container",
-                  "letsign-modal",
-                  "letsign-modal-size-sm",
-                  "letsign-modal-show",
-                  "ds-captcha-next__wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-footer",
-                  "letsign-modal-content-footer"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner-wrapper",
-                  "letsign-modal-content-inner-wrapper"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.5816,
-              "y": 0.6446,
-              "w": 0.0703,
-              "h": 0.0482
-            }
-          },
           "rejected": [
             {
               "selector": "button.ds-captcha-block__footer",
@@ -1454,73 +456,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [],
-            "text": "签署成功 恭喜你，签署成功！2秒后将自动跳转至合同发起平台",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body"
-              },
-              {
-                "tag": "div"
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-modal-body",
-                  "letsign-modal-body-no-top"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-container",
-                  "letsign-modal-content-container",
-                  "letsign-modal",
-                  "letsign-modal-size-sm",
-                  "letsign-modal-show"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner",
-                  "letsign-modal-content-inner",
-                  "letsign-modal-content-inner-no-footer"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "letsign-content-inner-wrapper",
-                  "letsign-modal-content-inner-wrapper"
-                ]
-              }
-            ],
-            "lang": "zh-CN",
-            "bboxNorm": {
-              "x": 0.3483,
-              "y": 0.2998,
-              "w": 0.3036,
-              "h": 0.3644
-            }
-          }
+          "status": "verified"
         }
       }
     }
@@ -1536,45 +472,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "header",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "letsign-layout-header"
-        ],
-        "text": "签约主体：",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body"
-          },
-          {
-            "tag": "div",
-            "id": "root"
-          },
-          {
-            "tag": "section",
-            "semanticClasses": [
-              "letsign-layout",
-              "letsign-layout-light"
-            ]
-          }
-        ],
-        "lang": "zh-CN",
-        "bboxNorm": {
-          "x": 0,
-          "y": 0,
-          "w": 1,
-          "h": 0.0964
-        }
-      }
+      "status": "verified"
     },
     "contract_board": {
       "description": "State 2 main contract signing workspace container (.ds-base-sign-board).",
@@ -1586,63 +484,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "ds-base-sign-board"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "byted-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body"
-          },
-          {
-            "tag": "div",
-            "id": "root"
-          },
-          {
-            "tag": "section",
-            "semanticClasses": [
-              "letsign-layout",
-              "letsign-layout-light"
-            ]
-          },
-          {
-            "tag": "main",
-            "semanticClasses": [
-              "letsign-layout-content"
-            ]
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          }
-        ],
-        "lang": "zh-CN",
-        "bboxNorm": {
-          "x": 0,
-          "y": 0.1687,
-          "w": 1,
-          "h": 0.7079
-        }
-      }
+      "status": "verified"
     },
     "contract_page_list": {
       "description": "State 2 multi-page contract image list container (.happy-sign-page-list-wrapper; ordered images, 0 canvas, 0 iframe).",
@@ -1654,94 +496,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "happy-sign-page-list-wrapper"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "section",
-            "semanticClasses": [
-              "letsign-layout",
-              "letsign-layout-light"
-            ]
-          },
-          {
-            "tag": "main",
-            "semanticClasses": [
-              "letsign-layout-content"
-            ]
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ds-base-sign-board"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ds-base-sign-board__content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ds-base-sign-board__content-file-list"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ds-base-sign-file",
-              "ds-base-sign-file__loaded",
-              "ds-base-sign-board__content-sign-file"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "happy-sign-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "happy-sign-viewport"
-            ]
-          }
-        ],
-        "lang": "zh-CN",
-        "bboxNorm": {
-          "x": 0.2156,
-          "y": 0.2229,
-          "w": 0.5762,
-          "h": 1
-        }
-      }
+      "status": "verified"
     },
     "contract_page_indicator": {
       "description": "State 2 current/total page indicator (.ds-base-sign-board__content-file-page, e.g. '1/17').",
@@ -1753,81 +508,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "ds-base-sign-board__content-file-page"
-        ],
-        "text": "1 / 17",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body"
-          },
-          {
-            "tag": "div",
-            "id": "root"
-          },
-          {
-            "tag": "section",
-            "semanticClasses": [
-              "letsign-layout",
-              "letsign-layout-light"
-            ]
-          },
-          {
-            "tag": "main",
-            "semanticClasses": [
-              "letsign-layout-content"
-            ]
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ds-base-sign-board"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ds-base-sign-board__content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ds-base-sign-board__content-file-list"
-            ]
-          }
-        ],
-        "lang": "zh-CN",
-        "bboxNorm": {
-          "x": 0.7423,
-          "y": 0.244,
-          "w": 0.0436,
-          "h": 0.0301
-        }
-      }
+      "status": "verified"
     },
     "seal_panel": {
       "description": "State 2 left signature/seal selection sidebar (.ds-signatures-sider__container; system seal auto-selected on clicking contract_sign_btn).",
@@ -1839,75 +520,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "ds-signatures-sider__container"
-        ],
-        "text": "选择签章 签约详情 系统签名",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body"
-          },
-          {
-            "tag": "div",
-            "id": "root"
-          },
-          {
-            "tag": "section",
-            "semanticClasses": [
-              "letsign-layout",
-              "letsign-layout-light"
-            ]
-          },
-          {
-            "tag": "main",
-            "semanticClasses": [
-              "letsign-layout-content"
-            ]
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ds-base-sign-board"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ds-base-sign-board__sider"
-            ]
-          }
-        ],
-        "lang": "zh-CN",
-        "bboxNorm": {
-          "x": 0,
-          "y": 0.1687,
-          "w": 0.1687,
-          "h": 0.7079
-        }
-      }
+      "status": "verified"
     },
     "sign_footer": {
       "description": "State 2 bottom portal action bar containing the visible primary '签署' button (located via structural portal path outside #root without CSS-Modules hash classes).",
@@ -1944,35 +557,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "签署",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body"
-          },
-          {
-            "tag": "div"
-          }
-        ],
-        "lang": "zh-CN",
-        "bboxNorm": {
-          "x": 0,
-          "y": 0.8796,
-          "w": 1,
-          "h": 0.1205
-        }
-      }
+      "status": "verified"
     },
     "contract_sign_btn": {
       "description": "State 2 visible bottom primary '签署' button triggering auto-seal ('已为您自动选择签章') and opening State 3 intent_verification_modal; explicitly disambiguated from the off-screen right-drawer button '申请印章' that shares identical letsign-btn-type-primary classes.",
@@ -2025,45 +610,6 @@
         "wait"
       ],
       "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "stableAttrs": {
-          "type": "button"
-        },
-        "semanticClasses": [
-          "letsign-btn",
-          "letsign-btn-size-md",
-          "letsign-btn-type-primary",
-          "letsign-btn-shape-angle",
-          "letsign-can-input-grouped"
-        ],
-        "text": "签署",
-        "ariaName": "签署",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          }
-        ],
-        "lang": "zh-CN",
-        "bboxNorm": {
-          "x": 0.9131,
-          "y": 0.9158,
-          "w": 0.0703,
-          "h": 0.0482
-        }
-      },
       "rejected": [
         {
           "signature": "button|button||申请印章|0",

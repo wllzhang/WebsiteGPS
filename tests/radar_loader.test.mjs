@@ -102,11 +102,9 @@ describe('core/radar_loader.mjs (Zero-Dependency Driver Loader & ASI-Safe Minifi
       assert.equal(fillRes.ok, true);
       assert.equal(w.document.querySelectorAll('#body p').length, 2);
 
-      const fp = w.__gps.fingerprint('#save');
-      assert.ok(fp && fp.tag === 'button');
-
+      w.__gps.resetEpoch();
       const audit = w.__gps.audit({
-        save_btn: { primary: { type: 'role_name', role: 'button', name: { en: ['Save Draft'] } }, fingerprint: fp },
+        save_btn: { primary: { type: 'role_name', role: 'button', name: { en: ['Save Draft'] } } },
       });
       assert.equal(audit.results.save_btn.status, 'ok');
 
@@ -122,11 +120,13 @@ describe('core/radar_loader.mjs (Zero-Dependency Driver Loader & ASI-Safe Minifi
           </main>
         `;
         wRaw.eval(getRadarSource({ minify: false }));
-        const rawFp = wRaw.__gps.fingerprint('#save');
+        const rawAudit = wRaw.__gps.audit({
+          save_btn: { primary: { type: 'role_name', role: 'button', name: { en: ['Save Draft'] } } },
+        });
         assert.deepEqual(
-          JSON.parse(JSON.stringify(fp)),
-          JSON.parse(JSON.stringify(rawFp)),
-          'Minified and raw dom_radar.js must produce identical fingerprints'
+          JSON.parse(JSON.stringify(audit.results.save_btn)),
+          JSON.parse(JSON.stringify(rawAudit.results.save_btn)),
+          'Minified and raw dom_radar.js must produce identical audit results'
         );
       } finally {
         wRaw.close();

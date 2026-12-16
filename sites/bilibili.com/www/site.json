@@ -43,6 +43,5 @@
       "description": "Extracts video title, UP author, description, duration, and stats from window.__INITIAL_STATE__ with DOM fallback.",
       "status": "draft"
     }
-  ],
-  "updated_at": "2026-12-14T02:50:00Z"
+  ]
 }

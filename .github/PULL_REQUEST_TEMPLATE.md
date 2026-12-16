@@ -1,20 +1,16 @@
 ## Summary
 
-<!-- Briefly describe what this PR adds or fixes (e.g., new site map, core radar improvement, self-healing fix). -->
+<!-- Briefly describe what this PR changes (e.g., site selector update, GUIDE.md pitfall note, pure W3C core fix). -->
 
 ## Type of Change
 
-- [ ] New site map / capability (`sites/<root-domain>/...`)
-- [ ] Update / live verification of existing site map
-- [ ] Core engine (`core/`) or Schema (`schemas/`)
-- [ ] Documentation / Tests / Benchmarks
+- [ ] Site selector / `GUIDE.md` / `runner.js` update (`sites/<domain>/...`)
+- [ ] Pure W3C/CDP core toolkit (`core/`)
+- [ ] Documentation / Tests
 
 ## Checklist
 
-- [ ] `npm test` passes locally
-- [ ] `npm run validate` passes with 0 errors and 0 security/hash-class warnings
-- [ ] `npm run doctor` reports `healthy: true`
-- [ ] `npm run matrix:check` passes (run `npm run matrix:sync` if `sites/registry.json` changed)
-- [ ] `npm run benchmark:ci` passes
-- [ ] No real accounts, emails, session IDs, cookies, tokens, local filesystem paths, or CAPTCHA bypasses are included
-- [ ] Consequential write capabilities keep final submit controls optional and do not hardcode `default_mode`
+- [ ] `npm run doctor` reports `healthy: true` with 0 errors
+- [ ] `npm test` passes locally (including `tests/core_purity.test.mjs`)
+- [ ] Zero website domains or vendor UI class names added to `core/`
+- [ ] Zero `fingerprint` bloat, hashed CSS classes, secrets, cookies, tokens, or local paths in `sites/`

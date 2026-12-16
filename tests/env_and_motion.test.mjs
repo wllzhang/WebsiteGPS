@@ -25,7 +25,6 @@ import {
   splitHumanPhrases,
 } from '../core/human_motion.mjs';
 import { runCli } from '../core/cli.mjs';
-import { validateSites } from '../core/validator.mjs';
 
 const RADAR_SRC = fs.readFileSync(path.resolve('core/dom_radar.js'), 'utf8');
 const PROBE_SRC = getEnvProbeScript();
@@ -134,8 +133,8 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
     assert.equal(firefoxClean.blocked, false);
     assert.equal(firefoxClean.findings.length, 0);
 
-    // CN site resolved from registry.json (or expectedRegion/locale_region) with non-CN locale + active proxy + software WebGL -> warn (and blocked in strict mode)
-    const registry = JSON.parse(fs.readFileSync(path.resolve('sites/registry.json'), 'utf8'));
+    // CN site resolved from site.json metadata (or expectedRegion/locale_region) with non-CN locale + active proxy + software WebGL -> warn (and blocked in strict mode)
+    const douyinSite = JSON.parse(fs.readFileSync(path.resolve('sites/douyin.com/creator/site.json'), 'utf8'));
     const cnRisk = evaluateEnvSignals(
       {
         url: 'https://creator.douyin.com/creator-micro/content/upload',
@@ -157,7 +156,7 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
         hardwareConcurrency: 8,
         webglRenderer: 'Google SwiftShader',
       },
-      { registry, env: { HTTPS_PROXY: 'http://127.0.0.1:7890' }, strict: true }
+      { registry: [douyinSite], env: { HTTPS_PROXY: 'http://127.0.0.1:7890' }, strict: true }
     );
     assert.equal(cnRisk.region, 'cn');
     assert.equal(cnRisk.status, 'warn');
@@ -404,8 +403,8 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
     }
   });
 
-  it('dom_radar.js supports i18n on anchored locators and triggers cross_locale mode when anchored locale is missing', () => {
-    const w = new Window({ url: 'https://kdp.amazon.com/title-setup/kindle/123/content', width: 1280, height: 800 });
+  it('dom_radar.js supports i18n on anchored locators cleanly', () => {
+    const w = new Window({ url: 'https://example.org/title-setup/123/content', width: 1280, height: 800 });
     try {
       // Simulate page with language set only via meta content-language (no <html lang>)
       w.document.head.innerHTML = '<meta http-equiv="content-language" content="de-DE" />';
@@ -422,7 +421,6 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
         </main>`;
       w.eval(RADAR_SRC);
 
-      // 1. Anchored role-only target receives spec.i18n on its anchor
       const locWithI18n = {
         primary: {
           type: 'anchored',
@@ -435,28 +433,6 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
       const resolved = w.__gps.resolveLocator(locWithI18n);
       assert.equal(resolved.found, true);
       assert.equal(resolved.el.id, 'ai-yes');
-
-      // 2. When 'de' is absent from anchored anchor.text & spec.i18n, audit triggers cross_locale mode!
-      const anchoredWithoutDe = {
-        primary: {
-          type: 'anchored',
-          anchor: { text: { en: ['AI-generated content'], zh: ['AI生成'] } },
-          container: { max_depth: 3 },
-          target: { type: 'role_name', role: 'radio' },
-        },
-        fingerprint: {
-          tag: 'input',
-          role: 'radio',
-          id: 'ai-yes',
-          stableAttrs: { name: 'ai', type: 'radio' },
-          ancestorSig: [{ tag: 'div', semanticClasses: ['ai-row'] }, { tag: 'main' }],
-          lang: 'en',
-        },
-      };
-      const auditRes = w.__gps.audit({ ai_radio: anchoredWithoutDe }).results.ai_radio;
-      assert.equal(auditRes.heal_mode, 'cross_locale');
-      assert.equal(auditRes.status, 'healed');
-      assert.equal(auditRes.verified_unique, true);
     } finally {
       w.close();
     }
@@ -492,138 +468,6 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
     assert.equal(winRep.findings[0].severity, 'medium');
   });
 
-  it('validator.mjs enforces dangling slots, wait_ready.locator, missing runner/entry, and SINGLE_LANG_CSS_WARNING', () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wgps-val-spec-'));
-    try {
-      const siteDir = path.join(tmpDir, 'google.com', 'demo');
-      fs.mkdirSync(path.join(siteDir, 'pages', 'canonical'), { recursive: true });
-      fs.mkdirSync(path.join(siteDir, 'capabilities', 'run_demo'), { recursive: true });
-
-      fs.writeFileSync(
-        path.join(siteDir, 'site.json'),
-        JSON.stringify({
-          v: 1,
-          id: 'google.com/demo',
-          root_domain: 'google.com',
-          subapp: 'demo',
-          title: 'Demo',
-          description: 'Demo multi-locale site.',
-          domains: ['demo.google.com'],
-          supported_locales: ['en', 'zh', 'ja'],
-          multi_locale: true,
-          pages: [{ id: 'home', kind: 'canonical', path: 'pages/canonical/home.json' }],
-          capabilities: [{ id: 'run_demo', path: 'capabilities/run_demo/capability.json' }],
-          updated_at: '2026-12-14T00:00:00Z',
-        })
-      );
-      fs.writeFileSync(
-        path.join(siteDir, 'pages', 'canonical', 'home.json'),
-        JSON.stringify({
-          v: 1,
-          id: 'home',
-          kind: 'canonical',
-          title: 'Home',
-          description: 'Home page.',
-          status: 'draft',
-          url_patterns: ['https://demo.google.com/'],
-          wait_ready: { locator: 'nonexistent_anchor', timeout_ms: 5000 },
-          locators: {
-            add_btn: {
-              description: 'Single-language CSS anti-pattern.',
-              primary: { type: 'css', selector: "button[aria-label='Add media menu']" },
-            },
-          },
-          updated_at: '2026-12-14T00:00:00Z',
-        })
-      );
-      fs.writeFileSync(
-        path.join(siteDir, 'capabilities', 'run_demo', 'capability.json'),
-        JSON.stringify({
-          v: 1,
-          id: 'run_demo',
-          title: 'Run Demo',
-          description: 'Demo capability with dangling slot and missing runner.',
-          status: 'draft',
-          guide: 'GUIDE.md',
-          pages: ['home'],
-          annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: true, debugging: false },
-          inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-          strategies: [
-            { type: 'dom_extract', description: 'Bad runner.', runner: 'missing.js', entry: 'runNow' },
-            { type: 'slot_workflow', description: 'Dangling slot.', slots: { required: ['ghost_slot'] } },
-          ],
-          modes: ['draft'],
-          retry_policy: 'check_first',
-          verify: { description: 'Done.', strategy: 'dom_state' },
-          updated_at: '2026-12-14T00:00:00Z',
-        })
-      );
-
-      const res = validateSites({ sitesDir: tmpDir });
-      assert.equal(res.ok, false);
-      assert.ok(res.errors.some((e) => e.path === '$.wait_ready.locator'), 'must block dangling wait_ready.locator');
-      assert.ok(res.errors.some((e) => /Dangling slot "ghost_slot"/.test(e.message)), 'must block dangling slot');
-      assert.ok(res.errors.some((e) => /Declared runner file "missing.js"/.test(e.message)), 'must block missing runner');
-      assert.ok(res.warnings.some((w) => w.code === 'SINGLE_LANG_CSS_WARNING'), 'must warn on single-lang CSS on global site');
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
-  });
-
-  it('production sites/ satisfies SPEC v1.1 invariants: 100% wait_ready, honest draft/no fake fingerprints, GPS neutrality, 0 warnings, all 4 primitives', () => {
-    const val = validateSites({ sitesDir: path.resolve('sites') });
-    assert.equal(val.ok, true);
-    assert.equal(val.warnings.length, 0, `Expected 0 warnings, got: ${JSON.stringify(val.warnings)}`);
-
-    const primTypes = new Set();
-    let pageCount = 0;
-    let capCount = 0;
-    const terminalSlots = new Set([
-      'save_draft_btn', 'save_draft_role_btn', 'submit_publish_btn', 'next_step_btn', 'publish_btn',
-      'publish_ebook_btn', 'post_btn', 'send_btn', 'close_composer_btn',
-      'confirm_save_draft_btn', 'close_dialog_btn', 'generate_btn', 'confirm_sign_btn', 'submit_topic_btn',
-      'inline_reply_submit_btn', 'modal_reply_submit_btn', 'comment_reply_submit_btn', 'reply_submit_btn',
-      'message_reply_submit_btn', 'repost_confirm_item', 'like_btn', 'bookmark_btn',
-    ]);
-    const walk = (d) => {
-      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-        const p = path.join(d, e.name);
-        if (e.isDirectory()) walk(p);
-        else if (p.includes(`${path.sep}pages${path.sep}`) && p.endsWith('.json')) {
-          pageCount++;
-          const pg = JSON.parse(fs.readFileSync(p, 'utf8'));
-          assert.ok(pg.wait_ready && pg.wait_ready.locator, `${p} must define wait_ready`);
-          const allLocs = [
-            ...Object.values(pg.locators || {}),
-            ...Object.values(pg.modes || {}).flatMap((m) => Object.values(m.locators || {})),
-            ...Object.values(pg.overlays || {}).flatMap((o) => Object.values(o.locators || {})),
-          ];
-          for (const l of allLocs) {
-            if (l?.primary?.type) primTypes.add(l.primary.type);
-            if (l?.status === 'draft') {
-              assert.equal(l.fingerprint, undefined, `${p} draft locator must not contain reverse-engineered fingerprint`);
-            }
-          }
-        } else if (p.endsWith('capability.json')) {
-          capCount++;
-          const cap = JSON.parse(fs.readFileSync(p, 'utf8'));
-          assert.equal(cap.default_mode, undefined, `${p} must not prescribe default_mode`);
-          for (const st of cap.strategies || []) {
-            for (const req of st.slots?.required || []) {
-              assert.equal(terminalSlots.has(req), false, `${p} must place terminal button "${req}" in slots.optional`);
-            }
-          }
-        }
-      }
-    };
-    walk(path.resolve('sites'));
-    assert.equal(pageCount, 67);
-    assert.equal(capCount, 45);
-    for (const expected of ['css', 'role_name', 'anchored', 'text_bounds']) {
-      assert.ok(primTypes.has(expected), `Expected primitive "${expected}" to be used in production sites/`);
-    }
-  });
-
   it('zero-prior dom_radar.snapshot() blocks <script>/<style> text leaks and giant clickable container promotion', () => {
     const w = new Window({ url: 'https://spa.example.com/workbench', width: 1280, height: 800 });
     w.document.body.innerHTML = `
@@ -653,50 +497,5 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
       snap.nodes.some((n) => n.role === 'button' && n.name === 'Save Draft'),
       'must preserve real button clean accessible name'
     );
-  });
-
-  it('CLI match defaults to compact, supports --full & --include-fingerprints, and stats accounts for prior_tokens', async () => {
-    const { recordRun, readLedger, summarizeStats, formatReceipt } = await import('../core/stats.mjs');
-
-    const fullNoFpMatch = runCli(['match', 'https://github.com/nodejs/node', '--full']);
-    assert.equal(fullNoFpMatch.exitCode, 0);
-    assert.equal(fullNoFpMatch.envelope.data.page.locators.star_counter.fingerprint, undefined, 'CLI match --full must omit raw fingerprint');
-    assert.equal(fullNoFpMatch.envelope.data.page.locators.star_counter.has_fingerprint, true);
-
-    const defMatch = runCli(['match', 'https://github.com/nodejs/node']);
-    assert.equal(defMatch.exitCode, 0);
-    assert.equal(defMatch.envelope.data.page.locators, undefined, 'default CLI match must return compact payload without full locators');
-    assert.deepEqual(defMatch.envelope.data.page.locator_names, ['star_counter', 'fork_counter', 'readme_article']);
-    assert.ok(defMatch.output.length < fullNoFpMatch.output.length, 'default compact match must be smaller than --full match');
-
-    const compactMatch = runCli(['match', 'https://github.com/nodejs/node', '--compact']);
-    assert.equal(compactMatch.exitCode, 0);
-    assert.ok(compactMatch.output.length < fullNoFpMatch.output.length, '--compact must be smaller than --full match');
-    assert.deepEqual(compactMatch.envelope.data.page.locator_names, ['star_counter', 'fork_counter', 'readme_article']);
-
-    const fpMatch = runCli(['match', 'https://github.com/nodejs/node', '--include-fingerprints']);
-    assert.equal(fpMatch.exitCode, 0);
-    assert.ok(fpMatch.envelope.data.page.locators.star_counter.fingerprint, '--include-fingerprints must restore raw fingerprint');
-
-    const tmpWs = fs.mkdtempSync(path.join(os.tmpdir(), 'wgps-prior-stats-'));
-    try {
-      recordRun(
-        {
-          site: 'github.com',
-          capability: 'read_repo_meta',
-          baseline_tokens: 10000,
-          prior_tokens: 250,
-          actual_tokens: 50,
-        },
-        { workspaceDir: tmpWs }
-      );
-      const summary = summarizeStats(readLedger({ workspaceDir: tmpWs }));
-      assert.equal(summary.prior_tokens, 250);
-      assert.equal(summary.saved_tokens, 9700, 'net saved_tokens must deduct both prior_tokens and actual_tokens');
-      const receipt = formatReceipt(summary);
-      assert.match(receipt, /Prior Overhead\s*:\s*250/);
-    } finally {
-      fs.rmSync(tmpWs, { recursive: true, force: true });
-    }
   });
 });

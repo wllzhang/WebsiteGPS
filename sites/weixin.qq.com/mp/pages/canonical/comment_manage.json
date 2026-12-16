@@ -5,7 +5,6 @@
   "title": "WeChat MP Article Comment Management (留言)",
   "description": "Official Account article comment console (/misc/appmsgcomment) hosting 已发表内容 / 留言设置 tabs, search panel, article list, and .comment-list-container.",
   "status": "draft",
-  "verify_count": 0,
   "url_patterns": [
     "https://mp.weixin.qq.com/misc/appmsgcomment"
   ],
@@ -41,8 +40,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "tab_comment_settings": {
       "description": "Comment policy settings tab (留言设置).",
@@ -61,8 +59,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_search_input": {
       "description": "Search input inside .weui-desktop-search on /misc/appmsgcomment.",
@@ -76,8 +73,7 @@
         "focus",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_list_container": {
       "description": "Main comment list wrapper (.comment-list-container / .comment-list-wrp).",
@@ -89,8 +85,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_article_list": {
       "description": "Published articles list selector on /misc/appmsgcomment (.comment-article-list / .comment-articles).",
@@ -103,8 +98,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_reply_trigger": {
       "description": "Reply action trigger on an article comment item ('回复').",
@@ -122,8 +116,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_reply_textarea": {
       "description": "Reply text box inside the comment reply panel.",
@@ -141,8 +134,7 @@
         "type",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_reply_submit_btn": {
       "description": "Primary submit button inside the comment reply box (.weui-desktop-btn_primary).",
@@ -174,8 +166,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     }
   },
   "updated_at": "2026-12-16T08:15:00Z"

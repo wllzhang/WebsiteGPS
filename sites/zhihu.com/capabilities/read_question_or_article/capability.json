@@ -4,66 +4,22 @@
   "title": "Read Zhihu Question or Article",
   "description": "Extracts clean question title and answers (or Zhuanlan article body) via structured DOM extraction.",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "question_detail",
     "zhuanlan_article"
   ],
+  "modes": [
+    "read"
+  ],
   "annotations": {
     "readOnlyHint": true,
-    "untrustedContentHint": true,
-    "consequentialHint": false,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "limit": {
-        "type": "integer",
-        "description": "Maximum number of answers to extract on question pages (default 5)."
-      }
-    },
-    "required": [],
-    "additionalProperties": false
-  },
-  "outputSchema": {
-    "type": "object",
-    "properties": {
-      "kind": {
-        "type": "string",
-        "description": "Either 'question' or 'article'."
-      },
-      "title": {
-        "type": "string",
-        "description": "Question or article title."
-      },
-      "items": {
-        "type": "array",
-        "description": "List of extracted answer or article body strings."
-      }
-    },
-    "required": [
-      "title",
-      "items"
-    ],
-    "additionalProperties": true
+    "consequentialHint": false
   },
   "strategies": [
     {
       "type": "dom_extract",
-      "description": "Extract h1.QuestionHeader-title + .RichContent-inner or h1.Post-Title + .Post-RichTextContainer.",
-      "runner": "runner.js",
-      "entry": "readZhihuContent"
+      "runner": "runner.js"
     }
-  ],
-  "modes": [
-    "read"
-  ],
-  "retry_policy": "as_is",
-  "verify": {
-    "description": "Non-empty title and at least one content block extracted.",
-    "strategy": "output_schema"
-  },
-  "updated_at": "2026-12-14T02:50:00Z"
+  ]
 }

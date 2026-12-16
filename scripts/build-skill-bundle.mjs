@@ -14,11 +14,9 @@ const DEFAULT_OUT_DIR = path.join(REPO_ROOT, '.cache', 'skill-bundle');
 
 const RUNTIME_ENTRIES = [
   'SKILL.md',
-  'SPEC.md',
   'LICENSE',
   'package.json',
   'core',
-  'schemas',
   'sites',
 ];
 

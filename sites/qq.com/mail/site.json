@@ -74,6 +74,5 @@
       "description": "Verifies active QQ Mail sender anchor, opens #/compose, fills To/CC/BCC chips, subject, and body, uploads optional normal or large cloud-transit attachments, verifies auto-saved draft in #/list/4, and exposes optional send_btn exit.",
       "status": "verified"
     }
-  ],
-  "updated_at": "2026-12-14T13:10:00Z"
+  ]
 }

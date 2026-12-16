@@ -1,165 +1,79 @@
-<div align="center">
+# WebsiteGPS
 
-# 🧭 WebsiteGPS
+> **100% 站点无关的纯 W3C/CDP 浏览器 DOM 实战底座 (`core/`) + 精简实测站点避坑图谱 (`sites/`)**  
+> 零运行时依赖 · 浏览器驱动无关 · 专为确定性 0-Token 浏览器 CLI 脚本打造
 
-**帮你和 AI 更快写出、更好维护确定性浏览器 CLI 脚本的实战 DOM 底座与避坑地图**  
-*覆盖中文创作者后台真实坑位（Shadow DOM / Wujie / ProseMirror / 签名接口 406 / 离屏假 Tab）· 浏览器中立 · 模型中立 · 零运行时依赖*
-
-[![Node >= 20](https://img.shields.io/badge/Node-%3E%3D20-339933?logo=node.js&logoColor=white)](package.json)
-[![Zero Dependencies](https://img.shields.io/badge/Zero_Runtime_Deps-0-brightgreen)](package.json)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![社区支持: LINUX DO](https://img.shields.io/badge/社区支持-LINUX_DO-0f172a?logo=linux&logoColor=white)](https://linux.do)
-
-[简体中文](README.md) · [English](README.en.md) · [项目 SSOT](SSOT.md) · [Agent 安装指南](INSTALL.md) · [技术规范](SPEC.md) · [Agent Skill 入口](SKILL.md) · [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md) · [LINUX DO](https://linux.do)
-
-</div>
+[English README](README.en.md) · [项目 SSOT](SSOT.md) · [Agent 技能手册](SKILL.md) · [安装指南](INSTALL.md)
 
 ---
 
-## 🎯 这是什么？什么时候该用？
+## WebsiteGPS 是什么？
 
-WebsiteGPS **不是**让大模型每次上网都现场查地图的“实时 AI 导航平台”，也不是大众网站的现成命令合集。
+WebsiteGPS 分成严格解耦的两层：
 
-它的真实定位分两个阶段：
-- **开发 / 修脚本阶段（AI 辅助）**：当你要针对复杂网站（尤其是中文创作者后台）写或修自动化脚本时，让编码 Agent 查阅这里的 `GUIDE.md` 避坑手册和 `sites/` 定位器，直接复用 `core/dom_radar.js` 等实战 DOM 零件，少走盲试弯路。
-- **日常运行阶段（确定性 CLI 直跑，0 大模型 Token）**：脚本写好之后，日常发稿、签约、数据巡检直接跑你自己的业务 CLI——运行时只调浏览器驱动 + WebsiteGPS 的纯 JS 底座，**完全不经过大模型，0 LLM Token、几秒跑完**。
+1. **`core/` — 100% 纯 W3C / CDP 浏览器工具集（站点无关、框架无关、业务无关）**
+   - `core/dom_radar.js`：单文件零依赖浏览器内注入雷达（非枚举挂载 `window.__gps`），提供防 DOM Clobbering 的 `domGet`/`domCall`、跨 open ShadowRoot / `<slot>` / 同源 `<iframe>` 遍历与精确坐标计算、4 类确定性定位原语（`css`、`role_name`、`anchored`、`text_bounds`）、分级 Token 预算 `snapshot`（含 `indexed_text`）/ `diff` / `find`、正交零魔法交互原语（`setControlledValue`、`fillRichParagraphs`、`selectOption`、`dispatchMouseSequence`、`waitVisible`、`waitGone`、`waitEnabled`、`settle`、`probeFloatingFeedback`）、视觉编号遮罩 `showOverlay` 与被动网络探测 `netTapStart` / `inferShape`。
+   - `core/bridge_utils.mjs`：零依赖只读桥接层（`loadSiteBundle`、纯内存 `isAuthRedirectUrl` 精确退出码 `77` 鉴权检测、路径防逃逸加载、顶层 CDP 脚本注入、原生 `createCdpMotionAdapter` 与敏感日志脱敏）。
+   - `core/env_probe.js` & `core/env_guard.mjs`：零 DOM 变更、零 `window` 残留环境风险探针与评估器。
+   - `core/human_motion.mjs`：拟人轨迹、滚轮刻度与按键/CJK IME 节奏规划器。
+   - `core/radar_loader.mjs`、`core/errors.mjs`、`core/cli.mjs`：ASI 安全压缩器、结构化错误码与极简 CLI。
 
-### 什么场景该用什么工具？
+2. **`sites/` — 13 个真实生产验证的精简站点选择器与避坑图谱**
+   - 每个站点仅保留实测有效的 `GUIDE.md`（踩坑笔记）、精简 `pages/**/*.json`（`primary` + `fallbacks` + `rejected` 护栏，**零 `fingerprint` 膨胀、零重型 Schema、零虚假统计**）及按需纯浏览器 `runner.js`。
 
-| 你的场景 | 推荐做法 | 原因 |
+---
+
+## 核心防耦合铁律（Three Iron Rules）
+
+> 由永久 CI 门控 [`tests/core_purity.test.mjs`](tests/core_purity.test.mjs) 强制执行：
+
+1. **绝不为单个站点修补 `core/`**：`core/` 中**严禁**出现任何网站域名（0 例外）、UI 组件库类名（`semi-`、`weui-`、`ant-`、`el-`、`byte-`、`cdk-` 等）或脆弱的启发式模糊自愈打分权重（杜绝「修好 A 站、搞坏 B 站」）。
+2. **站点差异全部数据驱动下沉到 `sites/`**：任何组件库怪癖仅在对应 `sites/<domain>/site.json` 的可选 `dom_hints` 声明，运行时经 `window.__gps.configure(dom_hints)` 按需开启，并在 `dispose()` 时彻底清零恢复纯 W3C 默认行为。
+3. **只保留生产真正在用的站点**：不堆砌僵尸草稿站；只有高频/高后果且经真实浏览器验证的后台才收入 `sites/`。
+
+---
+
+## 当前活跃站点（13 个）
+
+| 站点 / 子应用 | 典型能力 | 备注 |
 | :--- | :--- | :--- |
-| **一次性随便逛 / 简单查个网页** | 直接裸用浏览器（如 [Ego Lite](https://lite.ego.app/) / Playwright） | 查文档反而是多余开销，裸跑最快 |
-| **大众站现成查询（知乎 / B 站 / 微博 / 小红书查帖等）** | 优先直接用现成社区 CLI（如 OpenCLI） | 已经有现成命令，不用重复造轮子 |
-| **高频重复后台业务（发小说、签约、多平台发稿/拉数据）** | **写/修脚本时**用 WebsiteGPS 避坑写死成确定性 CLI；**日常**直接跑脚本 | 避开 Shadow DOM / Wujie / ProseMirror / 406 等真坑；日常运行 **0 大模型 Token** |
+| `douyin.com/creator` | `publish_video`, `read_creator_analytics`, `manage_comments` | 抖音创作者中心 |
+| `douyin.com/www` | `search_videos` (`runner.js`) | 抖音公开检索 |
+| `bilibili.com/member` | `publish_video`, `read_creator_analytics`, `manage_comments` | B 站创作中心 |
+| `bilibili.com/www` | `read_video` (`runner.js`) | B 站公开视频读取 |
+| `xiaohongshu.com/creator` | `publish_note`, `read_creator_analytics` (`runner.js`), `manage_comments` | 小红书创作服务平台 |
+| `xiaohongshu.com/www` | `read_note` (`runner.js`) | 小红书笔记读取 |
+| `weixin.qq.com/mp` | `publish_article`, `read_creator_analytics`, `manage_comments` | 微信公众号后台 |
+| `weixin.qq.com/channels` | `publish_post`, `read_creator_analytics`, `manage_comments` | 微信视频号助手 (`shadow:wujie-app`) |
+| `fanqienovel.com/writer` | `publish_short_story`, `initiate_contract_sign`, `read_hot_stories` (`runner.js`), `read_writer_analytics` (`runner.js`) | 番茄作家专区 |
+| `letsign.com` | `sign_contract` | 电子牵签约页 |
+| `google.com/flow` | `generate_image`, `generate_video`, `upscale_video`, `inspect_project` (`runner.js`) | Google Flow |
+| `qq.com/mail` | `compose_email` | QQ 邮箱 Web（含大附件中转站） |
+| `zhihu.com` | `read_question_or_article` (`runner.js`) | 知乎问答/专栏读取 |
 
 ---
 
-## 🧰 仓库里提供什么？
-
-整个仓库保持**零运行时依赖**（Node `>= 20`，ESM），核心就是 4 样可直接复用的实战组件：
-
-1. **`sites/` 站点避坑手册与定位器地图（三件套）**
-   - **`GUIDE.md`**：人/AI 都能直接读的实测踩坑笔记（比如小红书签名接口 406 陷阱、微信视频号 Wujie 微前端 Shadow DOM、抖音/公众号富文本编辑器机制、番茄小说/爱签多步签约流程）。
-   - **`*.json`**：经过 JSON Schema 严格校验与安全脱敏的页面路由与定位器配置（`role_name` / `anchored` / `text_bounds` / `css` 与真实采集的元素指纹），**不硬编码终态动作**，走哪一步由你的脚本自己决定。
-   - **`runner.js`** *（可选）*：纯浏览器原生零依赖 JS，封装 `page_state` / `page_fetch` / `page_bridge` 读取逻辑。
-2. **`core/dom_radar.js` 单文件浏览器内 DOM 引擎**
-   - 无任何第三方依赖，可在 Playwright / Puppeteer / Chrome DevTools MCP / `ego-browser` / `agent-browser` 中直接注入。
-   - 穿透多层 Shadow DOM、`<slot>` 与同源 iframe；内置 4 类定位原语、遇到轻度改版时的本地指纹自愈、只读坐标瞄准 `aim()` + 零残留卸载 `dispose()`，以及视觉兜底标注 `showOverlay()` 与被动同源接口结构嗅探 `netTapStart()`。
-3. **`core/env_probe.js` + `core/env_guard.mjs` 只读环境体检**
-   - 零 DOM 变更、零 `window` 残留的一次性探针与评估器，检测 `webdriver`、CDP 泄漏、自动化全局变量、标签可见性/焦点、WebGL 软渲染与区域/代理一致性。
-4. **`core/human_motion.mjs` 驱动无关的拟人化输入规划器**
-   - 纯数学实现 Fitts' Law 贝塞尔鼠标轨迹、自然落点采样、跨 OS 整格滚轮物理（macOS 40px / Windows 100px / Linux 120px）与打字/中文 IME 节奏，通过 `createMotionDriver(adapter)` 喂给任意支持 `isTrusted: true` 原生输入的浏览器驱动。
-
----
-
-## 🚀 怎么用？（Node >= 20，零运行时依赖）
-
-### 安装为 Agent Skill（供编码 Agent 写/修脚本时查阅）
-
-把下面这句话直接发给 Claude Code、Codex、Cursor、Antigravity、Gemini CLI、Windsurf 或 OpenClaw 即可自动安装与体检（详细步骤见 [INSTALL.md](INSTALL.md)）：
-
-```text
-请阅读 https://raw.githubusercontent.com/wllzhang/WebsiteGPS/main/INSTALL.md 并按其中的步骤帮我安装和校验 WebsiteGPS skill。
-```
-
-> 也可以直接运行 `npx skills add wllzhang/WebsiteGPS`，或直接 `git clone` 本地使用（运行时**无需** `npm install`）。
-
-### 用法一：写脚本 / 修脚本前查避坑手册与定位器
+## 快速开始
 
 ```bash
-# 查看已收录的站点与能力目录（默认紧凑单行 JSON，人工阅读加 --pretty）
+# 查看当前活跃站点与能力
 node core/cli.mjs list
-node core/cli.mjs list --site xiaohongshu.com --pretty
 
-# 只读某个能力的 GUIDE.md 避坑手册
-node core/cli.mjs inspect xiaohongshu.com/creator/read_creator_analytics --guide-only --raw
+# 读取某能力的踩坑笔记 GUIDE.md
+node core/cli.mjs inspect douyin.com/creator/publish_video --guide-only --raw
 
-# 按真实页面 URL 查定位器（--selectors 仅保留运行时选择器，--slots 只取所需字段）
-node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --selectors
-node core/cli.mjs match "https://creator.douyin.com/creator-micro/content/upload" --slots title_input,save_draft_btn --pretty
-```
+# 获取 dom_radar.js 路径或压缩源码（可选附带站点 dom_hints）
+node core/cli.mjs radar --path --raw
+node core/cli.mjs radar --print --minify --site google.com/flow
 
-### 用法二：在你的确定性生产 CLI 脚本里直接调用 DOM 底座（0 大模型 Token）
+# 评估环境探针信号
+node core/cli.mjs env-check --signals signals.json --report
 
-> **推荐搭配浏览器：** WebsiteGPS 保持浏览器中立，日常本地脚本推荐搭配 **[Ego Lite](https://lite.ego.app/)**（`ego-browser`）直接复用已登录会话；也完全兼容 Playwright / Puppeteer / CDP。
-
-你的 Node / Python 业务脚本直接从磁盘读取 `core/dom_radar.js` 并在目标标签页求值，挂载不可枚举的 `window.__gps`（不污染 `Object.keys(window)`）：
-
-```js
-// 在页面中定位、自愈回放或只读瞄准（全程纯代码直跑，不调用大模型）
-window.__gps.resolveLocator(pageLocators.title_input);   // -> { found, el, ref, source }
-window.__gps.audit(pageLocators, { selfHeal: false });   // 严格回放主定位器（省略 selfHeal 可触发本地指纹自愈）
-
-// 强风控后台推荐：只读瞄准视口坐标 + 用完即卸 + 交给宿主通过 core/human_motion.mjs 触发原生输入
-window.__gps.setReadOnly(true);
-const aimed = window.__gps.aim(pageLocators);
-window.__gps.dispose();                                  // 彻底卸载，恢复环境，页面零残留
-
-// 写/修脚本调试时可选辅助：
-window.__gps.snapshot({ maxTokens: 1200, interactiveOnly: true }); // 穿透 Shadow DOM / iframe 的精简交互快照
-window.__gps.showOverlay();                              // 在页面叠加 e0..eN 编号框方便视觉核对（hideOverlay() 清除）
-window.__gps.netTapStart();                              // 被动嗅探 fetch/XHR -> netTapDump() 输出脱敏 URL 与精简 JSON 结构
-```
-
-可选切片调用：
-- **公共只读桥接工具**：在业务脚本里 `import { resolveWebsiteGpsHome, loadSiteBundle, injectDomRadar, runPageEnvCheck, createCdpMotionAdapter } from 'websitegps/bridge-utils'`，复用技能目录发现、防越界加载、顶层 CDP 注入与日志脱敏。
-- **只读环境自检**：在页面求值 `core/env_probe.js` 获取信号 JSON，运行 `node core/cli.mjs env-check --signals signals.json --report`。
-- **拟人化输入**：在脚本里 `import { createMotionDriver } from 'websitegps/human-motion'`，接管你浏览器驱动的原生鼠标/键盘事件。
-
-### 贡献与本地校验
-
-修改 `sites/` 地图或 `core/` 代码后，安装仅开发依赖（`happy-dom`）并跑全套离线测试与安全门控：
-
-```bash
-npm ci
-npm run validate:registry
-npm run matrix:check
+# 运行仓库自检与离线测试
 npm run doctor
 npm test
 ```
 
----
+## 许可
 
-## 🗺️ 站点覆盖与验证状态
-
-> **验证口径说明**：下表标记 `🟢` 的地图均经过真实已登录浏览器的零自愈回放（`{ selfHeal: false }`）并采集了真实元素指纹；尚未在真浏览器复跑的地图保持 `🟡 草案`。
-
-<!-- websitegps:matrix:start -->
-| 站点 (`eTLD+1`) | 子应用与能力 | 策略阶梯 | 状态 / 健康分 |
-| :--- | :--- | :--- | :---: |
-| **amazon.com** | **kdp/** `publish_ebook` | `slot_workflow` | 🟡 草案 |
-| **bilibili.com** | **member/** `manage_comments`, `publish_video`, `read_creator_analytics`<br>**www/** `read_video` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
-| **douyin.com** | **creator/** `manage_comments`, `publish_video`, `read_creator_analytics`<br>**www/** `search_videos` | `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
-| **fanqienovel.com** | **reader/** `read_book_meta`<br>**writer/** `initiate_contract_sign`, `publish_short_story`, `read_hot_stories`, `read_writer_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.97 |
-| **github.com** | `read_repo_meta` | `dom_extract` | 🟢 1.00 |
-| **google.com** | **flow/** `generate_image`, `generate_video`, `inspect_project`, `upscale_video`<br>**mail/** `compose_email` *(草案)* | `dom_extract` · `slot_workflow` | 🟢 0.95 |
-| **letsign.com** | `sign_contract` | `slot_workflow` | 🟢 0.96 |
-| **linux.do** | `publish_topic`, `read_topic` | `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.95 |
-| **qq.com** | **mail/** `compose_email` | `slot_workflow` | 🟢 0.97 |
-| **reddit.com** | `read_thread` | `page_fetch` · `dom_extract` | 🟢 1.00 |
-| **v2ex.com** | `read_topic` | `dom_extract` | 🟢 1.00 |
-| **weixin.qq.com** | **article/** `read_article`<br>**channels/** `manage_comments`, `publish_post`, `read_creator_analytics`<br>**mp/** `manage_comments`, `publish_article`, `read_creator_analytics` | `page_state` · `page_fetch` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
-| **x.com** | `engage_post` *(草案)*, `publish_post`, `read_timeline_and_notifications` *(草案)* | `dom_extract` · `slot_workflow` | 🟢 0.95 |
-| **xiaohongshu.com** | **creator/** `manage_comments`, `publish_note`, `read_creator_analytics`<br>**www/** `read_note` | `page_state` · `page_fetch` · `page_bridge` · `dom_extract` · `slot_workflow` | 🟢 0.98 |
-| **ximalaya.com** | `publish_audio` | `slot_workflow` | 🟡 草案 |
-| **xueqiu.com** | `read_stock_quote` | `page_fetch` · `dom_extract` | 🟢 1.00 |
-| **youtube.com** | **studio/** `publish_video` *(草案)*<br>**www/** `read_video_meta` | `page_state` · `dom_extract` · `slot_workflow` | 🟢 1.00 |
-| **zhihu.com** | `read_question_or_article` | `dom_extract` | 🟢 1.00 |
-
-> 自动编译自 `sites/registry.json`：共 **18** 个根域名 / **26** 个子应用切片 / **45** 项能力（**34** 项已验证 · **11** 项草案，100% 通过 Schema 与脱敏校验）。
-<!-- websitegps:matrix:end -->
-
----
-
-## 🔒 安全、隐私与中立原则
-
-- **只读技能目录铁律**：运行时覆盖层、轨迹与状态文件绝不写入受保护的技能安装目录（`.skills-manager`、`.gemini/config/skills`、`node_modules`），仅以 `0700`/`0600` 权限写入 `~/.websitegps/`。
-- **Fail-Closed 静态脱敏扫描（`core/validator.mjs`）**：自动阻断 JWT、Cookie、Bearer/Basic 头、Session 凭据、API Key、私钥、手机号、个人邮箱、本机用户路径与验证码/反爬绕过模式（`SECURITY_BLOCK`，退出码 `78`）。
-- **纯地图中立原则**：地图只声明站点客观支持的操作节点（`read` / `draft` / `ready_handoff` / `submit` / `checkpoint`），不强绑默认终点——提交还是存草稿，完全由调用脚本和使用者决定。
-
----
-
-## 🌐 社区与开源协议
-
-- 感谢 **[LINUX DO](https://linux.do)** 社区的支持与交流，欢迎通过 PR 补充或修正更多站点的实测避坑笔记与定位器地图。
-- MIT License — 详见 [LICENSE](LICENSE)。
+[MIT](LICENSE)

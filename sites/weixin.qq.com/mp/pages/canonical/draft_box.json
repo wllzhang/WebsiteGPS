@@ -5,7 +5,6 @@
   "title": "WeChat MP Draft Box",
   "description": "Official Account Draft Box (/cgi-bin/appmsg?type=77&action=list_card) rendering saved draft cards (.weui-desktop-card).",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://mp.weixin.qq.com/cgi-bin/appmsg?type=77&action=list_card",
     "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_list"
@@ -26,107 +25,7 @@
         "click",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-card",
-          "weui-desktop-publish",
-          "can_not_selected"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "icon-svg-helper-tips_warn",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "js_main",
-            "semanticClasses": [
-              "appmsg__list2__block",
-              "weui-desktop-layout__main__bd",
-              "page_appmsg_card_list"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-panel",
-              "weui-desktop-panel_transparent"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-panel__bd"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-media__list-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-media__list",
-              "draft-scale-list"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-masonry-list"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-masonry-list__wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-masonry-list__col"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-masonry-list__item"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish_card_container"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.1625,
-          "y": 0.179,
-          "w": 0.1913,
-          "h": 0.2794
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T10:00:00Z"

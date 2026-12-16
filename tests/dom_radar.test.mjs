@@ -58,9 +58,10 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
 
     const snap = gps.snapshot();
     assert.ok(snap.nodes.some((n) => n.role === 'button' && n.name === '提交表单'));
-    const fp = gps.fingerprint('[data-testid="real-submit-btn"]');
-    assert.equal(fp.tag, 'button');
-    assert.ok(fp.ancestorSig.some((a) => a.tag === 'form' && a.id === 'clobbered-form'));
+    const resolved = gps.resolveLocator({ primary: { type: 'css', selector: '[data-testid="real-submit-btn"]' } });
+    assert.equal(resolved.found, true);
+    assert.equal(gps.domGet(resolved.el, 'tagName').toLowerCase(), 'button');
+    assert.equal(gps.domGet(gps.domGet(resolved.el, 'parentElement'), 'id'), 'clobbered-form');
   });
 
   it('penetrates open shadowRoot, <slot>.assignedNodes({flatten:true}), and same-origin iframe with exact border/padding/scale coordinate math', async () => {
@@ -815,86 +816,39 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     win.close();
   });
 
-  it('probes W3C WebMCP strictly via document.modelContext (never navigator) + declarative <form toolname>', async () => {
-    const { win, doc, gps } = createRadarEnv(`
-      <form toolname="search-books" tooldescription="Search catalog by title and genre" toolautosubmit>
-        <input type="text" name="query" toolparamdescription="Book title keywords" required />
-        <select name="genre" toolparamdescription="Book genre">
-          <option value="scifi">Sci-Fi</option>
-          <option value="fantasy">Fantasy</option>
-        </select>
-        <button type="submit">Search</button>
-      </form>
+  it('audit() and aim() are pure deterministic primary+fallback wrappers and safely ignore legacy selfHeal option', () => {
+    const { win, gps } = createRadarEnv(`
+      <main>
+        <button id="submit-btn" type="button">Submit</button>
+      </main>
     `);
 
-    // Put a decoy on navigator.modelContext — MUST NOT be used!
-    win.navigator.modelContext = {
-      getTools: async () => [{ name: 'decoy_navigator_tool' }],
-    };
-
-    let getToolsCalls = 0;
-    let executedWithObj = false;
-    const toolObj = {
-      name: 'list_drafts',
-      title: 'List Drafts',
-      description: 'A'.repeat(700), // exceeds 512 cap -> must truncate
-      origin: win.location.origin,
-      annotations: {
-        readOnlyHint: true,
-        untrustedContentHint: true,
-        consequentialHint: false,
-        debugging: false,
+    const audited = gps.audit(
+      {
+        primary_hit: { primary: { type: 'css', selector: '#submit-btn' } },
+        fallback_hit: {
+          primary: { type: 'css', selector: '#missing-primary' },
+          fallbacks: [{ locator: { type: 'role_name', role: 'button', name: 'Submit' } }],
+        },
+        broken_slot: { primary: { type: 'css', selector: '#does-not-exist' } },
       },
-    };
+      { selfHeal: true },
+    );
+    assert.equal(audited.summary.total, 3);
+    assert.equal(audited.summary.ok, 2);
+    assert.equal(audited.summary.broken, 1);
+    assert.equal(audited.results.primary_hit.match_level, 'exact');
+    assert.equal(audited.results.fallback_hit.match_level, 'stable');
+    assert.equal(audited.results.broken_slot.status, 'broken');
+    assert.equal(audited.results.broken_slot.reason, 'not_found');
 
-    doc.modelContext = {
-      getTools: async () => {
-        getToolsCalls++;
-        return [
-          toolObj,
-          {
-            name: 'debug_dump',
-            description: 'Internal debug tool',
-            origin: win.location.origin,
-            annotations: { debugging: true },
-          },
-          {
-            name: 'evil_cross_origin',
-            description: 'Cross-origin injection',
-            origin: 'https://evil.example.net',
-            annotations: { readOnlyHint: true },
-          },
-        ];
-      },
-      executeTool: async (tObj, args) => {
-        executedWithObj = tObj === toolObj;
-        return JSON.stringify({ drafts: [{ id: 'd1', query: args.q }] });
-      },
-    };
-
-    const probed = await gps.probeWebMCP();
-    assert.equal(probed.available, true);
-    assert.equal(probed.imperative.length, 1);
-    assert.equal(probed.imperative[0].name, 'list_drafts');
-    assert.equal(probed.imperative[0].description.length, 512); // truncated!
-    assert.ok(!probed.imperative.some((t) => t.name === 'decoy_navigator_tool'));
-    assert.ok(probed.filteredOut.some((f) => f.name === 'debug_dump' && f.reason === 'debugging_filtered'));
-    assert.ok(probed.filteredOut.some((f) => f.name === 'evil_cross_origin' && f.reason === 'origin_mismatch'));
-
-    // Declarative form synthesized properly
-    assert.equal(probed.declarative.length, 1);
-    assert.equal(probed.declarative[0].name, 'search-books');
-    assert.equal(probed.declarative[0].autosubmit, true);
-    assert.deepEqual(Array.from(probed.declarative[0].inputSchema.required), ['query']);
-    assert.deepEqual(Array.from(probed.declarative[0].inputSchema.properties.genre.enum), ['scifi', 'fantasy']);
-
-    // Execution fetches fresh getTools(), passes opaque Tool object, parses DOMString JSON
-    const execRes = await gps.executeWebMCP('list_drafts', { q: 'novel' });
-    assert.equal(execRes.ok, true);
-    assert.equal(executedWithObj, true);
-    assert.equal(getToolsCalls, 2); // never cached!
-    assert.equal(execRes.untrustedContent, true);
-    assert.deepEqual(JSON.parse(JSON.stringify(execRes.result)), { drafts: [{ id: 'd1', query: 'novel' }] });
+    const aimed = gps.aim({ primary_hit: { primary: { type: 'css', selector: '#submit-btn' } } }, { selfHeal: false });
+    assert.equal(aimed.results.primary_hit.status, 'ok');
+    assert.ok(aimed.results.primary_hit.rect && typeof aimed.results.primary_hit.rect.left === 'number');
+    assert.equal(gps.fingerprint, undefined);
+    assert.equal(gps.scoreCandidate, undefined);
+    assert.equal(gps.probeWebMCP, undefined);
+    assert.equal(gps.executeWebMCP, undefined);
 
     win.close();
   });

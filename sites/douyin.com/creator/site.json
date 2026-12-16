@@ -119,6 +119,5 @@
       "description": "Navigates /creator-micro/interactive/comment, switches works via 选择作品 modal, inspects existing replies, scopes inline reply editors without hitting the top comment box, and submits verified replies.",
       "status": "draft"
     }
-  ],
-  "updated_at": "2026-12-16T08:15:00Z"
+  ]
 }

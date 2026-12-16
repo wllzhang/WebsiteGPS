@@ -92,6 +92,5 @@
       "description": "Inspects Bilibili Member comments across 用户可见评论 / 待精选评论 and 视频评论 / 专栏评论 tabs, scopes replies to .reply.action a (avoiding .ci-title-split collisions), and supports verified inline replies.",
       "status": "draft"
     }
-  ],
-  "updated_at": "2026-12-16T08:15:00Z"
+  ]
 }

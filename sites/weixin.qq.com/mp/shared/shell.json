@@ -14,54 +14,7 @@
         "wait",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-layout__side",
-          "weui-desktop-layout__side-menu"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "weui-desktop-icon-info",
-        "siblingIndex": 2,
-        "siblingCount": 4,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "zh_CN",
-              "weui-desktop-page_base"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "body",
-            "semanticClasses": [
-              "mp-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_container_box",
-            "semanticClasses": [
-              "weui-desktop-layout",
-              "weui-desktop-layout_global"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0,
-          "y": 0,
-          "w": 0.0995,
-          "h": 0.9997
-        }
-      }
+      "status": "verified"
     },
     "sidebar_draft_box_link": {
       "description": "Sidebar navigation link to Draft Box (草稿箱, /cgi-bin/appmsg?type=77&action=list_card).",
@@ -93,113 +46,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "a",
-        "role": "link",
-        "stableAttrs": {
-          "href": "/cgi-bin/appmsg",
-          "title": "草稿箱"
-        },
-        "semanticClasses": [
-          "weui-desktop-menu__link",
-          "menu_report"
-        ],
-        "text": "草稿箱",
-        "ariaName": "草稿箱",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "zh_CN",
-              "weui-desktop-page_base"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "body",
-            "semanticClasses": [
-              "mp-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_container_box",
-            "semanticClasses": [
-              "weui-desktop-layout",
-              "weui-desktop-layout_global"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_mp_sidemenu",
-            "semanticClasses": [
-              "weui-desktop-layout__side",
-              "weui-desktop-layout__side-menu"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "js_global_menu",
-              "weui-desktop-layout__side-menu__container"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_index_menu",
-            "semanticClasses": [
-              "weui-desktop-menu_global-wrapper"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-menu",
-              "weui-desktop-menu_global"
-            ]
-          },
-          {
-            "tag": "li",
-            "semanticClasses": [
-              "weui-desktop-menu__item",
-              "weui-desktop-menu_create",
-              "menu-fold"
-            ]
-          },
-          {
-            "tag": "ul",
-            "id": "js_level2_title",
-            "semanticClasses": [
-              "weui-desktop-sub-menu"
-            ]
-          },
-          {
-            "tag": "li",
-            "semanticClasses": [
-              "weui-desktop-sub-menu__item"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-sub-menu"
-            ]
-          },
-          {
-            "tag": "li",
-            "semanticClasses": [
-              "weui-desktop-sub-menu__item"
-            ]
-          }
-        ],
-        "lang": ""
-      }
+      "status": "verified"
     },
     "mp_toast": {
       "description": "Floating WeUI toast/status text showing draft save confirmation (HH:MM已保存 / 已保存); hidden pre-mounted .weui-desktop-tips nodes (\"自动保存\", \"文章来源于，作者\") exist, so verify must require visible=true or check appmsgid assignment + Draft Box card.",
@@ -211,8 +58,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "sidebar_interaction_menu": {
       "description": "Sidebar accordion header '互动管理' that expands 留言, 私信, 自动回复, and 赞赏 links carrying the live session token.",
@@ -230,8 +76,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "sidebar_comments_link": {
       "description": "Sidebar navigation link to Comments (留言, /misc/appmsgcomment?action=list_latest_comment&...&token=:token).",
@@ -263,8 +108,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "sidebar_messages_link": {
       "description": "Sidebar navigation link to Private Messages (私信, /cgi-bin/message?t=message/list&...&token=:token).",
@@ -296,8 +140,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     }
   },
   "updated_at": "2026-12-16T08:15:00Z"

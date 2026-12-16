@@ -4,127 +4,44 @@
   "title": "Read WeChat MP Creator Analytics",
   "description": "Reads in-memory session context from window.wx (never persisting raw token), queries /cgi-bin/home, /cgi-bin/appmsgpublish, /cgi-bin/mppromotionorder, and /misc/appmsganalysis, with DOM fallback on mp_home and appmsg_analysis.",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "mp_home",
     "appmsg_analysis"
   ],
+  "modes": [
+    "read"
+  ],
   "annotations": {
     "readOnlyHint": true,
-    "untrustedContentHint": true,
-    "consequentialHint": false,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "include_recent_publish": {
-        "type": "boolean",
-        "description": "Whether to fetch recent published articles via /cgi-bin/appmsgpublish (default true)."
-      },
-      "include_promotions": {
-        "type": "boolean",
-        "description": "Whether to query content boost promotion orders via /cgi-bin/mppromotionorder (default true)."
-      },
-      "include_traffic_sources": {
-        "type": "boolean",
-        "description": "Whether to fetch daily_v2 report and traffic source breakdown via /misc/appmsganalysis (default true)."
-      },
-      "begin": {
-        "type": "integer",
-        "description": "Pagination offset (begin) for /cgi-bin/appmsgpublish (default 0)."
-      },
-      "count": {
-        "type": "integer",
-        "description": "Number of published article records requested (default 10)."
-      }
-    },
-    "additionalProperties": false
-  },
-  "outputSchema": {
-    "type": "object",
-    "properties": {
-      "collected_at": {
-        "type": "string",
-        "description": "ISO-8601 collection timestamp."
-      },
-      "overview": {
-        "type": "object",
-        "description": "Account data overview metrics from /cgi-bin/home or .weui-desktop-data-overview."
-      },
-      "recent_articles": {
-        "type": "array",
-        "description": "Recent published articles and engagement counters from /cgi-bin/appmsgpublish."
-      },
-      "promotions": {
-        "type": "array",
-        "description": "Observed promotion / content boost entries from /cgi-bin/mppromotionorder."
-      },
-      "traffic_sources": {
-        "type": "object",
-        "description": "Daily report and read-source breakdown from /misc/appmsganalysis."
-      }
-    },
-    "required": [
-      "collected_at",
-      "overview"
-    ],
-    "additionalProperties": true
+    "consequentialHint": false
   },
   "strategies": [
     {
-      "type": "page_state",
-      "description": "Read ephemeral session token strictly in-memory from window.wx (or location.search) to parameterize same-origin ajax fetches; NEVER serialize or log raw token values.",
-      "state_path": "window.wx",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "type": "page_state"
     },
     {
       "type": "page_fetch",
-      "description": "Fetch MP home overview and account metrics via same-origin GET /cgi-bin/home?action=&ajax=1&f=json.",
       "endpoint": "/cgi-bin/home",
-      "method": "GET",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "method": "GET"
     },
     {
       "type": "page_fetch",
-      "description": "Fetch recent published articles and engagement stats via same-origin GET /cgi-bin/appmsgpublish?ajax=1&begin=&count=&f=json.",
       "endpoint": "/cgi-bin/appmsgpublish",
-      "method": "GET",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "method": "GET"
     },
     {
       "type": "page_fetch",
-      "description": "Fetch content promotion / boost order records via same-origin GET /cgi-bin/mppromotionorder?ajax=1&f=json.",
       "endpoint": "/cgi-bin/mppromotionorder",
-      "method": "GET",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "method": "GET"
     },
     {
       "type": "page_fetch",
-      "description": "Fetch daily_v2 content analysis report and traffic source distribution via same-origin GET /misc/appmsganalysis?ajax=1&f=json (paired with /misc/datacubequery).",
       "endpoint": "/misc/appmsganalysis",
-      "method": "GET",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "method": "GET"
     },
     {
       "type": "dom_extract",
-      "description": "Fallback extracting .weui-desktop-account__info, .weui-desktop-data-overview, and .weui-desktop-mass-appmsg on mp_home, plus #js_mp_main_content, .weui-desktop-tab.content_tab_analysis, .weui-desktop-tag, and .js_msg_trend_chart on appmsg_analysis.",
       "slots": {
         "required": [
           "account_anchor",
@@ -143,14 +60,5 @@
         ]
       }
     }
-  ],
-  "modes": [
-    "read"
-  ],
-  "retry_policy": "as_is",
-  "verify": {
-    "description": "Extracted WeChat MP analytics payload contains populated overview metrics and article/source analytics without leaking session tokens.",
-    "strategy": "output_schema"
-  },
-  "updated_at": "2026-12-14T12:30:00Z"
+  ]
 }

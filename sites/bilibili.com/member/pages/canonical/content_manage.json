@@ -5,7 +5,6 @@
   "title": "Bilibili Content Management (Manuscripts)",
   "description": "Verified Bilibili submission list (/platform/upload-manager/article) hosting .article-list_wrap, per-video .article-card items, and .meta-footer stats (distinct from ?group=draft which routes to video_upload).",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://member.bilibili.com/platform/upload-manager/article"
   ],
@@ -30,79 +29,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "article-list_wrap"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "bcc-iconfont",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "app_wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "root",
-            "semanticClasses": [
-              "ct-root"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "cc-body",
-            "semanticClasses": [
-              "cc-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "cc-content-body",
-              "upload-manage"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "article-v2-wrap",
-              "content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "cc-article-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2766,
-          "y": 0.3382,
-          "w": 0.7979,
-          "h": 1
-        }
-      }
+      "status": "verified"
     },
     "article_item": {
       "description": "Individual video manuscript card (.article-card) inside the management list.",
@@ -114,74 +41,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "article-card",
-          "clearfix",
-          "v2"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "bcc-iconfont",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "cc-content-body",
-              "upload-manage"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "article-v2-wrap",
-              "content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "cc-article-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "article-list_wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2766,
-          "y": 0.3382,
-          "w": 0.7979,
-          "h": 0.2773
-        }
-      }
+      "status": "verified"
     },
     "article_meta_stats": {
       "description": "Per-video statistics footer (.meta-footer) displaying play, danmaku, comment, coin, favorite, like, and share counters.",
@@ -193,73 +53,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "meta-footer",
-          "clearfix"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "icon-text",
-        "siblingIndex": 2,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "cc-article-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "article-list_wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "article-card",
-              "clearfix",
-              "v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "meta-wrp"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.4344,
-          "y": 0.5451,
-          "w": 0.6401,
-          "h": 0.0296
-        }
-      }
+      "status": "verified"
     },
     "video_manage_tab": {
       "description": "Top 视频管理 active tab link (a.link-top-item).",
@@ -291,79 +85,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "a",
-        "role": "link",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "link-top-item",
-          "router-link-exact-active"
-        ],
-        "text": "视频管理",
-        "ariaName": "视频管理",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 5,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "risk-captcha-adapt-pc",
-              "risk-captcha-adapt"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "app_wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "root",
-            "semanticClasses": [
-              "ct-root"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "cc-body",
-            "semanticClasses": [
-              "cc-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "cc-content-body",
-              "upload-manage"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "new-link-top-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "tab-container",
-            "semanticClasses": [
-              "new-link-top-container"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2766,
-          "y": 0.1248,
-          "w": 0.0585,
-          "h": 0.1036
-        }
-      }
+      "status": "verified"
     },
     "article_data_link": {
       "description": "Per-card 数据 action link (a.bili-btn) opening detailed analytics for a video.",
@@ -395,74 +117,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "a",
-        "role": "link",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "bili-btn"
-        ],
-        "text": "数据",
-        "ariaName": "数据",
-        "anchorLabel": "",
-        "iconSig": "bcc-iconfont",
-        "siblingIndex": 1,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "article-list_wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "article-card",
-              "clearfix",
-              "v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "meta-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "meta-middle"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "meta-view"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.961,
-          "y": 0.4548,
-          "w": 0.0745,
-          "h": 0.0525
-        }
-      }
+      "status": "verified"
     },
     "article_edit_link": {
       "description": "Per-card 编辑 action anchor (a.bili-btn).",
@@ -494,74 +149,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "a",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "bili-btn"
-        ],
-        "text": "编辑",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "bcc-iconfont",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "article-list_wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "article-card",
-              "clearfix",
-              "v2"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "meta-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "meta-middle"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "meta-view"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.8759,
-          "y": 0.4548,
-          "w": 0.0745,
-          "h": 0.0525
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T12:30:00Z"

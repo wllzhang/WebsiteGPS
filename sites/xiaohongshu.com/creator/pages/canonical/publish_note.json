@@ -5,7 +5,6 @@
   "title": "Xiaohongshu Creator Note Publish",
   "description": "Two-stage image-carousel and video publish surface: pre-upload mode tabs (/publish/publish, filtering off-screen left:-9726px .creator-tab clone) -> lazy-mounted TipTap editor (?from=tab_switch) and closed-shadowRoot <xhs-publish-btn>.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://creator.xiaohongshu.com/publish/publish",
     "https://creator.xiaohongshu.com/publish/publish?from=tab_switch"
@@ -62,33 +61,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [],
-            "text": "",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 13,
-            "siblingCount": 14,
-            "ancestorSig": [
-              {
-                "tag": "body",
-                "semanticClasses": []
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.2532,
-              "y": 0.4507,
-              "w": 0.1967,
-              "h": 0.2723
-            }
-          }
+          "status": "verified"
         },
         "topic_tippy_item": {
           "description": "Clickable topic suggestion item inside #creator-editor-topic-container binding <a class=\"tiptap-topic\">. MUST exclude items matching /新建话题/ (zero-traffic self-created tags often placed at index 0) and prefer official topics showing traffic counts (/浏览|讨论/).",
@@ -100,65 +73,7 @@
             "click",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "button",
-            "stableAttrs": {
-              "data-impression": "{\"noteTarget\":{\"type\":\"NoteTarget\",\"value\":{\"noteType\":1,\"noteEditSource\":1}},\"tagTarget\":{\"type\":\"TagTarget\",\"value\":{\""
-            },
-            "semanticClasses": [
-              "item"
-            ],
-            "text": "",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 50,
-            "ancestorSig": [
-              {
-                "tag": "body",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "id": "tippy-1",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "tippy-box"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "tippy-content"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "id": "creator-editor-topic-container",
-                "semanticClasses": [
-                  "items"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.2555,
-              "y": 0.4555,
-              "w": 0.183,
-              "h": 0.0506
-            }
-          }
+          "status": "verified"
         }
       }
     },
@@ -177,44 +92,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "d-modal",
-              "d-modal-centered",
-              "d-modal-no-footer",
-              "creator-modal-style"
-            ],
-            "text": "",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "d-icon",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "d-modal-mask"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.2988,
-              "y": 0.2762,
-              "w": 0.4025,
-              "h": 0.4477
-            }
-          }
+          "status": "verified"
         },
         "original_confirm_btn": {
           "description": "Confirm originality declaration button (声明原创) inside .originalContainer .footer.",
@@ -243,78 +121,7 @@
           "allow_methods": [
             "click"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "button",
-            "role": "button",
-            "stableAttrs": {
-              "type": "button"
-            },
-            "semanticClasses": [
-              "d-button",
-              "d-button-default",
-              "d-button-with-content",
-              "--color-static",
-              "bold",
-              "--color-bg-fill",
-              "--color-text-disabled",
-              "custom-button",
-              "bg-red"
-            ],
-            "text": "声明原创",
-            "ariaName": "声明原创",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "body",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "d-modal-mask"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "d-modal",
-                  "d-modal-centered",
-                  "d-modal-no-footer",
-                  "creator-modal-style"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "d-modal-content"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "originalContainer"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "footer"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.6203,
-              "y": 0.6468,
-              "w": 0.0675,
-              "h": 0.0482
-            }
-          }
+          "status": "verified"
         }
       }
     },
@@ -334,77 +141,7 @@
             "click",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "draft-title-text"
-            ],
-            "text": "",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 2,
-            "ancestorSig": [
-              {
-                "tag": "body",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "d-drawer",
-                  "d-drawer-right",
-                  "draft-drawer"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "d-drawer-content"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "draft-list"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "draft-item"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "draft-info"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "draft-info-desc"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.7348,
-              "y": 0.3105,
-              "w": 0.1687,
-              "h": 0.0265
-            }
-          }
+          "status": "verified"
         }
       }
     },
@@ -460,8 +197,7 @@
             "click",
             "select"
           ],
-          "status": "draft",
-          "verify_count": 0
+          "status": "draft"
         }
       }
     }
@@ -519,106 +255,7 @@
             "wait",
             "read"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {
-              "button-hp-installed": "1",
-              "data-hp-kind": "creator-tab-上传图文",
-              "aria-hidden": "true",
-              "tabindex": "-1"
-            },
-            "semanticClasses": [
-              "creator-tab"
-            ],
-            "text": "上传图文",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 3,
-            "siblingCount": 9,
-            "ancestorSig": [
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "main-page-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "id": "content-area",
-                "semanticClasses": []
-              },
-              {
-                "tag": "main",
-                "semanticClasses": [
-                  "main-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "microapp-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "id": "creator-publish-dom",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "id": "web",
-                "semanticClasses": [
-                  "publish-vue-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "outarea",
-                  "upload-c"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "upload-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "upload-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "header"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "header-tabs"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.2163,
-              "y": 0.0975,
-              "w": 0.0539,
-              "h": 0.0482
-            }
-          }
+          "status": "verified"
         },
         "tab_video": {
           "description": "Viewport-visible \"上传视频\" tab inside .header-tabs (default landing tab).",
@@ -661,8 +298,7 @@
             "wait",
             "read"
           ],
-          "status": "draft",
-          "verify_count": 0
+          "status": "draft"
         },
         "draft_box_entry_btn": {
           "description": "Draft box badge \"草稿箱(<N>)\" (.header-draft) on the upload surface header (click via viewport rect if an overlay intercepts direct text clicks).",
@@ -700,100 +336,7 @@
             "read",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "div",
-            "role": "generic",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "header-draft"
-            ],
-            "text": "草稿箱(<N>)",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 1,
-            "siblingCount": 2,
-            "ancestorSig": [
-              {
-                "tag": "div",
-                "id": "page",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "main-page-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "id": "content-area",
-                "semanticClasses": []
-              },
-              {
-                "tag": "main",
-                "semanticClasses": [
-                  "main-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "microapp-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "id": "creator-publish-dom",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "id": "web",
-                "semanticClasses": [
-                  "publish-vue-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "outarea",
-                  "upload-c"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "upload-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "upload-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "header"
-                ]
-              }
-            ],
-            "lang": "",
-            "bboxNorm": {
-              "x": 0.9026,
-              "y": 0.0975,
-              "w": 0.07,
-              "h": 0.0482
-            }
-          }
+          "status": "verified"
         }
       }
     },
@@ -814,99 +357,7 @@
           "allow_methods": [
             "upload"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "input",
-            "role": "textbox",
-            "stableAttrs": {
-              "type": "file",
-              "accept": ".jpg,.jpeg,.png,.webp"
-            },
-            "semanticClasses": [
-              "upload-input"
-            ],
-            "text": "",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 1,
-            "ancestorSig": [
-              {
-                "tag": "div",
-                "id": "content-area",
-                "semanticClasses": []
-              },
-              {
-                "tag": "main",
-                "semanticClasses": [
-                  "main-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "microapp-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "id": "creator-publish-dom",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "id": "web",
-                "semanticClasses": [
-                  "publish-vue-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "outarea",
-                  "upload-c"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "upload-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "upload-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "upload-content",
-                  "hasBannerHeight"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "upload-wrapper"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "drag-over"
-                ]
-              }
-            ],
-            "lang": ""
-          }
+          "status": "verified"
         },
         "add_more_img_input": {
           "description": "Secondary image uploader inside the post-upload editor media list (.img-list .top) for adding more carousel slides (up to 18).",
@@ -920,100 +371,7 @@
           "allow_methods": [
             "upload"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "input",
-            "role": "textbox",
-            "stableAttrs": {
-              "type": "file",
-              "accept": ".jpg,.jpeg,.png,.webp"
-            },
-            "semanticClasses": [],
-            "text": "",
-            "ariaName": "",
-            "anchorLabel": "图片编辑2/18",
-            "iconSig": "",
-            "siblingIndex": 0,
-            "siblingCount": 2,
-            "ancestorSig": [
-              {
-                "tag": "div",
-                "semanticClasses": []
-              },
-              {
-                "tag": "div",
-                "id": "web",
-                "semanticClasses": [
-                  "publish-vue-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "outarea",
-                  "publish-c"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "publish-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "publish-page-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "style-override-container",
-                  "red-theme-override-container"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "publish-page"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "publish-page-content"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "publish-page-content-media"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "publish-page-content-media-content",
-                  "mt0"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "img-list"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "top"
-                ]
-              }
-            ],
-            "lang": ""
-          }
+          "status": "verified"
         }
       }
     },
@@ -1062,112 +420,7 @@
         "read",
         "focus"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "input",
-        "role": "textbox",
-        "stableAttrs": {
-          "type": "text",
-          "placeholder": "填写标题会有更多赞哦"
-        },
-        "semanticClasses": [
-          "d-text"
-        ],
-        "text": "",
-        "ariaName": "填写标题会有更多赞哦",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "outarea",
-              "publish-c"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "style-override-container",
-              "red-theme-override-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-base"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "edit-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "flex"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "input"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-input-wrapper",
-              "d-inline-block",
-              "c-input_inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-input",
-              "--color-text-title",
-              "--color-bg-fill"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.2531,
-          "y": 0.3325,
-          "w": 0.3326,
-          "h": 0.0289
-        }
-      }
+      "status": "verified"
     },
     "note_body_editor": {
       "description": "TipTap contenteditable caption editor (lazy-mounted post-upload) supporting clickable <a class=\"tiptap-topic\"> tags.",
@@ -1183,112 +436,7 @@
         "focus",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "textbox",
-        "stableAttrs": {
-          "contenteditable": "true",
-          "role": "textbox",
-          "translate": "no",
-          "tabindex": "0"
-        },
-        "semanticClasses": [
-          "tiptap",
-          "ProseMirror"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "web",
-            "semanticClasses": [
-              "publish-vue-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "outarea",
-              "publish-c"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "style-override-container",
-              "red-theme-override-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-base"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "edit-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "editor-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "editor-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tiptap-container"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.2531,
-          "y": 0.3855,
-          "w": 0.407,
-          "h": 0.1687
-        }
-      }
+      "status": "verified"
     },
     "topic_btn": {
       "description": "Topic insertion trigger button (#topicBtn / button.topic-btn) beneath the TipTap editor opening .tippy-content topic candidates.",
@@ -1321,106 +469,7 @@
         "click",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "contentBtn",
-          "topic-btn"
-        ],
-        "text": "话题",
-        "ariaName": "话题",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "outarea",
-              "publish-c"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "style-override-container",
-              "red-theme-override-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-base"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "edit-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "bottom-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "btns"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "topic-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "topics"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.2531,
-          "y": 0.6324,
-          "w": 0.04,
-          "h": 0.0385
-        }
-      }
+      "status": "verified"
     },
     "original_wrapper": {
       "description": "Original declaration row container (.original-wrapper) scoping the originality switch away from allow-copy and schedule switches.",
@@ -1435,103 +484,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "original-wrapper"
-        ],
-        "text": "原创声明",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "microapp-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "creator-publish-dom",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "web",
-            "semanticClasses": [
-              "publish-vue-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "outarea",
-              "publish-c"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "style-override-container",
-              "red-theme-override-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-content-extra"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-setting-content"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.2531,
-          "y": 0.8938,
-          "w": 0.199,
-          "h": 0.053
-        }
-      }
+      "status": "verified"
     },
     "original_switch": {
       "description": "Original declaration switch (.original-wrapper .d-switch; NEVER click broad .d-switch or .custom-switch-card .d-switch which hits allow-copy/schedule toggles).",
@@ -1552,108 +505,7 @@
         "click",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-switch",
-          "d-clickable",
-          "d-switch-default",
-          "d-inline-block"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "outarea",
-              "publish-c"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "style-override-container",
-              "red-theme-override-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-content-extra"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-setting-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "original-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "custom-switch-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "custom-switch-card"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "custom-switch-switch"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.4206,
-          "y": 0.9059,
-          "w": 0.0225,
-          "h": 0.0289
-        }
-      }
+      "status": "verified"
     },
     "original_modal_checkbox": {
       "description": "Agreement checkbox simulator inside the Original Declaration modal (.originalContainer .d-checkbox-simulator).",
@@ -1668,85 +520,7 @@
         "click",
         "check"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "span",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-checkbox-simulator",
-          "--color-bg-white"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-modal-mask"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-modal",
-              "d-modal-centered",
-              "d-modal-no-footer",
-              "creator-modal-style"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-modal-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "originalContainer"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "footer"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "footerLeft"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-grid",
-              "d-checkbox",
-              "d-checkbox-main-label",
-              "d-clickable",
-              "bg-red"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.3123,
-          "y": 0.6614,
-          "w": 0.0089,
-          "h": 0.0191
-        }
-      }
+      "status": "verified"
     },
     "content_type_select": {
       "description": "Content type declaration dropdown anchored on \"添加内容类型声明\" inside .declaration-control (avoids bare .d-select matching 5 distinct dropdowns).",
@@ -1800,109 +574,7 @@
         "select",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-select",
-          "--color-text-title",
-          "--color-bg-static",
-          "--color-bg-fill"
-        ],
-        "text": "添加内容类型声明",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "web",
-            "semanticClasses": [
-              "publish-vue-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "outarea",
-              "publish-c"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "style-override-container",
-              "red-theme-override-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-content-extra"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-setting-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "declaration-control"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-select-wrapper",
-              "d-inline-block",
-              "custom-select-44"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.2531,
-          "y": 0.5119,
-          "w": 0.199,
-          "h": 0.053
-        }
-      }
+      "status": "verified"
     },
     "location_select": {
       "description": "Location dropdown anchored on \"添加地点\" inside .address-card-wrapper.",
@@ -1946,111 +618,7 @@
         "select",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-select",
-          "--color-text-title",
-          "--color-bg-fill"
-        ],
-        "text": "添加地点",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "web",
-            "semanticClasses": [
-              "publish-vue-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "outarea",
-              "publish-c"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "style-override-container",
-              "red-theme-override-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-content-extra"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-component-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "address-card-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-select-wrapper",
-              "d-inline-block",
-              "address-card-select",
-              "custom-select-44"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.2531,
-          "y": 0.642,
-          "w": 0.199,
-          "h": 0.053
-        }
-      }
+      "status": "verified"
     },
     "visibility_select": {
       "description": "Note visibility dropdown anchored on \"公开可见\" inside .permission-card-wrapper.",
@@ -2097,111 +665,7 @@
         "select",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-select",
-          "--color-text-title",
-          "--color-bg-fill"
-        ],
-        "text": "公开可见",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "d-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "web",
-            "semanticClasses": [
-              "publish-vue-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "outarea",
-              "publish-c"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "style-override-container",
-              "red-theme-override-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-settings"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content-settings-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "permission-card-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-select-wrapper",
-              "d-inline-block",
-              "permission-card-select",
-              "custom-select-44"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.2531,
-          "y": 1,
-          "w": 0.199,
-          "h": 0.053
-        }
-      }
+      "status": "verified"
     },
     "publish_btn_host": {
       "description": "Closed-shadowRoot host custom element (<xhs-publish-btn>) encapsulating 暂存离开 and 发布; light-DOM queries cannot pierce its shadowRoot.",
@@ -2216,108 +680,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "xhs-publish-btn",
-        "role": "generic",
-        "stableAttrs": {
-          "is-publish": "true",
-          "is-save-draft": "true",
-          "submit-text": "发布",
-          "save-text": "暂存离开",
-          "submit-disabled": "false",
-          "submit-loading": "false",
-          "save-disabled": "false"
-        },
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "content-area",
-            "semanticClasses": []
-          },
-          {
-            "tag": "main",
-            "semanticClasses": [
-              "main-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "microapp-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "creator-publish-dom",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "web",
-            "semanticClasses": [
-              "publish-vue-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "outarea",
-              "publish-c"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "style-override-container",
-              "red-theme-override-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish-page-content"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.2396,
-          "y": 0.8917,
-          "w": 0.434,
-          "h": 0.1084
-        }
-      }
+      "status": "verified"
     },
     "save_draft_role_btn": {
       "description": "Browser accessibility (AX) role button for Save Draft (暂存离开) inside closed shadowRoot <xhs-publish-btn>; light-DOM dom_radar.js audit cannot match it—invoke via browser AX locator role:button[name=\"暂存离开\"].",
@@ -2341,8 +704,7 @@
         "click",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1
+      "status": "verified"
     },
     "publish_btn": {
       "description": "Browser accessibility (AX) role button for immediate Publish (发布) inside closed shadowRoot <xhs-publish-btn> (terminal action in slots.optional; when scheduling is enabled, use schedule_publish_btn role:button[name=\"定时发布\"] instead).",
@@ -2365,8 +727,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "schedule_switch": {
       "description": "In-form scheduled publish toggle (.post-time-switch-container .d-switch). Distinct from the bottom red AX button role:button[name=\"定时发布\"].",
@@ -2406,8 +767,7 @@
         "check",
         "uncheck"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "schedule_time_input": {
       "description": "Scheduled publish datetime input revealed inside .post-time-wrapper after enabling schedule_switch (live input[type=\"text\"].d-text has empty placeholder=\"\"; keeps legacy anchored locator inside .post-time-switch-container as fallback).",
@@ -2455,8 +815,7 @@
         "type",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "schedule_publish_btn": {
       "description": "Bottom red scheduled-submit AX button inside closed shadowRoot <xhs-publish-btn> (role:button[name=\"定时发布\"], sibling of role:button[name=\"暂存离开\"]). NEVER use generic text=\"定时发布\" — that hits .post-time-switch-container / .custom-switch-text-content and turns scheduling OFF.",
@@ -2487,8 +846,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     }
   },
   "updated_at": "2026-12-17T00:30:00Z"

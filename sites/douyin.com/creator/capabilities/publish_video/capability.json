@@ -4,74 +4,22 @@
   "title": "Publish or Stash Douyin Video or Carousel",
   "description": "Verified Douyin Creator upload controls (video/image carousel, emoji-weighted title, Slate caption/#topics, dual 4:3/3:4 cover studio state machine, <label>/checkbox visibility, single-select AI disclosure modal, and zero-modal 暂存离开 or 发布 exits).",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "upload_publish"
   ],
+  "modes": [
+    "draft",
+    "ready_handoff",
+    "submit"
+  ],
   "annotations": {
     "readOnlyHint": false,
-    "untrustedContentHint": false,
-    "consequentialHint": true,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "video": {
-        "type": "string",
-        "description": "Video file path to upload (mutually exclusive with images)."
-      },
-      "images": {
-        "type": "array",
-        "description": "Up to 18 static image file paths for native carousel mode (mutually exclusive with video; no .gif)."
-      },
-      "title": {
-        "type": "string",
-        "description": "Work title (max 30 weighted chars for video, 20 for image_text; emoji counts as 2)."
-      },
-      "caption": {
-        "type": "string",
-        "description": "Optional body description placed before hashtags."
-      },
-      "topics": {
-        "type": "array",
-        "description": "Up to 5 hashtag strings (without leading #)."
-      },
-      "cover_horizontal": {
-        "type": "string",
-        "description": "Optional 4:3 horizontal cover image path uploaded via cover_horiz_4_3_slot -> cover_studio_modal -> nested crop 保存 -> 完成."
-      },
-      "cover_vertical": {
-        "type": "string",
-        "description": "Optional 3:4 vertical cover image path uploaded via cover_vert_3_4_slot -> cover_studio_modal -> nested crop 保存 -> 完成."
-      },
-      "media_mode": {
-        "type": "string",
-        "description": "Either 'video' or 'image_text'."
-      },
-      "visibility": {
-        "type": "string",
-        "description": "Optional visibility setting ('public', 'friends', or 'private')."
-      },
-      "ai_generated": {
-        "type": "boolean",
-        "description": "When true, opens 请选择自主声明 modal, selects 内容由AI生成, and clicks 确定."
-      },
-      "schedule_time": {
-        "type": "string",
-        "description": "Optional scheduled publish time formatted as YYYY-MM-DD HH:MM via publish_schedule_radio and schedule_time_input (dismiss Semi DatePicker via Escape, never click left whitespace)."
-      }
-    },
-    "required": [
-      "title"
-    ],
-    "additionalProperties": false
+    "consequentialHint": true
   },
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Upload media, fill title/Slate caption/#topics, optionally configure dual 4:3/3:4 covers, visibility checkbox labels, and AI disclosure modal; caller chooses whether to hold on page (ready_handoff), click save_draft_btn (zero-modal 暂存离开), or click publish_btn.",
       "slots": {
         "required": [
           "title_input",
@@ -114,59 +62,5 @@
         ]
       }
     }
-  ],
-  "modes": [
-    "draft",
-    "ready_handoff",
-    "submit"
-  ],
-  "constraints": {
-    "max_chars": 30,
-    "emoji_weight": 2,
-    "max_tags": 5,
-    "max_images": 18,
-    "allowed_formats": [
-      "mp4",
-      "mov",
-      "jpg",
-      "jpeg",
-      "png",
-      "webp"
-    ],
-    "mutually_exclusive": [
-      [
-        "video",
-        "images"
-      ]
-    ],
-    "rules": [
-      {
-        "field": "title",
-        "kind": "emoji_weight",
-        "limit": 30,
-        "weight": 2,
-        "description": "Video title max 30 weighted chars (20 in image_text mode); each emoji counts as 2 characters."
-      },
-      {
-        "field": "topics",
-        "kind": "max_items",
-        "limit": 5,
-        "description": "Douyin supports at most 5 hashtags per post; truncate extras to avoid editor token merging."
-      }
-    ]
-  },
-  "retry_policy": "check_first",
-  "risk_control": {
-    "max_retries": 1,
-    "cooldown_ms": 3000,
-    "notes": "Douyin has no multi-slot draft box: 暂存离开 immediately overwrites the single /content/upload stash slot with 0 modals. Caller decides whether to hold on page, stash, or publish."
-  },
-  "verify": {
-    "description": "In draft mode, clicking 暂存离开 (0 modals) redirects to /creator-micro/content/upload?enter_from=publish displaying top resume_stash_banner (你还有上次未发布的视频，是否继续编辑？). In submit mode (immediate or scheduled), clicking enabled 发布 redirects to /creator-micro/content/manage?enter_from=publish showing 发布成功.",
-    "strategy": "dom_state",
-    "locator": "resume_stash_banner",
-    "exclude_editable": true,
-    "timeout_ms": 15000
-  },
-  "updated_at": "2026-12-17T00:30:00Z"
+  ]
 }

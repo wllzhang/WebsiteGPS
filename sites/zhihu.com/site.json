@@ -53,6 +53,5 @@
       "description": "Extracts Zhihu question title + top answers or Zhuanlan article text via clean DOM selectors.",
       "status": "draft"
     }
-  ],
-  "updated_at": "2026-12-14T02:50:00Z"
+  ]
 }

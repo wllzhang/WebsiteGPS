@@ -42,6 +42,5 @@
       "description": "Navigates the four-state LetSign electronic contract workflow (two-stage SMS OTP verification, contract preview, intent confirmation, and origin-platform redirect verification).",
       "status": "verified"
     }
-  ],
-  "updated_at": "2026-12-14T09:00:00Z"
+  ]
 }

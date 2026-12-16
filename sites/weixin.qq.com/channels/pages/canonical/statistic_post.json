@@ -5,7 +5,6 @@
   "title": "WeChat Channels Post Analytics (shadow:wujie-app)",
   "description": "Verified WeChat Channels content analytics page (/platform/statistic/post) mounted inside <wujie-app> open shadowRoot, hosting the 单篇视频 tab and per-video table.ant-table-fixed / tbody tr.ant-table-row metrics.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://channels.weixin.qq.com/platform/statistic/post"
   ],
@@ -35,82 +34,7 @@
             "read",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "li",
-            "role": "listitem",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "weui-desktop-tab__nav",
-              "weui-desktop-tab__nav_current"
-            ],
-            "text": "单篇视频",
-            "ariaName": "",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 1,
-            "siblingCount": 2,
-            "ancestorSig": [
-              {
-                "tag": "div",
-                "id": "container-wrap",
-                "semanticClasses": [
-                  "container-wrap"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "container-center"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "statistic-view",
-                  "router-view"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "statistic-post-wrap"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "statistic-post-content"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "weui-desktop-tab",
-                  "weui-desktop-tab_title"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "weui-desktop-tab__navs"
-                ]
-              },
-              {
-                "tag": "ul",
-                "semanticClasses": [
-                  "weui-desktop-tab__navs__inner"
-                ]
-              }
-            ],
-            "bboxNorm": {
-              "x": 0.1837,
-              "y": 0.074,
-              "w": 0.0565,
-              "h": 0.0708
-            }
-          }
+          "status": "verified"
         },
         "single_video_share_filter": {
           "description": "Checked 分享 column toggle label (.check-item.ant-checkbox-wrapper) in single-video view.",
@@ -145,82 +69,7 @@
             "read",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "label",
-            "role": "button",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "check-item",
-              "ant-checkbox-wrapper",
-              "ant-checkbox-wrapper-checked"
-            ],
-            "text": "分享",
-            "ariaName": "分享",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 4,
-            "siblingCount": 14,
-            "ancestorSig": [
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "statistic-post-content"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "post-single-wrap"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "finder-card"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "card-body"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "filter-wrap"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "filter-row",
-                  "type-filter"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "filter-content"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "check-all",
-                  "ant-checkbox-group"
-                ]
-              }
-            ],
-            "bboxNorm": {
-              "x": 0.4629,
-              "y": 0.3019,
-              "w": 0.0499,
-              "h": 0.0308
-            }
-          }
+          "status": "verified"
         },
         "single_video_comment_filter": {
           "description": "Checked 评论 column toggle label (.check-item.ant-checkbox-wrapper) in single-video view.",
@@ -255,82 +104,7 @@
             "read",
             "wait"
           ],
-          "status": "verified",
-          "verify_count": 1,
-          "fingerprint": {
-            "tag": "label",
-            "role": "button",
-            "stableAttrs": {},
-            "semanticClasses": [
-              "check-item",
-              "ant-checkbox-wrapper",
-              "ant-checkbox-wrapper-checked"
-            ],
-            "text": "评论",
-            "ariaName": "评论",
-            "anchorLabel": "",
-            "iconSig": "",
-            "siblingIndex": 3,
-            "siblingCount": 14,
-            "ancestorSig": [
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "statistic-post-content"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "post-single-wrap"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "finder-card"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "card-body"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "filter-wrap"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "filter-row",
-                  "type-filter"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "filter-content"
-                ]
-              },
-              {
-                "tag": "div",
-                "semanticClasses": [
-                  "check-all",
-                  "ant-checkbox-group"
-                ]
-              }
-            ],
-            "bboxNorm": {
-              "x": 0.4064,
-              "y": 0.3019,
-              "w": 0.0499,
-              "h": 0.0308
-            }
-          }
+          "status": "verified"
         }
       }
     }
@@ -348,84 +122,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-tab",
-          "weui-desktop-tab_title"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "__finder-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "finder-page",
-              "StatisticPost"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "app-body",
-              "fold-sidebar"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "container-wrap",
-            "semanticClasses": [
-              "container-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "container-center"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "statistic-view",
-              "router-view"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "statistic-post-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "statistic-post-content"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.1006,
-          "y": 0.074,
-          "w": 0.8661,
-          "h": 0.0693
-        }
-      }
+      "status": "verified"
     },
     "single_video_tab": {
       "description": "单篇视频 tab item (li.weui-desktop-tab__nav) inside shadow:wujie-app switching to per-video metrics table.",
@@ -460,81 +157,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "listitem",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-tab__nav"
-        ],
-        "text": "单篇视频",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "container-wrap",
-            "semanticClasses": [
-              "container-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "container-center"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "statistic-view",
-              "router-view"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "statistic-post-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "statistic-post-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-tab",
-              "weui-desktop-tab_title"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-tab__navs"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-tab__navs__inner"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.1837,
-          "y": 0.074,
-          "w": 0.0565,
-          "h": 0.0708
-        }
-      }
+      "status": "verified"
     },
     "overview_table": {
       "description": "Aggregate overview statistics table inside shadow:wujie-app.",
@@ -548,79 +171,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "table",
-        "role": "table",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "caret-up",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "table-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "common-table-wrap",
-              "xNeedFix"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-spin-nested-loading"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-spin-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table",
-              "ant-table-scroll-position-left",
-              "ant-table-default"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-body"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.1272,
-          "y": 1,
-          "w": 0.8129,
-          "h": 0.653
-        }
-      }
+      "status": "verified"
     },
     "overview_share_label": {
       "description": "分享 summary metric label (div.name) on default overview tab.",
@@ -654,81 +205,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "name"
-        ],
-        "text": "分享",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "card-row",
-              "ant-row"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "statistic-card-wrap",
-              "keypoint-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "finder-card"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "card-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "keypoint-list",
-              "compact"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "keypoint-item-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "keypoint-item"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.6924,
-          "y": 0.3464,
-          "w": 0.0665,
-          "h": 0.0339
-        }
-      }
+      "status": "verified"
     },
     "overview_comment_label": {
       "description": "评论 summary metric label (div.name) on default overview tab.",
@@ -762,81 +239,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "name"
-        ],
-        "text": "评论",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "card-row",
-              "ant-row"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "statistic-card-wrap",
-              "keypoint-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "finder-card"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "card-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "keypoint-list",
-              "compact"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "keypoint-item-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "keypoint-item"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.5644,
-          "y": 0.3464,
-          "w": 0.0665,
-          "h": 0.0339
-        }
-      }
+      "status": "verified"
     },
     "single_video_table": {
       "description": "Per-video analytics fixed Ant Design table (table.ant-table-fixed) mounted after clicking 单篇视频.",
@@ -850,81 +253,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "table",
-        "role": "table",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "ant-table-fixed"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "caret-up",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "common-table-wrap",
-              "xNeedFix"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-spin-nested-loading"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-spin-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table",
-              "ant-table-default",
-              "ant-table-scroll-position-left"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-body"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.1272,
-          "y": 0.5191,
-          "w": 1,
-          "h": 0.8164
-        }
-      }
+      "status": "verified"
     },
     "single_video_rows": {
       "description": "Per-video analytics rows (tbody tr.ant-table-row) inside table.ant-table-fixed.",
@@ -938,81 +267,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "tr",
-        "role": "row",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "ant-table-row",
-          "ant-table-row-level-0"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 4,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-spin-nested-loading"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-spin-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table",
-              "ant-table-default",
-              "ant-table-scroll-position-left"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-body"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "ant-table-fixed"
-            ]
-          },
-          {
-            "tag": "tbody",
-            "semanticClasses": [
-              "ant-table-tbody"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.1272,
-          "y": 0.59,
-          "w": 1,
-          "h": 0.1864
-        }
-      }
+      "status": "verified"
     },
     "col_publish_time": {
       "description": "发布时间 column header in single-video analytics table.",
@@ -1055,81 +310,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "align-right",
-          "ant-table-column-has-actions",
-          "ant-table-column-has-sorters",
-          "ant-table-row-cell-break-word"
-        ],
-        "text": "发布时间",
-        "ariaName": "发布时间",
-        "anchorLabel": "",
-        "iconSig": "caret-up",
-        "siblingIndex": 1,
-        "siblingCount": 19,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-spin-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table",
-              "ant-table-default",
-              "ant-table-scroll-position-left"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-body"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "ant-table-fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "ant-table-thead"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.3233,
-          "y": 0.5191,
-          "w": 0.0997,
-          "h": 0.0708
-        }
-      }
+      "status": "verified"
     },
     "col_completion_rate": {
       "description": "完播率 column header in single-video analytics table.",
@@ -1172,81 +353,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "align-right",
-          "ant-table-column-has-actions",
-          "ant-table-column-has-sorters",
-          "ant-table-row-cell-break-word"
-        ],
-        "text": "完播率",
-        "ariaName": "完播率",
-        "anchorLabel": "",
-        "iconSig": "caret-up",
-        "siblingIndex": 2,
-        "siblingCount": 19,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-spin-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table",
-              "ant-table-default",
-              "ant-table-scroll-position-left"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-body"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "ant-table-fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "ant-table-thead"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.4231,
-          "y": 0.5191,
-          "w": 0.0831,
-          "h": 0.0708
-        }
-      }
+      "status": "verified"
     },
     "col_avg_watch_duration": {
       "description": "平均播放时长 column header in single-video analytics table.",
@@ -1289,81 +396,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "th",
-        "role": "columnheader",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "align-right",
-          "ant-table-column-has-actions",
-          "ant-table-column-has-sorters",
-          "ant-table-row-cell-break-word"
-        ],
-        "text": "平均播放时长",
-        "ariaName": "平均播放时长",
-        "anchorLabel": "",
-        "iconSig": "caret-up",
-        "siblingIndex": 3,
-        "siblingCount": 19,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-spin-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table",
-              "ant-table-default",
-              "ant-table-scroll-position-left"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-scroll"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "ant-table-body"
-            ]
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "ant-table-fixed"
-            ]
-          },
-          {
-            "tag": "thead",
-            "semanticClasses": [
-              "ant-table-thead"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.5062,
-          "y": 0.5191,
-          "w": 0.1164,
-          "h": 0.0708
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T12:30:00Z"

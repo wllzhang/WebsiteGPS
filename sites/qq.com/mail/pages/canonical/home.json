@@ -5,7 +5,6 @@
   "title": "QQ Mail Web Home & Inbox Shell",
   "description": "Verified QQ Mail Web SPA entry and inbox workspace (wx.mail.qq.com) hosting header profile email anchor and language-agnostic sidebar navigation.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://wx.mail.qq.com/",
     "https://wx.mail.qq.com/home/index*",

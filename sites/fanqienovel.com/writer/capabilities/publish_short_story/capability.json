@@ -4,60 +4,23 @@
   "title": "Publish or Draft Fanqie Short Story",
   "description": "Maps Fanqie single-page short-story editor, right-hand config panel (AI, category, lazy cover drawer, trial payline, agreement modal), save_draft_btn, and header next_step_btn modal chain.",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "publish_short",
     "short_manage"
   ],
+  "modes": [
+    "draft",
+    "ready_handoff",
+    "submit"
+  ],
   "annotations": {
     "readOnlyHint": false,
-    "untrustedContentHint": false,
-    "consequentialHint": true,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "title": {
-        "type": "string",
-        "description": "Short story title entered into story_title_input."
-      },
-      "body": {
-        "type": "string",
-        "description": "Plain-text or paragraph-delimited story body filled into story_body_editor (ProseMirror)."
-      },
-      "cover": {
-        "type": "string",
-        "description": "Optional cover image file path uploaded via cover_config_trigger -> cover_drawer_local_upload_tab -> cover_file_input."
-      },
-      "use_ai": {
-        "type": "boolean",
-        "description": "Optional AI assistance declaration mapped to ai_yes_radio_label / ai_no_radio_label."
-      },
-      "category": {
-        "type": "string",
-        "description": "Optional primary category label selected from category_select_trigger / category_option_item."
-      },
-      "trial_ratio": {
-        "type": "integer",
-        "description": "Optional paid trial reading percentage (15-85, default 75) configured via trial_ratio_btn / trial_payline_selection."
-      },
-      "accept_agreement": {
-        "type": "boolean",
-        "description": "Optional flag to confirm agreement_checkbox_label and the '短故事发布事项' agreement modal."
-      }
-    },
-    "required": [
-      "title",
-      "body"
-    ],
-    "additionalProperties": false
+    "consequentialHint": true
   },
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Fill title, ProseMirror body paragraphs, and optional right-panel config (AI, category, lazy cover drawer, trial payline, agreement modal); caller chooses ready_handoff, save_draft_btn, or next_step_btn submit modal chain.",
       "slots": {
         "required": [
           "story_title_input",
@@ -91,59 +54,5 @@
         ]
       }
     }
-  ],
-  "modes": [
-    "draft",
-    "ready_handoff",
-    "submit"
-  ],
-  "checkpoints": [
-    {
-      "id": "agreement_notice_countdown",
-      "kind": "countdown_confirm",
-      "page_ref": "publish_short",
-      "description": "First click on agreement_checkbox_label on a fresh draft pops the '短故事发布事项' modal where '我已阅读并同意' may require waiting until enabled before checking."
-    }
-  ],
-  "constraints": {
-    "max_file_size_mb": 5,
-    "allowed_formats": [
-      "jpg",
-      "jpeg",
-      "png"
-    ],
-    "rules": [
-      {
-        "field": "trial_ratio",
-        "kind": "custom",
-        "limit": 85,
-        "description": "Trial reading percentage must fall between 15 and 85 (default 75); trial_ratio_btn stays disabled until body meets minimum length."
-      },
-      {
-        "field": "cover",
-        "kind": "format",
-        "limit": 5,
-        "description": "Cover image must be jpg/jpeg/png and <= 5 MB (recommended 600x800 3:4 aspect ratio); larger files are silently rejected by the drawer."
-      }
-    ]
-  },
-  "retry_policy": "check_first",
-  "risk_control": {
-    "max_retries": 1,
-    "cooldown_ms": 5000,
-    "notes": "Verify draft receipts via probeFloatingFeedback(exclude_editable=true); verify submit via .publish-short-success-modal and/or read_writer_analytics page_fetch without expecting a URL redirect."
-  },
-  "verify": {
-    "description": "In draft mode, confirm '成功保存至草稿箱' via probeFloatingFeedback(exclude_editable=true). In submit mode, Fanqie stays on /publish-short/:draft_id without URL redirect; confirm publish_success_modal (.publish-short-success-modal, '发布成功') is visible and/or cross-verify via read_writer_analytics page_fetch.",
-    "strategy": "dom_state",
-    "locator": "publish_success_modal",
-    "expected_text": {
-      "zh": [
-        "发布成功"
-      ]
-    },
-    "exclude_editable": true,
-    "timeout_ms": 15000
-  },
-  "updated_at": "2026-12-14T07:50:00Z"
+  ]
 }

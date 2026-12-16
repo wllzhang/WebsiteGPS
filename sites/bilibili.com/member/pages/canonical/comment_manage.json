@@ -5,7 +5,6 @@
   "title": "Bilibili Creator Comment Management",
   "description": "Bilibili Member studio comment manager (/platform/comment/article) hosting 用户可见评论 / 待精选评论 sub-tabs, 视频评论 / 专栏评论 category tabs, search/filter controls, and .comment-list-item cards.",
   "status": "draft",
-  "verify_count": 0,
   "url_patterns": [
     "https://member.bilibili.com/platform/comment/article",
     "https://member.bilibili.com/platform/comment/video",
@@ -43,8 +42,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "tab_pending_featured": {
       "description": "Top sub-tab showing pending/curated comments awaiting creator review (待精选评论, a.link-top-item).",
@@ -63,8 +61,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "tab_video_comments": {
       "description": "Category tab switching to video comments (视频评论).",
@@ -83,8 +80,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "tab_article_comments": {
       "description": "Category tab switching to column/article comments (专栏评论).",
@@ -103,8 +99,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "search_comment_input": {
       "description": "Search input filtering video/article comments (input.bcc-input-inner).",
@@ -118,8 +113,7 @@
         "focus",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "filter_select_input": {
       "description": "Dropdown filter trigger (全部评论 / 未回复 / 已回复, input.bcc-select-input-inner).",
@@ -131,8 +125,7 @@
         "click",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_card": {
       "description": "Individual comment row container (.comment-list-item).",
@@ -144,8 +137,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_content": {
       "description": "Comment text content inside .comment-list-item (.ci-content).",
@@ -156,8 +148,7 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_reply_btn": {
       "description": "Interactive '回复' action link inside .ci-action (.reply.action a); MUST be used instead of bare text '回复' to avoid hitting non-interactive span.ci-title-split inside .ci-title.",
@@ -169,8 +160,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_like_btn": {
       "description": "Like action button inside .comment-list-item (.like.action a).",
@@ -183,8 +173,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "reply_textarea": {
       "description": "Inline reply textarea mounted inside the active .comment-list-item after clicking comment_reply_btn.",
@@ -202,8 +191,7 @@
         "type",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "reply_submit_btn": {
       "description": "Reply submit button paired with reply_textarea.",
@@ -229,8 +217,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     }
   },
   "updated_at": "2026-12-16T08:15:00Z"

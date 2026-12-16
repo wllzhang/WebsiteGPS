@@ -4,85 +4,25 @@
   "title": "Read Xiaohongshu Note",
   "description": "Reads structured note title, body, tags, and author from window.__INITIAL_STATE__.note.noteDetailMap with DOM fallback.",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "note_detail"
   ],
+  "modes": [
+    "read"
+  ],
   "annotations": {
     "readOnlyHint": true,
-    "untrustedContentHint": true,
-    "consequentialHint": false,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "note_id": {
-        "type": "string",
-        "description": "Note identifier from /explore/:note_id or /discovery/item/:note_id."
-      }
-    },
-    "required": [
-      "note_id"
-    ],
-    "additionalProperties": false
-  },
-  "outputSchema": {
-    "type": "object",
-    "properties": {
-      "note_id": {
-        "type": "string",
-        "description": "Matched note identifier."
-      },
-      "title": {
-        "type": "string",
-        "description": "Note title text."
-      },
-      "desc": {
-        "type": "string",
-        "description": "Note body description text."
-      },
-      "author": {
-        "type": "string",
-        "description": "Author display nickname."
-      },
-      "tags": {
-        "type": "array",
-        "description": "Extracted topic tag strings."
-      }
-    },
-    "required": [
-      "title"
-    ],
-    "additionalProperties": true
+    "consequentialHint": false
   },
   "strategies": [
     {
       "type": "page_state",
-      "description": "Extract note payload from window.__INITIAL_STATE__.note.noteDetailMap.",
-      "state_path": "window.__INITIAL_STATE__.note.noteDetailMap",
-      "runner": "runner.js",
-      "entry": "readNote",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "runner": "runner.js"
     },
     {
       "type": "dom_extract",
-      "description": "Fallback to DOM text extraction on #detail-title and #detail-desc.",
-      "runner": "runner.js",
-      "entry": "readNoteFromDom"
+      "runner": "runner.js"
     }
-  ],
-  "modes": [
-    "read"
-  ],
-  "retry_policy": "as_is",
-  "verify": {
-    "description": "Extracted payload contains non-empty title or body text without login/captcha gate.",
-    "strategy": "output_schema"
-  },
-  "updated_at": "2026-12-14T13:35:00Z"
+  ]
 }

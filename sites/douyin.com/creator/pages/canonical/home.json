@@ -5,7 +5,6 @@
   "title": "Douyin Creator Center Home",
   "description": "Verified Douyin Creator Studio home dashboard (/creator-micro/home) anchored strictly on semantic .douyin-creator-* classes and static metric labels with zero ByteDance CSS-Modules hash suffixes.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://creator.douyin.com/creator-micro/home"
   ],
@@ -30,48 +29,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "aside",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "douyin-creator-master-layout-sider"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "douyin-creator-master-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "new_layout_1"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "root",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "container-box",
-              "new_layout_1"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0,
-          "y": 0.0755,
-          "w": 0.1829,
-          "h": 0.9251
-        }
-      }
+      "status": "verified"
     },
     "profile_anchor": {
       "description": "Top-right creator profile avatar button confirming authenticated session.",
@@ -83,60 +41,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "stableAttrs": {
-          "aria-haspopup": "true"
-        },
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "new_layout_1"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "root",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "container-box",
-              "new_layout_1"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.9518,
-          "y": 0.0185,
-          "w": 0.0482,
-          "h": 0.037
-        }
-      }
+      "status": "verified"
     },
     "overview_cards": {
       "description": "Home performance overview metric blocks matched via semantic substring [class*=\"metric\"] without hashed class tokens.",
@@ -148,69 +53,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-pc-tabs-content",
-              "douyin-creator-pc-tabs-content-top"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "semiTabPanelpreference",
-            "semanticClasses": [
-              "douyin-creator-pc-tabs-pane-active",
-              "douyin-creator-pc-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-pc-tabs-pane-motion-overlay"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2822,
-          "y": 1,
-          "w": 0.2357,
-          "h": 0.0246
-        }
-      }
+      "status": "verified"
     },
     "range_7d_select": {
       "description": "近7日 date-range selector (.douyin-creator-pc-select-selection) on home analytics overview.",
@@ -242,72 +85,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "douyin-creator-pc-select-selection"
-        ],
-        "text": "近7日",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "creator-home-left-content-id",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-pc-tabs",
-              "douyin-creator-pc-tabs-top"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "gpz83ka",
-            "semanticClasses": [
-              "douyin-creator-pc-select",
-              "douyin-creator-pc-select-single",
-              "douyin-creator-pc-select-small",
-              "douyin-creator-pc-select-with-prefix"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.8109,
-          "y": 0.8659,
-          "w": 0.0258,
-          "h": 0.0339
-        }
-      }
+      "status": "verified"
     },
     "views_metric_label": {
       "description": "Static 播放量 metric label on creator home overview.",
@@ -328,60 +106,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "span",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "播放量",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2363,
-          "y": 1,
-          "w": 0.0299,
-          "h": 0.0277
-        }
-      }
+      "status": "verified"
     },
     "net_fans_label": {
       "description": "Static 净增粉丝 metric label on creator home overview.",
@@ -402,72 +127,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "净增粉丝",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-pc-tabs",
-              "douyin-creator-pc-tabs-top"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-pc-tabs-content",
-              "douyin-creator-pc-tabs-content-top"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "semiTabPanel1",
-            "semanticClasses": [
-              "douyin-creator-pc-tabs-pane-active",
-              "douyin-creator-pc-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-pc-tabs-pane-motion-overlay"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.7377,
-          "y": 1,
-          "w": 0.1165,
-          "h": 0.0277
-        }
-      }
+      "status": "verified"
     },
     "nav_data_center": {
       "description": "Sidebar 数据中心 navigation menu item.",
@@ -499,83 +159,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "menuitem",
-        "stableAttrs": {
-          "role": "menuitem"
-        },
-        "semanticClasses": [
-          "douyin-creator-master-navigation-item-normal",
-          "douyin-creator-master-navigation-item"
-        ],
-        "text": "数据中心",
-        "ariaName": "数据中心",
-        "anchorLabel": "",
-        "iconSig": "douyin-creator-master-navigation-item-icon",
-        "siblingIndex": 2,
-        "siblingCount": 5,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "container-box",
-              "new_layout_1"
-            ]
-          },
-          {
-            "tag": "aside",
-            "semanticClasses": [
-              "douyin-creator-master-layout-sider"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-layout-sider-children"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation",
-              "douyin-creator-master-navigation-vertical"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation-inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation-header-list-outer"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation-list-wrapper"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "douyin-creator-master-navigation-list"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.01,
-          "y": 0.3097,
-          "w": 0.1621,
-          "h": 0.0555
-        }
-      }
+      "status": "verified"
     },
     "nav_content_manage": {
       "description": "Sidebar 内容管理 navigation menu item.",
@@ -607,83 +191,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "menuitem",
-        "stableAttrs": {
-          "role": "menuitem"
-        },
-        "semanticClasses": [
-          "douyin-creator-master-navigation-item-normal",
-          "douyin-creator-master-navigation-item"
-        ],
-        "text": "内容管理",
-        "ariaName": "内容管理",
-        "anchorLabel": "",
-        "iconSig": "douyin-creator-master-navigation-item-icon",
-        "siblingIndex": 1,
-        "siblingCount": 5,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "container-box",
-              "new_layout_1"
-            ]
-          },
-          {
-            "tag": "aside",
-            "semanticClasses": [
-              "douyin-creator-master-layout-sider"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-layout-sider-children"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation",
-              "douyin-creator-master-navigation-vertical"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation-inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation-header-list-outer"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation-list-wrapper"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "douyin-creator-master-navigation-list"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.01,
-          "y": 0.2419,
-          "w": 0.1621,
-          "h": 0.0555
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T12:30:00Z"

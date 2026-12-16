@@ -5,7 +5,6 @@
   "title": "Douyin Content Management (Works List)",
   "description": "Verified Douyin Creator works management list (/creator-micro/content/manage) anchored on static metric labels (播放/点赞/评论/收藏/完播率/2秒跳出率/吸粉量), 编辑作品 buttons, and hash-free attribute selectors.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://creator.douyin.com/creator-micro/content/manage"
   ],
@@ -30,64 +29,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "article",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "edit-btn-icon",
-        "siblingIndex": 0,
-        "siblingCount": 12,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "root",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "card-container-creator-layout",
-              "new-layout"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.1895,
-          "y": 0.3405,
-          "w": 0.7874,
-          "h": 0.2958
-        }
-      }
+      "status": "verified"
     },
     "work_metrics": {
       "description": "Per-work performance metrics bar matched via hash-free div[class*=\"metric\"].",
@@ -99,60 +41,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 2,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "article",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.3159,
-          "y": 0.5238,
-          "w": 0.6478,
-          "h": 0.0878
-        }
-      }
+      "status": "verified"
     },
     "status_tabs": {
       "description": "Work status filter tablist ([role=\"tablist\"]).",
@@ -164,57 +53,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "tablist",
-        "stableAttrs": {
-          "role": "tablist"
-        },
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "section",
-            "id": "creator-notice-panel",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ]
-      }
+      "status": "verified"
     },
     "edit_work_btn": {
       "description": "Per-work 编辑作品 action control confirming loaded works catalog.",
@@ -255,62 +94,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "编辑作品",
-        "ariaName": "编辑作品",
-        "anchorLabel": "",
-        "iconSig": "edit-btn-icon",
-        "siblingIndex": 0,
-        "siblingCount": 4,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "article",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "op-btns-q_Rk4M"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.6573,
-          "y": 0.373,
-          "w": 0.0652,
-          "h": 0.0213
-        }
-      }
+      "status": "verified"
     },
     "metric_views_label": {
       "description": "Static 播放 per-work metric label.",
@@ -331,62 +115,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "播放",
-        "ariaName": "播放",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "article",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "metric-item-uhck_r"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.3159,
-          "y": 0.5485,
-          "w": 0.0515,
-          "h": 0.0277
-        }
-      }
+      "status": "verified"
     },
     "metric_likes_label": {
       "description": "Static 点赞 per-work metric label.",
@@ -407,62 +136,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "点赞",
-        "ariaName": "点赞",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "article",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "metric-item-uhck_r"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.4077,
-          "y": 0.5485,
-          "w": 0.0515,
-          "h": 0.0277
-        }
-      }
+      "status": "verified"
     },
     "metric_comments_label": {
       "description": "Static 评论 per-work metric label.",
@@ -483,62 +157,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "评论",
-        "ariaName": "评论",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "article",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "metric-item-uhck_r"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.4995,
-          "y": 0.5485,
-          "w": 0.0515,
-          "h": 0.0277
-        }
-      }
+      "status": "verified"
     },
     "metric_shares_btn": {
       "description": "Per-work 分享 action button.",
@@ -578,65 +197,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "stableAttrs": {
-          "type": "button",
-          "data-testid": "work-share-action"
-        },
-        "semanticClasses": [],
-        "text": "分享",
-        "ariaName": "分享",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "article",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "op-btns-q_Rk4M"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.8664,
-          "y": 0.3682,
-          "w": 0.032,
-          "h": 0.0308
-        }
-      }
+      "status": "verified"
     },
     "metric_favorites_label": {
       "description": "Static 收藏 per-work metric label.",
@@ -657,62 +218,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "收藏",
-        "ariaName": "收藏",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "article",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "metric-item-uhck_r"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.6832,
-          "y": 0.5485,
-          "w": 0.0515,
-          "h": 0.0277
-        }
-      }
+      "status": "verified"
     },
     "metric_completion_rate_label": {
       "description": "Static 完播率 per-work retention metric label.",
@@ -733,62 +239,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "完播率",
-        "ariaName": "完播率",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "article",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "metric-item-uhck_r"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.775,
-          "y": 0.8443,
-          "w": 0.0515,
-          "h": 0.0277
-        }
-      }
+      "status": "verified"
     },
     "metric_2s_bounce_rate_label": {
       "description": "Static 2秒跳出率 per-work drop-off metric label.",
@@ -809,62 +260,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "2秒跳出率",
-        "ariaName": "2秒跳出率",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "article",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "metric-item-uhck_r"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.8669,
-          "y": 0.8443,
-          "w": 0.0515,
-          "h": 0.0277
-        }
-      }
+      "status": "verified"
     },
     "metric_fans_gain_label": {
       "description": "Static 吸粉量 per-work follower-conversion metric label.",
@@ -885,62 +281,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "吸粉量",
-        "ariaName": "吸粉量",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "article",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "metric-item-uhck_r"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 1,
-          "y": 0.5485,
-          "w": 0.0515,
-          "h": 0.0277
-        }
-      }
+      "status": "verified"
     },
     "works_nav_header": {
       "description": "Navigation header anchor (.douyin-creator-master-navigation-header).",
@@ -952,80 +293,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "douyin-creator-master-navigation-header"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "douyin-creator-master-icon",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "new_layout_1",
-              "manage-v2-scroll-locked"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "root",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "container-box",
-              "new_layout_1"
-            ]
-          },
-          {
-            "tag": "aside",
-            "semanticClasses": [
-              "douyin-creator-master-layout-sider"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-layout-sider-children"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation",
-              "douyin-creator-master-navigation-vertical"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation-inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "douyin-creator-master-navigation-header-list-outer"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0,
-          "y": 0.0755,
-          "w": 0.182,
-          "h": 0.0986
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T12:30:00Z"

@@ -5,7 +5,6 @@
   "title": "Xiaohongshu Creator Home Dashboard",
   "description": "Verified Xiaohongshu Creator Platform home overview (/new/home) hosting .user-info identity anchor, .home-card-wrapper KPI cards, 近7日 toggle, and sidebar navigation.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://creator.xiaohongshu.com/new/home"
   ],
@@ -27,74 +26,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "cursor-pointer",
-          "flex-center",
-          "user-info"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "CreatorPlatform",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "page",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "header-area",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-topbar"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-topbar-default"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.8731,
-          "y": 0.0296,
-          "w": 0.1055,
-          "h": 0.046
-        }
-      }
+      "status": "verified"
     },
     "overview_cards": {
       "description": "Home dashboard KPI summary wrapper (.home-card-wrapper).",
@@ -106,75 +38,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "home-card-wrapper"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 4,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "CreatorPlatform",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "page",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "content-area",
-            "semanticClasses": []
-          },
-          {
-            "tag": "main",
-            "semanticClasses": [
-              "main-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "microapp-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "h-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "left"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.1986,
-          "y": 0.1051,
-          "w": 0.6572,
-          "h": 0.2242
-        }
-      }
+      "status": "verified"
     },
     "sidebar_nav": {
       "description": "Left creator sidebar navigation container (.menu-list).",
@@ -186,70 +50,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "menu-list"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "CreatorPlatform",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "page",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "header-area",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-topbar"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-topbar-default"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "cursor-pointer",
-              "flex-center",
-              "user-info"
-            ]
-          }
-        ]
-      }
+      "status": "verified"
     },
     "topbar_title": {
       "description": "Top navigation bar title 创作服务平台 (.d-topbar-title).",
@@ -280,66 +81,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-topbar-title"
-        ],
-        "text": "创作服务平台",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "CreatorPlatform",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "page",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "header-area",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-topbar"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.0213,
-          "y": 0.0263,
-          "w": 0.1808,
-          "h": 0.0525
-        }
-      }
+      "status": "verified"
     },
     "fans_count_label": {
       "description": "Static 粉丝数 metric label on creator home.",
@@ -360,75 +102,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "span",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "粉丝数",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "h-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "left"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "home-card-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "personal"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "base"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "text"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "static",
-              "description-text"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.3874,
-          "y": 0.2069,
-          "w": 0.0372,
-          "h": 0.0328
-        }
-      }
+      "status": "verified"
     },
     "impressions_label": {
       "description": "Static 曝光数 metric card title on creator home.",
@@ -449,77 +123,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "title"
-        ],
-        "text": "曝光数",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs",
-              "d-tabs-top"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "datas",
-              "grouped-note-data"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "grouped-note-data-group"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "grouped-note-data-grid"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "creator-block",
-              "default-cursor"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2234,
-          "y": 0.8973,
-          "w": 0.0581,
-          "h": 0.0361
-        }
-      }
+      "status": "verified"
     },
     "views_label": {
       "description": "Static 观看数 metric card title on creator home.",
@@ -540,77 +144,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "title"
-        ],
-        "text": "观看数",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs",
-              "d-tabs-top"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "datas",
-              "grouped-note-data"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "grouped-note-data-group"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "grouped-note-data-grid"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "creator-block",
-              "default-cursor"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.3187,
-          "y": 0.8973,
-          "w": 0.0581,
-          "h": 0.0361
-        }
-      }
+      "status": "verified"
     },
     "cover_ctr_label": {
       "description": "Static 封面点击率 metric card title on creator home.",
@@ -631,77 +165,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "title"
-        ],
-        "text": "封面点击率",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs",
-              "d-tabs-top"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "datas",
-              "grouped-note-data"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "grouped-note-data-group"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "grouped-note-data-grid"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "creator-block",
-              "default-cursor"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2234,
-          "y": 1,
-          "w": 0.0581,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     },
     "net_fans_label": {
       "description": "Static 净涨粉 metric card title on creator home.",
@@ -722,77 +186,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "title"
-        ],
-        "text": "净涨粉",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs",
-              "d-tabs-top"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "datas",
-              "grouped-note-data"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "grouped-note-data-group"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "grouped-note-data-grid"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "creator-block",
-              "default-cursor"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.6615,
-          "y": 0.8973,
-          "w": 0.0581,
-          "h": 0.0361
-        }
-      }
+      "status": "verified"
     },
     "profile_visitors_label": {
       "description": "Static 主页访客 metric card title on creator home.",
@@ -813,77 +207,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "title"
-        ],
-        "text": "主页访客",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs",
-              "d-tabs-top"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "datas",
-              "grouped-note-data"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "grouped-note-data-group"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "grouped-note-data-grid"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "creator-block",
-              "default-cursor"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.7568,
-          "y": 1,
-          "w": 0.0581,
-          "h": 0.0361
-        }
-      }
+      "status": "verified"
     },
     "range_7d_btn": {
       "description": "近7日 segment toggle button (.d-segment-item) on creator home.",
@@ -915,79 +239,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-segment-item",
-          "d-segment-item-muted"
-        ],
-        "text": "近7日",
-        "ariaName": "近7日",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "statics"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs",
-              "d-tabs-top"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-tabs-pane"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "filter"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-segment",
-              "time-filter-segment"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-space",
-              "d-space-horizontal",
-              "d-space-align-center"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.739,
-          "y": 0.7922,
-          "w": 0.0411,
-          "h": 0.0394
-        }
-      }
+      "status": "verified"
     },
     "nav_data_board": {
       "description": "Sidebar 数据看板 submenu header (.d-sub-menu__header).",
@@ -1019,79 +271,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-sub-menu__header"
-        ],
-        "text": "数据看板",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "d-menu-item__icon",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "content-area",
-            "semanticClasses": []
-          },
-          {
-            "tag": "main",
-            "semanticClasses": [
-              "main-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "menu-container",
-              "menu-panel"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "list"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-new-menu",
-              "d-menu__vertical"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-new-menu__inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-sub-menu"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.0213,
-          "y": 0.6304,
-          "w": 0.156,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     },
     "nav_note_manage": {
       "description": "Sidebar 笔记管理 menu item (.d-menu-item).",
@@ -1123,79 +303,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-menu-item",
-          "d-menu-horizontal-icon"
-        ],
-        "text": "笔记管理",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "d-menu-item__icon",
-        "siblingIndex": 1,
-        "siblingCount": 8,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "page",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "content-area",
-            "semanticClasses": []
-          },
-          {
-            "tag": "main",
-            "semanticClasses": [
-              "main-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "menu-container",
-              "menu-panel"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "list"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-new-menu",
-              "d-menu__vertical"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-new-menu__inner"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.0213,
-          "y": 0.3152,
-          "w": 0.156,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     },
     "nav_activity_center": {
       "description": "Sidebar 活动中心 menu item (.d-menu-item).",
@@ -1227,79 +335,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "d-menu-item",
-          "d-menu-horizontal-icon"
-        ],
-        "text": "活动中心",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "d-menu-item__icon",
-        "siblingIndex": 4,
-        "siblingCount": 8,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "page",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main-page-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "content-area",
-            "semanticClasses": []
-          },
-          {
-            "tag": "main",
-            "semanticClasses": [
-              "main-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "menu-container",
-              "menu-panel"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "list"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-new-menu",
-              "d-menu__vertical"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "d-new-menu__inner"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.0213,
-          "y": 0.7092,
-          "w": 0.156,
-          "h": 0.0722
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T12:30:00Z"

@@ -4,93 +4,25 @@
   "title": "Read Bilibili Video Metadata",
   "description": "Reads structured video title, UP author, description, view/like stats, and bvid from window.__INITIAL_STATE__ with DOM fallback.",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "video_detail"
   ],
+  "modes": [
+    "read"
+  ],
   "annotations": {
     "readOnlyHint": true,
-    "untrustedContentHint": true,
-    "consequentialHint": false,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "bvid": {
-        "type": "string",
-        "description": "Bilibili video identifier (e.g. BV1xx411c7mD)."
-      }
-    },
-    "required": [
-      "bvid"
-    ],
-    "additionalProperties": false
-  },
-  "outputSchema": {
-    "type": "object",
-    "properties": {
-      "bvid": {
-        "type": "string",
-        "description": "Video BV identifier."
-      },
-      "title": {
-        "type": "string",
-        "description": "Video title."
-      },
-      "author": {
-        "type": "string",
-        "description": "Uploader display name."
-      },
-      "desc": {
-        "type": "string",
-        "description": "Video description."
-      },
-      "duration": {
-        "type": "number",
-        "description": "Video duration in seconds if available."
-      },
-      "views": {
-        "type": "number",
-        "description": "View count if available."
-      },
-      "likes": {
-        "type": "number",
-        "description": "Like count if available."
-      }
-    },
-    "required": [
-      "title"
-    ],
-    "additionalProperties": true
+    "consequentialHint": false
   },
   "strategies": [
     {
       "type": "page_state",
-      "description": "Extract videoData from window.__INITIAL_STATE__.videoData when bvid matches.",
-      "state_path": "window.__INITIAL_STATE__.videoData",
-      "runner": "runner.js",
-      "entry": "readVideo",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "runner": "runner.js"
     },
     {
       "type": "dom_extract",
-      "description": "Fallback to h1.video-title and .up-name in DOM.",
-      "runner": "runner.js",
-      "entry": "readVideoFromDom"
+      "runner": "runner.js"
     }
-  ],
-  "modes": [
-    "read"
-  ],
-  "retry_policy": "as_is",
-  "verify": {
-    "description": "Extracted payload contains a non-empty video title.",
-    "strategy": "output_schema"
-  },
-  "updated_at": "2026-12-14T02:50:00Z"
+  ]
 }

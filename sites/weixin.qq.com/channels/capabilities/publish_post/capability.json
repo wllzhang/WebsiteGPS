@@ -4,75 +4,23 @@
   "title": "Publish or Draft WeChat Channels Post",
   "description": "Verified WeChat Channels workflow inside wujie-app shadowRoot: video/carousel upload, dual 3:4/4:3 cover studio, scoped short title, caption/#topics, location, 2-step originality modal, AI video annotation, draft box verification, and optional publish exit.",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "post_create",
     "draft_list"
   ],
+  "modes": [
+    "draft",
+    "ready_handoff",
+    "submit"
+  ],
   "annotations": {
     "readOnlyHint": false,
-    "untrustedContentHint": false,
-    "consequentialHint": true,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "video": {
-        "type": "string",
-        "description": "MP4 video path uploaded via video_upload_dropzone / video_file_input (mutually exclusive with images)."
-      },
-      "images": {
-        "type": "array",
-        "description": "1-18 image paths for native carousel mode (mutually exclusive with video)."
-      },
-      "title": {
-        "type": "string",
-        "description": "Short title filled in short_title_input (<=16 chars in video mode, <=22 chars in image_text mode)."
-      },
-      "body": {
-        "type": "string",
-        "description": "Optional post caption text placed before hashtags in caption_editor."
-      },
-      "topics": {
-        "type": "array",
-        "description": "Topic strings typed as #tag + Space in caption_editor to convert into <span class=\"hl topic\" data-type=\"topic\">."
-      },
-      "cover_vertical": {
-        "type": "string",
-        "description": "Optional 3:4 vertical homepage cover image path (recommended exact 1080x1440) uploaded via cover_vertical_img_wrap -> cover_editor_dialog."
-      },
-      "cover_horizontal": {
-        "type": "string",
-        "description": "Optional 4:3 horizontal share cover image path (recommended exact 1440x1080) uploaded via cover_horizontal_img_wrap -> optional cover_direct_edit_popover -> cover_editor_dialog."
-      },
-      "location": {
-        "type": "string",
-        "description": "Optional location label selected via location_trigger -> location_dropdown. Channels auto-fills the host city by default; explicitly pass \"不显示位置\" when location privacy is required."
-      },
-      "original": {
-        "type": "boolean",
-        "description": "Account-gated optional control: when true AND .declare-original-checkbox is rendered on the account, clicks original_checkbox and completes the 2-step \"原创权益\" modal; if absent (account has not unlocked originality), record original_not_unlocked and proceed without failing."
-      },
-      "ai_generated": {
-        "type": "boolean",
-        "description": "When true, opens video_annotation_trigger (.mark-tag-select) and clicks leaf video_annotation_ai_option (\"含AI生成内容\")."
-      },
-      "schedule_time": {
-        "type": "string",
-        "description": "Optional scheduled publish time formatted as YYYY-MM-DD HH:MM via schedule_radio_timed and schedule_time_input (enabling schedule automatically disables save_draft_btn)."
-      }
-    },
-    "required": [
-      "title"
-    ],
-    "additionalProperties": false
+    "consequentialHint": true
   },
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Traverse shadow:wujie-app via dom_radar, upload media, wait for upload mask clearance, configure dual 3:4/4:3 covers, short title, caption/#topics, location, 2-step originality modal, and AI annotation; caller chooses save_draft_btn or publish_btn.",
       "slots": {
         "required": [
           "short_title_input",
@@ -122,57 +70,5 @@
         ]
       }
     }
-  ],
-  "modes": [
-    "draft",
-    "ready_handoff",
-    "submit"
-  ],
-  "constraints": {
-    "max_chars": 22,
-    "max_images": 18,
-    "mutually_exclusive": [
-      [
-        "video",
-        "images"
-      ]
-    ],
-    "rules": [
-      {
-        "field": "title",
-        "kind": "max_chars",
-        "limit": 22,
-        "description": "Upper ceiling is 22 chars in image_text mode (finderNewLifeCreate); video mode short title is capped at 16 chars."
-      },
-      {
-        "field": "title",
-        "kind": "format",
-        "description": "Short title enforces a strict symbol whitelist (only 《》, quotes, :, +, ?, %, ℃, and space; forbids ! / ！ and other punctuation). Invalid symbols trigger a validation error that disables the orange 发表 button."
-      },
-      {
-        "field": "schedule_time",
-        "kind": "mutex",
-        "description": "Enabling scheduled publish (定时发表) and filling YYYY-MM-DD HH:MM automatically grays out/disables save_draft_btn (保存草稿); stop at ready_handoff or proceed to submit instead of clicking save_draft_btn."
-      },
-      {
-        "field": "original",
-        "kind": "custom",
-        "description": "Account-gated capability: .declare-original-checkbox is omitted from DOM on accounts that have not unlocked originality privileges. Check presence first; if absent, record original_not_unlocked and continue without blocking publish."
-      }
-    ]
-  },
-  "retry_policy": "check_first",
-  "risk_control": {
-    "max_retries": 1,
-    "cooldown_ms": 3000,
-    "notes": "Clicking 保存草稿 stays on /platform/post/create without guaranteed persistent toast; verify /platform/post/draftListManager (.post-draft-item) before retrying. Caller controls whether to save draft or publish."
-  },
-  "verify": {
-    "description": "In draft mode, clicking 保存草稿 stays on /platform/post/create; navigate to /platform/post/draftListManager and verify .post-draft-item (draft_rows). In submit mode (immediate or scheduled), clicking enabled orange 发表 redirects URL to https://channels.weixin.qq.com/platform/post/list.",
-    "strategy": "dom_state",
-    "locator": "draft_rows",
-    "exclude_editable": true,
-    "timeout_ms": 15000
-  },
-  "updated_at": "2026-12-16T21:50:00Z"
+  ]
 }

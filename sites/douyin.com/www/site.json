@@ -54,6 +54,5 @@
       "description": "Extracts video cards and metadata for a keyword search via page_fetch or DOM fallback.",
       "status": "verified"
     }
-  ],
-  "updated_at": "2026-12-14T13:35:00Z"
+  ]
 }

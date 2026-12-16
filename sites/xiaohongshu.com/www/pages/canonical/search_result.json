@@ -5,7 +5,6 @@
   "title": "Xiaohongshu Search Results",
   "description": "Keyword search feed displaying note cards on www.xiaohongshu.com.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://www.xiaohongshu.com/search_result",
     "https://xiaohongshu.com/search_result",
@@ -28,76 +27,7 @@
         "press",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "input",
-        "role": "textbox",
-        "stableAttrs": {
-          "type": "text",
-          "spellcheck": "false",
-          "placeholder": "搜索小红书",
-          "autocomplete": "off"
-        },
-        "semanticClasses": [
-          "search-input"
-        ],
-        "text": "",
-        "ariaName": "搜索小红书",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "ai-layout-active"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "ai-layout-active"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "global",
-            "semanticClasses": [
-              "layout",
-              "ai-layout",
-              "limit"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "header-container"
-            ]
-          },
-          {
-            "tag": "header",
-            "semanticClasses": [
-              "mask-paper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "input-box"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.3119,
-          "y": 0.0234,
-          "w": 0.3762,
-          "h": 0.0584
-        }
-      }
+      "status": "verified"
     },
     "note_cards": {
       "description": "Visible note feed cards in search results.",
@@ -109,90 +39,7 @@
         "read",
         "click"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "section",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "note-item"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "like_b",
-        "siblingIndex": 0,
-        "siblingCount": 22,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "ai-layout-active"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "ai-layout-active"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "global",
-            "semanticClasses": [
-              "layout",
-              "ai-layout",
-              "limit"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "with-side-bar",
-              "main-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "feeds-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "search-layout"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "search-layout__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "feeds-container"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.1333,
-          "y": 0.3168,
-          "w": 0.1996,
-          "h": 0.6695
-        }
-      }
+      "status": "verified"
     },
     "note_card_link": {
       "description": "Tokenized cover/title link carrying live xsec_token required to open note_detail without 404.",
@@ -204,103 +51,7 @@
         "read",
         "click"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "a",
-        "role": "link",
-        "stableAttrs": {
-          "target": "_self"
-        },
-        "semanticClasses": [
-          "cover",
-          "mask",
-          "ld"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "ai-layout-active"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "ai-layout-active"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "global",
-            "semanticClasses": [
-              "layout",
-              "ai-layout",
-              "limit"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "with-side-bar",
-              "main-content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "feeds-page"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "search-layout"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "search-layout__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "feeds-container"
-            ]
-          },
-          {
-            "tag": "section",
-            "semanticClasses": [
-              "note-item"
-            ]
-          },
-          {
-            "tag": "div"
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.1333,
-          "y": 0.3168,
-          "w": 0.1996,
-          "h": 0.5474
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T13:35:00Z"

@@ -25,13 +25,10 @@ import {
   loadSiteBundle,
   loadWebsiteGpsCore,
   matchUrlWithGps,
-  recordGpsTelemetry,
   redactDeep,
   redactSensitiveText,
-  resolveNodeBinary,
   resolveSiteAssetPath,
   resolveWebsiteGpsHome,
-  runGpsCli,
   runPageEnvCheck,
   sanitizeUrlForLog,
 } from '../core/bridge_utils.mjs';
@@ -233,10 +230,8 @@ test('P1 · core/bridge_utils.mjs shared read-only bridge helpers', async (t) =>
   await t.test('loads core modules, GUIDE.md, and verified production site bundles cleanly', async () => {
     const core = await loadWebsiteGpsCore(REPO_ROOT);
     assert.equal(core.home, REPO_ROOT);
-    assert.equal(typeof core.matcher.matchUrl, 'function');
     assert.equal(typeof core.envGuard.evaluateEnvSignals, 'function');
     assert.equal(typeof core.humanMotion.createMotionDriver, 'function');
-    assert.equal(typeof core.stats.recordRun, 'function');
     assert.ok(core.domRadarSource.includes('__gps'));
     assert.ok(core.envProbeSource.length > 100);
 
@@ -288,46 +283,11 @@ test('P1 · core/bridge_utils.mjs shared read-only bridge helpers', async (t) =>
     assert.equal(okRes.ok, true);
     assert.equal(okRes.exitCode, EXIT_OK);
     assert.equal(okRes.siteId, 'xiaohongshu.com/creator');
-    assert.equal(okRes.pageId, 'data_analysis');
 
     const missRes = matchUrlWithGps('https://unmapped.example.invalid/foo', { home: REPO_ROOT });
     assert.equal(missRes.ok, false);
     assert.equal(missRes.exitCode, EXIT_EMPTY_RESULT);
     assert.equal(missRes.code, 'EMPTY_RESULT');
-
-    // Regression: embedded browser runtimes (e.g. Ego Lite `ego-browser nodejs`) expose ego.exe as process.execPath
-    assert.equal(
-      resolveNodeBinary({ execPath: 'C:\\Program Files\\Citro Labs\\ego lite\\Application\\ego.exe' }),
-      'node',
-    );
-    assert.equal(resolveNodeBinary({ execPath: '/Applications/Electron.app/Contents/MacOS/Electron' }), 'node');
-    assert.equal(
-      resolveNodeBinary({ execPath: 'C:\\Program Files\\nodejs\\node.exe' }),
-      'C:\\Program Files\\nodejs\\node.exe',
-    );
-    assert.equal(resolveNodeBinary({ execPath: '/usr/local/bin/node22' }), '/usr/local/bin/node22');
-    assert.equal(resolveNodeBinary({ execPath: '/usr/bin/node/' }), 'node');
-    assert.equal(resolveNodeBinary({ nodeBin: '/custom/node', execPath: 'ego.exe' }), '/custom/node');
-
-    const spawned = [];
-    const cliViaSpawn = runGpsCli(['match', 'https://creator.xiaohongshu.com/statistics/data-analysis', '--compact'], {
-      home: REPO_ROOT,
-      execPath: 'C:\\Program Files\\Citro Labs\\ego lite\\Application\\ego.exe',
-      spawnSyncFn: (bin, argv) => {
-        spawned.push({ bin, argv });
-        return {
-          status: 0,
-          stdout: JSON.stringify({
-            ok: true,
-            data: { site: { id: 'xiaohongshu.com/creator' }, page: { id: 'data_analysis' }, capabilities: [] },
-          }),
-          stderr: '',
-        };
-      },
-    });
-    assert.equal(cliViaSpawn.status, 0);
-    assert.equal(spawned.length, 1);
-    assert.equal(spawned[0].bin, 'node');
 
     assert.equal(
       sanitizeUrlForLog('https://mp.weixin.qq.com/cgi-bin/home?token=998877&lang=zh_CN').includes('998877'),
@@ -461,10 +421,10 @@ test('P1 · core/bridge_utils.mjs shared read-only bridge helpers', async (t) =>
     });
     assert.equal(fallThrough.ok, true);
     assert.equal(fallThrough.exitCode, EXIT_OK);
-    assert.equal(fallThrough.pageId, 'data_analysis');
+    assert.equal(fallThrough.siteId, 'xiaohongshu.com/creator');
   });
 
-  await t.test('supports idempotent top-level CDP injection, env check, motion adapter, and non-blocking telemetry', async () => {
+  await t.test('supports idempotent top-level CDP injection, env check, and motion adapter', async () => {
     const cdpCalls = [];
     const pageState = { hasGps: false, runners: {} };
     const mockPage = {
@@ -526,26 +486,6 @@ test('P1 · core/bridge_utils.mjs shared read-only bridge helpers', async (t) =>
     await adapter.wheel(0, 100);
     const mouseTypes = cdpCalls.filter((c) => c.method === 'Input.dispatchMouseEvent').map((c) => c.params.type);
     assert.deepEqual(mouseTypes, ['mouseMoved', 'mousePressed', 'mouseReleased', 'mouseWheel']);
-
-    // Non-blocking telemetry writes strictly to explicit workspace dir
-    const tmpWs = fs.mkdtempSync(path.join(os.tmpdir(), 'websitegps-bridge-ws-'));
-    try {
-      const tel = await recordGpsTelemetry(
-        {
-          site_id: 'xiaohongshu.com/creator',
-          capability_id: 'read_creator_analytics',
-          outcome: 'ok',
-          baseline_tokens: 1000,
-          actual_tokens: 100,
-          map_hit: true,
-        },
-        { home: REPO_ROOT, workspaceDir: tmpWs },
-      );
-      assert.equal(tel.ok, true);
-      assert.equal(fs.existsSync(path.join(tmpWs, 'stats.jsonl')), true);
-    } finally {
-      fs.rmSync(tmpWs, { recursive: true, force: true });
-    }
   });
 
   await t.test('createCdpMotionAdapter integrates with createMotionDriver for ASCII keystrokes, CJK ime_chunks, key helpers, and fallbacks', async () => {

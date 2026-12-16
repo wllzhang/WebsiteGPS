@@ -5,7 +5,6 @@
   "title": "Douyin Video Search Results",
   "description": "Keyword search feed page on www.douyin.com supporting both General masonry ([id^='waterfall_item_']) and Video list ([data-e2e='scroll-list'] li) tabs.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://www.douyin.com/search/:keyword",
     "https://douyin.com/search/:keyword"
@@ -26,72 +25,7 @@
         "press",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "input",
-        "role": "textbox",
-        "stableAttrs": {
-          "data-e2e": "searchbar-input",
-          "maxlength": "100",
-          "placeholder": "搜索你感兴趣的内容",
-          "type": "text"
-        },
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "搜索你感兴趣的内容",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "douyin-right-container"
-          },
-          {
-            "tag": "pace-island"
-          },
-          {
-            "tag": "div",
-            "id": "douyin-header"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "header"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.3553,
-          "y": 0.0128,
-          "w": 0.2689,
-          "h": 0.0562
-        }
-      }
+      "status": "verified"
     },
     "search_button": {
       "description": "Top header search submit button on www.douyin.com.",
@@ -103,75 +37,7 @@
         "click",
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "button",
-        "role": "button",
-        "stableAttrs": {
-          "data-e2e": "searchbar-button",
-          "type": "button"
-        },
-        "semanticClasses": [],
-        "text": "搜索",
-        "ariaName": "搜索",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "search-body-container",
-            "semanticClasses": [
-              "header-ui",
-              "search-horizontal-new-layout"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "douyin-right-container"
-          },
-          {
-            "tag": "pace-island"
-          },
-          {
-            "tag": "div",
-            "id": "douyin-header"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "header"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.6263,
-          "y": 0.0128,
-          "w": 0.0567,
-          "h": 0.0562
-        }
-      }
+      "status": "verified"
     },
     "result_cards": {
       "description": "Rendered search result cards (General masonry waterfall_item_* or Video tab scroll-list li).",
@@ -182,84 +48,7 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 20,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "live-detail-portal-anchor-wrapper"
-            ]
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "vDm_FERK"
-            ]
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "id": "search-content-area"
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "_5t7DfE_",
-              "uDMY_2St"
-            ]
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "id": "search-result-container",
-            "semanticClasses": [
-              "AUi_aPJ4"
-            ]
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div"
-          },
-          {
-            "tag": "div",
-            "id": "waterFallScrollContainer",
-            "semanticClasses": [
-              "NA7vT_tM"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.1351,
-          "y": 0.2423,
-          "w": 0.1546,
-          "h": 0.3832
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T13:35:00Z"

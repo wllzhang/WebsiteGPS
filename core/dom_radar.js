@@ -1,8 +1,8 @@
 /**
  * WebsiteGPS core/dom_radar.js (v1.0)
- * Zero-dependency pure browser-standard in-page DOM radar, multi-root locator engine,
- * 0-token local fingerprint self-healer, tiered token-budget snapshot/diff engine,
- * generic page interaction atoms, and W3C WebMCP probe.
+ * Zero-dependency pure W3C/DOM in-page radar, multi-root locator engine,
+ * tiered token-budget snapshot/diff engine, generic page interaction atoms,
+ * visual ref overlay, and passive network tap.
  *
  * Exposes `window.__gps`. Idempotent on re-injection. Zero DOM mutation during observation.
  */
@@ -19,8 +19,6 @@
   const COMPOUND_SELECT_OPTIONS_CAP = 50;
   const COMPOUND_LABEL_CAP = 80;
   const DELTA_FALLBACK_RATIO = 0.70;
-  const WEBMCP_TITLE_CAP = 160;
-  const WEBMCP_DESC_CAP = 512;
 
   const ZERO_WIDTH_RE = /[\uFEFF\u200B\u200C\u200D\u2060]/g;
 
@@ -255,14 +253,6 @@
 
   const NATIVE_INTERACTIVE_TAGS = new Set([
     'a', 'button', 'input', 'select', 'textarea', 'details', 'summary',
-  ]);
-
-  // 14 Healenium volatile attributes + runtime event/framework noise
-  const VOLATILE_ATTRS = new Set([
-    'style', 'onchange', 'onkeypress', 'onsubmit', 'onreset', 'onclick',
-    'onfocus', 'onload', 'media', 'height', 'width', 'formenctype',
-    'formnovalidate', 'class', 'id', 'value', 'checked', 'selected',
-    'aria-activedescendant', 'data-reactid', 'data-reactroot',
   ]);
 
   const TRANSIENT_CLASSES = new Set([
@@ -695,22 +685,6 @@
     const parts = clsOrTokens.trim().split(/\s+/);
     for (let i = 0; i < parts.length; i++) {
       if (isOverlayContainerToken(parts[i])) return true;
-    }
-    return false;
-  }
-
-  function isOverlayAncestorEntry(a) {
-    if (!a || typeof a !== 'object') return false;
-    if (a.role && OVERLAY_ROLES.has(a.role)) return true;
-    if (a.tag && OVERLAY_TAG_RE.test(a.tag)) return true;
-    if (Array.isArray(a.semanticClasses) && hasOverlayClass(a.semanticClasses)) return true;
-    return false;
-  }
-
-  function hasOverlayAncestor(ancSig) {
-    if (!Array.isArray(ancSig) || !ancSig.length) return false;
-    for (let i = 0; i < ancSig.length; i++) {
-      if (isOverlayAncestorEntry(ancSig[i])) return true;
     }
     return false;
   }
@@ -1848,13 +1822,12 @@
 
         const isInteractive = INTERACTIVE_ROLES.has(role);
         const isContext = CONTEXT_ROLES.has(role);
-        const isWebMCPForm = tag === 'form' && hasAttr(el, 'toolname');
 
         // Filter out non-semantic generic wrappers unless they carry direct leaf text (for remainder tier)
         // Also skip redundant text leaves already absorbed by an ancestor name-from-content interactive/heading control
         let name = computeAccessibleName(el, role, styleCache);
         let directText = '';
-        if (role === 'generic' && !isInteractive && !isContext && !isWebMCPForm) {
+        if (role === 'generic' && !isInteractive && !isContext) {
           if (options.interactiveOnly) continue;
           let insideNamedControl = false;
           let anc = getComposedParent(el);
@@ -1892,8 +1865,8 @@
         const hiddenPromoted = getHiddenRadioCheckbox(el, styleCache);
 
         const nodeObj = {
-          ref: isInteractive || isContext || isWebMCPForm ? assignRef(el) : null,
-          role: isWebMCPForm ? 'form' : (role === 'generic' ? 'text' : role),
+          ref: isInteractive || isContext ? assignRef(el) : null,
+          role: role === 'generic' ? 'text' : role,
           tag,
           name: name.slice(0, 120),
           value: val,
@@ -1934,13 +1907,6 @@
         }
         if (compound) {
           nodeObj.compound = compound;
-        }
-        if (isWebMCPForm) {
-          nodeObj.webmcpForm = {
-            toolname: getAttr(el, 'toolname'),
-            tooldescription: (getAttr(el, 'tooldescription') || '').slice(0, WEBMCP_DESC_CAP),
-            toolautosubmit: hasAttr(el, 'toolautosubmit'),
-          };
         }
 
         rawNodes.push(nodeObj);
@@ -2501,831 +2467,87 @@
     return { found: false, match_level: null, el: null, matches: [], ref: null, source: null };
   }
 
-  // ── 10. 0-Token Local Fingerprint & Dual-Mode Self-Healing Engine ─────────
-  function extractStableAttrs(el) {
-    const attrs = {};
-    const rawAttrs = domGet(el, 'attributes');
-    if (!rawAttrs) return attrs;
-    for (let i = 0; i < rawAttrs.length; i++) {
-      const a = rawAttrs[i];
-      const name = String(a.name || '').toLowerCase();
-      if (!name) continue;
-      if (VOLATILE_ATTRS.has(name)) continue;
-      if (name.startsWith('on')) continue; // all inline event handlers
-      if (name.startsWith('data-v-')) continue; // Vue scoped CSS hash
-      const val = String(a.value || '').trim();
-      if (!val) continue;
-      if (name === 'href' || name === 'action') {
-        // Normalize query noise, keep stable path
-        attrs[name] = val.split('?')[0].slice(0, 120);
-      } else {
-        attrs[name] = val.slice(0, 120);
-      }
-    }
-    return attrs;
-  }
-
-  function extractAnchorLabel(el) {
-    // 1. Direct label for form control
-    const tag = getTag(el);
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
-      const enc = domCall(el, 'closest', 'label');
-      if (enc) {
-        const t = cleanText(domGet(enc, 'textContent') || '');
-        if (t) return t.slice(0, 80);
-      }
-    }
-    // 2. Nearest preceding sibling label or form-item label in parent container
-    let cur = el;
-    for (let d = 0; d < 4 && cur; d++) {
-      const parent = getComposedParent(cur);
-      if (!parent) break;
-      const kids = getComposedChildren(parent);
-      const myIdx = kids.indexOf(cur);
-      for (let i = myIdx - 1; i >= 0; i--) {
-        const sib = kids[i];
-        if (!isElementNode(sib)) continue;
-        const st = getTag(sib);
-        const scls = extractSemanticClasses(sib).join(' ');
-        if (st === 'label' || /^h[1-6]$/.test(st) || /label|title|caption/i.test(scls)) {
-          const txt = cleanText(domGet(sib, 'textContent') || '');
-          if (txt && txt.length <= 80) return txt;
-        }
-      }
-      cur = parent;
-    }
-    return '';
-  }
-
-  function buildAncestorSigEntry(cur) {
-    const tag = getTag(cur);
-    if (!tag || tag === 'html') return null;
-    const entry = { tag };
-    const role = getAttr(cur, 'role');
-    if (role) entry.role = role.trim().toLowerCase().split(/\s+/)[0];
-    const id = getAttr(cur, 'id');
-    if (id && !isHashId(id)) entry.id = id;
-    const sem = extractSemanticClasses(cur);
-    if (sem.length) {
-      let chosen = sem.slice(0, 6);
-      if (sem.length > 6 && !hasOverlayClass(chosen)) {
-        const ov = sem.find((c) => isOverlayContainerToken(c));
-        if (ov) chosen = [ov].concat(sem.filter((c) => c !== ov).slice(0, 5));
-      }
-      entry.semanticClasses = chosen;
-    }
-    return entry;
-  }
-
-  function extractAncestorSig(el, styleCache) {
-    const ANC_SIG_CAP = 12; // Matches SPEC.md ancestorSig depth cap for parity with stored fingerprints
-    const sig = [];
-    let cur = getComposedParent(el);
-    let depth = 0;
-    while (cur && depth < ANC_SIG_CAP) {
-      depth++;
-      const entry = buildAncestorSigEntry(cur);
-      if (!entry) break;
-      sig.unshift(entry);
-      if (entry.tag === 'body') {
-        cur = null;
-        break;
-      }
-      cur = getComposedParent(cur);
-    }
-    if (cur && !hasOverlayAncestor(sig)) {
-      let extraGuard = 0;
-      while (cur && extraGuard < MAX_DEPTH) {
-        extraGuard++;
-        const entry = buildAncestorSigEntry(cur);
-        if (!entry) break;
-        if (isOverlayAncestorEntry(entry)) {
-          if (sig.length >= ANC_SIG_CAP) {
-            sig[0] = entry;
-          } else {
-            sig.unshift(entry);
-          }
-          break;
-        }
-        if (entry.tag === 'body') break;
-        cur = getComposedParent(cur);
-      }
-    }
-    return sig;
-  }
-
-  function fingerprint(targetOrSelector) {
-    let el = null;
-    if (typeof targetOrSelector === 'string') {
-      const hits = resolvePrimitive({ type: 'css', selector: targetOrSelector });
-      el = hits[0] || null;
-    } else if (isElementNode(targetOrSelector)) {
-      el = targetOrSelector;
-    }
-    if (!el) return null;
-
-    const styleCache = new Map();
-    const tag = getTag(el);
-    const role = computeRole(el, styleCache);
-    const rawId = getAttr(el, 'id') || '';
-    const id = rawId && !isHashId(rawId) ? rawId : '';
-    const stableAttrs = extractStableAttrs(el);
-    const semanticClasses = extractSemanticClasses(el);
-    const text = safeTextContent(el, 160).slice(0, 120);
-    const ariaName = computeAccessibleName(el, role, styleCache).slice(0, 120);
-    const anchorLabel = extractAnchorLabel(el);
-    const iconSig = extractIconSig(el);
-
-    // Same-tag sibling index
-    const parent = getComposedParent(el);
-    let siblingIndex = 0;
-    let siblingCount = 1;
-    if (parent) {
-      const siblings = getComposedChildren(parent).filter((c) => isElementNode(c) && getTag(c) === tag);
-      siblingCount = Math.max(1, siblings.length);
-      const idx = siblings.indexOf(el);
-      siblingIndex = idx >= 0 ? idx : 0;
-    }
-
-    const r = getViewportRect(el, styleCache);
-    const vw = global.innerWidth || 1280;
-    const vh = global.innerHeight || 800;
-    const clamp01 = (v) => Math.max(0, Math.min(1, Number(v.toFixed(4))));
-    const bboxNorm =
-      r.width > 0 || r.height > 0
-        ? {
-            x: clamp01(r.left / vw),
-            y: clamp01(r.top / vh),
-            w: clamp01(r.width / vw),
-            h: clamp01(r.height / vh),
-          }
-        : undefined;
-
-    const fp = {
-      tag,
-      role,
-      stableAttrs,
-      semanticClasses,
-      text,
-      ariaName,
-      anchorLabel,
-      iconSig,
-      siblingIndex,
-      siblingCount,
-      ancestorSig: extractAncestorSig(el, styleCache),
-      lang: getDocLang(getOwnerDoc(el)),
-    };
-    if (id) fp.id = id;
-    if (bboxNorm) fp.bboxNorm = bboxNorm;
-    return fp;
-  }
-
-  // String similarity (normalized Dice bigrams + exact/containment bonus)
-  function stringSimilarity(a, b) {
-    const s1 = cleanText(a).toLowerCase();
-    const s2 = cleanText(b).toLowerCase();
-    if (!s1 && !s2) return 0;
-    if (!s1 || !s2) return 0;
-    if (s1 === s2) return 1;
-    if (s1.includes(s2) || s2.includes(s1)) {
-      const ratio = Math.min(s1.length, s2.length) / Math.max(s1.length, s2.length);
-      return 0.65 + 0.35 * ratio;
-    }
-    const bigrams = (s) => {
-      const map = new Map();
-      const arr = Array.from(s);
-      if (arr.length < 2) {
-        map.set(s, 1);
-        return { map, total: 1 };
-      }
-      for (let i = 0; i < arr.length - 1; i++) {
-        const bg = arr[i] + arr[i + 1];
-        map.set(bg, (map.get(bg) || 0) + 1);
-      }
-      return { map, total: arr.length - 1 };
-    };
-    const b1 = bigrams(s1);
-    const b2 = bigrams(s2);
-    let inter = 0;
-    for (const [k, cnt] of b1.map.entries()) {
-      if (b2.map.has(k)) inter += Math.min(cnt, b2.map.get(k));
-    }
-    return (2 * inter) / (b1.total + b2.total);
-  }
-
-  function jaccardSets(arrA, arrB) {
-    const a = new Set(arrA || []);
-    const b = new Set(arrB || []);
-    if (a.size === 0 && b.size === 0) return null; // inactive
-    if (a.size === 0 || b.size === 0) return 0;
-    let inter = 0;
-    for (const x of a) if (b.has(x)) inter++;
-    const union = a.size + b.size - inter;
-    return union > 0 ? inter / union : 0;
-  }
-
-  function ancestorNodeSim(a, b) {
-    let num = 0;
-    let den = 0;
-    // tag (0.35)
-    den += 0.35;
-    if (a.tag && b.tag && a.tag === b.tag) num += 0.35;
-    // role (0.25 if either has role)
-    if (a.role || b.role) {
-      den += 0.25;
-      if (a.role && b.role && a.role === b.role) num += 0.25;
-    }
-    // id (0.20 if either has id)
-    if (a.id || b.id) {
-      den += 0.20;
-      if (a.id && b.id && a.id === b.id) num += 0.20;
-    }
-    // semanticClasses (0.20 if either has classes)
-    const clsSim = jaccardSets(a.semanticClasses, b.semanticClasses);
-    if (clsSim !== null) {
-      den += 0.20;
-      num += 0.20 * clsSim;
-    }
-    const sim = den > 0 ? num / den : 0;
-    // Prevent unrelated generic containers (e.g. div.overlay-pane vs div.header-row)
-    // with completely disjoint semantic classes from inflating ancestorLCS above the 0.45 match floor.
-    // Only apply when BOTH sides have non-empty semantic classes so class-removal redesigns
-    // are not penalized below bare-vs-bare (0.5).
-    const bothHaveClasses =
-      Array.isArray(a.semanticClasses) &&
-      a.semanticClasses.length > 0 &&
-      Array.isArray(b.semanticClasses) &&
-      b.semanticClasses.length > 0;
-    if (
-      (a.tag === 'div' || a.tag === 'span' || a.tag === 'section') &&
-      a.tag === b.tag &&
-      bothHaveClasses &&
-      clsSim === 0 &&
-      !(a.id && b.id && a.id === b.id) &&
-      !(a.role && b.role && a.role === b.role)
-    ) {
-      return 0.25;
-    }
-    // Require meaningful structural similarity (prevent unrelated divs matching just on tag)
-    if (a.tag === b.tag && !a.role && !b.role && !a.id && !b.id && clsSim === null) {
-      return 0.5; // bare tag-only container gets moderate credit
-    }
-    return sim;
-  }
-
-  function ancestorLCSSimilarity(sigA, sigB) {
-    const a = Array.isArray(sigA) ? sigA : [];
-    const b = Array.isArray(sigB) ? sigB : [];
-    if (!a.length && !b.length) return null; // inactive
-    if (!a.length || !b.length) return 0;
-    const m = a.length;
-    const n = b.length;
-    const dp = Array.from({ length: m + 1 }, () => new Float64Array(n + 1));
-    for (let i = 1; i <= m; i++) {
-      for (let j = 1; j <= n; j++) {
-        const pairSim = ancestorNodeSim(a[i - 1], b[j - 1]);
-        const matchVal = pairSim >= 0.45 ? dp[i - 1][j - 1] + pairSim : dp[i - 1][j - 1];
-        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1], matchVal);
-      }
-    }
-    return dp[m][n] / Math.max(m, n);
-  }
-
-  function stableAttrsSimilarity(savedFp, candFp) {
-    const a = Object.assign({}, savedFp.stableAttrs || {});
-    const b = Object.assign({}, candFp.stableAttrs || {});
-    if (savedFp.id) a.__id__ = savedFp.id;
-    if (candFp.id) b.__id__ = candFp.id;
-
-    // Exclude text/locale-carrying attrs in cross-locale if requested via caller?
-    // Caller passes filtered maps when in cross_locale mode!
-    const keys = Array.from(new Set(Object.keys(a).concat(Object.keys(b))));
-    if (!keys.length) return null; // inactive
-
-    let totalWeight = 0;
-    let matchedWeight = 0;
-    for (let i = 0; i < keys.length; i++) {
-      const k = keys[i];
-      // High-signal language-agnostic attributes carry 2x weight
-      const w =
-        k === '__id__' || k === 'data-testid' || k === 'data-e2e' || k === 'data-test' || k === 'name' || k === 'data-icon'
-          ? 2.0
-          : 1.0;
-      totalWeight += w;
-      if (a[k] !== undefined && b[k] !== undefined) {
-        if (a[k] === b[k]) {
-          matchedWeight += w;
-        } else {
-          matchedWeight += w * stringSimilarity(a[k], b[k]) * 0.7;
-        }
-      }
-    }
-    return totalWeight > 0 ? matchedWeight / totalWeight : 0;
-  }
-
-  const TEXT_BEARING_ATTRS = new Set(['aria-label', 'placeholder', 'title', 'alt']);
-
-  function stripLocaleAttrs(fp) {
-    const cleaned = Object.assign({}, fp);
-    if (fp.stableAttrs) {
-      const next = {};
-      for (const k of Object.keys(fp.stableAttrs)) {
-        if (!TEXT_BEARING_ATTRS.has(k)) next[k] = fp.stableAttrs[k];
-      }
-      cleaned.stableAttrs = next;
-    }
-    return cleaned;
-  }
-
-  function scoreCandidate(savedFp, candFp, opts) {
-    const options = opts || {};
-    const crossLocale = options.mode === 'cross_locale';
-
-    const WEIGHTS = {
-      tagRole: 0.22,
-      ancestorLCS: 0.20,
-      stableAttrs: 0.20,
-      textAria: crossLocale ? 0.0 : 0.16,
-      semanticClasses: 0.10,
-      position: 0.07,
-      iconSig: 0.05,
-    };
-
-    const breakdown = {};
-    let num = 0;
-    let den = 0;
-
-    // 1. tagRole (0.22) — always active
-    let trScore = 0;
-    const tagMatch = Boolean(savedFp.tag && candFp.tag && savedFp.tag === candFp.tag);
-    const hasRole = Boolean((savedFp.role && savedFp.role !== 'generic') || (candFp.role && candFp.role !== 'generic'));
-    if (hasRole) {
-      const roleMatch = savedFp.role === candFp.role;
-      trScore = (tagMatch ? 0.55 : 0) + (roleMatch ? 0.45 : 0);
-    } else {
-      trScore = tagMatch ? 1.0 : 0.0;
-    }
-    breakdown.tagRole = trScore;
-    num += WEIGHTS.tagRole * trScore;
-    den += WEIGHTS.tagRole;
-
-    // 2. ancestorLCS (0.20) — dynamic denominator
-    const ancSim = ancestorLCSSimilarity(savedFp.ancestorSig, candFp.ancestorSig);
-    if (ancSim !== null) {
-      breakdown.ancestorLCS = ancSim;
-      num += WEIGHTS.ancestorLCS * ancSim;
-      den += WEIGHTS.ancestorLCS;
-    }
-
-    // 3. stableAttrs (0.20) — dynamic denominator (in cross_locale strip locale-dependent attrs like placeholder/aria-label)
-    const saSim = stableAttrsSimilarity(
-      crossLocale ? stripLocaleAttrs(savedFp) : savedFp,
-      crossLocale ? stripLocaleAttrs(candFp) : candFp
-    );
-    if (saSim !== null) {
-      breakdown.stableAttrs = saSim;
-      num += WEIGHTS.stableAttrs * saSim;
-      den += WEIGHTS.stableAttrs;
-    }
-
-    // 4. textAria (0.16 in normal mode, 0 in cross_locale) — dynamic denominator
-    if (!crossLocale) {
-      const hasAnyText = Boolean(
-        savedFp.text || candFp.text || savedFp.ariaName || candFp.ariaName || savedFp.anchorLabel || candFp.anchorLabel
-      );
-      if (hasAnyText) {
-        const sims = [];
-        if (savedFp.ariaName || candFp.ariaName) sims.push(stringSimilarity(savedFp.ariaName || '', candFp.ariaName || ''));
-        if (savedFp.text || candFp.text) sims.push(stringSimilarity(savedFp.text || '', candFp.text || ''));
-        if (savedFp.anchorLabel || candFp.anchorLabel) sims.push(stringSimilarity(savedFp.anchorLabel || '', candFp.anchorLabel || ''));
-        const taScore = sims.length ? Math.max.apply(null, sims) * 0.7 + (sims.reduce((a, b) => a + b, 0) / sims.length) * 0.3 : 0;
-        breakdown.textAria = taScore;
-        num += WEIGHTS.textAria * taScore;
-        den += WEIGHTS.textAria;
-      }
-    }
-
-    // 5. semanticClasses (0.10) — dynamic denominator
-    const clsSim = jaccardSets(savedFp.semanticClasses, candFp.semanticClasses);
-    if (clsSim !== null) {
-      breakdown.semanticClasses = clsSim;
-      num += WEIGHTS.semanticClasses * clsSim;
-      den += WEIGHTS.semanticClasses;
-    }
-
-    // 6. position (0.07) — siblingIndex + bboxNorm — dynamic denominator
-    const hasPos =
-      savedFp.bboxNorm ||
-      candFp.bboxNorm ||
-      savedFp.siblingIndex !== undefined ||
-      candFp.siblingIndex !== undefined;
-    if (hasPos) {
-      let posSum = 0;
-      let posParts = 0;
-      if (savedFp.siblingIndex !== undefined && candFp.siblingIndex !== undefined) {
-        const maxSib = Math.max(2, savedFp.siblingCount || 2, candFp.siblingCount || 2);
-        const sibSim = Math.max(0, 1 - Math.abs(savedFp.siblingIndex - candFp.siblingIndex) / maxSib);
-        posSum += sibSim;
-        posParts += 1;
-      }
-      if (savedFp.bboxNorm && candFp.bboxNorm) {
-        const dx = savedFp.bboxNorm.x - candFp.bboxNorm.x;
-        const dy = savedFp.bboxNorm.y - candFp.bboxNorm.y;
-        const dist = Math.hypot(dx, dy);
-        const boxSim = Math.max(0, 1 - dist * 1.6);
-        posSum += boxSim;
-        posParts += 1;
-      }
-      if (posParts > 0) {
-        const pScore = posSum / posParts;
-        breakdown.position = pScore;
-        num += WEIGHTS.position * pScore;
-        den += WEIGHTS.position;
-      }
-    }
-
-    // 7. iconSig (0.05) — dynamic denominator
-    if (savedFp.iconSig || candFp.iconSig) {
-      const iSim = savedFp.iconSig && candFp.iconSig ? stringSimilarity(savedFp.iconSig, candFp.iconSig) : 0;
-      breakdown.iconSig = iSim;
-      num += WEIGHTS.iconSig * iSim;
-      den += WEIGHTS.iconSig;
-    }
-
-    const score = den > 0 ? num / den : 0;
-    return {
-      score: Number(score.toFixed(4)),
-      activeWeight: Number(den.toFixed(4)),
-      mode: crossLocale ? 'cross_locale' : 'normal',
-      breakdown,
-    };
-  }
-
-  function candidateSignature(fp) {
-    return [
-      fp.tag || '',
-      fp.role || '',
-      fp.id || '',
-      fp.text || fp.ariaName || '',
-      fp.siblingIndex !== undefined ? String(fp.siblingIndex) : '',
-    ].join('|');
-  }
-
-  function isCandidateRejected(el, candFp, rejectedList) {
-    if (!Array.isArray(rejectedList) || !rejectedList.length) return false;
-    const sig = candidateSignature(candFp);
-    for (let i = 0; i < rejectedList.length; i++) {
-      const r = rejectedList[i];
-      if (!r) continue;
-      if (r.signature && r.signature === sig) return true;
-      if (r.selector) {
-        try {
-          if (domCall(el, 'matches', r.selector)) return true;
-        } catch (_) {}
-      }
-    }
-    return false;
-  }
-
-  function cssEscapeVal(s) {
-    return String(s || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-  }
-
-  // Regenerate native WebsiteGPS locator primitive & enforce live DOM identity:
-  // matches.length === 1 && matches[0] === targetEl
-  function synthesizeVerifiedLocator(targetEl, candFp, rootHint) {
-    const candidates = [];
-    const tag = candFp.tag;
-    const attrs = candFp.stableAttrs || {};
-
-    // Priority 1: Language-agnostic high-signal CSS attributes
-    const stableKeys = ['data-testid', 'data-e2e', 'data-test', 'name'];
-    for (let i = 0; i < stableKeys.length; i++) {
-      const k = stableKeys[i];
-      if (attrs[k]) {
-        candidates.push({ type: 'css', selector: tag + '[' + k + '="' + cssEscapeVal(attrs[k]) + '"]' });
-        candidates.push({ type: 'css', selector: '[' + k + '="' + cssEscapeVal(attrs[k]) + '"]' });
-      }
-    }
-    if (candFp.id && !isHashId(candFp.id)) {
-      candidates.push({ type: 'css', selector: '#' + candFp.id.replace(/([^a-zA-Z0-9_-])/g, '\\$1') });
-    }
-    if (attrs['data-icon']) {
-      candidates.push({ type: 'css', selector: tag + '[data-icon="' + cssEscapeVal(attrs['data-icon']) + '"]' });
-    }
-    if (attrs.type && attrs.name) {
-      candidates.push({
-        type: 'css',
-        selector: tag + '[type="' + cssEscapeVal(attrs.type) + '"][name="' + cssEscapeVal(attrs.name) + '"]',
+    // ── 10. Deterministic Locator Audit & Aim ────────────────────────────────
+    // Pure deterministic wrappers around resolveLocator(primary + fallbacks).
+    // Any legacy selfHeal option is ignored cleanly without crashing.
+    function serializeViewportRect(rect) {
+      if (!rect || typeof rect !== 'object') return rect;
+      const rawFrames = Array.isArray(rect.frames) ? rect.frames : [];
+      const safeFrames = rawFrames.map((fe) => {
+        if (typeof fe === 'string') return fe;
+        const tag = getTag(fe) || 'iframe';
+        const id = getAttr(fe, 'id');
+        const name = getAttr(fe, 'name');
+        return id ? tag + '#' + id : name ? tag + '[name="' + name + '"]' : tag;
       });
+      return {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        x: rect.x,
+        y: rect.y,
+        inView: rect.inView,
+        frames: safeFrames,
+        hasBox: rect.hasBox,
+      };
     }
 
-    // Priority 2: role_name (when role is meaningful and accessible name exists)
-    if (candFp.role && candFp.role !== 'generic' && candFp.ariaName) {
-      const docLang = baseLang(candFp.lang || getDocLang());
-      const nameVal = docLang ? { [docLang]: [candFp.ariaName] } : candFp.ariaName;
-      candidates.push({ type: 'role_name', role: candFp.role, name: nameVal, exact: true });
-    }
-
-    // Priority 3: anchored (label container + inner role/tag)
-    if (candFp.anchorLabel) {
-      if (candFp.role && candFp.role !== 'generic') {
-        candidates.push({
-          type: 'anchored',
-          anchor: { text: candFp.anchorLabel },
-          container: { max_depth: 4 },
-          target: candFp.ariaName
-            ? { type: 'role_name', role: candFp.role, name: candFp.ariaName }
-            : { type: 'role_name', role: candFp.role },
-        });
+    function auditSingleLocator(name, spec, opts) {
+      const options = opts || {};
+      const resolved = resolveLocator(spec, options);
+      if (resolved.found) {
+        const okRes = {
+          name,
+          status: 'ok',
+          match_level: resolved.match_level,
+          source: resolved.source,
+          ref: resolved.ref,
+          matches_count: resolved.matches.length,
+        };
+        if (options.includeRect && resolved.el) {
+          okRes.rect = serializeViewportRect(getViewportRect(resolved.el));
+        }
+        return okRes;
       }
-      candidates.push({
-        type: 'anchored',
-        anchor: { text: candFp.anchorLabel },
-        container: { max_depth: 4 },
-        target: { type: 'css', selector: tag },
-      });
+
+      return {
+        name,
+        status: 'broken',
+        match_level: null,
+        reason: 'not_found',
+      };
     }
 
-    // Priority 4: Semantic CSS (with ancestor scoping if needed)
-    if (candFp.semanticClasses && candFp.semanticClasses.length) {
-      const clsSel = tag + '.' + candFp.semanticClasses.slice(0, 3).join('.');
-      candidates.push({ type: 'css', selector: clsSel });
-      if (candFp.ancestorSig && candFp.ancestorSig.length) {
-        for (let i = candFp.ancestorSig.length - 1; i >= 0; i--) {
-          const anc = candFp.ancestorSig[i];
-          if (anc.id) {
-            candidates.push({ type: 'css', selector: '#' + anc.id + ' ' + clsSel });
-            break;
-          }
-          if (anc.semanticClasses && anc.semanticClasses.length) {
-            candidates.push({ type: 'css', selector: anc.tag + '.' + anc.semanticClasses[0] + ' ' + clsSel });
-            break;
-          }
+    function audit(locators, opts) {
+      const results = {};
+      const summary = { total: 0, ok: 0, broken: 0 };
+      if (Array.isArray(locators)) {
+        for (let i = 0; i < locators.length; i++) {
+          const key = locators[i].id || locators[i].name || 'loc_' + i;
+          const r = auditSingleLocator(key, locators[i], opts);
+          results[key] = r;
+          summary.total++;
+          summary[r.status] = (summary[r.status] || 0) + 1;
+        }
+      } else if (locators && typeof locators === 'object') {
+        const keys = Object.keys(locators);
+        for (let i = 0; i < keys.length; i++) {
+          const k = keys[i];
+          const r = auditSingleLocator(k, locators[k], opts);
+          results[k] = r;
+          summary.total++;
+          summary[r.status] = (summary[r.status] || 0) + 1;
         }
       }
+      return { epochId, summary, results };
     }
 
-    // Priority 5: text_bounds
-    if (candFp.text) {
-      candidates.push({ type: 'text_bounds', text: candFp.text, match: 'exact', leaf_only: true, tag });
+    function aim(locators, opts) {
+      return audit(locators, Object.assign({}, opts, { includeRect: true }));
     }
-
-    // Live DOM identity check: matches.length === 1 && matches[0] === targetEl
-    for (let i = 0; i < candidates.length; i++) {
-      const prim = Object.assign({}, candidates[i]);
-      if (rootHint) prim.root_hint = rootHint;
-      const matches = resolvePrimitive(prim, { root_hint: rootHint });
-      if (matches.length === 1 && matches[0] === targetEl) {
-        return { locator: prim, verified_unique: true };
-      }
-    }
-
-    return null;
-  }
-
-  function collectTextSpecLangs(textSpec, set) {
-    if (!textSpec || typeof textSpec !== 'object' || textSpec.pattern) return;
-    const keys = Object.keys(textSpec);
-    for (let i = 0; i < keys.length; i++) {
-      if (keys[i] === '_default') continue;
-      const b = baseLang(keys[i]);
-      if (b) set.add(b);
-    }
-  }
-
-  function isLocaleMissingFromSpec(spec, docLang) {
-    const dl = baseLang(docLang);
-    if (!dl) return false;
-    const fpLang = spec.fingerprint && spec.fingerprint.lang ? baseLang(spec.fingerprint.lang) : '';
-    const knownLangs = new Set();
-    if (fpLang) knownLangs.add(fpLang);
-    collectTextSpecLangs(spec.i18n, knownLangs);
-    if (spec.primary) {
-      collectTextSpecLangs(spec.primary.name, knownLangs);
-      collectTextSpecLangs(spec.primary.text, knownLangs);
-      if (spec.primary.anchor) {
-        collectTextSpecLangs(spec.primary.anchor.text, knownLangs);
-        collectTextSpecLangs(spec.primary.anchor.i18n, knownLangs);
-      }
-      if (spec.primary.target) {
-        collectTextSpecLangs(spec.primary.target.name, knownLangs);
-        collectTextSpecLangs(spec.primary.target.text, knownLangs);
-      }
-    }
-    if (knownLangs.size === 0) return false;
-    return !knownLangs.has(dl);
-  }
-
-  function serializeViewportRect(rect) {
-    if (!rect || typeof rect !== 'object') return rect;
-    const rawFrames = Array.isArray(rect.frames) ? rect.frames : [];
-    const safeFrames = rawFrames.map((fe) => {
-      if (typeof fe === 'string') return fe;
-      const tag = getTag(fe) || 'iframe';
-      const id = getAttr(fe, 'id');
-      const name = getAttr(fe, 'name');
-      return id ? tag + '#' + id : name ? tag + '[name="' + name + '"]' : tag;
-    });
-    return {
-      left: rect.left,
-      top: rect.top,
-      right: rect.right,
-      bottom: rect.bottom,
-      width: rect.width,
-      height: rect.height,
-      x: rect.x,
-      y: rect.y,
-      inView: rect.inView,
-      frames: safeFrames,
-      hasBox: rect.hasBox,
-    };
-  }
-
-  function auditSingleLocator(name, spec, opts) {
-    const options = opts || {};
-    const resolved = resolveLocator(spec, options);
-    if (resolved.found) {
-      const okRes = {
-        name,
-        status: 'ok',
-        match_level: resolved.match_level,
-        source: resolved.source,
-        ref: resolved.ref,
-        matches_count: resolved.matches.length,
-      };
-      if (options.includeRect && resolved.el) {
-        okRes.rect = serializeViewportRect(getViewportRect(resolved.el));
-      }
-      return okRes;
-    }
-
-    // Replay isolation: never silently heal when selfHeal === false
-    if (options.selfHeal === false) {
-      return {
-        name,
-        status: 'broken',
-        match_level: null,
-        reason: 'self_heal_disabled',
-      };
-    }
-
-    if (!spec.fingerprint) {
-      return {
-        name,
-        status: 'broken',
-        match_level: null,
-        reason: 'missing_fingerprint',
-      };
-    }
-
-    const rootHint = spec.root_hint || options.root_hint;
-    let roots = resolveRoots(rootHint);
-    if (!roots.length) roots = [global.document];
-    const styleCache = new Map();
-
-    // Gather candidate elements
-    const entries = [];
-    const seenEl = new Set();
-    for (let r = 0; r < roots.length; r++) {
-      const list = collectComposedElements(roots[r], { includeFrames: true });
-      for (let i = 0; i < list.length; i++) {
-        const el = list[i].el;
-        if (seenEl.has(el)) continue;
-        if (!isElementVisible(el, styleCache)) continue;
-        seenEl.add(el);
-        entries.push(el);
-      }
-    }
-
-    const docLang = getDocLang(global.document);
-    const crossLocale =
-      options.mode === 'cross_locale' || (options.mode !== 'normal' && isLocaleMissingFromSpec(spec, docLang));
-    const mode = crossLocale ? 'cross_locale' : 'normal';
-    const threshold = crossLocale ? 0.78 : 0.65;
-    const minMargin = crossLocale ? 0.10 : 0.08;
-
-    const savedInOverlay = hasOverlayAncestor(spec.fingerprint.ancestorSig);
-    const scored = [];
-    for (let i = 0; i < entries.length; i++) {
-      const el = entries[i];
-      const candFp = fingerprint(el);
-      if (!candFp) continue;
-      if (isCandidateRejected(el, candFp, spec.rejected)) continue;
-      // Overlay layer boundary: an unopened popover/modal/menu locator must never cross-heal onto page chrome.
-      if (savedInOverlay && !hasOverlayAncestor(candFp.ancestorSig)) continue;
-      // Fast structural pre-filter: must share either tag or role or stable attr to avoid noise
-      const s = scoreCandidate(spec.fingerprint, candFp, { mode });
-      scored.push({ el, fp: candFp, score: s.score, activeWeight: s.activeWeight, breakdown: s.breakdown });
-    }
-
-    scored.sort((a, b) => b.score - a.score);
-    if (!scored.length) {
-      return { name, status: 'broken', match_level: null, heal_mode: mode, reason: 'no_candidates' };
-    }
-
-    const top1 = scored[0];
-    const top2 = scored[1] || null;
-    const margin = top2 ? Number((top1.score - top2.score).toFixed(4)) : 1.0;
-
-    if (top1.score < threshold) {
-      return {
-        name,
-        status: 'broken',
-        match_level: null,
-        heal_mode: mode,
-        top_score: top1.score,
-        threshold,
-        margin,
-        reason: 'below_threshold',
-      };
-    }
-
-    if (top2 && margin < minMargin) {
-      return {
-        name,
-        status: 'broken',
-        match_level: null,
-        heal_mode: mode,
-        top_score: top1.score,
-        second_score: top2.score,
-        margin,
-        min_margin: minMargin,
-        reason: 'ambiguous_margin',
-      };
-    }
-
-    const synthesized = synthesizeVerifiedLocator(top1.el, top1.fp, rootHint);
-    if (!synthesized || !synthesized.verified_unique) {
-      return {
-        name,
-        status: 'broken',
-        match_level: null,
-        heal_mode: mode,
-        top_score: top1.score,
-        margin,
-        reason: 'identity_check_failed',
-      };
-    }
-
-    const res = {
-      name,
-      status: 'healed',
-      match_level: 'reidentified',
-      heal_mode: mode,
-      score: top1.score,
-      margin,
-      verified_unique: true,
-      ref: assignRef(top1.el),
-      candidate_locator: synthesized.locator,
-      candidate_signature: candidateSignature(top1.fp),
-      candidate_fingerprint: top1.fp,
-      el_summary: {
-        tag: top1.fp.tag,
-        role: top1.fp.role,
-        text: top1.fp.text,
-        ariaName: top1.fp.ariaName,
-      },
-    };
-    if (options.includeRect) {
-      res.rect = serializeViewportRect(getViewportRect(top1.el));
-    }
-    if (crossLocale && docLang && (top1.fp.ariaName || top1.fp.text)) {
-      res.locale_hint = {
-        lang: baseLang(docLang) || docLang,
-        label: top1.fp.ariaName || top1.fp.text,
-      };
-    }
-    return res;
-  }
-
-  function audit(locators, opts) {
-    const results = {};
-    const summary = { total: 0, ok: 0, healed: 0, broken: 0 };
-    if (Array.isArray(locators)) {
-      for (let i = 0; i < locators.length; i++) {
-        const key = locators[i].id || locators[i].name || 'loc_' + i;
-        const r = auditSingleLocator(key, locators[i], opts);
-        results[key] = r;
-        summary.total++;
-        summary[r.status] = (summary[r.status] || 0) + 1;
-      }
-    } else if (locators && typeof locators === 'object') {
-      const keys = Object.keys(locators);
-      for (let i = 0; i < keys.length; i++) {
-        const k = keys[i];
-        const r = auditSingleLocator(k, locators[k], opts);
-        results[k] = r;
-        summary.total++;
-        summary[r.status] = (summary[r.status] || 0) + 1;
-      }
-    }
-    return { epochId, summary, results };
-  }
-
-  function aim(locators, opts) {
-    return audit(locators, Object.assign({}, opts, { includeRect: true }));
-  }
 
   // ── 11. Generic Page Interaction Atoms (all support { withDiff: true }) ───
   let readOnlyMode = false;
@@ -4327,221 +3549,7 @@
     return maybeAttachDiff({ ok: true, count: items.length, items }, options);
   }
 
-  // ── 12. W3C WebMCP Probe & Safe Execution ─────────────────────────────────
-  function synthesizeFormInputSchema(formEl) {
-    const properties = {};
-    const required = [];
-    const controls = queryAllInRoot(formEl, 'input, select, textarea');
-
-    for (let i = 0; i < controls.length; i++) {
-      const ctrl = controls[i];
-      const tag = getTag(ctrl);
-      const name = getAttr(ctrl, 'name');
-      if (!name) continue;
-      const type = tag === 'input' ? (getAttr(ctrl, 'type') || 'text').toLowerCase() : tag;
-      if (type === 'submit' || type === 'button' || type === 'reset' || type === 'hidden') continue;
-
-      let schemaType = 'string';
-      if (type === 'number' || type === 'range') schemaType = 'number';
-      else if (type === 'checkbox') schemaType = 'boolean';
-
-      const desc =
-        cleanText(getAttr(ctrl, 'toolparamdescription') || '') ||
-        computeAccessibleName(ctrl, computeRole(ctrl), new Map()) ||
-        name;
-
-      const prop = {
-        type: schemaType,
-        description: desc.slice(0, WEBMCP_DESC_CAP),
-      };
-
-      if (tag === 'select') {
-        const opts = domGet(ctrl, 'options') || domCall(ctrl, 'querySelectorAll', 'option') || [];
-        const enumVals = [];
-        for (let o = 0; o < opts.length && enumVals.length < 50; o++) {
-          const v = domGet(opts[o], 'value');
-          if (v !== undefined && v !== '') enumVals.push(String(v));
-        }
-        if (enumVals.length) prop.enum = enumVals;
-      }
-      const min = getAttr(ctrl, 'min');
-      const max = getAttr(ctrl, 'max');
-      if (schemaType === 'number') {
-        if (min !== null && !Number.isNaN(Number(min))) prop.minimum = Number(min);
-        if (max !== null && !Number.isNaN(Number(max))) prop.maximum = Number(max);
-      }
-
-      properties[name] = prop;
-      if (domGet(ctrl, 'required') || hasAttr(ctrl, 'required')) {
-        if (required.indexOf(name) === -1) required.push(name);
-      }
-    }
-
-    const schema = {
-      type: 'object',
-      properties,
-      additionalProperties: false,
-    };
-    if (required.length) schema.required = required;
-    return schema;
-  }
-
-  function sniffDeclarativeWebMCPForms(roots) {
-    const forms = [];
-    const seen = new Set();
-    for (let r = 0; r < roots.length; r++) {
-      const matched = queryAllInRoot(roots[r], 'form[toolname]');
-      for (let i = 0; i < matched.length; i++) {
-        const f = matched[i];
-        if (seen.has(f)) continue;
-        seen.add(f);
-        const toolname = cleanText(getAttr(f, 'toolname') || '');
-        if (!toolname) continue;
-        forms.push({
-          name: toolname.slice(0, 128),
-          description: cleanText(getAttr(f, 'tooldescription') || '').slice(0, WEBMCP_DESC_CAP),
-          autosubmit: hasAttr(f, 'toolautosubmit'),
-          ref: assignRef(f),
-          inputSchema: synthesizeFormInputSchema(f),
-        });
-      }
-    }
-    return forms;
-  }
-
-  function sanitizeWebMCPTool(tool) {
-    const ann = tool.annotations || {};
-    return {
-      name: String(tool.name || '').slice(0, 128),
-      title: String(tool.title || '').slice(0, WEBMCP_TITLE_CAP),
-      description: String(tool.description || '').slice(0, WEBMCP_DESC_CAP),
-      origin: tool.origin || (global.location ? global.location.origin : ''),
-      inputSchema: tool.inputSchema || null,
-      outputSchema: tool.outputSchema || null,
-      annotations: {
-        readOnlyHint: Boolean(ann.readOnlyHint),
-        untrustedContentHint: Boolean(ann.untrustedContentHint),
-        consequentialHint: Boolean(ann.consequentialHint),
-        debugging: Boolean(ann.debugging),
-      },
-    };
-  }
-
-  function getDocumentModelContext(doc) {
-    if (!doc) return null;
-    // Strictly document.modelContext (NEVER navigator.modelContext).
-    // Support both prototype getter (native Blink) and own property (polyfill), while blocking Element DOM clobbering.
-    const protoMc = domGet(doc, 'modelContext');
-    const rawMc = protoMc || doc.modelContext;
-    if (!rawMc || typeof rawMc !== 'object' || isElementNode(rawMc)) return null;
-    if (typeof rawMc.getTools !== 'function') return null;
-    return rawMc;
-  }
-
-  async function probeWebMCP(opts) {
-    const options = opts || {};
-    const doc = global.document;
-    const currentOrigin = global.location ? global.location.origin : '';
-    const imperative = [];
-    const filteredOut = [];
-
-    const mc = getDocumentModelContext(doc);
-    if (mc) {
-      const rawTools = await mc.getTools();
-      if (Array.isArray(rawTools)) {
-        for (let i = 0; i < rawTools.length; i++) {
-          const t = rawTools[i];
-          if (!t || !t.name) continue;
-          // Origin equality guard
-          if (t.origin && currentOrigin && t.origin !== currentOrigin) {
-            filteredOut.push({ name: t.name, reason: 'origin_mismatch' });
-            continue;
-          }
-          // Default filter debugging: true
-          if (t.annotations && t.annotations.debugging === true && !options.includeDebugging) {
-            filteredOut.push({ name: t.name, reason: 'debugging_filtered' });
-            continue;
-          }
-          imperative.push(sanitizeWebMCPTool(t));
-        }
-      }
-    }
-
-    const declarative = sniffDeclarativeWebMCPForms(resolveRoots(options.root_hint));
-
-    return {
-      available: imperative.length > 0 || declarative.length > 0,
-      hasModelContext: Boolean(mc && typeof mc.getTools === 'function'),
-      imperative,
-      declarative,
-      filteredOut,
-    };
-  }
-
-  async function executeWebMCP(toolName, args, opts) {
-    const options = opts || {};
-    const doc = global.document;
-    const mc = getDocumentModelContext(doc);
-    if (!mc || typeof mc.executeTool !== 'function') {
-      return { ok: false, error: { code: 'EMPTY_RESULT', message: 'document.modelContext is unavailable' } };
-    }
-
-    // Always obtain a fresh Tool snapshot — NEVER cache across toolchange/navigation
-    const tools = await mc.getTools();
-    const currentOrigin = global.location ? global.location.origin : '';
-    const target = Array.isArray(tools) ? tools.find((t) => t && t.name === toolName) : null;
-    if (!target) {
-      return { ok: false, error: { code: 'EMPTY_RESULT', message: 'WebMCP tool not found: ' + toolName } };
-    }
-    if (target.origin && currentOrigin && target.origin !== currentOrigin) {
-      return {
-        ok: false,
-        error: { code: 'SECURITY_BLOCK', message: 'WebMCP tool origin mismatch: ' + target.origin },
-      };
-    }
-    if (target.annotations && target.annotations.debugging === true && !options.includeDebugging) {
-      return {
-        ok: false,
-        error: { code: 'SECURITY_BLOCK', message: 'Refusing to execute debugging WebMCP tool without opt-in' },
-      };
-    }
-
-    try {
-      const execOpts = options.signal ? { signal: options.signal } : {};
-      const rawDomString = await mc.executeTool(target, args || {}, execOpts);
-      let parsed = rawDomString;
-      let parsedJson = false;
-      if (typeof rawDomString === 'string') {
-        try {
-          parsed = JSON.parse(rawDomString);
-          parsedJson = true;
-        } catch (_) {
-          parsed = rawDomString;
-        }
-      }
-      const ann = sanitizeWebMCPTool(target).annotations;
-      return {
-        ok: true,
-        strategy_used: 'webmcp_native',
-        tool: target.name,
-        parsedJson,
-        untrustedContent: ann.untrustedContentHint,
-        annotations: ann,
-        result: parsed,
-      };
-    } catch (err) {
-      return {
-        ok: false,
-        error: {
-          code: 'EVAL_ERROR',
-          message: err && err.message ? err.message : String(err),
-          body_head: String(err && err.stack ? err.stack : err).slice(0, 240),
-        },
-      };
-    }
-  }
-
-  // ── 13. Visual Ref Overlay (Set-of-Marks Hybrid Vision Fallback) ──────────
+  // ── 12. Visual Ref Overlay (Set-of-Marks Hybrid Vision Fallback) ──────────
   const VISUAL_OVERLAY_ID = '__gps_visual_ref_overlay';
   const OVERLAY_PALETTE = [
     { stroke: '#e11d48', fill: 'rgba(225,29,72,0.08)' },
@@ -5006,9 +4014,7 @@
     netTapStart,
     netTapStop,
     netTapDump,
-    // 0-Token Fingerprinting & Self-Healing
-    fingerprint,
-    scoreCandidate,
+    // Deterministic Audit & Aim
     audit,
     aim,
     isHashClass,
@@ -5041,9 +4047,6 @@
     waitEnabled,
     settle,
     probeFloatingFeedback,
-    // W3C WebMCP
-    probeWebMCP,
-    executeWebMCP,
   };
 
   // Mount non-enumerably so Object.keys(window) / for..in scans do not expose __gps

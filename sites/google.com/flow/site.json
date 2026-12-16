@@ -88,6 +88,5 @@
       "description": "Read-only DOM extraction of project canvas assets (image tiles, video thumbnails, edit links), active settings summary, credit preview, and asset_edit metadata.",
       "status": "verified"
     }
-  ],
-  "updated_at": "2026-12-14T15:30:00Z"
+  ]
 }

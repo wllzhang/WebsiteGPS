@@ -5,7 +5,6 @@
   "title": "Bilibili Creator Center Home",
   "description": "Verified Bilibili Creator Center home overview (/platform/home) hosting header identity anchor (.cc-header), metric overview cards (.data-card), sidebar navigation, live 热门活动 (.notice-txt), and 创作激励 entries.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://member.bilibili.com/platform/home"
   ],
@@ -30,44 +29,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "cc-header"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "bcc-iconfont",
-        "siblingIndex": 0,
-        "siblingCount": 4,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "risk-captcha-adapt-pc",
-              "risk-captcha-adapt"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "app_wrap"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0,
-          "y": 0,
-          "w": 0.9834,
-          "h": 0.0985
-        }
-      }
+      "status": "verified"
     },
     "overview_panel": {
       "description": "Home dashboard metric overview card panel (.data-card) summarizing fans, views, likes, coins, and daily deltas.",
@@ -79,71 +41,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "data-card"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "icon-filter",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "risk-captcha-adapt-pc",
-              "risk-captcha-adapt"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "app_wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "root",
-            "semanticClasses": [
-              "ct-root"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "cc-body",
-            "semanticClasses": [
-              "cc-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "home-wrap",
-              "cc-content-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-wrap"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2411,
-          "y": 0.5254,
-          "w": 0.8688,
-          "h": 0.7027
-        }
-      }
+      "status": "verified"
     },
     "sidebar_nav": {
       "description": "Left creator sidebar navigation list (ul.nav-wrp).",
@@ -155,77 +53,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "ul",
-        "role": "list",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "nav-wrp"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "menu-icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "cc-nav_wrap",
-            "semanticClasses": [
-              "cc-nav-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "cc-nav"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-mask"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-offset"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0,
-          "y": 0.2315,
-          "w": 0.1773,
-          "h": 1
-        }
-      }
+      "status": "verified"
     },
     "hot_activity_entry": {
       "description": "Top-level live 热门活动 (.notice-txt) activity banner/entry replacing legacy 有奖征稿 label.",
@@ -257,80 +85,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "notice-txt"
-        ],
-        "text": "热门活动",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "app_wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "root",
-            "semanticClasses": [
-              "ct-root"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "cc-body",
-            "semanticClasses": [
-              "cc-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "home-wrap",
-              "cc-content-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "notice_box"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "notice_wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "notice_title"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.8466,
-          "y": 0.151,
-          "w": 0.0567,
-          "h": 0.0328
-        }
-      }
+      "status": "verified"
     },
     "creator_incentive_entry": {
       "description": "Sidebar 创作激励 entry (.bcc-nav-slider-item__wrap.group-item) exposing creator monetization and incentive programs.",
@@ -362,74 +117,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "bcc-nav-slider-item__wrap",
-          "group-item"
-        ],
-        "text": "创作激励",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 12,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-offset"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "nav-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "slider-bar-wrap",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "bccNavSliderMenu-wrap",
-              "slider-bar"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "bcc-nav-slider-sub-menu__wrap",
-              "bar-item"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "bcc-nav-slider-sub-menu__group"
-            ]
-          }
-        ]
-      }
+      "status": "verified"
     },
     "fans_total_label": {
       "description": "Static 粉丝总数 metric label inside home overview cards.",
@@ -450,78 +138,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "span",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "粉丝总数",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "cc-body",
-            "semanticClasses": [
-              "cc-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "home-wrap",
-              "cc-content-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-card"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-right"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "fan-overview"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "fan-item"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "fan-label"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.8785,
-          "y": 0.6141,
-          "w": 0.0496,
-          "h": 0.0328
-        }
-      }
+      "status": "verified"
     },
     "views_metric_label": {
       "description": "Static 播放量 metric card title (.data-card-name) on home overview.",
@@ -552,84 +169,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "data-card-name"
-        ],
-        "text": "播放量",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "icon-dc-play",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-card"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "section",
-              "video",
-              "clearfix"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "section-row",
-              "first",
-              "bcc-row"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "bcc-col",
-              "bcc-col-8"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-card",
-              "ct-info-card"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-card-detail"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-card-top"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2766,
-          "y": 0.7665,
-          "w": 0.0666,
-          "h": 0.0366
-        }
-      }
+      "status": "verified"
     },
     "video_data_tab": {
       "description": "视频数据 overview tab (a.data-tab) switching home summary to video metrics.",
@@ -661,81 +201,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "a",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "data-tab"
-        ],
-        "text": "视频数据",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "cc-body",
-            "semanticClasses": [
-              "cc-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "home-wrap",
-              "cc-content-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-wrap"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-card"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "data-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "tab",
-              "header"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "left-block"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "navs"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2624,
-          "y": 0.5744,
-          "w": 0.0567,
-          "h": 0.0328
-        }
-      }
+      "status": "verified"
     },
     "nav_home_item": {
       "description": "Sidebar 首页 navigation item.",
@@ -767,79 +233,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "bcc-nav-slider-sub-menu__wrap",
-          "bar-item"
-        ],
-        "text": "首页",
-        "ariaName": "首页",
-        "anchorLabel": "",
-        "iconSig": "menu-icon",
-        "siblingIndex": 0,
-        "siblingCount": 13,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-mask"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-offset"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "nav-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "slider-bar-wrap",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "bccNavSliderMenu-wrap",
-              "slider-bar"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0,
-          "y": 0.2315,
-          "w": 0.1773,
-          "h": 0.0755
-        }
-      }
+      "status": "verified"
     },
     "nav_content_manage": {
       "description": "Sidebar 内容管理 menu group.",
@@ -861,80 +255,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "bcc-nav-slider-sub-menu"
-        ],
-        "text": "内容管理",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "menu-icon",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-mask"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-offset"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "nav-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "slider-bar-wrap",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "bccNavSliderMenu-wrap",
-              "slider-bar"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "upload-manager",
-            "semanticClasses": [
-              "bcc-nav-slider-sub-menu__wrap",
-              "bar-item"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0,
-          "y": 0.3071,
-          "w": 0.1773,
-          "h": 0.0755
-        }
-      }
+      "status": "verified"
     },
     "nav_data_center": {
       "description": "Sidebar 数据中心 menu group.",
@@ -956,80 +277,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "bcc-nav-slider-sub-menu"
-        ],
-        "text": "数据中心",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "menu-icon",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-mask"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-offset"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "nav-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "slider-bar-wrap",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "bccNavSliderMenu-wrap",
-              "slider-bar"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "data-up",
-            "semanticClasses": [
-              "bcc-nav-slider-sub-menu__wrap",
-              "bar-item"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0,
-          "y": 0.3826,
-          "w": 0.1773,
-          "h": 0.0755
-        }
-      }
+      "status": "verified"
     },
     "nav_interact_manage": {
       "description": "Sidebar 互动管理 menu group.",
@@ -1051,79 +299,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "bcc-nav-slider-sub-menu"
-        ],
-        "text": "互动管理",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "menu-icon",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-mask"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-offset"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content-wrapper"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "simplebar-content"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "nav-wrp"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "slider-bar-wrap",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "bccNavSliderMenu-wrap",
-              "slider-bar"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "bcc-nav-slider-sub-menu__wrap",
-              "bar-item"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0,
-          "y": 0.5336,
-          "w": 0.1773,
-          "h": 0.0755
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T12:30:00Z"

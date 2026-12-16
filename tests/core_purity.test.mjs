@@ -264,7 +264,7 @@ function escapeRe(str) {
 }
 
 describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / locale_region / multi_locale)', () => {
-  it('enforces zero hardcoded website domains in core/ (except matcher.mjs qq.com DNS suffix rule)', () => {
+  it('enforces zero hardcoded website domains in core/ (strict zero exceptions)', () => {
     const coreFiles = fs
       .readdirSync(CORE_DIR, { withFileTypes: true })
       .filter((e) => e.isFile() && /\.(?:m?js)$/.test(e.name))
@@ -289,10 +289,6 @@ describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / l
         if (!line.trim()) continue;
         for (const { domain, re } of domainPatterns) {
           if (!re.test(line)) continue;
-          // Documented sole DNS multi-part platform root-domain splitting exception in core/matcher.mjs
-          if (file === 'matcher.mjs' && domain === 'qq.com' && /^\s*'qq\.com',?\s*$/.test(line)) {
-            continue;
-          }
           violations.push(`core/${file}:${i + 1} matched site domain "${domain}" -> ${line.trim()}`);
         }
       }
@@ -303,6 +299,47 @@ describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / l
       [],
       `Core purity violation: hardcoded site domain(s) found in core/.\n` +
         `Move site-specific metadata into sites/<domain>/site.json (dom_hints / locale_region / multi_locale) — NEVER hardcode site domains in core/.\n` +
+        violations.join('\n')
+    );
+  });
+
+  it('enforces zero heuristic self-healing weights or WebMCP bloat in core/', () => {
+    const coreFiles = fs
+      .readdirSync(CORE_DIR, { withFileTypes: true })
+      .filter((e) => e.isFile() && /\.(?:m?js)$/.test(e.name))
+      .map((e) => e.name)
+      .sort();
+
+    const forbiddenSymbols = [
+      'scoreCandidate',
+      'ancestorLCSSimilarity',
+      'synthesizeVerifiedLocator',
+      'selfHeal',
+      'probeWebMCP',
+      'executeWebMCP',
+    ];
+
+    const violations = [];
+    for (const file of coreFiles) {
+      const fullPath = path.join(CORE_DIR, file);
+      const stripped = stripJsCommentsPreserveLines(fs.readFileSync(fullPath, 'utf8'));
+      const lines = stripped.split(/\r?\n/);
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line.trim()) continue;
+        for (const sym of forbiddenSymbols) {
+          if (new RegExp(`\\b${sym}\\b`).test(line)) {
+            violations.push(`core/${file}:${i + 1} contains forbidden heuristic/WebMCP symbol "${sym}" -> ${line.trim()}`);
+          }
+        }
+      }
+    }
+
+    assert.deepEqual(
+      violations,
+      [],
+      `Core purity violation: forbidden heuristic self-healing or WebMCP symbol found in core/.\n` +
         violations.join('\n')
     );
   });
@@ -435,10 +472,13 @@ describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / l
     assert.equal(fanqieBundle.localeRegion, 'cn');
     assert.ok(fanqieBundle.domHints && fanqieBundle.domHints.aria_hidden_visible_wrappers.includes('byte-modal-wrapper'));
 
-    const githubBundle = await loadSiteBundle('github.com', 'read_repo_meta', { home: REPO_ROOT });
-    assert.equal(githubBundle.localeRegion, 'global');
-    assert.equal(githubBundle.multiLocale, true);
-    assert.equal(githubBundle.domHints, null, 'standard W3C site must not carry unnecessary dom_hints');
+    const zhihuBundle = await loadSiteBundle('zhihu.com', 'read_question_or_article', { home: REPO_ROOT });
+    assert.equal(zhihuBundle.localeRegion, 'cn');
+    assert.equal(zhihuBundle.domHints, null, 'standard W3C site must not carry unnecessary dom_hints');
+
+    const flowBundle = await loadSiteBundle('google.com/flow', 'inspect_project', { home: REPO_ROOT });
+    assert.equal(flowBundle.localeRegion, 'global');
+    assert.equal(flowBundle.multiLocale, true);
 
     // 2. getRadarSource({ minify: true, domHints }) auto-configures window.__gps on eval
     const srcWithHints = getRadarSource({ minify: true, domHints: fanqieBundle.domHints });
@@ -454,7 +494,7 @@ describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / l
       w.close();
     }
 
-    // 3. injectDomRadar auto-configures dom_hints via explicit domHints AND via page.url() registry lookup
+    // 3. injectDomRadar auto-configures dom_hints via page.url() scanning sites/**/site.json (no registry.json)
     const configuredPayloads = [];
     const mockPage = {
       _hasGps: false,
@@ -480,25 +520,20 @@ describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / l
     assert.equal(configuredPayloads.length, 1);
     assert.ok(configuredPayloads[0].aria_hidden_visible_wrappers.includes('byte-modal-wrapper'));
 
-    // Standard W3C site URL does NOT call configure()
+    // Site without dom_hints does NOT call configure()
     configuredPayloads.length = 0;
-    mockPage.url = async () => 'https://github.com/nodejs/node';
+    mockPage.url = async () => 'https://www.zhihu.com/question/123';
     const stdRes = await injectDomRadar(mockPage, REPO_ROOT);
     assert.deepEqual(stdRes, { injected: false, reused: true });
     assert.equal(configuredPayloads.length, 0);
 
-    // 4. CLI match & radar --site propagate dom_hints cleanly
-    const cliMatch = runCli(['match', 'https://fanqienovel.com/main/writer/publish-short/123', '--sites-dir', SITES_DIR]);
-    assert.equal(cliMatch.exitCode, 0);
-    assert.equal(cliMatch.envelope.data.site.locale_region, 'cn');
-    assert.ok(cliMatch.envelope.data.site.dom_hints.overlay_containers.includes('byte-modal'));
-
+    // 4. CLI radar --site propagates dom_hints cleanly
     const cliRadarSite = runCli(['radar', '--print', '--minify', '--site', 'google.com/flow', '--sites-dir', SITES_DIR]);
     assert.equal(cliRadarSite.exitCode, 0);
     assert.ok(cliRadarSite.envelope.data.dom_hints.overlay_containers.includes('cdk-overlay'));
     assert.ok(cliRadarSite.envelope.data.script.includes('cdk-overlay'));
 
-    // 5. env_guard resolves region strictly from metadata/registry (zero hardcoded domain guessing)
+    // 5. env_guard resolves region strictly from metadata/site list (zero hardcoded domain guessing)
     const baseSignals = {
       url: 'https://creator.douyin.com/creator-micro/content/upload',
       engine: 'chromium',
@@ -518,16 +553,16 @@ describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / l
       hardwareConcurrency: 8,
     };
     const noMetaRes = evaluateEnvSignals(baseSignals, { env: { HTTPS_PROXY: 'http://127.0.0.1:7890' } });
-    assert.equal(noMetaRes.region, 'global', 'without metadata/registry, env_guard must NOT guess region from hardcoded domain tables');
+    assert.equal(noMetaRes.region, 'global', 'without metadata, env_guard must NOT guess region from hardcoded domain tables');
     assert.equal(noMetaRes.findings.some((f) => f.code === 'LOCALE_REGION_MISMATCH'), false);
 
-    const reg = JSON.parse(fs.readFileSync(path.join(SITES_DIR, 'registry.json'), 'utf8'));
-    const withRegRes = evaluateEnvSignals(baseSignals, { registry: reg, env: { HTTPS_PROXY: 'http://127.0.0.1:7890' } });
-    assert.equal(withRegRes.region, 'cn');
-    assert.ok(withRegRes.findings.some((f) => f.code === 'LOCALE_REGION_MISMATCH'));
-    assert.ok(withRegRes.findings.some((f) => f.code === 'CN_REGION_PROXY_ENV'));
+    const douyinSite = JSON.parse(fs.readFileSync(path.join(SITES_DIR, 'douyin.com', 'creator', 'site.json'), 'utf8'));
+    const withMetaRes = evaluateEnvSignals(baseSignals, { siteMeta: douyinSite, env: { HTTPS_PROXY: 'http://127.0.0.1:7890' } });
+    assert.equal(withMetaRes.region, 'cn');
+    assert.ok(withMetaRes.findings.some((f) => f.code === 'LOCALE_REGION_MISMATCH'));
+    assert.ok(withMetaRes.findings.some((f) => f.code === 'CN_REGION_PROXY_ENV'));
 
-    // runPageEnvCheck automatically loads registry.json from gpsHome for site region resolution
+    // runPageEnvCheck automatically loads site metadata from sites/**/site.json for site region resolution
     const envMockPage = {
       async cdp(method, params) {
         if (method === 'Runtime.evaluate' && params.returnByValue) {

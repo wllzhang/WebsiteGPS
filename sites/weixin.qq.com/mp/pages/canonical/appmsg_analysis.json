@@ -5,7 +5,6 @@
   "title": "WeChat MP Content Analysis (Appmsg Analysis)",
   "description": "Verified WeChat Official Account content analysis page (/misc/appmsganalysis) hosting #js_mp_main_content, .weui-desktop-tab.content_tab_analysis tabs, .weui-desktop-tag traffic source filters, and .js_msg_trend_chart charts.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://mp.weixin.qq.com/misc/appmsganalysis"
   ],
@@ -38,52 +37,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-layout__main"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "icon-svg-common-ask",
-        "siblingIndex": 3,
-        "siblingCount": 4,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "zh_CN",
-              "weui-desktop-page_base"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "body",
-            "semanticClasses": [
-              "mp-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_container_box",
-            "semanticClasses": [
-              "weui-desktop-layout",
-              "weui-desktop-layout_global"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.1787,
-          "y": 0.0508,
-          "w": 0.8163,
-          "h": 1
-        }
-      }
+      "status": "verified"
     },
     "analysis_heading": {
       "description": "Page heading 内容分析 (h1.weui-desktop-block__title).",
@@ -114,81 +68,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "h1",
-        "role": "heading",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-block__title"
-        ],
-        "text": "内容分析",
-        "ariaName": "内容分析",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "body",
-            "semanticClasses": [
-              "mp-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_container_box",
-            "semanticClasses": [
-              "weui-desktop-layout",
-              "weui-desktop-layout_global"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_mp_main_content",
-            "semanticClasses": [
-              "weui-desktop-layout__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__area"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__header"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2195,
-          "y": 0.0508,
-          "w": 0.7347,
-          "h": 0.0641
-        }
-      }
+      "status": "verified"
     },
     "analysis_tabs": {
       "description": "Content analysis tab strip (.weui-desktop-tab.content_tab_analysis).",
@@ -200,82 +80,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-tab",
-          "content_tab_analysis",
-          "weui-desktop-tab_title"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "js_container_box",
-            "semanticClasses": [
-              "weui-desktop-layout",
-              "weui-desktop-layout_global"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_mp_main_content",
-            "semanticClasses": [
-              "weui-desktop-layout__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__area"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__header"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__header__append-in"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2195,
-          "y": 0.1519,
-          "w": 0.7347,
-          "h": 0.0523
-        }
-      }
+      "status": "verified"
     },
     "all_tab_nav": {
       "description": "Active 全部 tab item inside content analysis (li.weui-desktop-tab__nav).",
@@ -307,79 +112,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "listitem",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-tab__nav",
-          "weui-desktop-tab__nav_current"
-        ],
-        "text": "全部",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__header"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__header__append-in"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-tab",
-              "weui-desktop-tab_simple"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-tab__navs"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-tab__navs__inner"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2195,
-          "y": 0.2043,
-          "w": 0.0399,
-          "h": 0.0555
-        }
-      }
+      "status": "verified"
     },
     "source_chart": {
       "description": "Message read-trend and source distribution chart wrapper (.js_msg_trend_chart).",
@@ -391,76 +124,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "js_msg_trend_chart",
-          "js_msg_trend_chart_0"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "weui-desktop-table"
-            ]
-          },
-          {
-            "tag": "tbody",
-            "semanticClasses": [
-              "weui-desktop-table__bd"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": [
-              "weui-desktop-table__row_current"
-            ]
-          },
-          {
-            "tag": "td",
-            "semanticClasses": []
-          },
-          {
-            "tag": "table",
-            "semanticClasses": [
-              "weui-desktop-table",
-              "weui-desktop-table__fold-table"
-            ]
-          },
-          {
-            "tag": "tr",
-            "semanticClasses": [
-              "weui-desktop-table__fold-row"
-            ]
-          },
-          {
-            "tag": "td",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-table__fold-context"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2528,
-          "y": 1,
-          "w": 0.6682,
-          "h": 0
-        }
-      }
+      "status": "verified"
     },
     "source_tag_search": {
       "description": "Traffic source tag 搜一搜 (li.weui-desktop-tag).",
@@ -492,78 +156,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "listitem",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-tag"
-        ],
-        "text": "搜一搜",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 6,
-        "siblingCount": 8,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__content"
-            ]
-          },
-          {
-            "tag": "form",
-            "semanticClasses": [
-              "mass_all_filter"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "mass_all_filter_item",
-              "mass_all_filter_tag_item",
-              "weui-desktop-form__control-group"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-form__controls"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-tag__wrp"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-tags"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.8012,
-          "y": 1,
-          "w": 0.0681,
-          "h": 0.0555
-        }
-      }
+      "status": "verified"
     },
     "source_tag_official_msg": {
       "description": "Traffic source tag 公众号消息 (li.weui-desktop-tag).",
@@ -595,78 +188,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "listitem",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-tag"
-        ],
-        "text": "公众号消息",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 8,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__content"
-            ]
-          },
-          {
-            "tag": "form",
-            "semanticClasses": [
-              "mass_all_filter"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "mass_all_filter_item",
-              "mass_all_filter_tag_item",
-              "weui-desktop-form__control-group"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-form__controls"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-tag__wrp"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-tags"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.3957,
-          "y": 1,
-          "w": 0.0914,
-          "h": 0.0555
-        }
-      }
+      "status": "verified"
     },
     "source_tag_profile": {
       "description": "Traffic source tag 公众号主页 (li.weui-desktop-tag).",
@@ -698,78 +220,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "listitem",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-tag"
-        ],
-        "text": "公众号主页",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 5,
-        "siblingCount": 8,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__content"
-            ]
-          },
-          {
-            "tag": "form",
-            "semanticClasses": [
-              "mass_all_filter"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "mass_all_filter_item",
-              "mass_all_filter_tag_item",
-              "weui-desktop-form__control-group"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-form__controls"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-tag__wrp"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-tags"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.7015,
-          "y": 1,
-          "w": 0.0914,
-          "h": 0.0555
-        }
-      }
+      "status": "verified"
     },
     "source_tag_recommend": {
       "description": "Traffic source tag 推荐 (li.weui-desktop-tag).",
@@ -801,78 +252,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "listitem",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-tag"
-        ],
-        "text": "推荐",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 2,
-        "siblingCount": 8,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__content"
-            ]
-          },
-          {
-            "tag": "form",
-            "semanticClasses": [
-              "mass_all_filter"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "mass_all_filter_item",
-              "mass_all_filter_tag_item",
-              "weui-desktop-form__control-group"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-form__controls"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-tag__wrp"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-tags"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.4954,
-          "y": 1,
-          "w": 0.0565,
-          "h": 0.0555
-        }
-      }
+      "status": "verified"
     },
     "source_tag_other": {
       "description": "Traffic source tag 其它 (li.weui-desktop-tag).",
@@ -904,78 +284,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "listitem",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-tag"
-        ],
-        "text": "其它",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 7,
-        "siblingCount": 8,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__content"
-            ]
-          },
-          {
-            "tag": "form",
-            "semanticClasses": [
-              "mass_all_filter"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "mass_all_filter_item",
-              "mass_all_filter_tag_item",
-              "weui-desktop-form__control-group"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-form__controls"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-tag__wrp"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-tags"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.3309,
-          "y": 1,
-          "w": 0.0565,
-          "h": 0.0555
-        }
-      }
+      "status": "verified"
     },
     "source_label_chat": {
       "description": "Traffic source chart legend label 聊天会话.",
@@ -996,68 +305,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "text",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [],
-        "text": "聊天会话",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 12,
-        "siblingCount": 18,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__content"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js-channel-con",
-            "semanticClasses": [
-              "weui-desktop-panel__hd"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "id": "js_channel_chart",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "svg",
-            "semanticClasses": []
-          },
-          {
-            "tag": "g",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.8225,
-          "y": 1,
-          "w": 0.0403,
-          "h": 0.0243
-        }
-      }
+      "status": "verified"
     },
     "total_reads_desc": {
       "description": "Analysis summary subtitle (.weui-desktop-bd__desc).",
@@ -1069,75 +317,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "span",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-bd__desc"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 1,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__area"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-block__content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-panel__hd"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2528,
-          "y": 1,
-          "w": 0.6682,
-          "h": 0.0296
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T12:30:00Z"

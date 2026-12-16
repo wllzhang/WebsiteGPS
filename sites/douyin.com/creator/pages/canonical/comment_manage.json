@@ -5,7 +5,6 @@
   "title": "Douyin Creator Comment Management",
   "description": "Douyin Creator Center comment management page (/creator-micro/interactive/comment) hosting work-selector modal, keyword search, comment list tabpanel, and inline per-comment reply editors.",
   "status": "draft",
-  "verify_count": 0,
   "url_patterns": [
     "https://creator.douyin.com/creator-micro/interactive/comment"
   ],
@@ -29,8 +28,7 @@
             "read",
             "wait"
           ],
-          "status": "draft",
-          "verify_count": 0
+          "status": "draft"
         },
         "work_selector_item": {
           "description": "Selectable work row inside the work-selector modal; locate by title substring on the deepest matching element inside the last [role='dialog'] and scrollIntoView({ block: 'center' }) before clicking.",
@@ -43,8 +41,7 @@
             "read",
             "wait"
           ],
-          "status": "draft",
-          "verify_count": 0
+          "status": "draft"
         }
       }
     }
@@ -79,8 +76,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_tabpanel": {
       "description": "Active comment list tabpanel container (.douyin-creator-interactive-tabs-pane-active).",
@@ -92,8 +88,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "search_comment_input": {
       "description": "Keyword filter input for searching comments (placeholder '搜索评论关键词'); MUST be excluded when locating reply editors.",
@@ -107,8 +102,7 @@
         "focus",
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "top_comment_input": {
       "description": "Top-level new-comment contenteditable box on the current work (placeholder '有爱评论，说点好听的~'). Do NOT confuse with inline per-comment reply editors.",
@@ -120,8 +114,7 @@
         "read",
         "focus"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "comment_reply_trigger": {
       "description": "Per-comment '回复' leaf trigger inside a comment row (walk up <=6 ancestors from target comment text and pick deepest element with trimmed text '回复').",
@@ -139,8 +132,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "expand_replies_trigger": {
       "description": "Expand nested replies link inside a comment thread (查看N条回复) used to verify whether the creator already replied.",
@@ -157,8 +149,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "inline_reply_input": {
       "description": "Inline reply editor mounted below the target comment after clicking comment_reply_trigger; select bottom-most visible editor excluding search_comment_input and top_comment_input.",
@@ -176,8 +167,7 @@
         "fill",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "inline_reply_submit_btn": {
       "description": "Inline reply submit button ('发送') paired with inline_reply_input; select bottom-most visible enabled button (not .douyin-creator-interactive-button-disabled).",
@@ -201,8 +191,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     }
   },
   "updated_at": "2026-12-16T08:15:00Z"

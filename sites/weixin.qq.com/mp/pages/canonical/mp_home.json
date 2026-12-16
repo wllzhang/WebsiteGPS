@@ -5,7 +5,6 @@
   "title": "WeChat MP Console Home Dashboard",
   "description": "Official Account landing root (https://mp.weixin.qq.com/) and home dashboard (/cgi-bin/home) hosting the verified new-creation \"文章\" entry alongside account info (.weui-desktop-account__info), data overview (.weui-desktop-data-overview), and recent publications (.weui-desktop-mass-appmsg).",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://mp.weixin.qq.com/",
     "https://mp.weixin.qq.com/cgi-bin/home"
@@ -69,101 +68,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "new-creation__menu-item"
-        ],
-        "text": "文章",
-        "ariaName": "文章",
-        "anchorLabel": "",
-        "iconSig": "new-creation__icon",
-        "siblingIndex": 1,
-        "siblingCount": 8,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "zh_CN",
-              "weui-desktop-page_base"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "body",
-            "semanticClasses": [
-              "mp-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_container_box",
-            "semanticClasses": [
-              "weui-desktop-layout",
-              "weui-desktop-layout_global"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_mp_main_content",
-            "semanticClasses": [
-              "weui-desktop-layout__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__area"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main_bd_new"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-panel"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-panel__bd"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "new-creation__menu"
-            ]
-          }
-        ],
-        "lang": "",
-        "bboxNorm": {
-          "x": 0.1835,
-          "y": 0.7355,
-          "w": 0.1024,
-          "h": 0.2034
-        }
-      }
+      "status": "verified"
     },
     "account_anchor": {
       "description": "Bottom-left Official Account identity footer (.weui-desktop-account__info) confirming active MP session.",
@@ -175,81 +80,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "button",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-account__info",
-          "weui-desktop-layout__side-menu__footer-item"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "zh_CN",
-              "weui-desktop-page_base"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "body",
-            "semanticClasses": [
-              "mp-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_container_box",
-            "semanticClasses": [
-              "weui-desktop-layout",
-              "weui-desktop-layout_global"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_mp_sidemenu",
-            "semanticClasses": [
-              "weui-desktop-layout__side",
-              "weui-desktop-layout__side-menu"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "js_global_menu",
-              "weui-desktop-layout__side-menu__container",
-              "weui-desktop-layout__side-menu__overflown"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__side-menu__footer"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "mp_account_box"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.0133,
-          "y": 0.8773,
-          "w": 0.1521,
-          "h": 0.0863
-        }
-      }
+      "status": "verified"
     },
     "overview_panel": {
       "description": "Home dashboard account data overview tiles (.weui-desktop-data-overview) displaying yesterday reads, followers, and totals.",
@@ -261,82 +92,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "listitem",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-data-overview"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 3,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__area"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main_bd_new"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-grid",
-              "data_container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-grid__col",
-              "weui-yesterday_data",
-              "weui-desktop-grid__col_8"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-panel"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-data-overview-list",
-              "weui-desktop-home-overview",
-              "no-data-overview__tips"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.5032,
-          "y": 0.0878,
-          "w": 0.1246,
-          "h": 0.2453
-        }
-      }
+      "status": "verified"
     },
     "recent_publish_list": {
       "description": "Recent published article cards (.weui-desktop-mass-appmsg) on MP home dashboard.",
@@ -348,78 +104,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-mass-media",
-          "weui-desktop-mass-appmsg"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "weui-desktop-icon__response-mouse",
-        "siblingIndex": 1,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "list_container",
-            "semanticClasses": [
-              "weui-desktop-panel",
-              "list_container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-panel__bd"
-            ]
-          },
-          {
-            "tag": "ul",
-            "id": "list",
-            "semanticClasses": [
-              "weui-desktop-mass"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish_record_index"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-mass__content"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "publish_hover_content"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.3991,
-          "y": 1,
-          "w": 0.5219,
-          "h": 0.1753
-        }
-      }
+      "status": "verified"
     },
     "new_creation_menu": {
       "description": "New creation card container (.new-creation__menu) grouping 文章/贴图/直播 entries.",
@@ -431,80 +116,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "div",
-        "role": "generic",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "new-creation__menu"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "new-creation__icon",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "div",
-            "id": "js_container_box",
-            "semanticClasses": [
-              "weui-desktop-layout",
-              "weui-desktop-layout_global"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_mp_main_content",
-            "semanticClasses": [
-              "weui-desktop-layout__main"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__area"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-layout__main__inner"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": []
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "main_bd_new"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-panel"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "weui-desktop-panel__bd"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.2528,
-          "y": 1,
-          "w": 0.6682,
-          "h": 0.2773
-        }
-      }
+      "status": "verified"
     },
     "sidebar_nav": {
       "description": "MP left navigation menu list (ul.weui-desktop-menu).",
@@ -516,76 +128,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "ul",
-        "role": "list",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-menu",
-          "weui-desktop-menu_global"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "zh_CN",
-              "weui-desktop-page_base"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "body",
-            "semanticClasses": [
-              "mp-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_container_box",
-            "semanticClasses": [
-              "weui-desktop-layout",
-              "weui-desktop-layout_global"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_mp_sidemenu",
-            "semanticClasses": [
-              "weui-desktop-layout__side",
-              "weui-desktop-layout__side-menu"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "js_global_menu",
-              "weui-desktop-layout__side-menu__container",
-              "weui-desktop-layout__side-menu__overflown"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_index_menu",
-            "semanticClasses": [
-              "weui-desktop-menu_global-wrapper"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.0133,
-          "y": 0.1294,
-          "w": 0.1521,
-          "h": 0.7302
-        }
-      }
+      "status": "verified"
     },
     "nav_home_item": {
       "description": "Sidebar 首页 navigation item (li.weui-desktop-menu_home).",
@@ -617,83 +160,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "li",
-        "role": "listitem",
-        "stableAttrs": {},
-        "semanticClasses": [
-          "weui-desktop-menu__item",
-          "weui-desktop-menu_home"
-        ],
-        "text": "首页",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 9,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "zh_CN",
-              "weui-desktop-page_base"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "body",
-            "semanticClasses": [
-              "mp-body"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_container_box",
-            "semanticClasses": [
-              "weui-desktop-layout",
-              "weui-desktop-layout_global"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_mp_sidemenu",
-            "semanticClasses": [
-              "weui-desktop-layout__side",
-              "weui-desktop-layout__side-menu"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "js_global_menu",
-              "weui-desktop-layout__side-menu__container",
-              "weui-desktop-layout__side-menu__overflown"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "js_index_menu",
-            "semanticClasses": [
-              "weui-desktop-menu_global-wrapper"
-            ]
-          },
-          {
-            "tag": "ul",
-            "semanticClasses": [
-              "weui-desktop-menu",
-              "weui-desktop-menu_global"
-            ]
-          }
-        ],
-        "bboxNorm": {
-          "x": 0.0133,
-          "y": 0.1294,
-          "w": 0.1521,
-          "h": 0.0832
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T12:30:00Z"

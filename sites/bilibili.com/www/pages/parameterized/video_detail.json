@@ -5,7 +5,6 @@
   "title": "Bilibili Video Watch Page",
   "description": "Video watch page exposing SSR window.__INITIAL_STATE__.videoData and visible DOM metadata.",
   "status": "verified",
-  "verify_count": 1,
   "url_patterns": [
     "https://www.bilibili.com/video/:bvid",
     "https://bilibili.com/video/:bvid"
@@ -25,82 +24,7 @@
         "read",
         "wait"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "h1",
-        "role": "heading",
-        "stableAttrs": {
-          "data-title": "【官方 MV】Never Gonna Give You Up - Rick Astley",
-          "title": "【官方 MV】Never Gonna Give You Up - Rick Astley"
-        },
-        "semanticClasses": [
-          "video-title",
-          "special-text-indent"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 1,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "win"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "app-v1"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "mirror-vdcon",
-            "semanticClasses": [
-              "video-container-v1"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "left-container",
-              "scroll-sticky"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "viewbox_report",
-            "semanticClasses": [
-              "video-info-container",
-              "win"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "video-info-title"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "video-info-title-inner"
-            ]
-          }
-        ],
-        "lang": "zh-Hans",
-        "bboxNorm": {
-          "x": 0.242,
-          "y": 0.1354,
-          "w": 0.2334,
-          "h": 0.0535
-        }
-      }
+      "status": "verified"
     },
     "up_name": {
       "description": "Uploader display name link.",
@@ -111,103 +35,7 @@
       "allow_methods": [
         "read"
       ],
-      "status": "verified",
-      "verify_count": 1,
-      "fingerprint": {
-        "tag": "a",
-        "role": "link",
-        "stableAttrs": {
-          "target": "_blank"
-        },
-        "semanticClasses": [
-          "up-name",
-          "vip"
-        ],
-        "text": "",
-        "ariaName": "",
-        "anchorLabel": "",
-        "iconSig": "",
-        "siblingIndex": 0,
-        "siblingCount": 2,
-        "ancestorSig": [
-          {
-            "tag": "body",
-            "semanticClasses": [
-              "win"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "app",
-            "semanticClasses": [
-              "app-v1"
-            ]
-          },
-          {
-            "tag": "div",
-            "id": "mirror-vdcon",
-            "semanticClasses": [
-              "video-container-v1"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "right-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "right-container-inner",
-              "scroll-sticky"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "up-panel-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "up-info-container"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "up-info--right"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "up-info__detail"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "up-detail"
-            ]
-          },
-          {
-            "tag": "div",
-            "semanticClasses": [
-              "up-detail-top"
-            ]
-          }
-        ],
-        "lang": "zh-Hans",
-        "bboxNorm": {
-          "x": 0.5889,
-          "y": 0.1252,
-          "w": 0.0439,
-          "h": 0.0378
-        }
-      }
+      "status": "verified"
     }
   },
   "updated_at": "2026-12-14T02:50:00Z"

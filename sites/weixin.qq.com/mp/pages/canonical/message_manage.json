@@ -5,7 +5,6 @@
   "title": "WeChat MP Private Messages (私信)",
   "description": "Official Account private message inbox (/cgi-bin/message) hosting 近期私信 / 已收藏私信 tabs, 未读 filter, and .msg-user-item threads.",
   "status": "draft",
-  "verify_count": 0,
   "url_patterns": [
     "https://mp.weixin.qq.com/cgi-bin/message"
   ],
@@ -24,8 +23,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "tab_recent_messages": {
       "description": "Recent messages tab (近期私信).",
@@ -44,8 +42,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "tab_starred_messages": {
       "description": "Starred/favorited messages tab (已收藏私信).",
@@ -64,8 +61,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "filter_unread_toggle": {
       "description": "Unread filter toggle ('未读') inside the private message panel.",
@@ -84,8 +80,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "message_user_item": {
       "description": "Individual follower message row (.msg-user-item).",
@@ -98,8 +93,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "message_content": {
       "description": "Message body snippet inside a follower message row (.msg-item-con).",
@@ -110,8 +104,7 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "message_reply_submit_btn": {
       "description": "Primary send button inside the private message reply panel (.weui-desktop-btn_primary).",
@@ -123,8 +116,7 @@
         "click",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     }
   },
   "updated_at": "2026-12-16T08:15:00Z"

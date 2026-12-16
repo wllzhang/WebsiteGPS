@@ -4,7 +4,6 @@
   "title": "Read Xiaohongshu Creator Analytics",
   "description": "Reads Xiaohongshu creator identity via unsigned HTTP-200 /api/galaxy/* endpoints and extracts KPI overview, per-note analytics table, inspiration topics, and official events via zero-hash DOM runner (avoiding HTTP 406 signed datacenter endpoints).",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "creator_home",
@@ -12,98 +11,27 @@
     "inspiration",
     "events"
   ],
+  "modes": [
+    "read"
+  ],
   "annotations": {
     "readOnlyHint": true,
-    "untrustedContentHint": true,
-    "consequentialHint": false,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "include_notes": {
-        "type": "boolean",
-        "description": "Whether to extract the per-note analytics table from /statistics/data-analysis DOM (default true; raw unsigned datacenter API returns HTTP 406)."
-      },
-      "include_inspiration": {
-        "type": "boolean",
-        "description": "Whether to read inspiration topics via /new/inspiration 知识 tab DOM or /api/galaxy/creator/select/topic/detail (default true)."
-      },
-      "include_events": {
-        "type": "boolean",
-        "description": "Whether to read official events via /new/events DOM or /api/galaxy/v2/creator/activity_center/list (default true)."
-      },
-      "page_num": {
-        "type": "integer",
-        "description": "Optional page number for paginated per-note analytics traversal (default 1)."
-      },
-      "page_size": {
-        "type": "integer",
-        "description": "Maximum number of note rows extracted from the rendered analytics table (default 50)."
-      }
-    },
-    "additionalProperties": false
-  },
-  "outputSchema": {
-    "type": "object",
-    "properties": {
-      "collected_at": {
-        "type": "string",
-        "description": "ISO-8601 collection timestamp."
-      },
-      "identity": {
-        "type": "object",
-        "description": "Creator profile from unsigned HTTP-200 /api/galaxy/user/info and /api/galaxy/creator/home/personal_info."
-      },
-      "overview": {
-        "type": "object",
-        "description": "Home KPI metrics extracted from /new/home rendered .home-card-wrapper DOM (avoids HTTP 406 signed account/base API)."
-      },
-      "notes": {
-        "type": "array",
-        "description": "Per-note metrics rows extracted from /statistics/data-analysis table.d-new-table DOM (avoids HTTP 406 signed note/analyze/list API)."
-      },
-      "inspiration_topics": {
-        "type": "array",
-        "description": "Official and Knowledge inspiration topics from /new/inspiration DOM or optional topic/detail endpoint."
-      },
-      "events": {
-        "type": "array",
-        "description": "Official activity center events from /new/events .card-box DOM or optional activity_center/list endpoint."
-      }
-    },
-    "required": [
-      "collected_at",
-      "overview"
-    ],
-    "additionalProperties": true
+    "consequentialHint": false
   },
   "strategies": [
     {
       "type": "page_fetch",
-      "description": "Fetch creator identity and session status via live-verified unsigned GET /api/galaxy/user/info (HTTP 200).",
       "endpoint": "/api/galaxy/user/info",
-      "method": "GET",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "method": "GET"
     },
     {
       "type": "page_fetch",
-      "description": "Fetch home personal profile and follower counters via live-verified unsigned GET /api/galaxy/creator/home/personal_info (HTTP 200).",
       "endpoint": "/api/galaxy/creator/home/personal_info",
-      "method": "GET",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "method": "GET"
     },
     {
       "type": "dom_extract",
-      "description": "Primary safe path for datacenter metrics (bypasses HTTP 406 signed endpoints): runner.js extracts /new/home .home-card-wrapper KPIs, /statistics/data-analysis table.d-new-table rows, /new/inspiration topics, and /new/events .card-box cards.",
       "runner": "runner.js",
-      "entry": "readCreatorAnalytics",
       "slots": {
         "required": [
           "overview_cards",
@@ -123,32 +51,13 @@
     },
     {
       "type": "page_fetch",
-      "description": "Optional inspiration topics feed via same-origin GET /api/galaxy/creator/select/topic/detail (fall back to dom_extract if signature-gated).",
       "endpoint": "/api/galaxy/creator/select/topic/detail",
-      "method": "GET",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "method": "GET"
     },
     {
       "type": "page_fetch",
-      "description": "Optional official events and bounties list via same-origin GET /api/galaxy/v2/creator/activity_center/list (fall back to dom_extract if signature-gated).",
       "endpoint": "/api/galaxy/v2/creator/activity_center/list",
-      "method": "GET",
-      "fallback_on": [
-        "EMPTY_RESULT",
-        "EVAL_ERROR"
-      ]
+      "method": "GET"
     }
-  ],
-  "modes": [
-    "read"
-  ],
-  "retry_policy": "as_is",
-  "verify": {
-    "description": "Extracted Xiaohongshu creator analytics contains populated identity/overview or note/topic/event slices without triggering HTTP 406 unsigned datacenter requests.",
-    "strategy": "output_schema"
-  },
-  "updated_at": "2026-12-15T05:30:00Z"
+  ]
 }

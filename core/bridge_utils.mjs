@@ -2,11 +2,11 @@
  * WebsiteGPS Read-Only Shared Bridge Utilities (`core/bridge_utils.mjs`)
  *
  * Thin, zero-dependency, browser-driver-agnostic helper layer for deterministic
- * downstream CLI scripts. Eliminates copy-pasted boilerplate across business repos:
+ * downstream CLI scripts:
  *  - Safe WebsiteGPS skill home discovery (zero hardcoded personal paths)
  *  - Path-traversal & symlink-safe read-only asset loaders (`sites/**`, `core/**`)
  *  - Generic `loadSiteBundle()` (site.json + capability.json + shared + pages + optional runner.js)
- *  - Structured `core/cli.mjs` runner + exact exit-77 `AUTH_REQUIRED` matcher
+ *  - Pure-memory, zero-subprocess `isAuthRedirectUrl()` (exact exit-77 `AUTH_REQUIRED` detector)
  *  - Sensitive URL / header / JSON field redaction for safe logs
  *  - Top-level CDP script injection (`dom_radar.js`, `runner.js`, `env_probe.js`)
  *  - Native CDP `Input.dispatchMouseEvent` / `Input.dispatchKeyEvent` / `Input.insertText` adapter for `core/human_motion.mjs`
@@ -15,17 +15,14 @@ import fs from 'node:fs';
 import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { runCli } from './cli.mjs';
 import { EXIT_CODES } from './errors.mjs';
-import { stripLocaleFromUrl } from './matcher.mjs';
 import { buildRadarConfigureScript, hasDomHints } from './radar_loader.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const SELF_GPS_HOME = path.resolve(__dirname, '..');
 
-export const EXIT_OK = EXIT_CODES.OK;
+export const EXIT_OK = EXIT_CODES.SUCCESS;
 export const EXIT_FAILURE = EXIT_CODES.EVAL_ERROR;
 export const EXIT_ARGUMENT_ERROR = EXIT_CODES.ARGUMENT_ERROR;
 export const EXIT_EMPTY_RESULT = EXIT_CODES.EMPTY_RESULT;
@@ -38,13 +35,13 @@ export const MINIMAL_CORE_FILES = Object.freeze([
 ]);
 
 export const REQUIRED_CORE_FILES = Object.freeze([
-  'core/cli.mjs',
   'core/dom_radar.js',
+  'core/bridge_utils.mjs',
   'core/env_guard.mjs',
   'core/env_probe.js',
   'core/human_motion.mjs',
-  'core/matcher.mjs',
-  'core/stats.mjs',
+  'core/errors.mjs',
+  'core/cli.mjs',
 ]);
 
 function expandHome(rawPath, homeDir = os.homedir()) {
@@ -195,20 +192,16 @@ export async function loadRunnerSource(gpsHome, siteSubapp, capabilityId, runner
 export async function loadWebsiteGpsCore(gpsHome, options = {}) {
   const home = gpsHome || resolveWebsiteGpsHome(options);
   const imp = (rel) => import(pathToFileURL(resolveSiteAssetPath(home, rel)).href);
-  const [matcher, envGuard, humanMotion, stats, domRadarSource, envProbeSource] = await Promise.all([
-    imp('core/matcher.mjs'),
+  const [envGuard, humanMotion, domRadarSource, envProbeSource] = await Promise.all([
     imp('core/env_guard.mjs'),
     imp('core/human_motion.mjs'),
-    imp('core/stats.mjs'),
     loadSiteText(home, 'core/dom_radar.js'),
     loadSiteText(home, 'core/env_probe.js'),
   ]);
   return {
     home,
-    matcher,
     envGuard,
     humanMotion,
-    stats,
     domRadarSource,
     envProbeSource,
   };
@@ -445,98 +438,49 @@ export function redactDeep(value) {
 }
 
 // ---------------------------------------------------------------------------
-// CLI Invocation & Structured URL Matching
+// Pure-Memory Auth Redirect Detection & BCP-47 Locale Stripping
 // ---------------------------------------------------------------------------
 
-const NODE_BINARY_RE = /^node(?:\d+(?:\.\d+)*)?(?:\.exe)?$/i;
+const LOCALE_SEGMENT_RE = /^[a-z]{2,3}(?:[-_][A-Za-z]{2,4})?(?:[-_][A-Za-z0-9]{2,4})?$/;
+const KNOWN_LOCALE_BASES = new Set([
+  'en', 'zh', 'ja', 'ko', 'fr', 'de', 'es', 'pt', 'it', 'ru', 'ar', 'hi',
+  'vi', 'th', 'id', 'ms', 'nl', 'pl', 'tr', 'uk', 'sv', 'da', 'fi', 'no', 'cs', 'he',
+]);
+const LOCALE_QUERY_KEYS = ['hl', 'lang', 'locale'];
 
-function safeRealpath(targetPath) {
-  try {
-    return fs.realpathSync(targetPath);
-  } catch {
-    return path.resolve(targetPath);
-  }
-}
+function stripLocaleFromUrl(urlStr) {
+  const u = new URL(urlStr);
+  let detectedLocale = null;
 
-function isSameDirectory(dirA, dirB) {
-  const a = safeRealpath(dirA);
-  const b = safeRealpath(dirB);
-  return process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b;
-}
-
-/**
- * Resolve a genuine Node.js executable for subprocess CLI fallbacks.
- * Embedded browser runtimes (e.g. Ego Lite's `ego-browser nodejs`) expose the
- * browser binary (`ego.exe`) as `process.execPath`; spawning it with CLI args
- * opens browser tabs instead of executing JS. Fall back to `node` on PATH.
- */
-export function resolveNodeBinary(options = {}) {
-  if (options.nodeBin) return String(options.nodeBin);
-  const candidate = String(options.execPath ?? process.execPath ?? '').trim();
-  const baseName = candidate.split(/[\\/]/).pop() || '';
-  if (candidate && NODE_BINARY_RE.test(baseName)) {
-    return candidate;
-  }
-  return 'node';
-}
-
-export function runGpsCli(args, options = {}) {
-  const home = options.home || resolveWebsiteGpsHome(options);
-  const cliPath = resolveSiteAssetPath(home, 'core/cli.mjs');
-  const argv = Array.isArray(args) ? args.map((v) => String(v)) : [];
-
-  const canRunInProcess =
-    options.inProcess !== false &&
-    !options.spawnSyncFn &&
-    !options.nodeBin &&
-    !options.cwd &&
-    (!options.env || options.env === process.env) &&
-    isSameDirectory(home, SELF_GPS_HOME);
-
-  if (canRunInProcess) {
-    const res = runCli(argv);
-    const outText = String(res.output || '');
-    const isOk = res.exitCode === EXIT_OK;
-    const trimmed = outText.trim();
-    const isJsonOutput = trimmed.startsWith('{') || trimmed.startsWith('[');
-    return {
-      status: typeof res.exitCode === 'number' ? res.exitCode : 1,
-      stdout: isOk ? outText : '',
-      stderr: isOk ? '' : outText,
-      json: isJsonOutput ? res.envelope ?? null : null,
-      error: null,
-    };
-  }
-
-  const nodeBin = resolveNodeBinary(options);
-  const spawnFn = options.spawnSyncFn || spawnSync;
-  const res = spawnFn(nodeBin, [cliPath, ...args], {
-    cwd: options.cwd || home,
-    env: options.env || process.env,
-    encoding: 'utf8',
-    timeout: options.timeoutMs ?? 20000,
-    windowsHide: true,
-  });
-  const stdout = String(res.stdout || '');
-  const stderr = String(res.stderr || '');
-  let json = null;
-  for (const raw of [stdout.trim(), stderr.trim()]) {
-    if (raw.startsWith('{') || raw.startsWith('[')) {
-      try {
-        json = JSON.parse(raw);
-        break;
-      } catch {
-        json = null;
+  for (const key of LOCALE_QUERY_KEYS) {
+    if (u.searchParams.has(key)) {
+      const val = u.searchParams.get(key);
+      if (val && LOCALE_SEGMENT_RE.test(val)) {
+        const base = val.toLowerCase().split(/[-_]/)[0];
+        if (KNOWN_LOCALE_BASES.has(base)) {
+          detectedLocale = val;
+          u.searchParams.delete(key);
+        }
       }
     }
   }
-  return {
-    status: typeof res.status === 'number' ? res.status : 1,
-    stdout,
-    stderr,
-    json,
-    error: res.error || null,
-  };
+
+  const segments = u.pathname.split('/');
+  if (segments.length >= 2 && segments[1]) {
+    const first = segments[1];
+    if (LOCALE_SEGMENT_RE.test(first)) {
+      const base = first.toLowerCase().split(/[-_]/)[0];
+      const hasRegionOrStrict =
+        first.includes('-') || first.includes('_') || (KNOWN_LOCALE_BASES.has(base) && first.length === 2);
+      if (KNOWN_LOCALE_BASES.has(base) && hasRegionOrStrict) {
+        detectedLocale = detectedLocale || first;
+        segments.splice(1, 1);
+        u.pathname = segments.join('/') || '/';
+      }
+    }
+  }
+
+  return { normalizedUrl: u.toString(), url: u, locale: detectedLocale };
 }
 
 const SAME_HOST_AUTH_PATH_RE = /(?:^|\/|-|_)(login|signin|passport|sso|oauth|auth)(?:$|\/|-|_)/i;
@@ -692,14 +636,17 @@ export function isAuthRedirectUrl(rawUrl, rules) {
 }
 
 /**
- * Match a URL using `core/cli.mjs match <url> --compact` and precisely classify
- * exit-77 `AUTH_REQUIRED`, exit-66 `EMPTY_RESULT`, and matched site/page slices.
- * When `options.siteSpec` is provided, short-circuits auth-redirect URLs in pure
- * memory via `isAuthRedirectUrl` without invoking the CLI.
+ * Pure-memory compatibility wrapper over `isAuthRedirectUrl` (zero subprocess).
+ * Evaluates auth redirects against `options.siteSpec` (or discovered `sites/** /site.json`).
  */
 export function matchUrlWithGps(url, options = {}) {
-  if (options.siteSpec) {
-    const authCheck = isAuthRedirectUrl(url, options.siteSpec);
+  const safeUrl = sanitizeUrlForLog(url);
+  const specs = options.siteSpec
+    ? [options.siteSpec]
+    : loadSiteMetadataIndexSync(options.home || SELF_GPS_HOME);
+
+  for (const candidate of specs) {
+    const authCheck = isAuthRedirectUrl(url, candidate);
     if (authCheck.authRequired) {
       let parsedHost = null;
       let parsedPath = null;
@@ -710,18 +657,14 @@ export function matchUrlWithGps(url, options = {}) {
       } catch {
         // Ignore parse failure (already validated by isAuthRedirectUrl)
       }
-      const spec =
-        options.siteSpec?.site && typeof options.siteSpec.site === 'object'
-          ? options.siteSpec.site
-          : options.siteSpec;
-      const safeUrl = sanitizeUrlForLog(url);
+      const spec = candidate?.site && typeof candidate.site === 'object' ? candidate.site : candidate;
       return {
         ok: false,
         authRequired: true,
         exitCode: EXIT_AUTH_REQUIRED,
         code: 'AUTH_REQUIRED',
         url: safeUrl,
-        siteId: spec?.id || options.siteSpec?.siteSubapp || null,
+        siteId: spec?.id || candidate?.siteSubapp || null,
         redirectHost: authCheck.matchedHost || parsedHost,
         redirectPath: authCheck.matchedPath ? parsedPath : null,
         matchedAuthPath: authCheck.matchedPath,
@@ -730,70 +673,45 @@ export function matchUrlWithGps(url, options = {}) {
       };
     }
   }
-  const args = ['match', String(url || ''), '--compact'];
-  if (options.sitesDir) args.push('--sites-dir', String(options.sitesDir));
-  if (options.selectors) args.push('--selectors');
-  if (options.slots) args.push('--slots', Array.isArray(options.slots) ? options.slots.join(',') : String(options.slots));
-  const r = runGpsCli(args, options);
-  const payload = r.json || {};
-  const errCode = payload?.error?.code || '';
-  const isAuth =
-    r.status === EXIT_AUTH_REQUIRED ||
-    errCode === 'AUTH_REQUIRED' ||
-    Boolean(payload?.error?.details?.authRedirect);
-  if (isAuth) {
-    const details = payload?.error?.details || {};
-    return {
-      ok: false,
-      authRequired: true,
-      exitCode: EXIT_AUTH_REQUIRED,
-      code: 'AUTH_REQUIRED',
-      url: sanitizeUrlForLog(url),
-      siteId: details.site?.id || details.affectedSites?.[0] || null,
-      redirectHost: details.redirectHost || null,
-      redirectPath: details.redirectPath || null,
-      matchedAuthPath: details.matchedAuthPath || null,
-      message: payload?.error?.message || `AUTH_REQUIRED for ${sanitizeUrlForLog(url)}`,
-      raw: payload,
-    };
+
+  let matchedSite = null;
+  try {
+    const parsed = new URL(String(url || '').trim());
+    const hostname = parsed.hostname.toLowerCase();
+    const pathname = parsed.pathname || '/';
+    matchedSite = findBestSiteEntryForUrl(specs, hostname, pathname);
+  } catch {
+    matchedSite = null;
   }
-  if (r.status === EXIT_EMPTY_RESULT || errCode === 'EMPTY_RESULT') {
+
+  if (matchedSite) {
+    const spec = matchedSite?.site && typeof matchedSite.site === 'object' ? matchedSite.site : matchedSite;
     return {
-      ok: false,
+      ok: true,
       authRequired: false,
-      exitCode: EXIT_EMPTY_RESULT,
-      code: 'EMPTY_RESULT',
-      url: sanitizeUrlForLog(url),
-      message: payload?.error?.message || `Unmapped URL: ${sanitizeUrlForLog(url)}`,
-      raw: payload,
+      exitCode: EXIT_OK,
+      code: 'OK',
+      url: safeUrl,
+      siteId: spec?.id || matchedSite?.siteSubapp || null,
+      siteStatus: spec?.status || null,
+      localeRegion: spec?.locale_region || null,
+      domHints: hasDomHints(spec?.dom_hints) ? spec.dom_hints : null,
+      pageId: null,
+      rootHint: null,
+      capabilities: [],
+      matchLevel: 'site',
+      raw: null,
     };
   }
-  if (r.status !== 0 || payload.ok === false) {
-    return {
-      ok: false,
-      authRequired: false,
-      exitCode: r.status || EXIT_FAILURE,
-      code: errCode || 'EVAL_ERROR',
-      url: sanitizeUrlForLog(url),
-      message: payload?.error?.message || r.stderr.trim() || `WebsiteGPS match failed (exit=${r.status})`,
-      raw: payload,
-    };
-  }
+
   return {
-    ok: true,
+    ok: false,
     authRequired: false,
-    exitCode: EXIT_OK,
-    code: 'OK',
-    url: sanitizeUrlForLog(url),
-    siteId: payload?.data?.site?.id || null,
-    siteStatus: payload?.data?.site?.status || null,
-    localeRegion: payload?.data?.site?.locale_region || null,
-    domHints: hasDomHints(payload?.data?.site?.dom_hints) ? payload.data.site.dom_hints : null,
-    pageId: payload?.data?.page?.id || null,
-    rootHint: payload?.data?.page?.root_hint || null,
-    capabilities: payload?.data?.capabilities || [],
-    matchLevel: payload?.match_level || 'exact',
-    raw: payload,
+    exitCode: EXIT_EMPTY_RESULT,
+    code: 'EMPTY_RESULT',
+    url: safeUrl,
+    message: `Unmapped URL: ${safeUrl}`,
+    raw: null,
   };
 }
 
@@ -834,22 +752,39 @@ export async function evalTopLevelScript(page, scriptSource, options = {}) {
   throw new Error('Page driver supports neither page.cdp nor page.evaluate');
 }
 
-const registryCacheByHome = new Map();
+const siteIndexCacheByHome = new Map();
 
-function loadRegistrySync(gpsHome) {
+function loadSiteMetadataIndexSync(gpsHome) {
   try {
-    const regPath = resolveSiteAssetPath(gpsHome, 'sites/registry.json');
-    if (!fs.existsSync(regPath)) return null;
-    const st = fs.statSync(regPath);
-    const prev = registryCacheByHome.get(regPath);
-    if (prev && prev.mtimeMs === st.mtimeMs && prev.size === st.size) {
-      return prev.data;
-    }
-    const data = JSON.parse(fs.readFileSync(regPath, 'utf8'));
-    registryCacheByHome.set(regPath, { mtimeMs: st.mtimeMs, size: st.size, data });
-    return data;
+    const sitesRoot = resolveSiteAssetPath(gpsHome, 'sites');
+    if (!fs.existsSync(sitesRoot)) return [];
+    const cached = siteIndexCacheByHome.get(sitesRoot);
+    if (cached) return cached;
+
+    const entries = [];
+    const walk = (dir, depth = 0) => {
+      if (depth > 3) return;
+      for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (!ent.isDirectory()) continue;
+        const full = path.join(dir, ent.name);
+        const siteJsonPath = path.join(full, 'site.json');
+        if (fs.existsSync(siteJsonPath)) {
+          try {
+            const parsed = JSON.parse(fs.readFileSync(siteJsonPath, 'utf8'));
+            if (parsed && typeof parsed === 'object') entries.push(parsed);
+          } catch {
+            // Skip unreadable site.json
+          }
+        } else {
+          walk(full, depth + 1);
+        }
+      }
+    };
+    walk(sitesRoot, 0);
+    siteIndexCacheByHome.set(sitesRoot, entries);
+    return entries;
   } catch {
-    return null;
+    return [];
   }
 }
 
@@ -865,9 +800,29 @@ function hostMatchesRuleSimple(hostname, rule) {
   return false;
 }
 
-function resolveDomHintsFromRegistry(registry, { siteId = '', url = '' } = {}) {
-  const entries = Array.isArray(registry?.tiers?.subapps) ? registry.tiers.subapps : [];
-  if (!entries.length) return null;
+function findBestSiteEntryForUrl(entries, hostname, pathname) {
+  if (!Array.isArray(entries) || !entries.length) return null;
+  let best = null;
+  for (const rawEntry of entries) {
+    const entry = rawEntry?.site && typeof rawEntry.site === 'object' ? rawEntry.site : rawEntry;
+    if (!entry || !Array.isArray(entry.domains)) continue;
+    if (!entry.domains.some((d) => hostMatchesRuleSimple(hostname, d))) continue;
+    const prefixes = Array.isArray(entry.path_prefixes) && entry.path_prefixes.length ? entry.path_prefixes : ['/'];
+    let bestPrefLen = -1;
+    for (const pref of prefixes) {
+      if (pref === '/' || pathname === pref || pathname.startsWith(pref.endsWith('/') ? pref : pref + '/')) {
+        if (pref.length > bestPrefLen) bestPrefLen = pref.length;
+      }
+    }
+    if (bestPrefLen < 0) continue;
+    const score = (entry.domains.includes(hostname) ? 1000 : 0) + bestPrefLen;
+    if (!best || score > best.score) best = { score, entry: rawEntry };
+  }
+  return best ? best.entry : null;
+}
+
+function resolveDomHintsFromSites(entries, { siteId = '', url = '' } = {}) {
+  if (!Array.isArray(entries) || !entries.length) return null;
 
   const targetSite = String(siteId || '').trim().toLowerCase();
   if (targetSite) {
@@ -883,26 +838,8 @@ function resolveDomHintsFromRegistry(registry, { siteId = '', url = '' } = {}) {
       parsed = null;
     }
     if (parsed) {
-      const hostname = parsed.hostname.toLowerCase();
-      const pathname = parsed.pathname || '/';
-      let best = null;
-      for (const entry of entries) {
-        if (!entry || !Array.isArray(entry.domains)) continue;
-        if (!entry.domains.some((d) => hostMatchesRuleSimple(hostname, d))) continue;
-        const prefixes = Array.isArray(entry.path_prefixes) && entry.path_prefixes.length ? entry.path_prefixes : ['/'];
-        let bestPrefLen = -1;
-        for (const pref of prefixes) {
-          if (pref === '/' || pathname === pref || pathname.startsWith(pref.endsWith('/') ? pref : pref + '/')) {
-            if (pref.length > bestPrefLen) bestPrefLen = pref.length;
-          }
-        }
-        if (bestPrefLen < 0) continue;
-        const score = (entry.domains.includes(hostname) ? 1000 : 0) + bestPrefLen;
-        if (!best || score > best.score) best = { score, entry };
-      }
-      if (best && hasDomHints(best.entry.dom_hints)) {
-        return best.entry.dom_hints;
-      }
+      const hit = findBestSiteEntryForUrl(entries, parsed.hostname.toLowerCase(), parsed.pathname || '/');
+      if (hit && hasDomHints(hit.dom_hints)) return hit.dom_hints;
     }
   }
   return null;
@@ -924,8 +861,8 @@ async function resolveDomHintsForInjection(page, home, options = {}) {
 
   const explicitSiteId = options.siteId || options.siteSubapp || options.bundle?.siteSubapp || '';
   if (explicitSiteId) {
-    const reg = loadRegistrySync(home);
-    return resolveDomHintsFromRegistry(reg, { siteId: explicitSiteId });
+    const entries = loadSiteMetadataIndexSync(home);
+    return resolveDomHintsFromSites(entries, { siteId: explicitSiteId });
   }
 
   if (options.autoConfigure !== false && page && typeof page.url === 'function') {
@@ -936,8 +873,8 @@ async function resolveDomHintsForInjection(page, home, options = {}) {
       curUrl = '';
     }
     if (curUrl && /^https?:/i.test(curUrl)) {
-      const reg = loadRegistrySync(home);
-      return resolveDomHintsFromRegistry(reg, { url: curUrl });
+      const entries = loadSiteMetadataIndexSync(home);
+      return resolveDomHintsFromSites(entries, { url: curUrl });
     }
   }
   return null;
@@ -1112,7 +1049,7 @@ export async function runPageEnvCheck(page, gpsHome, options = {}) {
     returnByValue: true,
     awaitPromise: false,
   });
-  const registry = options.registry ?? loadRegistrySync(home);
+  const registry = options.registry ?? loadSiteMetadataIndexSync(home);
   const report = envGuard.evaluateEnvSignals(signals || {}, {
     region: options.region || 'auto',
     expectedRegion: options.expectedRegion || '',
@@ -1514,24 +1451,3 @@ export function createCdpMotionAdapter(page, options = {}) {
 
 /** Drop-in alias for downstream scripts migrating from Ego Lite bridge helpers. */
 export const createEgoMotionAdapter = createCdpMotionAdapter;
-
-/**
- * Non-blocking compatibility telemetry helper writing strictly to user workspace (`~/.websitegps/`).
- * Never mutates installed skill directories and never throws into business flows.
- */
-export async function recordGpsTelemetry(entry, options = {}) {
-  try {
-    const home = options.home || resolveWebsiteGpsHome(options);
-    if (options.useCli) {
-      const cliArgs = ['stats', '--record', JSON.stringify(entry)];
-      if (options.workspaceDir) cliArgs.push('--workspace', options.workspaceDir);
-      const r = runGpsCli(cliArgs, { ...options, home });
-      return { ok: r.status === 0, result: r.json || r.stdout };
-    }
-    const statsMod = await import(pathToFileURL(resolveSiteAssetPath(home, 'core/stats.mjs')).href);
-    const rec = statsMod.recordRun(entry, options.workspaceDir ? { workspaceDir: options.workspaceDir } : {});
-    return { ok: true, result: rec };
-  } catch (err) {
-    return { ok: false, error: err?.message || String(err) };
-  }
-}

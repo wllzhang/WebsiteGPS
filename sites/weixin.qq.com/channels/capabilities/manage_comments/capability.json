@@ -4,31 +4,20 @@
   "title": "Inspect WeChat Channels Comments & Auth Gate",
   "description": "Inspects WeChat Channels comment center (/platform/comment) inside wujie-app open shadowRoot across 视频 and 图文 tabs while deterministically surfacing frequent /login.html session expiry as AUTH_REQUIRED (77).",
   "status": "draft",
-  "verify_count": 0,
   "guide": "GUIDE.md",
   "pages": [
     "comment_manage"
   ],
+  "modes": [
+    "read"
+  ],
   "annotations": {
     "readOnlyHint": true,
-    "untrustedContentHint": true,
-    "consequentialHint": false,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "content_type": {
-        "type": "string",
-        "description": "Comment tab to inspect inside wujie-app shadowRoot ('video' for 视频 or 'image_text' for 图文)."
-      }
-    },
-    "additionalProperties": false
+    "consequentialHint": false
   },
   "strategies": [
     {
       "type": "dom_extract",
-      "description": "Detect /login.html or /platform/login redirect first (AUTH_REQUIRED 77), then penetrate wujie-app shadowRoot via root_hint:'shadow:wujie-app' to inspect .comment-view, 视频/图文 tabs, .comment-feed-wrap, .feed-comment-total, and .unread-comment-number.",
       "slots": {
         "required": [
           "comment_view"
@@ -42,17 +31,5 @@
         ]
       }
     }
-  ],
-  "modes": [
-    "read"
-  ],
-  "retry_policy": "as_is",
-  "verify": {
-    "description": "Comment workspace (.comment-view) is mounted inside wujie-app shadowRoot without redirecting to /login.html.",
-    "strategy": "dom_state",
-    "locator": "comment_view",
-    "exclude_editable": true,
-    "timeout_ms": 15000
-  },
-  "updated_at": "2026-12-16T08:15:00Z"
+  ]
 }

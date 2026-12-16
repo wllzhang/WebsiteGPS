@@ -4,77 +4,25 @@
   "title": "Publish or Draft WeChat MP Article",
   "description": "Verified pure-browser WeChat Official Account authoring workflow: Home entry -> ProseMirror v2 isolated title/body, direct local inline & cover image uploads to mmbiz.qpic.cn, digest/originality/comment/AI controls, draft verification, and optional publish exit.",
   "status": "verified",
-  "verify_count": 1,
   "guide": "GUIDE.md",
   "pages": [
     "mp_home",
     "article_editor",
     "draft_box"
   ],
+  "modes": [
+    "draft",
+    "ready_handoff",
+    "submit",
+    "checkpoint"
+  ],
   "annotations": {
     "readOnlyHint": false,
-    "untrustedContentHint": false,
-    "consequentialHint": true,
-    "debugging": false
-  },
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "title": {
-        "type": "string",
-        "description": "Article headline title filled in #js_title_main .ProseMirror (max 64 chars)."
-      },
-      "html": {
-        "type": "string",
-        "description": "Article body HTML pasted into #ueditor_0 .ProseMirror (referencing live mmbiz.qpic.cn CDN URLs)."
-      },
-      "author": {
-        "type": "string",
-        "description": "Optional author display name (#author, max 8 chars)."
-      },
-      "digest": {
-        "type": "string",
-        "description": "Optional article summary/digest (#js_description, max 120 chars)."
-      },
-      "inline_images": {
-        "type": "array",
-        "description": "Optional local image file paths uploaded via #js_editor_insertimage input[type=\"file\"] to obtain live mmbiz.qpic.cn CDN URLs."
-      },
-      "cover_image": {
-        "type": "string",
-        "description": "Optional local cover image path uploaded via #js_cover_area -> .js_imagedialog -> cover picker & crop modals."
-      },
-      "original": {
-        "type": "boolean",
-        "description": "Declare originality via .js_unset_original_title -> .claim__original-dialog modal."
-      },
-      "allow_comments": {
-        "type": "boolean",
-        "description": "Enable/disable reader comments via #js_comment_and_fansmsg_area switch (default checked=true)."
-      },
-      "ai_generated": {
-        "type": "boolean",
-        "description": "When true, selects AI-generated disclosure in #js_claim_source_area."
-      },
-      "no_mass_notify": {
-        "type": "boolean",
-        "description": "When true, enforces mass_notify_switch.checked === false inside publish_settings_modal (re-checked AFTER enabling schedule_publish_switch, since enabling 定时发表 auto-enables 群发通知)."
-      },
-      "schedule_time": {
-        "type": "string",
-        "description": "Optional scheduled publish time formatted as YYYY-MM-DD HH:MM configured inside publish_settings_modal after saving draft first."
-      }
-    },
-    "required": [
-      "title",
-      "html"
-    ],
-    "additionalProperties": false
+    "consequentialHint": true
   },
   "strategies": [
     {
       "type": "slot_workflow",
-      "description": "Open editor from mp_home, upload inline images/cover directly via browser file inputs, fill isolated title/body/digest and optional settings; caller chooses save_draft_btn (保存为草稿) or publish_btn (发表).",
       "slots": {
         "required": [
           "article_title_input",
@@ -115,64 +63,5 @@
         ]
       }
     }
-  ],
-  "modes": [
-    "draft",
-    "ready_handoff",
-    "submit",
-    "checkpoint"
-  ],
-  "checkpoints": [
-    {
-      "id": "admin_qr_verify_gate",
-      "kind": "custom",
-      "description": "Admin WeChat QR verification dialog (div.dialog_wrp, '微信验证' / '扫码后，请联系管理员进行验证', img[src*='safeqrcode']) triggered after clicking 继续发表; pause for human QR scan (export via canvas if background-throttled).",
-      "page_ref": "article_editor"
-    }
-  ],
-  "constraints": {
-    "max_chars": 64,
-    "rules": [
-      {
-        "field": "title",
-        "kind": "max_chars",
-        "limit": 64,
-        "description": "WeChat Official Account article title must not exceed 64 characters."
-      },
-      {
-        "field": "digest",
-        "kind": "max_chars",
-        "limit": 120,
-        "description": "WeChat Official Account article digest (#js_description) must not exceed 120 characters."
-      },
-      {
-        "field": "no_mass_notify",
-        "kind": "custom",
-        "description": "Turning ON 定时发表 (switches[1]) automatically flips 群发通知 (switches[0]) to ON; hard-assert mass_notify_switch.checked === false && schedule_publish_switch.checked === true before clicking 发表, and confirm 未开启群发通知 in the secondary modal."
-      }
-    ]
-  },
-  "retry_policy": "check_first",
-  "risk_control": {
-    "max_retries": 1,
-    "cooldown_ms": 3000,
-    "notes": "Check Draft Box (/cgi-bin/appmsg?type=77&action=list_card) before retrying to avoid duplicate drafts; caller decides whether to save draft or proceed to publish."
-  },
-  "verify": {
-    "description": "In draft mode, visible status confirms \"已保存\", URL transitions to appmsg_edit&action=edit&appmsgid=<ID>, and Draft Box renders .weui-desktop-card. In scheduled submit mode, after admin QR scan on admin_qr_verify_gate, page redirects to mp.weixin.qq.com/cgi-bin/home showing scheduled row (e.g. 明天 HH:MM 未开启群发通知).",
-    "strategy": "floating_feedback",
-    "locator": "mp_toast",
-    "expected_text": {
-      "zh": [
-        "已保存",
-        "保存成功"
-      ],
-      "en": [
-        "Saved"
-      ]
-    },
-    "exclude_editable": true,
-    "timeout_ms": 15000
-  },
-  "updated_at": "2026-12-16T21:50:00Z"
+  ]
 }

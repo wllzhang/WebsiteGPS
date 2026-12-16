@@ -5,7 +5,6 @@
   "title": "Zhihu Zhuanlan Article",
   "description": "Zhuanlan article page containing h1.Post-Title and .Post-RichTextContainer.",
   "status": "draft",
-  "verify_count": 0,
   "url_patterns": [
     "https://zhuanlan.zhihu.com/p/:article_id"
   ],
@@ -24,8 +23,7 @@
         "read",
         "wait"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     },
     "article_body": {
       "description": "Zhuanlan rich-text body container.",
@@ -36,8 +34,7 @@
       "allow_methods": [
         "read"
       ],
-      "status": "draft",
-      "verify_count": 0
+      "status": "draft"
     }
   },
   "updated_at": "2026-12-14T00:00:00Z"
