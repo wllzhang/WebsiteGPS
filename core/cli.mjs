@@ -1,514 +1,211 @@
 #!/usr/bin/env node
 /**
- * WebsiteGPS Minimal CLI (`core/cli.mjs`)
- * Zero-dependency, pure W3C/CDP toolkit CLI:
- *   list | inspect | radar | env-check | doctor | --help
+ * WebsiteGPS Minimal CLI (`core/cli.mjs`): list | guide | selectors | radar | env-check | doctor | --help
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  ERROR_CODES,
-  EXIT_CODES,
-  WebsiteGPSError,
-  createSuccessEnvelope,
-  normalizeError,
-} from './errors.mjs';
+import { ERROR_CODES, EXIT_CODES, WebsiteGPSError, createSuccessEnvelope, normalizeError } from './errors.mjs';
 import { evaluateEnvSignals, formatEnvReport, getEnvProbeScript } from './env_guard.mjs';
-import { getRadarPath, getRadarSource, getRadarStats, hasDomHints } from './radar_loader.mjs';
+import { getRadarPath, getRadarSource, getRadarStats, loadSiteDomHints } from './radar_loader.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '..');
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_SITES_DIR = path.join(REPO_ROOT, 'sites');
-
-const REQUIRED_CORE_FILES = [
-  'core/dom_radar.js',
-  'core/bridge_utils.mjs',
-  'core/env_guard.mjs',
-  'core/env_probe.js',
-  'core/human_motion.mjs',
-  'core/errors.mjs',
-  'core/radar_loader.mjs',
-  'core/cli.mjs',
+const CORE_FILES = ['core/dom_radar.js', 'core/bridge_utils.mjs', 'core/env_guard.mjs', 'core/env_probe.js', 'core/human_motion.mjs', 'core/errors.mjs', 'core/radar_loader.mjs', 'core/cli.mjs'];
+const SECRET_RE = [
+  ['bearer_token', /\bBearer\s+[A-Za-z0-9._~+/=-]{20,}/], ['private_key', /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],
+  ['api_key_prefix', /\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35})\b/], ['local_win_path', /[A-Za-z]:\\(?:Users|code_spaces)\\/],
 ];
-
-const SECRET_PATTERNS = [
-  { name: 'bearer_token', re: /\bBearer\s+[A-Za-z0-9._~+/=-]{20,}/ },
-  { name: 'private_key', re: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/ },
-  { name: 'api_key_prefix', re: /\b(?:sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{35})\b/ },
-  { name: 'local_win_path', re: /[A-Za-z]:\\(?:Users|code_spaces)\\/ },
-];
-
+const BLOAT_KEYS = new Set(['fingerprint', 'verify_count', 'probation', 'description', 'hits', 'status', 'allow_methods']);
 const HASH_CLASS_RE = /\.(?:css-[a-z0-9]{5,}|sc-[A-Za-z0-9]{5,}|jsx-[0-9]{6,}|[a-zA-Z][a-zA-Z0-9_-]*___[A-Za-z0-9]{5,}|_[a-f0-9]{6,})\b/;
-
-function resolvePagePath(siteDir, pagePath) {
-  const norm = String(pagePath || '').replace(/\\/g, '/').replace(/^\/+/, '');
-  const rel = norm.startsWith('pages/') ? norm : `pages/${norm}`;
-  return path.join(siteDir, ...rel.split('/'));
-}
-
-function parseBoolFlag(val) {
-  if (val === true) return true;
-  if (val === false || val === undefined || val === null) return false;
-  const norm = String(val).trim().toLowerCase();
-  return !(norm === 'false' || norm === '0' || norm === 'no' || norm === 'off' || norm === '');
-}
+const parseBool = (v) => v === true || (v != null && v !== false && !['false', '0', 'no', 'off', ''].includes(String(v).trim().toLowerCase()));
+const sitesDirOf = (f) => (f['sites-dir'] ? path.resolve(String(f['sites-dir'])) : DEFAULT_SITES_DIR);
+const okJson = (data) => ({ exitCode: EXIT_CODES.SUCCESS, envelope: createSuccessEnvelope(data) });
+const okRaw = (rawOutput, exactRaw = false) => ({ exitCode: EXIT_CODES.SUCCESS, rawOutput, exactRaw, envelope: null });
 
 function parseArgs(argv) {
-  const positionals = [];
-  const flags = {};
+  const pos = []; const flags = {};
   for (let i = 0; i < argv.length; i++) {
-    const tok = argv[i];
-    if (tok === '--') {
-      positionals.push(...argv.slice(i + 1));
-      break;
-    }
-    if (tok.startsWith('--')) {
-      const eq = tok.indexOf('=');
-      if (eq > 0) {
-        flags[tok.slice(2, eq)] = tok.slice(eq + 1);
-      } else {
-        const key = tok.slice(2);
-        const next = argv[i + 1];
-        if (next !== undefined && !next.startsWith('--')) {
-          flags[key] = next;
-          i++;
-        } else {
-          flags[key] = true;
-        }
-      }
-    } else if (tok === '-h') {
-      flags.help = true;
-    } else {
-      positionals.push(tok);
-    }
+    const t = argv[i];
+    if (t === '--') { pos.push(...argv.slice(i + 1)); break; }
+    if (t.startsWith('--')) {
+      const eq = t.indexOf('=');
+      if (eq > 0) flags[t.slice(2, eq)] = t.slice(eq + 1);
+      else if (argv[i + 1] !== undefined && !argv[i + 1].startsWith('--')) flags[t.slice(2)] = argv[++i];
+      else flags[t.slice(2)] = true;
+    } else if (t === '-h') flags.help = true;
+    else pos.push(t);
   }
-  return { command: positionals[0] || '', positionals: positionals.slice(1), flags };
+  return { command: pos[0] || '', pos: pos.slice(1), flags };
 }
 
-function discoverSiteEntries(sitesDir) {
-  const results = [];
-  if (!fs.existsSync(sitesDir)) return results;
-
-  const walk = (dir, relParts = []) => {
-    if (relParts.length > 3) return;
-    const siteJsonPath = path.join(dir, 'site.json');
-    if (relParts.length > 0 && fs.existsSync(siteJsonPath)) {
-      const siteId = relParts.join('/');
-      const data = JSON.parse(fs.readFileSync(siteJsonPath, 'utf8'));
-      const capsDir = path.join(dir, 'capabilities');
-      const capabilities = [];
-      if (fs.existsSync(capsDir)) {
-        for (const ent of fs.readdirSync(capsDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-          if (!ent.isDirectory()) continue;
-          const capPath = path.join(capsDir, ent.name, 'capability.json');
-          if (!fs.existsSync(capPath)) continue;
-          const cap = JSON.parse(fs.readFileSync(capPath, 'utf8'));
-          capabilities.push({
-            id: cap.id || ent.name,
-            title: cap.title || '',
-            status: cap.status || 'draft',
-            guide: cap.guide || 'GUIDE.md',
-            readOnlyHint: cap.annotations?.readOnlyHint === true,
-            dir: path.join(capsDir, ent.name),
-            spec: cap,
-          });
-        }
-      }
-      results.push({ id: data.id || siteId, relPath: siteId, dir, site: data, capabilities });
+function discoverSites(sitesDir) {
+  const out = [];
+  if (!fs.existsSync(sitesDir)) return out;
+  const walk = (dir, rel = []) => {
+    if (rel.length > 3) return;
+    const sel = path.join(dir, 'selectors.json');
+    if (rel.length && fs.existsSync(sel)) {
+      const data = JSON.parse(fs.readFileSync(sel, 'utf8'));
+      out.push({ id: data.id || rel.join('/'), relPath: rel.join('/'), dir, data });
       return;
     }
-    for (const ent of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-      if (ent.isDirectory()) walk(path.join(dir, ent.name), [...relParts, ent.name]);
-    }
+    for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) if (e.isDirectory()) walk(path.join(dir, e.name), [...rel, e.name]);
   };
-
   walk(sitesDir);
-  return results.sort((a, b) => a.id.localeCompare(b.id));
+  return out.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-function walkFiles(dir, predicate, out = []) {
-  if (!fs.existsSync(dir)) return out;
-  for (const ent of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    const full = path.join(dir, ent.name);
-    if (ent.isDirectory()) walkFiles(full, predicate, out);
-    else if (ent.isFile() && predicate(full)) out.push(full);
+function walkFiles(dir, out = []) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) walkFiles(full, out); else if (e.isFile()) out.push(full);
   }
   return out;
 }
 
-function collectFingerprintKeys(obj, trail = '', hits = []) {
-  if (!obj || typeof obj !== 'object') return hits;
-  if (Array.isArray(obj)) {
-    obj.forEach((item, idx) => collectFingerprintKeys(item, `${trail}[${idx}]`, hits));
-    return hits;
-  }
+function scanObj(obj, trail = '', bloat = [], hashes = []) {
+  if (!obj || typeof obj !== 'object') return { bloat, hashes };
+  if (Array.isArray(obj)) { obj.forEach((v, i) => scanObj(v, `${trail}[${i}]`, bloat, hashes)); return { bloat, hashes }; }
   for (const [k, v] of Object.entries(obj)) {
     const next = trail ? `${trail}.${k}` : k;
-    if (k === 'fingerprint') hits.push(next);
-    else if (v && typeof v === 'object') collectFingerprintKeys(v, next, hits);
-  }
-  return hits;
-}
-
-function collectHashSelectors(obj, trail = '', hits = []) {
-  if (!obj || typeof obj !== 'object') return hits;
-  if (Array.isArray(obj)) {
-    obj.forEach((item, idx) => collectHashSelectors(item, `${trail}[${idx}]`, hits));
-    return hits;
-  }
-  for (const [k, v] of Object.entries(obj)) {
+    if (BLOAT_KEYS.has(k)) bloat.push(next);
     if (k === 'rejected') continue;
-    const next = trail ? `${trail}.${k}` : k;
-    if (k === 'selector' && typeof v === 'string' && HASH_CLASS_RE.test(v)) {
-      hits.push(`${next}: ${v}`);
-    } else if (v && typeof v === 'object') {
-      collectHashSelectors(v, next, hits);
-    }
+    if (k === 'selector' && typeof v === 'string' && HASH_CLASS_RE.test(v)) hashes.push(`${next}: ${v}`);
+    else if (v && typeof v === 'object') scanObj(v, next, bloat, hashes);
   }
-  return hits;
+  return { bloat, hashes };
 }
 
-function formatHelp() {
-  return [
-    'WebsiteGPS CLI — Pure W3C/CDP DOM toolkit + lean site selector & pitfall atlas',
-    '',
-    'Usage: websitegps <command> [options]',
-    '',
-    'Commands:',
-    '  list [--site <domain>]                           List active sites and capabilities',
-    '  inspect <site/subapp/capability> [--guide-only] [--raw]',
-    '                                                   Inspect a capability spec, guide, and page maps',
-    '  radar [--path] [--print] [--minify] [--raw] [--site <id>]',
-    '                                                   Inspect or print core/dom_radar.js (optional dom_hints)',
-    '  env-check --signals <file> [--site <id>] [--region <auto|cn|global>] [--strict] [--report]',
-    '                                                   Evaluate browser environment risk signals',
-    '  doctor                                           Verify core files, active site JSONs, and hygiene',
-    '  --help                                           Show this help message',
-  ].join('\n');
-}
+const HELP_TEXT = [
+  'WebsiteGPS CLI — Pure W3C/CDP DOM toolkit + static site selector & pitfall atlas',
+  'Usage: websitegps <command> [options]',
+  '  list [--site <domain>]                         List active sites and pages',
+  '  guide <siteId> [--raw]                         Print sites/<siteId>/GUIDE.md',
+  '  selectors <siteId> [--page <pageId>] [--raw]   Print selectors.json (or one page)',
+  '  radar [--path] [--print] [--minify] [--site <id>] [--raw]',
+  '  env-check --signals <file> [--site <id>] [--region <auto|cn|global>] [--strict] [--report]',
+  '  doctor                                         Verify core files, 9x2 static sites, and hygiene',
+].join('\n');
 
 function cmdList(flags) {
-  const sitesDir = flags['sites-dir'] ? path.resolve(String(flags['sites-dir'])) : DEFAULT_SITES_DIR;
-  const filter = typeof flags.site === 'string' ? flags.site.trim().toLowerCase() : '';
-  const all = discoverSiteEntries(sitesDir).filter(
-    (entry) => !filter || entry.id.toLowerCase() === filter || entry.id.toLowerCase().startsWith(`${filter}/`),
-  );
-
-  const sites = all.map((e) => ({
-    id: e.id,
-    status: e.site.status || 'draft',
-    domains: e.site.domains || [],
-    locale_region: e.site.locale_region || 'global',
-    pages: (e.site.pages || []).map((p) => p.id),
-    capabilities: e.capabilities.map((c) => ({
-      id: c.id,
-      status: c.status,
-      readOnlyHint: c.readOnlyHint,
-    })),
-  }));
-
-  return { exitCode: EXIT_CODES.SUCCESS, envelope: createSuccessEnvelope({ count: sites.length, sites }) };
+  const f = typeof flags.site === 'string' ? flags.site.trim().toLowerCase() : '';
+  const sites = discoverSites(sitesDirOf(flags))
+    .filter((e) => !f || e.id.toLowerCase() === f || e.id.toLowerCase().startsWith(`${f}/`))
+    .map((e) => ({ id: e.id, domains: e.data.domains || [], locale_region: e.data.locale_region || 'global', pages: Object.keys(e.data.pages || {}) }));
+  return okJson({ count: sites.length, sites });
 }
 
-function cmdInspect(positionals, flags) {
-  const target = String(positionals[0] || '').trim().replace(/^\/+|\/+$/g, '');
-  if (!target) {
-    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Usage: websitegps inspect <site/subapp/capability>');
-  }
-  const sitesDir = flags['sites-dir'] ? path.resolve(String(flags['sites-dir'])) : DEFAULT_SITES_DIR;
-  const parts = target.split('/').filter(Boolean);
-  if (parts.length < 2) {
-    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Expected <site[/subapp]/capability>, got "${target}"`);
-  }
+function cmdGuide(pos, flags) {
+  const id = String(pos[0] || '').trim().replace(/^\/+|\/+$/g, '');
+  if (!id) throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Usage: websitegps guide <siteId>');
+  const p = path.join(sitesDirOf(flags), ...id.split('/'), 'GUIDE.md');
+  if (!fs.existsSync(p)) throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Guide not found: ${id}`);
+  const guide = fs.readFileSync(p, 'utf8');
+  return parseBool(flags.raw) ? okRaw(guide) : okJson({ id, guide });
+}
 
-  const capId = parts[parts.length - 1];
-  const siteId = parts.slice(0, -1).join('/');
-  const siteDir = path.join(sitesDir, ...siteId.split('/'));
-  const siteJsonPath = path.join(siteDir, 'site.json');
-  const capDir = path.join(siteDir, 'capabilities', capId);
-  const capJsonPath = path.join(capDir, 'capability.json');
-
-  if (!fs.existsSync(siteJsonPath) || !fs.existsSync(capJsonPath)) {
-    throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Capability not found: ${target}`);
+function cmdSelectors(pos, flags) {
+  const id = String(pos[0] || '').trim().replace(/^\/+|\/+$/g, '');
+  if (!id) throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Usage: websitegps selectors <siteId> [--page <pageId>]');
+  const p = path.join(sitesDirOf(flags), ...id.split('/'), 'selectors.json');
+  if (!fs.existsSync(p)) throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Selectors not found: ${id}`);
+  const data = JSON.parse(fs.readFileSync(p, 'utf8'));
+  let payload = data;
+  if (typeof flags.page === 'string' && flags.page.trim()) {
+    const pid = flags.page.trim();
+    if (!data.pages?.[pid]) throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Page "${pid}" not found in ${id}`);
+    payload = { id: data.id || id, page: pid, ...data.pages[pid] };
   }
-
-  const site = JSON.parse(fs.readFileSync(siteJsonPath, 'utf8'));
-  const capability = JSON.parse(fs.readFileSync(capJsonPath, 'utf8'));
-  const guidePath = path.join(capDir, capability.guide || 'GUIDE.md');
-  const guide = fs.existsSync(guidePath) ? fs.readFileSync(guidePath, 'utf8') : '';
-
-  if (flags['guide-only']) {
-    if (flags.raw) {
-      return { exitCode: EXIT_CODES.SUCCESS, rawOutput: guide, envelope: null };
-    }
-    return {
-      exitCode: EXIT_CODES.SUCCESS,
-      envelope: createSuccessEnvelope({ site_id: site.id || siteId, capability_id: capId, guide }),
-    };
-  }
-
-  const pages = {};
-  const wantedPages = new Set(Array.isArray(capability.pages) ? capability.pages : []);
-  for (const decl of site.pages || []) {
-    if (wantedPages.size > 0 && !wantedPages.has(decl.id)) continue;
-    const pPath = resolvePagePath(siteDir, decl.path);
-    if (fs.existsSync(pPath)) {
-      pages[decl.id] = JSON.parse(fs.readFileSync(pPath, 'utf8'));
-    }
-  }
-
-  const data = { site, capability, guide, pages };
-  if (flags.raw) {
-    return { exitCode: EXIT_CODES.SUCCESS, rawOutput: JSON.stringify(data, null, 2), envelope: null };
-  }
-  return { exitCode: EXIT_CODES.SUCCESS, envelope: createSuccessEnvelope(data) };
+  return parseBool(flags.raw) ? okRaw(JSON.stringify(payload, null, 2)) : okJson(payload);
 }
 
 function cmdRadar(flags) {
-  const wantPath = parseBoolFlag(flags.path);
-  const wantPrint = parseBoolFlag(flags.print);
-  const wantMinify = parseBoolFlag(flags.minify);
-  const wantRaw = parseBoolFlag(flags.raw);
-
-  if (wantPath && wantPrint) {
-    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, '--path and --print are mutually exclusive');
-  }
-  if (wantMinify && !wantPrint) {
-    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, '--minify requires --print');
-  }
-  if (wantRaw && !wantPath && !wantPrint) {
-    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, '--raw requires --path or --print');
-  }
-
-  const sitesDir = flags['sites-dir'] ? path.resolve(String(flags['sites-dir'])) : DEFAULT_SITES_DIR;
+  const [wantPath, wantPrint, wantMin, wantRaw] = [parseBool(flags.path), parseBool(flags.print), parseBool(flags.minify), parseBool(flags.raw)];
+  if (wantPath && wantPrint) throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, '--path and --print are mutually exclusive');
+  if (wantMin && !wantPrint) throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, '--minify requires --print');
+  if (wantRaw && !wantPath && !wantPrint) throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, '--raw requires --path or --print');
   let domHints = null;
   if (typeof flags.site === 'string' && flags.site.trim()) {
-    const siteId = flags.site.trim().replace(/^\/+|\/+$/g, '');
-    const siteJsonPath = path.join(sitesDir, ...siteId.split('/'), 'site.json');
-    if (!fs.existsSync(siteJsonPath)) {
-      throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Site not found for --site "${siteId}"`);
-    }
-    const siteData = JSON.parse(fs.readFileSync(siteJsonPath, 'utf8'));
-    if (hasDomHints(siteData.dom_hints)) domHints = siteData.dom_hints;
+    const id = flags.site.trim().replace(/^\/+|\/+$/g, '');
+    if (!fs.existsSync(path.join(sitesDirOf(flags), ...id.split('/'), 'selectors.json'))) throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Site not found for --site "${id}"`);
+    domHints = loadSiteDomHints(sitesDirOf(flags), id);
   }
-
-  if (wantPath) {
-    const p = getRadarPath();
-    if (wantRaw) return { exitCode: EXIT_CODES.SUCCESS, rawOutput: p, exactRaw: true, envelope: null };
-    return { exitCode: EXIT_CODES.SUCCESS, envelope: createSuccessEnvelope({ path: p }) };
-  }
-
+  if (wantPath) return wantRaw ? okRaw(getRadarPath(), true) : okJson({ path: getRadarPath() });
   if (wantPrint) {
-    const script = getRadarSource({ minify: wantMinify, domHints });
-    if (wantRaw) return { exitCode: EXIT_CODES.SUCCESS, rawOutput: script, exactRaw: true, envelope: null };
-    return {
-      exitCode: EXIT_CODES.SUCCESS,
-      envelope: createSuccessEnvelope({
-        path: getRadarPath(),
-        minified: wantMinify,
-        bytes: Buffer.byteLength(script, 'utf8'),
-        ...(domHints ? { dom_hints: domHints } : {}),
-        script,
-      }),
-    };
+    const script = getRadarSource({ minify: wantMin, domHints });
+    return wantRaw ? okRaw(script, true) : okJson({ path: getRadarPath(), minified: wantMin, bytes: Buffer.byteLength(script, 'utf8'), ...(domHints ? { dom_hints: domHints } : {}), script });
   }
-
-  return { exitCode: EXIT_CODES.SUCCESS, envelope: createSuccessEnvelope(getRadarStats()) };
+  return okJson(getRadarStats());
 }
 
 function cmdEnvCheck(flags) {
-  if (parseBoolFlag(flags['print-probe'])) {
+  if (parseBool(flags['print-probe'])) {
     const script = getEnvProbeScript();
-    if (parseBoolFlag(flags.raw)) {
-      return { exitCode: EXIT_CODES.SUCCESS, rawOutput: script, exactRaw: true, envelope: null };
-    }
-    return {
-      exitCode: EXIT_CODES.SUCCESS,
-      envelope: createSuccessEnvelope({
-        bytes: Buffer.byteLength(script, 'utf8'),
-        script,
-      }),
-    };
+    return parseBool(flags.raw) ? okRaw(script, true) : okJson({ bytes: Buffer.byteLength(script, 'utf8'), script });
   }
-
-  const signalsFile = typeof flags.signals === 'string' ? flags.signals.trim() : '';
-  if (!signalsFile) {
-    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Missing required flag: --signals <file>');
-  }
-  const fullPath = path.resolve(signalsFile);
-  if (!fs.existsSync(fullPath)) {
-    throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Signals file not found: ${signalsFile}`);
-  }
+  const sf = typeof flags.signals === 'string' ? flags.signals.trim() : '';
+  if (!sf) throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, 'Missing required flag: --signals <file>');
+  const full = path.resolve(sf);
+  if (!fs.existsSync(full)) throw new WebsiteGPSError(ERROR_CODES.EMPTY_RESULT, `Signals file not found: ${sf}`);
   let signals;
-  try {
-    signals = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
-  } catch (err) {
-    throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid JSON in signals file: ${err.message}`);
-  }
-
-  const sitesDir = flags['sites-dir'] ? path.resolve(String(flags['sites-dir'])) : DEFAULT_SITES_DIR;
-  const siteList = discoverSiteEntries(sitesDir).map((e) => e.site);
+  try { signals = JSON.parse(fs.readFileSync(full, 'utf8')); } catch (err) { throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Invalid JSON in signals file: ${err.message}`); }
   const report = evaluateEnvSignals(signals, {
-    region: typeof flags.region === 'string' ? flags.region : 'auto',
-    site: typeof flags.site === 'string' ? flags.site : '',
-    registry: siteList,
-    strict: parseBoolFlag(flags.strict),
+    region: typeof flags.region === 'string' ? flags.region : 'auto', site: typeof flags.site === 'string' ? flags.site : '',
+    registry: discoverSites(sitesDirOf(flags)).map((e) => e.data), strict: parseBool(flags.strict),
   });
-
-  const failOnBlock = parseBoolFlag(flags['fail-on-block']);
-  if (report.blocked && failOnBlock) {
-    throw new WebsiteGPSError(ERROR_CODES.SECURITY_BLOCK, 'Environment check blocked due to critical/strict risk findings', {
-      details: report,
-    });
-  }
-
-  const envelope = createSuccessEnvelope(report);
-  if (parseBoolFlag(flags.report)) {
-    return { exitCode: EXIT_CODES.SUCCESS, rawOutput: formatEnvReport(report), envelope };
-  }
-  return { exitCode: EXIT_CODES.SUCCESS, envelope };
+  if (report.blocked && parseBool(flags['fail-on-block'])) throw new WebsiteGPSError(ERROR_CODES.SECURITY_BLOCK, 'Environment check blocked', { details: report });
+  const env = createSuccessEnvelope(report);
+  return parseBool(flags.report) ? { exitCode: EXIT_CODES.SUCCESS, rawOutput: formatEnvReport(report), envelope: env } : { exitCode: EXIT_CODES.SUCCESS, envelope: env };
 }
 
 function cmdDoctor(flags) {
-  const sitesDir = flags['sites-dir'] ? path.resolve(String(flags['sites-dir'])) : DEFAULT_SITES_DIR;
+  const sitesDir = sitesDirOf(flags);
   const errors = [];
-  const warnings = [];
-
-  const coreFiles = {};
-  for (const rel of REQUIRED_CORE_FILES) {
-    const exists = fs.existsSync(path.join(REPO_ROOT, ...rel.split('/')));
-    coreFiles[rel] = exists;
-    if (!exists) errors.push(`Missing core file: ${rel}`);
-  }
-
-  let sitesCount = 0;
-  let capabilitiesCount = 0;
-  let pagesCount = 0;
-  let jsonFilesChecked = 0;
-
-  if (!fs.existsSync(sitesDir)) {
-    errors.push(`Missing sites directory: ${sitesDir}`);
-  } else {
-    const jsonFiles = walkFiles(sitesDir, (f) => f.endsWith('.json'));
-    for (const jf of jsonFiles) {
-      jsonFilesChecked++;
-      const rel = path.relative(REPO_ROOT, jf).replace(/\\/g, '/');
-      const raw = fs.readFileSync(jf, 'utf8');
-      for (const pat of SECRET_PATTERNS) {
-        if (pat.re.test(raw)) errors.push(`Potential secret/path leak (${pat.name}) in ${rel}`);
-      }
-      let parsed;
-      try {
-        parsed = JSON.parse(raw);
-      } catch (err) {
-        errors.push(`Invalid JSON in ${rel}: ${err.message}`);
-        continue;
-      }
-      const fpHits = collectFingerprintKeys(parsed);
-      if (fpHits.length > 0) {
-        errors.push(`Legacy fingerprint bloat in ${rel}: ${fpHits.slice(0, 3).join(', ')}`);
-      }
-      const hashHits = collectHashSelectors(parsed);
-      if (hashHits.length > 0) {
-        errors.push(`Hash-class selector in ${rel}: ${hashHits.slice(0, 3).join(', ')}`);
-      }
+  const coreFiles = Object.fromEntries(CORE_FILES.map((rel) => { const ok = fs.existsSync(path.join(REPO_ROOT, ...rel.split('/'))); if (!ok) errors.push(`Missing core file: ${rel}`); return [rel, ok]; }));
+  let sitesCount = 0; let pagesCount = 0; let filesChecked = 0;
+  if (!fs.existsSync(sitesDir)) errors.push(`Missing sites directory: ${sitesDir}`);
+  else {
+    const files = walkFiles(sitesDir); filesChecked = files.length;
+    for (const f of files) {
+      const rel = path.relative(REPO_ROOT, f).replace(/\\/g, '/');
+      if (/\.(?:m?js)$/.test(f)) errors.push(`Forbidden JS file under sites/: ${rel}`);
+      const raw = fs.readFileSync(f, 'utf8');
+      for (const [name, re] of SECRET_RE) if (re.test(raw)) errors.push(`Potential secret/path leak (${name}) in ${rel}`);
     }
-
-    const mdFiles = walkFiles(sitesDir, (f) => f.endsWith('.md') || f.endsWith('.js'));
-    for (const mf of mdFiles) {
-      const rel = path.relative(REPO_ROOT, mf).replace(/\\/g, '/');
-      const raw = fs.readFileSync(mf, 'utf8');
-      for (const pat of SECRET_PATTERNS) {
-        if (pat.re.test(raw)) errors.push(`Potential secret/path leak (${pat.name}) in ${rel}`);
-      }
-    }
-
     try {
-      const entries = discoverSiteEntries(sitesDir);
-      sitesCount = entries.length;
-      for (const entry of entries) {
-        if (!entry.site.id || !Array.isArray(entry.site.domains) || entry.site.domains.length === 0) {
-          errors.push(`Invalid site.json metadata in sites/${entry.relPath}/site.json`);
-        }
-        for (const sh of entry.site.shared || []) {
-          if (!fs.existsSync(path.join(entry.dir, ...String(sh).split('/')))) {
-            errors.push(`Missing shared map sites/${entry.relPath}/${sh}`);
-          }
-        }
-        for (const p of entry.site.pages || []) {
-          pagesCount++;
-          const pFull = resolvePagePath(entry.dir, p.path);
-          if (!fs.existsSync(pFull)) {
-            errors.push(`Missing page map sites/${entry.relPath}/${p.path}`);
-          }
-        }
-        for (const cap of entry.capabilities) {
-          capabilitiesCount++;
-          const guideFull = path.join(cap.dir, cap.guide || 'GUIDE.md');
-          if (!fs.existsSync(guideFull)) {
-            errors.push(`Missing GUIDE.md for ${entry.id}/${cap.id}`);
-          }
-          for (const st of cap.spec.strategies || []) {
-            if (st && typeof st.runner === 'string' && st.runner.trim()) {
-              const rFull = path.join(cap.dir, st.runner.trim());
-              if (!fs.existsSync(rFull)) {
-                errors.push(`Missing runner ${st.runner} for ${entry.id}/${cap.id}`);
-              }
-            }
-          }
-        }
+      const entries = discoverSites(sitesDir); sitesCount = entries.length;
+      for (const e of entries) {
+        const leaf = fs.readdirSync(e.dir).sort();
+        if (leaf.length !== 2 || leaf[0] !== 'GUIDE.md' || leaf[1] !== 'selectors.json') errors.push(`Site leaf sites/${e.relPath} must contain ONLY GUIDE.md + selectors.json`);
+        if (!e.data.id || !Array.isArray(e.data.domains) || !e.data.domains.length) errors.push(`Invalid metadata in sites/${e.relPath}/selectors.json`);
+        const { bloat, hashes } = scanObj(e.data);
+        if (bloat.length) errors.push(`Bloat keys in sites/${e.relPath}/selectors.json: ${bloat.slice(0, 3).join(', ')}`);
+        if (hashes.length) errors.push(`Hash selector in sites/${e.relPath}/selectors.json: ${hashes.slice(0, 3).join(', ')}`);
+        pagesCount += Object.keys(e.data.pages || {}).length;
       }
-    } catch (err) {
-      errors.push(`Site discovery error: ${err.message}`);
-    }
+    } catch (err) { errors.push(`Site discovery error: ${err.message}`); }
   }
-
-  const radarStats = getRadarStats();
+  const rs = getRadarStats();
   const healthy = errors.length === 0;
   return {
     exitCode: healthy ? EXIT_CODES.SUCCESS : EXIT_CODES.EVAL_ERROR,
     envelope: createSuccessEnvelope({
-      healthy,
-      core_files: coreFiles,
-      checks: {
-        dom_radar_raw_bytes: radarStats.raw_bytes,
-        dom_radar_minified_bytes: radarStats.minified_bytes,
-        dom_radar_minify_savings_pct: radarStats.savings_pct,
-      },
-      sites_count: sitesCount,
-      capabilities_count: capabilitiesCount,
-      pages_count: pagesCount,
-      json_files_checked: jsonFilesChecked,
-      errors,
-      warnings,
+      healthy, core_files: coreFiles,
+      checks: { dom_radar_raw_bytes: rs.raw_bytes, dom_radar_minified_bytes: rs.minified_bytes, dom_radar_minify_savings_pct: rs.savings_pct },
+      sites_count: sitesCount, pages_count: pagesCount, files_checked: filesChecked, errors,
     }),
   };
 }
 
 export function runCli(argv = process.argv.slice(2)) {
   try {
-    const { command, positionals, flags } = parseArgs(argv);
-    if (!command || command === 'help' || flags.help) {
-      return { exitCode: EXIT_CODES.SUCCESS, output: formatHelp() + '\n', envelope: null };
-    }
-
-    let res;
-    if (command === 'list') res = cmdList(flags);
-    else if (command === 'inspect') res = cmdInspect(positionals, flags);
-    else if (command === 'radar') res = cmdRadar(flags);
-    else if (command === 'env-check') res = cmdEnvCheck(flags);
-    else if (command === 'doctor') res = cmdDoctor(flags);
-    else {
-      throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Unknown command: ${command}`);
-    }
-
-    const output =
-      res.rawOutput !== undefined
-        ? res.exactRaw
-          ? String(res.rawOutput)
-          : String(res.rawOutput) + (String(res.rawOutput).endsWith('\n') ? '' : '\n')
-        : JSON.stringify(res.envelope, null, 2) + '\n';
+    const { command, pos, flags } = parseArgs(argv);
+    if (!command || command === 'help' || flags.help) return { exitCode: EXIT_CODES.SUCCESS, output: HELP_TEXT + '\n', envelope: null };
+    const map = { list: () => cmdList(flags), guide: () => cmdGuide(pos, flags), selectors: () => cmdSelectors(pos, flags), radar: () => cmdRadar(flags), 'env-check': () => cmdEnvCheck(flags), doctor: () => cmdDoctor(flags) };
+    if (!map[command]) throw new WebsiteGPSError(ERROR_CODES.ARGUMENT_ERROR, `Unknown command: ${command}`);
+    const res = map[command]();
+    const output = res.rawOutput !== undefined ? (res.exactRaw ? String(res.rawOutput) : String(res.rawOutput) + (String(res.rawOutput).endsWith('\n') ? '' : '\n')) : JSON.stringify(res.envelope, null, 2) + '\n';
     return { exitCode: res.exitCode, output, envelope: res.envelope };
   } catch (err) {
     const norm = normalizeError(err);
@@ -519,7 +216,6 @@ export function runCli(argv = process.argv.slice(2)) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const res = runCli(process.argv.slice(2));
-  const stream = res.exitCode === EXIT_CODES.SUCCESS ? process.stdout : process.stderr;
-  stream.write(res.output);
+  (res.exitCode === EXIT_CODES.SUCCESS ? process.stdout : process.stderr).write(res.output);
   process.exit(res.exitCode);
 }

@@ -1,0 +1,190 @@
+{
+  "id": "douyin.com/creator",
+  "domains": ["creator.douyin.com"],
+  "locale_region": "cn",
+  "auth": { "hosts": ["sso.douyin.com"], "paths": ["/login", "/creator-micro/login"] },
+  "dom_hints": {
+    "overlay_containers": ["semi-modal", "semi-sidesheet", "semi-popover", "semi-portal"],
+    "disabled_classes": ["semi-button-disabled"],
+    "feedback_classes": ["semi-toast", "semi-notification"]
+  },
+  "shared_locators": {
+    "creator_sidebar": { "primary": { "type": "role_name", "role": "navigation" } },
+    "resume_stash_banner": { "primary": { "type": "text_bounds", "text": { "zh": ["你还有上次未发布的视频", "上次未发布的视频"], "en": ["Continue editing"] }, "match": "contains", "leaf_only": true } },
+    "resume_stash_edit_btn": {
+      "primary": { "type": "text_bounds", "text": { "zh": ["继续编辑"], "en": ["Continue editing"] }, "match": "exact", "leaf_only": true },
+      "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["继续编辑"], "en": ["Continue editing"] } }]
+    }
+  },
+  "pages": {
+    "upload_publish": {
+      "urls": ["https://creator.douyin.com/creator-micro/content/upload", "https://creator.douyin.com/creator-micro/content/post/video", "https://creator.douyin.com/creator-micro/content/publish"],
+      "overlays": {
+        "notice_bubble": {
+          "detect": ".semi-modal, [role='dialog']",
+          "locators": {
+            "dismiss_notice_btn": { "primary": { "type": "text_bounds", "text": { "zh": ["知道了", "我知道了"], "en": ["Got it"] }, "match": "exact", "leaf_only": true, "bounds": { "min_width": 16, "max_height": 56 } } }
+          }
+        },
+        "ai_disclosure_modal": {
+          "detect": ".semi-modal, [role='dialog']",
+          "locators": {
+            "ai_disclosure_option_ai_generated": {
+              "primary": { "type": "text_bounds", "tag": "label", "text": { "zh": ["内容由AI生成"], "en": ["AI-generated content"] }, "match": "exact", "leaf_only": false },
+              "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["内容由AI生成"] } }]
+            },
+            "ai_disclosure_confirm_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["确定"], "en": ["Confirm"] } } }
+          }
+        },
+        "cover_studio_modal": {
+          "detect": ".dy-creator-content-modal, [role='dialog'], .semi-modal",
+          "locators": {
+            "cover_modal_horiz_tab": { "primary": { "type": "text_bounds", "text": { "zh": ["设置横封面", "设置 横 封面"], "en": ["Horizontal Cover"] }, "match": "exact", "leaf_only": false } },
+            "cover_modal_vert_tab": {
+              "primary": { "type": "text_bounds", "text": { "zh": ["设置竖封面", "设置 竖 封面"], "en": ["Vertical Cover"] }, "match": "exact", "leaf_only": false },
+              "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["设置竖封面", "设置 竖 封面"] } }]
+            },
+            "cover_modal_upload_tab": {
+              "primary": { "type": "text_bounds", "text": { "zh": ["上传封面", "+ 上传封面"], "en": ["Upload Cover"] }, "match": "exact", "leaf_only": true },
+              "fallbacks": [{ "type": "css", "selector": "[role='dialog'] [class*='upload-tips'], .dy-creator-content-modal [class*='upload-tips']" }]
+            },
+            "cover_modal_upload_trigger": {
+              "primary": { "type": "anchored", "anchor": { "css": ".dy-creator-content-modal, [role='dialog'], .semi-modal" }, "container": { "selector": ".dy-creator-content-modal, [role='dialog'], .semi-modal", "max_depth": 2 }, "target": { "type": "text_bounds", "text": { "zh": ["+ 上传封面", "上传封面"], "en": ["Upload Cover"] }, "match": "exact", "leaf_only": true } },
+              "fallbacks": [
+                { "type": "css", "selector": ".dy-creator-content-modal [class*='upload-tips'], [role='dialog'] [class*='upload-tips'], .semi-modal [class*='upload-tips']" },
+                { "type": "anchored", "anchor": { "css": ".dy-creator-content-modal, [role='dialog'], .semi-modal" }, "container": { "selector": ".dy-creator-content-modal, [role='dialog'], .semi-modal", "max_depth": 2 }, "target": { "type": "text_bounds", "text": { "zh": ["上传封面"], "en": ["Upload Cover"] }, "match": "contains", "leaf_only": true } }
+              ]
+            },
+            "cover_modal_file_input": { "primary": { "type": "anchored", "anchor": { "text": { "zh": ["点击上传文件或拖拽文件到这里", "上传封面"], "en": ["Upload Cover"] } }, "container": { "max_depth": 5, "min_width": 80 }, "target": { "type": "css", "selector": "input.semi-upload-hidden-input[type='file'][accept*='image'], input[type='file'][accept*='image']" } } },
+            "cover_modal_finish_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["完成"], "en": ["Done"] } } }
+          }
+        },
+        "cover_crop_submodal": {
+          "detect": ".semi-modal, [role='dialog']",
+          "locators": {
+            "cover_crop_save_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["保存"], "en": ["Save"] } } }
+          }
+        },
+        "cover_vert_upsell_modal": {
+          "detect": ".semi-modal, [role='dialog']",
+          "locators": {
+            "cover_upsell_skip_btn": { "primary": { "type": "text_bounds", "text": { "zh": ["暂不设置"], "en": ["Skip"] }, "match": "exact", "leaf_only": true } },
+            "cover_upsell_set_vert_btn": { "primary": { "type": "text_bounds", "text": { "zh": ["设置竖封面"], "en": ["Set vertical cover"] }, "match": "exact", "leaf_only": true } }
+          }
+        },
+        "schedule_datepicker_popover": {
+          "detect": ".semi-portal-inner",
+          "locators": {
+            "schedule_time_tab": { "primary": { "type": "anchored", "anchor": { "css": ".semi-portal-inner" }, "container": { "selector": ".semi-portal-inner", "max_depth": 2 }, "target": { "type": "text_bounds", "text": { "pattern": "^\\d{2}:\\d{2}$" }, "match": "regex", "leaf_only": true } } }
+          }
+        }
+      },
+      "locators": {
+        "title_input": {
+          "primary": { "type": "css", "selector": "input.semi-input[placeholder*='作品标题'], input[placeholder*='作品标题']" },
+          "fallbacks": [{ "type": "css", "selector": "input[placeholder*='标题']" }]
+        },
+        "caption_editor": { "primary": { "type": "css", "selector": "div.zone-container.editor-kit-container, .zone-container[contenteditable='true'], [role='textbox'][contenteditable='true']" } },
+        "cover_horiz_4_3_slot": {
+          "primary": { "type": "anchored", "anchor": { "text": { "zh": ["横封面4:3"], "en": ["Horizontal Cover 4:3"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "img" } },
+          "fallbacks": [{ "type": "text_bounds", "tag": "div", "text": { "zh": ["横封面4:3"], "en": ["Horizontal Cover 4:3"] }, "match": "exact", "leaf_only": true }]
+        },
+        "cover_vert_3_4_slot": {
+          "primary": { "type": "anchored", "anchor": { "text": { "zh": ["竖封面3:4"], "en": ["Vertical Cover 3:4"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "img" } },
+          "fallbacks": [{ "type": "text_bounds", "tag": "div", "text": { "zh": ["竖封面3:4"], "en": ["Vertical Cover 3:4"] }, "match": "exact", "leaf_only": true }]
+        },
+        "caption_topic_suggest_box": { "primary": { "type": "css", "selector": "div.mention-suggest-mount-dom" } },
+        "collection_trigger": { "primary": { "type": "text_bounds", "tag": "div", "text": { "zh": ["请选择合集"], "en": ["Select collection"] }, "match": "exact", "leaf_only": true } },
+        "ai_disclosure_trigger": {
+          "primary": { "type": "anchored", "anchor": { "text": { "zh": ["自主声明"], "en": ["Content Declaration"] } }, "container": { "max_depth": 5, "min_width": 180 }, "target": { "type": "text_bounds", "tag": "div", "text": { "zh": ["请选择自主声明", "内容由AI生成"], "en": ["Select declaration"] }, "match": "exact", "leaf_only": true } },
+          "fallbacks": [{ "type": "text_bounds", "tag": "div", "text": { "zh": ["请选择自主声明"] }, "match": "exact", "leaf_only": true }]
+        },
+        "ai_disclosure_selected": { "primary": { "type": "anchored", "anchor": { "text": { "zh": ["自主声明"], "en": ["Content Declaration"] } }, "container": { "max_depth": 5, "min_width": 180 }, "target": { "type": "text_bounds", "tag": "div", "text": { "zh": ["内容由AI生成"], "en": ["AI-generated content"] }, "match": "exact", "leaf_only": true } } },
+        "location_trigger": { "primary": { "type": "text_bounds", "tag": "span", "text": { "zh": ["输入地理位置"], "en": ["Enter location"] }, "match": "exact", "leaf_only": true } },
+        "visibility_public_radio": { "primary": { "type": "anchored", "anchor": { "text": { "zh": ["谁可以看", "可见范围"], "en": ["Who can watch"] } }, "container": { "max_depth": 5, "min_width": 200 }, "target": { "type": "text_bounds", "tag": "label", "text": { "zh": ["公开"], "en": ["Public"] }, "match": "exact", "leaf_only": false } } },
+        "visibility_friends_radio": { "primary": { "type": "anchored", "anchor": { "text": { "zh": ["谁可以看", "可见范围"], "en": ["Who can watch"] } }, "container": { "max_depth": 5, "min_width": 200 }, "target": { "type": "text_bounds", "tag": "label", "text": { "zh": ["好友可见"], "en": ["Friends"] }, "match": "exact", "leaf_only": false } } },
+        "visibility_private_radio": {
+          "primary": { "type": "anchored", "anchor": { "text": { "zh": ["谁可以看", "可见范围"], "en": ["Who can watch"] } }, "container": { "max_depth": 5, "min_width": 200 }, "target": { "type": "text_bounds", "tag": "label", "text": { "zh": ["仅自己可见", "私密"], "en": ["Private"] }, "match": "exact", "leaf_only": false } },
+          "fallbacks": [{ "type": "text_bounds", "tag": "label", "text": { "zh": ["仅自己可见", "私密"] }, "match": "exact", "leaf_only": false }]
+        },
+        "publish_now_radio": { "primary": { "type": "text_bounds", "tag": "label", "text": { "zh": ["立即发布"], "en": ["Publish now"] }, "match": "exact", "leaf_only": false } },
+        "publish_schedule_radio": { "primary": { "type": "text_bounds", "tag": "label", "text": { "zh": ["定时发布"], "en": ["Schedule"] }, "match": "exact", "leaf_only": false } },
+        "schedule_time_input": { "primary": { "type": "css", "selector": "input[placeholder='日期和时间']" } },
+        "save_draft_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["暂存离开", "存草稿"], "en": ["Save Draft"] } } },
+        "publish_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["发布"], "en": ["Publish"] } } },
+        "video_file_input": { "primary": { "type": "css", "selector": "input[type='file'][accept*='video']" } },
+        "upload_video_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["上传 视频", "上传视频"], "en": ["Upload video"] } } },
+        "image_file_input": { "primary": { "type": "css", "selector": "input[type='file'][accept*='image']" } }
+      }
+    },
+    "home": {
+      "urls": ["https://creator.douyin.com/creator-micro/home"],
+      "locators": {
+        "sidebar_nav": { "primary": { "type": "css", "selector": "aside.douyin-creator-master-layout-sider" } },
+        "profile_anchor": { "primary": { "type": "css", "selector": "div[class*=\"avatar\"]" } },
+        "overview_cards": { "primary": { "type": "css", "selector": "div[class*=\"metric\"]" } },
+        "range_7d_select": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["近7日"], "en": ["Last 7 Days"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": ".douyin-creator-pc-select-selection" }]
+        },
+        "views_metric_label": { "primary": { "type": "text_bounds", "text": { "zh": ["播放量"], "en": ["Views"] }, "match": "exact", "leaf_only": true } },
+        "net_fans_label": { "primary": { "type": "text_bounds", "text": { "zh": ["净增粉丝"], "en": ["Net Followers"] }, "match": "exact", "leaf_only": true } },
+        "nav_data_center": {
+          "primary": { "type": "role_name", "role": "menuitem", "name": { "zh": ["数据中心"], "en": ["Data Center"] }, "exact": true },
+          "fallbacks": [{ "type": "css", "selector": "li.douyin-creator-master-navigation-item" }]
+        },
+        "nav_content_manage": {
+          "primary": { "type": "role_name", "role": "menuitem", "name": { "zh": ["内容管理"], "en": ["Content Management"] }, "exact": true },
+          "fallbacks": [{ "type": "css", "selector": "li.douyin-creator-master-navigation-item" }]
+        }
+      }
+    },
+    "content_manage": {
+      "urls": ["https://creator.douyin.com/creator-micro/content/manage"],
+      "locators": {
+        "work_item": { "primary": { "type": "css", "selector": "article[class*=\"video-card\"]" } },
+        "work_metrics": { "primary": { "type": "css", "selector": "div[class*=\"metric\"]" } },
+        "status_tabs": { "primary": { "type": "css", "selector": "[role=\"tablist\"]" } },
+        "edit_work_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh": ["编辑作品"], "en": ["Edit Work"] }, "exact": true },
+          "fallbacks": [{ "type": "text_bounds", "text": { "zh": ["编辑作品"], "en": ["Edit Work"] }, "match": "exact", "leaf_only": true }]
+        },
+        "metric_views_label": { "primary": { "type": "text_bounds", "text": { "zh": ["播放"], "en": ["Plays"] }, "match": "exact", "leaf_only": true } },
+        "metric_likes_label": { "primary": { "type": "text_bounds", "text": { "zh": ["点赞"], "en": ["Likes"] }, "match": "exact", "leaf_only": true } },
+        "metric_comments_label": { "primary": { "type": "text_bounds", "text": { "zh": ["评论"], "en": ["Comments"] }, "match": "exact", "leaf_only": true } },
+        "metric_shares_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh": ["分享"], "en": ["Share"] }, "exact": true },
+          "fallbacks": [{ "type": "text_bounds", "text": { "zh": ["分享"], "en": ["Share"] }, "match": "exact", "leaf_only": true }]
+        },
+        "metric_favorites_label": { "primary": { "type": "text_bounds", "text": { "zh": ["收藏"], "en": ["Favorites"] }, "match": "exact", "leaf_only": true } },
+        "metric_completion_rate_label": { "primary": { "type": "text_bounds", "text": { "zh": ["完播率"], "en": ["Completion Rate"] }, "match": "exact", "leaf_only": true } },
+        "metric_2s_bounce_rate_label": { "primary": { "type": "text_bounds", "text": { "zh": ["2秒跳出率"], "en": ["2s Bounce Rate"] }, "match": "exact", "leaf_only": true } },
+        "metric_fans_gain_label": { "primary": { "type": "text_bounds", "text": { "zh": ["吸粉量"], "en": ["Followers Gained"] }, "match": "exact", "leaf_only": true } },
+        "works_nav_header": { "primary": { "type": "css", "selector": ".douyin-creator-master-navigation-header" } }
+      }
+    },
+    "arithmetic_index": {
+      "urls": ["https://creator.douyin.com/creator-micro/creator-count/arithmetic-index"],
+      "locators": {
+        "table_head_cells": { "primary": { "type": "css", "selector": ".byted-table-cell-head" } },
+        "hotspot_name_col_head": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["热点名称"], "en": ["Hotspot Name"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": ".byted-table-cell-head" }]
+        },
+        "hotspot_index_col_head": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["热点指数"], "en": ["Hotspot Index"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": ".byted-table-cell-head" }]
+        },
+        "hotspot_delta_col_head": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["指数变化"], "en": ["Index Change"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": ".byted-table-cell-head.byted-table-cell-last" }]
+        },
+        "keyword_tab": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh": ["关键词"], "en": ["Keywords"] }, "exact": true },
+          "fallbacks": [{ "type": "text_bounds", "text": { "zh": ["关键词"], "en": ["Keywords"] }, "match": "exact", "leaf_only": true }]
+        },
+        "metric_cards": { "primary": { "type": "css", "selector": "article[class*=\"card\"]" } }
+      }
+    }
+  }
+}

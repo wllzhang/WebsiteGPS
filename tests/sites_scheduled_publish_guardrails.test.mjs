@@ -30,15 +30,13 @@ function mockRect(el, { left, top, width, height }) {
 
 test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', async (t) => {
   await t.test('Douyin: resolves schedule_time_input, Semi DatePicker HH:MM tab, and filmstrip + 上传封面 trigger', () => {
-    const dyPage = readJson('douyin.com/creator/pages/canonical/upload_publish.json');
-    const dyCap = readJson('douyin.com/creator/capabilities/publish_video/capability.json');
+    const dySite = readJson('douyin.com/creator/selectors.json');
+    const dyPage = dySite.pages.upload_publish;
 
-    assert.equal(dyCap.id, 'publish_video');
+    assert.equal(dySite.id, 'douyin.com/creator');
     assert.equal(dyPage.locators.schedule_time_input.fingerprint, undefined);
-    const dyStrat = dyCap.strategies.find((s) => s.type === 'slot_workflow');
-    assert.ok(dyStrat.slots.optional.includes('schedule_time_input'));
-    assert.ok(dyStrat.slots.optional.includes('cover_modal_upload_trigger'));
-    assert.ok(dyStrat.slots.optional.includes('cover_modal_file_input'));
+    assert.ok(dyPage.overlays.cover_studio_modal.locators.cover_modal_upload_trigger);
+    assert.ok(dyPage.overlays.cover_studio_modal.locators.cover_modal_file_input);
     assert.equal(dyPage.overlays.cover_studio_modal.locators.cover_modal_upload_trigger.fingerprint, undefined);
 
     const w = new Window({ url: 'https://creator.douyin.com/creator-micro/content/publish', width: 1280, height: 680 });
@@ -93,10 +91,10 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
   });
 
   await t.test('WeChat Channels: resolves schedule_radio_timed & schedule_time_input in shadow:wujie-app and documents whitelist/mutex/account-gated rules', () => {
-    const chPage = readJson('weixin.qq.com/channels/pages/canonical/post_create.json');
-    const chCap = readJson('weixin.qq.com/channels/capabilities/publish_post/capability.json');
+    const chSite = readJson('weixin.qq.com/channels/selectors.json');
+    const chPage = chSite.pages.post_create;
 
-    assert.equal(chCap.id, 'publish_post');
+    assert.equal(chSite.id, 'weixin.qq.com/channels');
     assert.equal(chPage.locators.schedule_radio_timed.fingerprint, undefined);
 
     const w = new Window({ url: 'https://channels.weixin.qq.com/platform/post/create', width: 1280, height: 800 });
@@ -121,11 +119,10 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
   });
 
   await t.test('Bilibili: resolves span.submit-add fallback, .statement-main li.bcc-option fallback, geetest checkpoint & submit_success_banner', () => {
-    const blPage = readJson('bilibili.com/member/pages/canonical/video_upload.json');
-    const blCap = readJson('bilibili.com/member/capabilities/publish_video/capability.json');
+    const blSite = readJson('bilibili.com/member/selectors.json');
+    const blPage = blSite.pages.video_upload;
 
-    assert.equal(blCap.id, 'publish_video');
-    assert.ok(blCap.modes.includes('checkpoint'));
+    assert.equal(blSite.id, 'bilibili.com/member');
 
     const w = new Window({ url: 'https://member.bilibili.com/platform/upload/video/frame', width: 1280, height: 800 });
     w.document.documentElement.lang = 'zh-CN';
@@ -164,10 +161,10 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
   });
 
   await t.test('Xiaohongshu: resolves .post-time-wrapper schedule_time_input (empty placeholder) + legacy fallback, disambiguates schedule_switch vs bottom AX schedule_publish_btn, and resolves content_type_option_ai', () => {
-    const xhsPage = readJson('xiaohongshu.com/creator/pages/canonical/publish_note.json');
-    const xhsCap = readJson('xiaohongshu.com/creator/capabilities/publish_note/capability.json');
+    const xhsSite = readJson('xiaohongshu.com/creator/selectors.json');
+    const xhsPage = xhsSite.pages.publish_note;
 
-    assert.equal(xhsCap.id, 'publish_note');
+    assert.equal(xhsSite.id, 'xiaohongshu.com/creator');
     assert.equal(xhsPage.locators.schedule_time_input.fingerprint, undefined);
 
     // 1. Live DOM layout: .post-time-wrapper sibling with empty placeholder="" on input[type="text"].d-text
@@ -243,11 +240,10 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
   });
 
   await t.test('WeChat MP: resolves js_reward_switch, publish_settings_modal switches, secondary 继续发表, and admin_qr_verify_gate safeqrcode', () => {
-    const mpPage = readJson('weixin.qq.com/mp/pages/parameterized/article_editor.json');
-    const mpCap = readJson('weixin.qq.com/mp/capabilities/publish_article/capability.json');
+    const mpSite = readJson('weixin.qq.com/mp/selectors.json');
+    const mpPage = mpSite.pages.article_editor;
 
-    assert.equal(mpCap.id, 'publish_article');
-    assert.ok(mpCap.modes.includes('checkpoint'));
+    assert.equal(mpSite.id, 'weixin.qq.com/mp');
 
     const w = new Window({ url: 'https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit', width: 1280, height: 800 });
     w.document.documentElement.lang = 'zh-CN';

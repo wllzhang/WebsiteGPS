@@ -1,0 +1,147 @@
+{
+  "id": "google.com/flow",
+  "domains": ["flow.google.com", "labs.google"],
+  "locale_region": "global",
+  "multi_locale": true,
+  "auth": { "hosts": ["accounts.google.com"] },
+  "dom_hints": {
+    "overlay_containers": ["cdk-overlay"],
+    "disabled_classes": ["mat-mdc-button-disabled"]
+  },
+  "pages": {
+    "project_canvas": {
+      "urls": ["https://flow.google.com/project/:project_id", "https://labs.google/fx/tools/flow/project/:project_id", "https://labs.google/fx/:locale/tools/flow/project/:project_id"],
+      "overlays": {
+        "upload_rights_consent_modal": {
+          "detect": ".cdk-overlay-pane [role='dialog'], .cdk-overlay-pane mat-dialog-container",
+          "locators": {
+            "upload_rights_agree_btn": { "root_hint": ".cdk-overlay-pane [role='dialog'], .cdk-overlay-pane mat-dialog-container", "primary": { "type": "role_name", "role": "button", "name": { "en": ["I agree", "Agree"], "zh": ["我同意", "同意"], "ja": ["同意する"] } } },
+            "upload_rights_cancel_btn": { "root_hint": ".cdk-overlay-pane [role='dialog'], .cdk-overlay-pane mat-dialog-container", "primary": { "type": "role_name", "role": "button", "name": { "en": ["Cancel", "Decline"], "zh": ["取消", "拒绝"], "ja": ["キャンセル"] } } }
+          }
+        }
+      },
+      "locators": {
+        "prompt_input": {
+          "primary": { "type": "css", "selector": "flow-prompt-box div.ProseMirror[role='textbox']" },
+          "fallbacks": [{ "type": "role_name", "role": "textbox", "name": { "en": ["What do you want to create?"], "zh": ["您希望创作什么？", "你想创作什么？", "提示词"], "ja": ["何を作成しますか？"] } }],
+          "fill_strategy": "execCommand"
+        },
+        "add_media_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "en": ["Add ingredients to the prompt box"], "zh": ["在提示框中添加素材", "向提示框添加素材", "添加媒体"], "ja": ["プロンプトボックスに素材を追加"] } },
+          "fallbacks": [{ "type": "css", "selector": "flow-prompt-box button.add-menu-trigger" }]
+        },
+        "header_add_media_menu_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "en": ["Add media menu", "Add media"], "zh": ["添加媒体菜单", "添加媒体"], "ja": ["メディアを追加メニュー"] } },
+          "fallbacks": [{ "type": "css", "selector": "flow-tile-view-header button.mat-mdc-menu-trigger[aria-haspopup='menu']" }]
+        },
+        "upload_media_btn": {
+          "primary": { "type": "css", "selector": "flow-add-menu-popover-content button.sidebar-upload-btn" },
+          "fallbacks": [
+            { "type": "role_name", "role": "button", "name": { "en": ["upload Upload media", "Upload media"], "zh": ["upload 上传媒体", "上传媒体"], "ja": ["メディアをアップロード"] }, "exact": false }
+          ]
+        },
+        "add_to_prompt_btn": {
+          "primary": { "type": "css", "selector": "flow-add-menu-detail-pane button.detail-add-to-prompt-btn" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "en": ["Add to prompt"], "zh": ["添加到提示"], "ja": ["プロンプトに追加"] } }]
+        },
+        "asset_picker_listbox": {
+          "primary": { "type": "css", "selector": "cdk-virtual-scroll-viewport.asset-list-viewport[role='listbox']" },
+          "fallbacks": [{ "type": "role_name", "role": "listbox", "name": { "en": ["Asset list"], "zh": ["素材列表"], "ja": ["アセットリスト"] } }]
+        },
+        "asset_picker_search_input": { "primary": { "type": "css", "selector": "flow-add-menu-popover-content input.search-input" } },
+        "settings_btn": {
+          "primary": { "type": "css", "selector": "flow-prompt-box button.settings-trigger-button" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "en": ["Settings trigger"], "zh": ["设置触发器", "设置"], "ja": ["設定トリガー"] } }]
+        },
+        "settings_mode_image_toggle": { "primary": { "type": "role_name", "role": "radio", "name": { "en": ["image Image", "Image"], "zh": ["image 图片", "图片"], "ja": ["image 画像", "画像"] } } },
+        "settings_mode_video_toggle": { "primary": { "type": "role_name", "role": "radio", "name": { "en": ["videocam Video", "Video"], "zh": ["videocam 视频", "视频"], "ja": ["videocam 動画", "動画"] } } },
+        "settings_video_submode_frames": { "primary": { "type": "role_name", "role": "radio", "name": { "en": ["crop_free Frames", "Frames"], "zh": ["crop_free 帧", "帧", "首尾帧"], "ja": ["crop_free フレーム", "フレーム"] } } },
+        "settings_video_submode_ingredients": { "primary": { "type": "role_name", "role": "radio", "name": { "en": ["chrome_extension Ingredients", "Ingredients"], "zh": ["chrome_extension 素材", "素材"], "ja": ["chrome_extension 素材", "素材"] } } },
+        "settings_video_aspect_16_9": { "primary": { "type": "role_name", "role": "radio", "name": { "en": ["crop_16_9 16:9", "16:9"] } } },
+        "settings_video_aspect_9_16": { "primary": { "type": "role_name", "role": "radio", "name": { "en": ["crop_9_16 9:16", "9:16"] } } },
+        "settings_image_aspect_dropdown_btn": {
+          "primary": { "type": "css", "selector": ".cdk-overlay-pane button.aspect-ratio-menu-trigger" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "en": ["Aspect ratio:"], "zh": ["宽高比"] }, "exact": false }]
+        },
+        "settings_model_selector_btn": { "primary": { "type": "role_name", "role": "button", "name": { "en": ["Select model family"], "zh": ["选择模型系列", "模型"], "ja": ["モデルファミリーを選択"] } } },
+        "settings_video_resolution_720p": { "primary": { "type": "role_name", "role": "radio", "name": { "en": ["720p"] } } },
+        "settings_video_length_slider": {
+          "primary": { "type": "css", "selector": ".cdk-overlay-pane .duration-slider-section input.mdc-slider__input[type='range']" },
+          "fallbacks": [{ "type": "role_name", "role": "slider", "name": { "en": ["Length"], "zh": ["时长"], "ja": ["長さ"] } }]
+        },
+        "settings_image_resolution_2k": { "primary": { "type": "role_name", "role": "radio", "name": { "en": ["2k", "2K"], "zh": ["2K", "2k"], "ja": ["2K", "2k"] } } },
+        "settings_image_thinking_high": { "primary": { "type": "role_name", "role": "radio", "name": { "en": ["High"], "zh": ["高"] } } },
+        "settings_output_count_x1": { "primary": { "type": "role_name", "role": "radio", "name": { "en": ["x1"] } } },
+        "credit_preview": { "primary": { "type": "css", "selector": ".cdk-overlay-pane span.credit-cost-label" } },
+        "start_frame_slot": { "primary": { "type": "anchored", "anchor": { "css": "flow-prompt-box" }, "container": { "tag": "flow-prompt-box" }, "target": { "type": "role_name", "role": "button", "name": { "en": ["Start"], "zh": ["开始", "首帧"], "ja": ["開始"] } } } },
+        "swap_frames_btn": { "primary": { "type": "role_name", "role": "button", "name": { "en": ["Swap first and last frames"], "zh": ["交换第一帧和最后一帧", "交换首尾帧"] } } },
+        "end_frame_slot": { "primary": { "type": "anchored", "anchor": { "css": "flow-prompt-box" }, "container": { "tag": "flow-prompt-box" }, "target": { "type": "role_name", "role": "button", "name": { "en": ["End"], "zh": ["结束", "尾帧"], "ja": ["終了"] } } } },
+        "flow_agent_toggle_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "en": ["Flow Agent"], "zh": ["Flow 智能体"], "ja": ["Flow エージェント"] } },
+          "fallbacks": [{ "type": "css", "selector": "flow-prompt-box button.switch" }]
+        },
+        "flow_agent_panel_close_btn": {
+          "primary": { "type": "css", "selector": "flow-agent-panel .agent-panel-header .header-right button:last-of-type" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "en": ["Close", "Close panel"], "zh": ["关闭"], "ja": ["閉じる"] } }]
+        },
+        "generate_btn": {
+          "primary": { "type": "css", "selector": "flow-prompt-box button.generate-icon-button[type='submit']" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "en": ["Start generation"], "zh": ["开始生成", "生成"], "ja": ["生成を開始"] } }]
+        },
+        "generated_image_card": {
+          "primary": { "type": "css", "selector": "flow-image-tile img.image" },
+          "fallbacks": [{ "type": "css", "selector": "img[alt=\"Tile displaying a user's image\"]" }]
+        },
+        "generated_video_thumbnail": {
+          "primary": { "type": "css", "selector": "flow-video-tile img.thumbnail" },
+          "fallbacks": [{ "type": "css", "selector": "img[alt='Generated video thumbnail']" }]
+        },
+        "generated_video_play_icon": { "primary": { "type": "css", "selector": "flow-video-tile mat-icon" } }
+      }
+    },
+    "asset_edit": {
+      "urls": ["https://flow.google.com/project/:project_id/edit/:edit_id", "https://labs.google/fx/tools/flow/project/:project_id/edit/:edit_id", "https://labs.google/fx/:locale/tools/flow/project/:project_id/edit/:edit_id"],
+      "locators": {
+        "video_player": {
+          "primary": { "type": "css", "selector": "flow-scene-editor-canvas video.video-canvas" },
+          "fallbacks": [{ "type": "css", "selector": "video.video-element, video" }]
+        },
+        "download_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "en": ["Download media"], "zh": ["下载媒体内容", "下载媒体", "下载"], "ja": ["メディアをダウンロード"] } },
+          "fallbacks": [
+            { "type": "css", "selector": "flow-editor-header button[aria-label='Download media'], flow-editor-header button[aria-label='下载媒体内容'], flow-editor-header button[aria-label='下载媒体'], flow-editor-header button[aria-label='メディアをダウンロード']" }
+          ],
+          "rejected": ["flow-editor-header button[aria-label='More options'], flow-editor-header button[aria-label='更多选项'], flow-editor-header button[aria-label='その他のオプション']"]
+        },
+        "download_720p_original_item": { "primary": { "type": "role_name", "role": "menuitem", "name": { "en": ["720p Original size", "720p"], "zh": ["720p 原始尺寸", "720p"], "ja": ["720p オリジナルサイズ", "720p"] } } },
+        "upscale_1080p_menu_item": { "primary": { "type": "role_name", "role": "menuitem", "name": { "en": ["1080p Upscaled", "1080p"], "zh": ["1080p 已高清重塑", "1080p 放大", "1080p 增强"], "ja": ["1080p アップスケーリング"] } } },
+        "upscale_4k_menu_item": { "primary": { "type": "role_name", "role": "menuitem", "name": { "en": ["4K Upscaled"], "zh": ["4K 已高清重塑", "4K 放大", "4K 增强"], "ja": ["4K アップスケーリング"] }, "exact": false } },
+        "download_gif_270p_item": { "primary": { "type": "role_name", "role": "menuitem", "name": { "en": ["270p Animated GIF", "270p"], "zh": ["270p GIF 动画", "270p 动态 GIF"], "ja": ["270p アニメーション GIF"] } } },
+        "back_to_project_btn": {
+          "primary": { "type": "css", "selector": "flow-editor-header button.back-button" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "en": ["Back button to go to previous page", "Back"], "zh": ["返回"] } }]
+        },
+        "prompt_display": {
+          "primary": { "type": "css", "selector": "flow-expandable-prompt .expandable-prompt-container" },
+          "fallbacks": [{ "type": "css", "selector": "flow-expandable-prompt .prompt-text" }]
+        },
+        "expand_prompt_btn": {
+          "primary": { "type": "css", "selector": "flow-expandable-prompt button.expand-button" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "en": ["Expand prompt"] } }]
+        },
+        "duration_timecode_label": { "primary": { "type": "css", "selector": "flow-playback-control span.duration-timecode-label" } },
+        "edit_prompt_input": {
+          "primary": { "type": "css", "selector": "flow-edit-video-prompt-box div.ProseMirror[role='textbox']" },
+          "fallbacks": [{ "type": "role_name", "role": "textbox", "name": { "en": ["Describe how to edit this video…"] } }],
+          "fill_strategy": "execCommand"
+        },
+        "more_options_btn": {
+          "root_hint": "flow-editor-header",
+          "primary": { "type": "role_name", "role": "button", "name": { "en": ["More options"], "zh": ["更多选项"], "ja": ["その他のオプション"] } },
+          "fallbacks": [{ "type": "css", "selector": "button[aria-label='More options'], button[aria-label='更多选项'], button[aria-label='その他のオプション']" }]
+        },
+        "more_options_download_item": { "primary": { "type": "role_name", "role": "menuitem", "name": { "en": ["Download media"], "zh": ["下载媒体内容", "下载媒体"], "ja": ["メディアをダウンロード"] }, "exact": false } }
+      }
+    }
+  }
+}

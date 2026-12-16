@@ -1,0 +1,239 @@
+{
+  "id": "fanqienovel.com/writer",
+  "domains": ["fanqienovel.com", "www.fanqienovel.com"],
+  "locale_region": "cn",
+  "path_prefixes": ["/main/writer"],
+  "auth": { "hosts": ["sso.toutiao.com", "passport.fanqienovel.com"] },
+  "dom_hints": {
+    "overlay_containers": ["byte-modal", "byte-drawer", "byte-popover", "arco-modal", "arco-drawer", "arco-popover"],
+    "aria_hidden_visible_wrappers": ["byte-modal-wrapper", "byte-drawer-wrapper", "arco-modal-wrapper", "arco-drawer-wrapper"],
+    "disabled_classes": ["byte-btn-disabled", "arco-btn-disabled"],
+    "feedback_classes": ["byte-message", "arco-message"]
+  },
+  "shared_locators": {
+    "writer_nav_brand": {
+      "primary": { "type": "css", "selector": ".muye-header, .muye-header-nav" },
+      "fallbacks": [{ "type": "role_name", "role": "navigation" }]
+    },
+    "arco_toast": { "primary": { "type": "css", "selector": ".arco-message, .byte-message, [role='alert']" } }
+  },
+  "pages": {
+    "publish_short": {
+      "urls": ["https://fanqienovel.com/main/writer/publish-short", "https://fanqienovel.com/main/writer/publish-short/", "https://fanqienovel.com/main/writer/publish-short/:draft_id", "https://www.fanqienovel.com/main/writer/publish-short", "https://www.fanqienovel.com/main/writer/publish-short/", "https://www.fanqienovel.com/main/writer/publish-short/:draft_id"],
+      "overlays": {
+        "agreement_notice_modal": {
+          "detect": ".byte-modal, .arco-modal",
+          "locators": {
+            "agreement_read_agree_btn": { "root_hint": ".byte-modal, .arco-modal, [role='dialog']", "primary": { "type": "role_name", "role": "button", "name": { "zh": ["我已阅读并同意"] }, "exact": false } }
+          }
+        },
+        "content_check_modal": {
+          "detect": ".byte-modal, .arco-modal",
+          "locators": {
+            "content_check_basic_btn": { "root_hint": ".byte-modal, .arco-modal, [role='dialog']", "primary": { "type": "role_name", "role": "button", "name": { "zh": ["仅基础检测"] } } },
+            "content_check_continue_btn": { "root_hint": ".byte-modal, .arco-modal, [role='dialog']", "primary": { "type": "role_name", "role": "button", "name": { "zh": ["继续发布"] } } }
+          }
+        },
+        "submit_confirm_modal": {
+          "detect": ".byte-modal, .arco-modal",
+          "locators": {
+            "submit_confirm_ok_btn": { "root_hint": ".byte-modal, .arco-modal, [role='dialog']", "primary": { "type": "role_name", "role": "button", "name": { "zh": ["确定"] }, "exact": true } },
+            "submit_confirm_cancel_btn": { "root_hint": ".byte-modal, .arco-modal, [role='dialog']", "primary": { "type": "role_name", "role": "button", "name": { "zh": ["取消"] }, "exact": true } }
+          }
+        },
+        "publish_success_modal_overlay": {
+          "detect": ".publish-short-success-modal",
+          "locators": {
+            "success_back_manage_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["返回短故事管理"] } } },
+            "success_write_another_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["再写一篇"] } } }
+          }
+        }
+      },
+      "locators": {
+        "story_title_input": {
+          "primary": { "type": "css", "selector": "textarea[placeholder*='短故事名称']" },
+          "fallbacks": [{ "type": "role_name", "role": "textbox", "name": { "zh": ["请输入短故事名称"] } }]
+        },
+        "story_body_editor": {
+          "primary": { "type": "css", "selector": ".ProseMirror[contenteditable='true']" },
+          "fallbacks": [{ "type": "css", "selector": "[role='textbox'][contenteditable='true']" }],
+          "fill_strategy": "dom"
+        },
+        "save_draft_btn": {
+          "primary": { "type": "css", "selector": "button[data-apm-action='core_chain_short_story_save_draft']" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["存草稿", "保存草稿"], "en": ["Save Draft"] } }]
+        },
+        "next_step_btn": {
+          "primary": { "type": "css", "selector": "button[data-apm-action='core_chain_short_story_next_confirm']" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["下一步"] } }]
+        },
+        "cover_config_trigger": {
+          "primary": { "type": "css", "selector": ".publish-short-config-book-cover-content-desc, .publish-short-config-cover-container" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["封面制作"] } }]
+        },
+        "cover_drawer_local_upload_tab": {
+          "root_hint": ".byte-drawer-wrapper, .arco-drawer-wrapper",
+          "primary": { "type": "role_name", "role": "tab", "name": { "zh": ["本地上传"] }, "exact": true },
+          "fallbacks": [
+            { "type": "anchored", "anchor": { "text": { "zh": ["本地上传"] }, "exact": true }, "container": { "selector": ".arco-tabs-header-title, .byte-tabs-header-title", "max_depth": 4 }, "target": { "type": "css", "selector": ".arco-tabs-header-title, .byte-tabs-header-title" } }
+          ]
+        },
+        "cover_file_input": {
+          "primary": { "type": "css", "selector": ".byte-drawer-wrapper input[type='file'], .arco-drawer-wrapper input[type='file']" },
+          "fallbacks": [{ "type": "css", "selector": "[role='dialog'] input[type='file']" }]
+        },
+        "cover_crop_confirm_upload_btn": {
+          "root_hint": ".byte-drawer-wrapper, .arco-drawer-wrapper",
+          "primary": { "type": "role_name", "role": "button", "name": { "zh": ["确认上传"] }, "exact": true },
+          "fallbacks": [{ "type": "css", "selector": ".ai-cover-local-editor-footer-btn button.arco-btn-primary, .ai-cover-local-editor-footer-btn button.byte-btn-primary" }],
+          "rejected": [".ai-cover-local-content-btn"]
+        },
+        "cover_drawer_confirm_done_btn": {
+          "root_hint": ".byte-drawer-wrapper, .arco-drawer-wrapper",
+          "primary": { "type": "css", "selector": ".ai-cover-local-content-btn" },
+          "fallbacks": [
+            { "type": "role_name", "role": "button", "name": { "zh": ["确定"] }, "exact": true },
+            { "type": "css", "selector": ".make-cover-deal-btns-finish" }
+          ],
+          "rejected": [".make-cover-deal-btns-finish"]
+        },
+        "cover_drawer_close_btn": { "primary": { "type": "css", "selector": ".byte-drawer-close-icon, .arco-drawer-close-btn" } },
+        "cover_preview_img": { "primary": { "type": "css", "selector": ".publish-short-config-cover-container img" } },
+        "ai_yes_radio_label": {
+          "primary": { "type": "anchored", "anchor": { "css": ".publish_short_config_use_ai" }, "container": { "selector": ".publish_short_config_use_ai" }, "target": { "type": "text_bounds", "text": { "zh": ["是"] }, "match": "exact", "leaf_only": false, "tag": "label" } },
+          "fallbacks": [
+            { "type": "role_name", "role": "radio", "name": { "zh": ["是"] } },
+            { "type": "css", "selector": ".publish_short_config_use_ai label.arco-radio, .publish_short_config_use_ai label.byte-radio", "nth": 0 }
+          ]
+        },
+        "ai_no_radio_label": {
+          "primary": { "type": "anchored", "anchor": { "css": ".publish_short_config_use_ai" }, "container": { "selector": ".publish_short_config_use_ai" }, "target": { "type": "text_bounds", "text": { "zh": ["否"] }, "match": "exact", "leaf_only": false, "tag": "label" } },
+          "fallbacks": [
+            { "type": "role_name", "role": "radio", "name": { "zh": ["否"] } },
+            { "type": "css", "selector": ".publish_short_config_use_ai label.arco-radio, .publish_short_config_use_ai label.byte-radio", "nth": 1 }
+          ]
+        },
+        "category_select_trigger": {
+          "primary": { "type": "css", "selector": ".publish-short-category-select" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["请选择作品分类"] } }]
+        },
+        "category_dropdown_popup": { "primary": { "type": "css", "selector": ".publish-short-category-select-pop, .arco-trigger-popup, .byte-select-popup, .arco-select-popup" } },
+        "category_option_item": { "primary": { "type": "css", "selector": ".publish-short-category-select-item" } },
+        "trial_ratio_btn": {
+          "primary": { "type": "css", "selector": ".publish-short-config-pay-location-wrapper button, .publish-short-config-pay-location-wrapper" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["去设置"] } }]
+        },
+        "trial_payline_selection": { "primary": { "type": "css", "selector": ".payNode-helper-wrap-line-selection" } },
+        "trial_pay_badge": { "primary": { "type": "css", "selector": ".serial-pay-node-badge, .publish-short-config-pay-location-text" } },
+        "agreement_checkbox_input": { "primary": { "type": "css", "selector": ".publish-short-config input[type='checkbox'], input[type='checkbox']" } },
+        "agreement_checkbox_label": { "primary": { "type": "css", "selector": ".publish-short-config-signLicense label.arco-checkbox, label:has(input[type='checkbox'])" } },
+        "publish_success_modal": {
+          "primary": { "type": "css", "selector": ".publish-short-success-modal" },
+          "fallbacks": [{ "type": "css", "selector": ".serial-modal.byte-modal" }]
+        }
+      }
+    },
+    "short_manage": {
+      "urls": ["https://fanqienovel.com/main/writer/short-manage", "https://fanqienovel.com/main/writer/short-manage/", "https://www.fanqienovel.com/main/writer/short-manage", "https://www.fanqienovel.com/main/writer/short-manage/"],
+      "locators": {
+        "writer_header_user": { "primary": { "type": "css", "selector": ".muye-header-user" } },
+        "short_manage_sign_mgmt_btn": {
+          "primary": { "type": "role_name", "role": "link", "name": { "zh": ["签约管理"] } },
+          "fallbacks": [
+            { "type": "css", "selector": "a[href*='short-sign']" },
+            { "type": "role_name", "role": "button", "name": { "zh": ["签约管理"] } }
+          ]
+        },
+        "short_manage_draft_box_btn": {
+          "primary": { "type": "role_name", "role": "link", "name": { "zh": ["草稿箱"] } },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["草稿箱"] } }]
+        },
+        "short_manage_new_story_btn": {
+          "primary": { "type": "role_name", "role": "link", "name": { "zh": ["新建短故事"] } },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["新建短故事"] } }]
+        }
+      }
+    },
+    "short_sign": {
+      "urls": ["https://fanqienovel.com/main/writer/short-sign", "https://fanqienovel.com/main/writer/short-sign/", "https://www.fanqienovel.com/main/writer/short-sign", "https://www.fanqienovel.com/main/writer/short-sign/"],
+      "overlays": {
+        "apply_drawer": {
+          "detect": ".arco-drawer.short-apply-sign-drawer, .arco-drawer, .byte-drawer",
+          "locators": {
+            "apply_drawer_container": { "primary": { "type": "css", "selector": ".arco-drawer.short-apply-sign-drawer, .arco-drawer" } },
+            "apply_drawer_footer": { "primary": { "type": "css", "selector": ".arco-drawer .arco-drawer-footer" } },
+            "apply_drawer_confirm_btn": {
+              "primary": { "type": "css", "selector": ".arco-drawer .arco-drawer-footer button.arco-btn-primary" },
+              "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["确定"], "en": ["Confirm"] } }]
+            },
+            "apply_drawer_cancel_btn": {
+              "primary": { "type": "css", "selector": ".arco-drawer .arco-drawer-footer button.arco-btn-secondary" },
+              "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["取消"], "en": ["Cancel"] } }]
+            },
+            "apply_drawer_close_icon": { "primary": { "type": "css", "selector": ".arco-drawer .arco-drawer-close-icon" } }
+          }
+        }
+      },
+      "locators": {
+        "muye_header": { "primary": { "type": "css", "selector": ".muye-header" } },
+        "muye_header_nav": { "primary": { "type": "css", "selector": ".muye-header-nav" } },
+        "short_sign_table": { "primary": { "type": "css", "selector": ".arco-table.short-sign-table, .arco-table" } },
+        "apply_contract_btn": {
+          "primary": { "type": "css", "selector": ".short-sign-table-action:has(.serial-icon-general_qianyue), .short-sign-table-action--unread" },
+          "fallbacks": [
+            { "type": "anchored", "anchor": { "text": { "zh": ["可申请签约"] }, "exact": false }, "container": { "selector": "tr.arco-table-tr", "max_depth": 8 }, "target": { "type": "css", "selector": ".short-sign-table-action:has(.serial-icon-general_qianyue), .serial-icon-general_qianyue" } },
+            { "type": "css", "selector": ".short-sign-table-action svg.serial-icon-general_qianyue" },
+            { "type": "role_name", "role": "button", "name": { "zh": ["申请签约", "去签约"], "en": ["Apply Contract"] } }
+          ],
+          "rejected": ["svg.serial-icon-general_download.short-sign-table-action", ".short-sign-table-action-none", "div.short-sign-table-action:has(svg.serial-icon-general_edit)", "svg.serial-icon-general_edit", "svg.serial-icon-general_sign", ".short-sign-table-action:has(.serial-icon-general_sign)"]
+        },
+        "apply_contract_icon_svg": { "primary": { "type": "css", "selector": ".short-sign-table-action svg.serial-icon-general_qianyue" } },
+        "pending_sign_btn": {
+          "primary": { "type": "anchored", "anchor": { "text": { "zh": ["待签约"] }, "exact": false }, "container": { "selector": "tr.arco-table-tr", "max_depth": 8 }, "target": { "type": "css", "selector": "svg.serial-icon.serial-icon-general_sign, .short-sign-table-action:has(.serial-icon-general_sign)" } },
+          "fallbacks": [
+            { "type": "css", "selector": "svg.serial-icon.serial-icon-general_sign, .short-sign-table-action:has(.serial-icon-general_sign)" },
+            { "type": "role_name", "role": "button", "name": { "zh": ["立即签约", "签署合同", "去签署"], "en": ["Sign Contract"] } }
+          ],
+          "rejected": ["svg.serial-icon-general_download.short-sign-table-action", "svg.serial-icon-general_download", ".short-sign-table-action:has(.serial-icon-general_qianyue)", "svg.serial-icon-general_qianyue", "div.short-sign-table-action:has(svg.serial-icon-general_edit)", "svg.serial-icon-general_edit", ".short-sign-table-action-none"]
+        },
+        "pending_sign_edit_btn": {
+          "primary": { "type": "css", "selector": "div.short-sign-table-action:has(svg.serial-icon-general_edit)" },
+          "fallbacks": [{ "type": "css", "selector": "svg.serial-icon-general_edit" }],
+          "rejected": [".short-sign-table-action:has(.serial-icon-general_qianyue)", "svg.serial-icon-general_sign", "svg.serial-icon-general_download.short-sign-table-action"]
+        },
+        "action_none_evaluating_cell": { "primary": { "type": "css", "selector": ".short-sign-table-action-none" } },
+        "signed_contract_download_icon": { "primary": { "type": "css", "selector": "svg.serial-icon-general_download.short-sign-table-action" } },
+        "short_sign_pagination": { "primary": { "type": "css", "selector": ".arco-table-pagination, .arco-pagination" } }
+      }
+    },
+    "inspiration_hot_stories": {
+      "urls": ["https://fanqienovel.com/main/writer/inspiration?type=3", "https://www.fanqienovel.com/main/writer/inspiration?type=3", "https://fanqienovel.com/main/writer/inspiration", "https://www.fanqienovel.com/main/writer/inspiration"],
+      "locators": {
+        "hot_story_card": { "primary": { "type": "css", "selector": ".hot-story-card" } },
+        "category_tab": { "primary": { "type": "css", "selector": ".hot-story__category__item" } },
+        "story_title": { "primary": { "type": "css", "selector": ".hot-story-card__content__title" } },
+        "story_author": { "primary": { "type": "css", "selector": ".hot-story-card__content__author" } },
+        "story_brief": { "primary": { "type": "css", "selector": ".hot-story-card__content__brief" } },
+        "story_category": { "primary": { "type": "css", "selector": ".hot-story-card__content__extra__category" } },
+        "story_word_count": { "primary": { "type": "css", "selector": ".hot-story-card__content__extra__word-number" } }
+      }
+    },
+    "short_data": {
+      "urls": ["https://fanqienovel.com/main/writer/short-data?tab=1", "https://www.fanqienovel.com/main/writer/short-data?tab=1", "https://fanqienovel.com/main/writer/short-data", "https://www.fanqienovel.com/main/writer/short-data"],
+      "locators": {
+        "overview_tab": { "primary": { "type": "role_name", "role": "tab", "name": { "zh": ["整体数据"], "en": ["Overview"] } } },
+        "overview_kpi_card": { "primary": { "type": "css", "selector": ".story-core-data-list-item" } },
+        "kpi_title": { "primary": { "type": "css", "selector": ".overview-card-title" } },
+        "kpi_value": { "primary": { "type": "css", "selector": ".overview-card-data" } }
+      }
+    },
+    "short_income": {
+      "urls": ["https://fanqienovel.com/main/writer/short-income", "https://fanqienovel.com/main/writer/short-income/", "https://www.fanqienovel.com/main/writer/short-income", "https://www.fanqienovel.com/main/writer/short-income/"],
+      "locators": {
+        "income_summary_card": { "primary": { "type": "css", "selector": ".short-income-sign-summary .summary-item" } },
+        "income_summary_title": { "primary": { "type": "css", "selector": ".short-income-sign-summary .summary-item-title" } },
+        "message_center_link": { "primary": { "type": "css", "selector": "a.muye-header-nav-item[href*='/main/writer/message']" } }
+      }
+    }
+  }
+}

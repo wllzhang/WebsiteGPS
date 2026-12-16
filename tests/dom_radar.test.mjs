@@ -204,7 +204,7 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     win.close();
   });
 
-  it('implements cursor:pointer dedup, hidden radio promotion, HINT_FUNCTION disambiguation, COMPOUND_INFO, password masking, modal scoping, and tiered maxTokens packing', () => {
+  it('implements cursor:pointer dedup, hidden radio promotion, COMPOUND_INFO, password masking, modal scoping, and budget packing', () => {
     const proseParagraphs = Array.from(
       { length: 25 },
       (_, i) => `<p>Section ${i + 1}: Long explanatory policy prose paragraph describing terms of service and content guidelines in great detail.</p>`
@@ -271,15 +271,11 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     assert.equal(fileNode.compound.multiple, true);
     assert.equal(fileNode.compound.accept, 'video/mp4,video/quicktime');
 
-    // 5. HINT_FUNCTION disambiguation for colliding "编辑" buttons
+    // 5. Compact snapshot preserves colliding buttons cleanly in document order
     const editBtns = snap.nodes.filter((n) => n.role === 'button' && n.name === '编辑');
     assert.equal(editBtns.length, 2);
-    assert.ok(editBtns[0].hint && editBtns[1].hint);
-    assert.notEqual(editBtns[0].hint, editBtns[1].hint);
-    assert.ok(editBtns[0].hint.includes('Alpha'));
-    assert.ok(editBtns[1].hint.includes('Beta'));
 
-    // 6. Tiered maxTokens packing: under a tight budget, bottom submit button (Tier 0 actionable)
+    // 6. Budget packing: under a tight budget, bottom actionable submit button
     // MUST survive and remain in document order after top controls (prose dropped first!)
     const tightSnap = gps.snapshot({ maxTokens: 160 });
     assert.equal(tightSnap.truncated, true);
@@ -340,7 +336,7 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     win.close();
   });
 
-  it('achieves >= 85% token compression on complex shadow-DOM page and enforces 70% delta fallback gate', () => {
+  it('produces compact interactive snapshots on complex shadow-DOM pages and respects maxNodes truncation', () => {
     const complexCards = Array.from(
       { length: 40 },
       (_, i) => `
@@ -367,32 +363,18 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
     sr.innerHTML = `<button data-testid="shadow-action">新建作品</button>`;
 
     const snap = gps.snapshot({ interactiveOnly: true });
-    assert.ok(
-      snap.compressionRatio >= 0.85,
-      `Expected >= 85% compression on complex page, got ${(snap.compressionRatio * 100).toFixed(2)}% (${snap.tokenEstimate} vs ${snap.rawHtmlTokens})`
-    );
+    assert.ok(snap.bytes < 2500, `Expected compact snapshot < 2500 bytes, got ${snap.bytes}`);
     assert.ok(snap.nodes.some((n) => n.name === '新建作品' && n.inShadow));
 
-    // Small mutation -> compact delta mode
-    const firstLink = doc.querySelector('a[href="/item/0"]');
-    firstLink.textContent = 'Article 0 Updated';
-    const smallDiff = gps.diff(null, { interactiveOnly: true });
-    assert.equal(smallDiff.mode, 'delta');
-    assert.equal(smallDiff.fellBackFromDelta, false);
-    assert.equal(smallDiff.changedCount, 1);
-
-    // Massive mutation (>70% changed) -> automatic full fallback gate
-    doc.querySelectorAll('a').forEach((a, i) => {
-      a.textContent = `Completely Replaced Title #${i} With Extra Details`;
-    });
-    const hugeDiff = gps.diff(null, { interactiveOnly: true });
-    assert.equal(hugeDiff.mode, 'full');
-    assert.equal(hugeDiff.fellBackFromDelta, true);
+    const capped = gps.snapshot({ interactiveOnly: true, maxNodes: 5 });
+    assert.equal(capped.truncated, true);
+    assert.equal(capped.nodes.length, 5);
+    assert.equal(gps.diff, undefined);
 
     win.close();
   });
 
-  it('executes generic interaction atoms with { withDiff: true } and excludes contenteditable body from probeFloatingFeedback', async () => {
+  it('executes generic interaction atoms and excludes contenteditable body from probeFloatingFeedback', async () => {
     const { win, doc, gps } = createRadarEnv(`
       <input id="title-input" type="text" value="" aria-label="Title" />
       <div id="rich-editor" contenteditable="true" role="textbox"></div>
@@ -400,25 +382,20 @@ describe('core/dom_radar.js Browser-Side Engine', () => {
       <div class="arco-message" role="alert">草稿暂存成功</div>
     `);
 
-    gps.snapshot(); // establish baseline
-
-    // 1. setControlledValue + events + withDiff
+    // 1. setControlledValue + events
     let inputFired = false;
     let changeFired = false;
     const titleInput = doc.getElementById('title-input');
     titleInput.addEventListener('input', () => { inputFired = true; });
     titleInput.addEventListener('change', () => { changeFired = true; });
-    const setRes = gps.setControlledValue('#title-input', '第一章 启程', { withDiff: true });
+    const setRes = gps.setControlledValue('#title-input', '第一章 启程');
     assert.equal(setRes.ok, true);
     assert.equal(inputFired, true);
     assert.equal(changeFired, true);
     assert.equal(titleInput.value, '第一章 启程');
-    assert.ok(setRes.diff);
 
     // 2. fillRichParagraphs
-    const richRes = gps.fillRichParagraphs('#rich-editor', '第一段正文：草稿暂存成功（正文假警报）\n第二段正文', {
-      withDiff: true,
-    });
+    const richRes = gps.fillRichParagraphs('#rich-editor', '第一段正文：草稿暂存成功（正文假警报）\n第二段正文');
     assert.equal(richRes.ok, true);
     assert.equal(richRes.paragraphs, 2);
     assert.equal(doc.querySelectorAll('#rich-editor p').length, 2);

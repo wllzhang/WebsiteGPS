@@ -1,0 +1,205 @@
+{
+  "id": "weixin.qq.com/mp",
+  "domains": ["mp.weixin.qq.com"],
+  "locale_region": "cn",
+  "path_prefixes": ["/", "/cgi-bin", "/misc"],
+  "auth": { "paths": ["/cgi-bin/loginpage"] },
+  "dom_hints": {
+    "overlay_containers": ["weui-desktop-dialog", "weui-desktop-popover"],
+    "disabled_classes": ["weui-desktop-btn_disabled"],
+    "feedback_classes": ["weui-toast", "weui-desktop-toast", "weui-desktop-tips", "js_tips"]
+  },
+  "shared_locators": {
+    "mp_sidebar": { "primary": { "type": "css", "selector": "#js_mp_sidemenu, .weui-desktop-layout__side-menu, [role='navigation']" } },
+    "sidebar_draft_box_link": {
+      "primary": { "type": "role_name", "role": "link", "name": { "zh": ["草稿箱"], "en": ["Drafts"] }, "exact": true },
+      "fallbacks": [{ "type": "css", "selector": "a.weui-desktop-menu__link[title='草稿箱'], a.weui-desktop-menu__link[href*='/cgi-bin/appmsg']" }]
+    },
+    "mp_toast": { "primary": { "type": "css", "selector": ".weui-desktop-tips, .js_tips, [role='alert']" } },
+    "sidebar_interaction_menu": { "primary": { "type": "text_bounds", "text": { "zh": ["互动管理"] }, "match": "exact", "leaf_only": true } },
+    "sidebar_comments_link": {
+      "primary": { "type": "role_name", "role": "link", "name": { "zh": ["留言"] }, "exact": true },
+      "fallbacks": [{ "type": "css", "selector": "a.weui-desktop-menu__link[href*='/misc/appmsgcomment']" }]
+    },
+    "sidebar_messages_link": {
+      "primary": { "type": "role_name", "role": "link", "name": { "zh": ["私信"] }, "exact": true },
+      "fallbacks": [{ "type": "css", "selector": "a.weui-desktop-menu__link[href*='/cgi-bin/message']" }]
+    }
+  },
+  "pages": {
+    "mp_home": {
+      "urls": ["https://mp.weixin.qq.com/", "https://mp.weixin.qq.com/cgi-bin/home"],
+      "locators": {
+        "home_new_article_entry": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh": ["文章"], "en": ["Article"] }, "exact": true },
+          "fallbacks": [
+            { "type": "text_bounds", "text": { "zh": ["文章"], "en": ["Article"] }, "match": "exact", "leaf_only": false, "tag": "div", "bounds": { "min_width": 40, "min_height": 40 } },
+            { "type": "css", "selector": ".new-creation__menu .new-creation__menu-item" }
+          ]
+        },
+        "account_anchor": { "primary": { "type": "css", "selector": ".weui-desktop-account__info" } },
+        "overview_panel": { "primary": { "type": "css", "selector": ".weui-desktop-data-overview" } },
+        "recent_publish_list": { "primary": { "type": "css", "selector": ".weui-desktop-mass-appmsg" } },
+        "new_creation_menu": { "primary": { "type": "css", "selector": ".new-creation__menu" } },
+        "sidebar_nav": { "primary": { "type": "css", "selector": "ul.weui-desktop-menu" } },
+        "nav_home_item": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["首页"], "en": ["Home"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": "li.weui-desktop-menu_home" }]
+        }
+      }
+    },
+    "article_editor": {
+      "urls": ["https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit&appmsgid=:appmsgid", "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit_v2&action=edit", "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_edit&action=edit&appmsgid=:appmsgid", "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit&appmsgid=:appmsgid", "https://mp.weixin.qq.com/cgi-bin/appmsg?action=edit"],
+      "overlays": {
+        "cover_picker_modal": {
+          "detect": ".weui-desktop-dialog_img-picker .weui-desktop-dialog",
+          "locators": {
+            "cover_picker_dialog": { "primary": { "type": "css", "selector": ".weui-desktop-dialog_img-picker .weui-desktop-dialog" } },
+            "cover_picker_local_file_input": { "primary": { "type": "css", "selector": ".weui-desktop-dialog_img-picker .js_upload_btn_container input[type='file'], .weui-desktop-dialog_img-picker input[type='file']" } },
+            "cover_picker_next_btn": {
+              "primary": { "type": "css", "selector": ".weui-desktop-dialog_img-picker .weui-desktop-dialog__ft button.weui-desktop-btn_primary" },
+              "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["下一步"], "en": ["Next"] } }]
+            },
+            "cover_picker_thumb_item": { "primary": { "type": "css", "selector": ".weui-desktop-dialog_img-picker .weui-desktop-img-picker__img-thumb" } }
+          }
+        },
+        "cover_crop_modal": {
+          "detect": ".cover-edit-dialog .weui-desktop-dialog",
+          "locators": {
+            "cover_crop_dialog": { "primary": { "type": "css", "selector": ".cover-edit-dialog .weui-desktop-dialog" } },
+            "cover_crop_confirm_btn": {
+              "primary": { "type": "css", "selector": ".cover-edit-dialog .weui-desktop-dialog__ft button.weui-desktop-btn_primary" },
+              "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["确认"], "en": ["Confirm"] } }]
+            }
+          }
+        },
+        "original_modal": {
+          "detect": ".claim__original-dialog .weui-desktop-dialog, .original_dialog .weui-desktop-dialog",
+          "locators": {
+            "original_modal_dialog": { "primary": { "type": "css", "selector": ".claim__original-dialog .weui-desktop-dialog, .original_dialog .weui-desktop-dialog" } },
+            "original_modal_confirm_btn": {
+              "primary": { "type": "css", "selector": ".claim__original-dialog .weui-desktop-dialog__ft button.weui-desktop-btn_primary, .original_dialog button.weui-desktop-btn_primary" },
+              "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["确定"], "en": ["OK", "Confirm"] } }]
+            },
+            "original_reward_switch": { "primary": { "type": "css", "selector": "#js_reward_switch, .claim__original-dialog input.js_reward_switch, .original_dialog input[id*='reward_switch']" } }
+          }
+        },
+        "publish_settings_modal": {
+          "detect": ".weui-desktop-dialog, [role='dialog'][aria-modal='true']",
+          "locators": {
+            "mass_notify_switch": { "primary": { "type": "anchored", "anchor": { "text": { "zh": ["群发通知"], "en": ["Mass Notification"] } }, "container": { "max_depth": 4, "min_width": 160 }, "target": { "type": "role_name", "role": "switch" } } },
+            "schedule_publish_switch": {
+              "primary": { "type": "anchored", "anchor": { "text": { "zh": ["定时发表"], "en": ["Schedule Publish"] } }, "container": { "max_depth": 4, "min_width": 160 }, "target": { "type": "role_name", "role": "switch" } },
+              "fallbacks": [
+                { "type": "anchored", "anchor": { "text": { "zh": ["定时发表"] } }, "container": { "max_depth": 4, "min_width": 160 }, "target": { "type": "css", "selector": "input.weui-desktop-switch__input" } }
+              ]
+            },
+            "publish_modal_submit_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["发表"], "en": ["Publish"] }, "exact": true } }
+          }
+        },
+        "publish_secondary_confirm_modal": {
+          "detect": ".weui-desktop-dialog",
+          "locators": {
+            "publish_continue_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["继续发表"], "en": ["Continue Publish"] }, "exact": true } }
+          }
+        },
+        "admin_verify_qr_modal": {
+          "detect": "div.dialog_wrp img[src*='safeqrcode']",
+          "locators": {
+            "admin_verify_qr_dialog": { "primary": { "type": "css", "selector": "div.dialog_wrp" } },
+            "admin_verify_qr_img": { "primary": { "type": "css", "selector": "div.dialog_wrp img[src*='safeqrcode'], img[src*='safeqrcode']" } }
+          }
+        }
+      },
+      "locators": {
+        "article_title_input": {
+          "primary": { "type": "css", "selector": "#js_title_main .ProseMirror[contenteditable='true'], #js_title_main .ProseMirror" },
+          "fallbacks": [{ "type": "css", "selector": ".title-editor__input .ProseMirror[contenteditable='true'], #title, input[placeholder*='请在这里输入标题']" }],
+          "rejected": ["#ueditor_0 .ProseMirror", ".mock-iframe-body .ProseMirror"]
+        },
+        "article_title_textarea_backing": { "primary": { "type": "css", "selector": "#js_title_main textarea#title, textarea.js_article_title[name='title']" } },
+        "article_body_editor": {
+          "primary": { "type": "css", "selector": "#ueditor_0 .ProseMirror[contenteditable='true'], #ueditor_0 .ProseMirror" },
+          "fallbacks": [
+            { "type": "css", "selector": ".mock-iframe-body .ProseMirror[contenteditable='true']" },
+            { "type": "css", "selector": "#edui1_iframeholder [contenteditable='true']" }
+          ],
+          "rejected": ["#js_title_main .ProseMirror", ".title-editor__input .ProseMirror", "[data-placeholder='请在这里输入标题']"]
+        },
+        "author_input": { "primary": { "type": "css", "selector": "#author, input[placeholder*='请输入作者']" } },
+        "digest_textarea": { "primary": { "type": "css", "selector": "#js_description, textarea[name='digest']" } },
+        "toolbar_insert_image_dropdown": { "primary": { "type": "css", "selector": "#js_editor_insertimage, li.tpl_item_dropdown.jsInsertIcon.img" } },
+        "toolbar_local_image_file_input": { "primary": { "type": "css", "selector": "#js_editor_insertimage input[type='file'], #js_editor_insertimage ul.tpl_dropdown_menu input[type='file']" } },
+        "cover_area_trigger": { "primary": { "type": "css", "selector": "#js_cover_area, .setting-group__cover.setting-group__cover_primary" } },
+        "cover_option_from_library": {
+          "primary": { "type": "css", "selector": "#js_cover_null a.js_imagedialog, a.pop-opr__button.js_imagedialog" },
+          "fallbacks": [{ "type": "role_name", "role": "link", "name": { "zh": ["从图片库选择"], "en": ["Choose from Library"] } }]
+        },
+        "original_declare_btn": {
+          "primary": { "type": "css", "selector": ".js_unset_original_title, .js_original_apply.js_edit_ori" },
+          "fallbacks": [{ "type": "css", "selector": "#js_original .js_original_apply, #js_original .setting-group__switch" }]
+        },
+        "comment_area": { "primary": { "type": "css", "selector": "#js_comment_and_fansmsg_area, .appmsg-editor__setting-group.js_interaction_cell" } },
+        "comment_switch_input": { "primary": { "type": "css", "selector": "#js_comment_and_fansmsg_area input.weui-desktop-switch__input, input.weui-desktop-switch__input.js_interaction_setting" } },
+        "claim_source_area": { "primary": { "type": "css", "selector": "#js_claim_source_area" } },
+        "save_draft_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh": ["保存为草稿", "保存草稿"], "en": ["Save Draft"] } },
+          "fallbacks": [{ "type": "css", "selector": "#js_submit button" }],
+          "rejected": ["#js_send button", "button.mass_send"]
+        },
+        "publish_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh": ["发表", "群发"], "en": ["Publish"] } },
+          "fallbacks": [{ "type": "css", "selector": "#js_send button, button.mass_send" }],
+          "rejected": ["#js_submit button"]
+        }
+      }
+    },
+    "draft_box": {
+      "urls": ["https://mp.weixin.qq.com/cgi-bin/appmsg?type=77&action=list_card", "https://mp.weixin.qq.com/cgi-bin/appmsg?t=media/appmsg_list"],
+      "locators": {
+        "draft_cards": { "primary": { "type": "css", "selector": ".weui-desktop-card, .appmsg_item" } }
+      }
+    },
+    "appmsg_analysis": {
+      "urls": ["https://mp.weixin.qq.com/misc/appmsganalysis"],
+      "locators": {
+        "report_panel": {
+          "primary": { "type": "css", "selector": "#js_mp_main_content" },
+          "fallbacks": [{ "type": "css", "selector": ".weui-desktop-layout__main" }]
+        },
+        "analysis_heading": {
+          "primary": { "type": "role_name", "role": "heading", "name": { "zh": ["内容分析"], "en": ["Content Analysis"] }, "exact": true },
+          "fallbacks": [{ "type": "css", "selector": "h1.weui-desktop-block__title" }]
+        },
+        "analysis_tabs": { "primary": { "type": "css", "selector": ".weui-desktop-tab.content_tab_analysis" } },
+        "all_tab_nav": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["全部"], "en": ["All"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": "li.weui-desktop-tab__nav" }]
+        },
+        "source_chart": { "primary": { "type": "css", "selector": ".js_msg_trend_chart" } },
+        "source_tag_search": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["搜一搜"], "en": ["WeChat Search"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": "li.weui-desktop-tag" }]
+        },
+        "source_tag_official_msg": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["公众号消息"], "en": ["OA Messages"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": "li.weui-desktop-tag" }]
+        },
+        "source_tag_profile": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["公众号主页"], "en": ["OA Profile"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": "li.weui-desktop-tag" }]
+        },
+        "source_tag_recommend": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["推荐"], "en": ["Recommendations"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": "li.weui-desktop-tag" }]
+        },
+        "source_tag_other": {
+          "primary": { "type": "text_bounds", "text": { "zh": ["其它"], "en": ["Other"] }, "match": "exact", "leaf_only": true },
+          "fallbacks": [{ "type": "css", "selector": "li.weui-desktop-tag" }]
+        },
+        "source_label_chat": { "primary": { "type": "text_bounds", "text": { "zh": ["聊天会话"], "en": ["Chat Sessions"] }, "match": "exact", "leaf_only": true } },
+        "total_reads_desc": { "primary": { "type": "css", "selector": ".weui-desktop-bd__desc" } }
+      }
+    }
+  }
+}

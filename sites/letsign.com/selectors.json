@@ -1,0 +1,100 @@
+{
+  "id": "letsign.com",
+  "domains": ["www.letsign.com", "letsign.com", "*.letsign.com"],
+  "locale_region": "cn",
+  "pages": {
+    "contract_sign": {
+      "urls": ["https://www.letsign.com/v2/open/sign?signCode=:signCode&token=:token", "https://www.letsign.com/v2/open/sign", "https://*.letsign.com/v2/open/sign?signCode=:signCode&token=:token", "https://*.letsign.com/v2/open/sign", "https://letsign.com/v2/open/sign", "https://*.letsign.com/sign/:contract_id", "https://letsign.com/sign/:contract_id"],
+      "overlays": {
+        "intent_verification_modal": {
+          "detect": ".letsign-modal.ds-captcha-next__wrapper",
+          "locators": {
+            "intent_modal_wrapper": { "primary": { "type": "css", "selector": ".letsign-modal.ds-captcha-next__wrapper" } },
+            "intent_modal_header": { "primary": { "type": "css", "selector": ".ds-captcha-next__wrapper .letsign-modal-content-header" } },
+            "intent_modal_close_icon": { "primary": { "type": "css", "selector": ".ds-captcha-next__wrapper .letsign-modal-close-icon" } },
+            "intent_agreement_notice": { "primary": { "type": "css", "selector": ".ds-captcha-next__wrapper .ds-captcha-next__marked-title" } },
+            "intent_otp_input": {
+              "primary": { "type": "css", "selector": ".ds-captcha-next__wrapper input.letsign-input" },
+              "fallbacks": [
+                { "type": "css", "selector": ".ds-captcha-next__input input.letsign-input.letsign-input-size-lg" },
+                { "type": "css", "selector": "input[autocomplete='one-time-code'], input[placeholder*='验证码']" }
+              ],
+              "rejected": [".ds-captcha-block__input input.letsign-input"]
+            },
+            "intent_otp_send_btn": {
+              "primary": { "type": "css", "selector": ".ds-captcha-next__wrapper .ds-captcha-next__form-send" },
+              "fallbacks": [
+                { "type": "anchored", "anchor": { "css": ".ds-captcha-next__wrapper" }, "container": { "selector": ".ds-captcha-next__wrapper", "max_depth": 2 }, "target": { "type": "text_bounds", "text": { "zh": ["获取验证码"], "en": ["Get Code"] }, "match": "exact" } }
+              ],
+              "rejected": [".ds-captcha-block__form-send"]
+            },
+            "intent_otp_voice_btn": { "primary": { "type": "css", "selector": ".ds-captcha-next__wrapper .ds-captcha-next__input-bottom-btn" } },
+            "intent_modal_confirm_btn": {
+              "primary": { "type": "css", "selector": ".ds-captcha-next__wrapper .letsign-modal-content-footer button.letsign-btn-type-primary" },
+              "fallbacks": [
+                { "type": "anchored", "anchor": { "css": ".ds-captcha-next__wrapper .letsign-modal-content-footer" }, "container": { "selector": ".letsign-modal-content-footer", "max_depth": 2 }, "target": { "type": "role_name", "role": "button", "name": { "zh": ["确定"], "en": ["Confirm"] }, "exact": true } }
+              ],
+              "rejected": ["button.ds-captcha-block__footer", "button|button||申请印章|0"]
+            }
+          }
+        },
+        "signing_result_modal": {
+          "detect": ".letsign-modal-content-inner-no-footer",
+          "locators": {
+            "signing_result_container": {
+              "primary": { "type": "anchored", "anchor": { "text": { "zh": ["签署成功", "自动跳转至合同发起平台"], "en": ["Signed successfully"] }, "exact": false }, "container": { "selector": ".letsign-modal-content-inner-no-footer", "max_depth": 6 }, "target": { "type": "css", "selector": ".letsign-modal-content-inner-wrapper > div" } },
+              "fallbacks": [
+                { "type": "css", "selector": ".letsign-modal-content-inner-no-footer .letsign-modal-content-inner-wrapper > div" },
+                { "type": "text_bounds", "text": { "zh": ["签署成功", "自动跳转至合同发起平台"], "en": ["Signed successfully"] }, "match": "contains", "leaf_only": true }
+              ]
+            }
+          }
+        }
+      },
+      "locators": {
+        "contract_header": { "primary": { "type": "css", "selector": "header.letsign-layout-header" } },
+        "contract_board": { "primary": { "type": "css", "selector": ".ds-base-sign-board" } },
+        "contract_page_list": { "primary": { "type": "css", "selector": ".happy-sign-page-list-wrapper" } },
+        "contract_page_indicator": { "primary": { "type": "css", "selector": ".ds-base-sign-board__content-file-page" } },
+        "seal_panel": { "primary": { "type": "css", "selector": ".ds-signatures-sider__container" } },
+        "sign_footer": {
+          "primary": { "type": "css", "selector": "body > div:not(#root) > div:has(> button.letsign-btn.letsign-btn-type-primary)" },
+          "fallbacks": [{ "type": "text_bounds", "text": { "zh": ["签署"], "en": ["Sign"] }, "match": "exact", "leaf_only": false, "tag": "div", "bounds": { "y_ratio": [0.75, 1] } }]
+        },
+        "contract_sign_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh": ["签署"], "en": ["Sign"] }, "exact": true },
+          "fallbacks": [
+            { "type": "text_bounds", "text": { "zh": ["签署"], "en": ["Sign"] }, "match": "exact", "tag": "button", "bounds": { "y_ratio": [0.75, 1] } },
+            { "type": "css", "selector": "body > div:not(#root) > div > button.letsign-btn.letsign-btn-type-primary" }
+          ],
+          "rejected": ["button|button||申请印章|0", ".letsign-drawer button.letsign-btn-type-primary, [class*='drawer'] button.letsign-btn-type-primary", "button.ds-captcha-block__footer", ".ds-captcha-next__wrapper button.letsign-btn-type-primary"]
+        },
+        "security_otp_wrapper": { "primary": { "type": "css", "selector": ".ds-captcha-block__wrapper" } },
+        "security_otp_input_wrapper": { "primary": { "type": "css", "selector": ".ds-captcha-block__input" } },
+        "security_otp_input": {
+          "primary": { "type": "css", "selector": ".ds-captcha-block__input input.letsign-input" },
+          "fallbacks": [
+            { "type": "css", "selector": ".ds-captcha-block__wrapper input.letsign-input[maxlength='6']" },
+            { "type": "css", "selector": "input[autocomplete='one-time-code'], input[placeholder*='验证码']" }
+          ],
+          "rejected": [".ds-captcha-next__wrapper input.letsign-input"]
+        },
+        "security_otp_send_btn": {
+          "primary": { "type": "css", "selector": ".ds-captcha-block__form-send" },
+          "fallbacks": [
+            { "type": "anchored", "anchor": { "css": ".ds-captcha-block__wrapper" }, "container": { "selector": ".ds-captcha-block__wrapper", "max_depth": 2 }, "target": { "type": "text_bounds", "text": { "zh": ["获取验证码"], "en": ["Get Code"] }, "match": "exact" } }
+          ],
+          "rejected": [".ds-captcha-next__form-send"]
+        },
+        "security_otp_voice_link": { "primary": { "type": "css", "selector": ".ds-captcha-block__invoice" } },
+        "security_otp_confirm_btn": {
+          "primary": { "type": "css", "selector": "button.ds-captcha-block__footer" },
+          "fallbacks": [
+            { "type": "anchored", "anchor": { "css": ".ds-captcha-block__wrapper" }, "container": { "selector": ".ds-captcha-block__wrapper", "max_depth": 2 }, "target": { "type": "role_name", "role": "button", "name": { "zh": ["确定"], "en": ["Confirm"] }, "exact": true } }
+          ],
+          "rejected": [".ds-captcha-next__wrapper button.letsign-btn-type-primary", "button|button||申请印章|0"]
+        }
+      }
+    }
+  }
+}

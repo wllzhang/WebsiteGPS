@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
 import { evaluateEnvSignals } from '../core/env_guard.mjs';
 import { getRadarSource } from '../core/radar_loader.mjs';
-import { injectDomRadar, loadSiteBundle, runPageEnvCheck } from '../core/bridge_utils.mjs';
+import { injectDomRadar, loadSite, runPageEnvCheck } from '../core/bridge_utils.mjs';
 import { runCli } from '../core/cli.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -467,21 +467,21 @@ describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / l
   });
 
   it('radar_loader, bridge_utils, CLI, and env_guard propagate site dom_hints and locale_region data-driven end-to-end', async () => {
-    // 1. loadSiteBundle exposes domHints & localeRegion from site.json
-    const fanqieBundle = await loadSiteBundle('fanqienovel.com/writer', 'publish_short_story', { home: REPO_ROOT });
-    assert.equal(fanqieBundle.localeRegion, 'cn');
-    assert.ok(fanqieBundle.domHints && fanqieBundle.domHints.aria_hidden_visible_wrappers.includes('byte-modal-wrapper'));
+    // 1. loadSite exposes domHints & locale_region from selectors.json
+    const fanqieSite = await loadSite(REPO_ROOT, 'fanqienovel.com/writer');
+    assert.equal(fanqieSite.locale_region, 'cn');
+    assert.ok(fanqieSite.domHints && fanqieSite.domHints.aria_hidden_visible_wrappers.includes('byte-modal-wrapper'));
 
-    const zhihuBundle = await loadSiteBundle('zhihu.com', 'read_question_or_article', { home: REPO_ROOT });
-    assert.equal(zhihuBundle.localeRegion, 'cn');
-    assert.equal(zhihuBundle.domHints, null, 'standard W3C site must not carry unnecessary dom_hints');
+    const biliSite = await loadSite(REPO_ROOT, 'bilibili.com/member');
+    assert.equal(biliSite.locale_region, 'cn');
+    assert.equal(biliSite.domHints, null, 'standard W3C site must not carry unnecessary dom_hints');
 
-    const flowBundle = await loadSiteBundle('google.com/flow', 'inspect_project', { home: REPO_ROOT });
-    assert.equal(flowBundle.localeRegion, 'global');
-    assert.equal(flowBundle.multiLocale, true);
+    const flowSite = await loadSite(REPO_ROOT, 'google.com/flow');
+    assert.equal(flowSite.locale_region, 'global');
+    assert.equal(flowSite.multi_locale, true);
 
     // 2. getRadarSource({ minify: true, domHints }) auto-configures window.__gps on eval
-    const srcWithHints = getRadarSource({ minify: true, domHints: fanqieBundle.domHints });
+    const srcWithHints = getRadarSource({ minify: true, domHints: fanqieSite.domHints });
     const w = new Window({ url: 'https://fanqienovel.com/main/writer/publish-short/1', width: 1280, height: 800 });
     try {
       w.document.body.innerHTML = '<div class="byte-modal-wrapper" aria-hidden="true"><button type="button">继续发布</button></div>';
@@ -522,7 +522,7 @@ describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / l
 
     // Site without dom_hints does NOT call configure()
     configuredPayloads.length = 0;
-    mockPage.url = async () => 'https://www.zhihu.com/question/123';
+    mockPage.url = async () => 'https://member.bilibili.com/platform/home';
     const stdRes = await injectDomRadar(mockPage, REPO_ROOT);
     assert.deepEqual(stdRes, { injected: false, reused: true });
     assert.equal(configuredPayloads.length, 0);
@@ -556,7 +556,7 @@ describe('Core Purity Permanent Gate (Pure W3C core/ + Data-Driven dom_hints / l
     assert.equal(noMetaRes.region, 'global', 'without metadata, env_guard must NOT guess region from hardcoded domain tables');
     assert.equal(noMetaRes.findings.some((f) => f.code === 'LOCALE_REGION_MISMATCH'), false);
 
-    const douyinSite = JSON.parse(fs.readFileSync(path.join(SITES_DIR, 'douyin.com', 'creator', 'site.json'), 'utf8'));
+    const douyinSite = JSON.parse(fs.readFileSync(path.join(SITES_DIR, 'douyin.com', 'creator', 'selectors.json'), 'utf8'));
     const withMetaRes = evaluateEnvSignals(baseSignals, { siteMeta: douyinSite, env: { HTTPS_PROXY: 'http://127.0.0.1:7890' } });
     assert.equal(withMetaRes.region, 'cn');
     assert.ok(withMetaRes.findings.some((f) => f.code === 'LOCALE_REGION_MISMATCH'));

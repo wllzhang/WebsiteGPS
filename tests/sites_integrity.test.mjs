@@ -3,9 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { loadSiteBundle } from '../core/bridge_utils.mjs';
+import { listSites, loadSite, loadSiteGuide } from '../core/bridge_utils.mjs';
 import { runCli } from '../core/cli.mjs';
 import { buildSkillBundle } from '../scripts/build-skill-bundle.mjs';
 
@@ -13,11 +12,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const SITES_DIR = path.join(REPO_ROOT, 'sites');
 
-const EXPECTED_ACTIVE_SITES = [
+const EXPECTED_SITES = [
   'bilibili.com/member',
-  'bilibili.com/www',
   'douyin.com/creator',
-  'douyin.com/www',
   'fanqienovel.com/writer',
   'google.com/flow',
   'letsign.com',
@@ -25,24 +22,18 @@ const EXPECTED_ACTIVE_SITES = [
   'weixin.qq.com/channels',
   'weixin.qq.com/mp',
   'xiaohongshu.com/creator',
-  'xiaohongshu.com/www',
-  'zhihu.com',
 ].sort();
 
-const FORBIDDEN_ZOMBIE_SITES = [
+const FORBIDDEN_REMOVED_SITES = [
+  'bilibili.com/www',
+  'douyin.com/www',
+  'xiaohongshu.com/www',
+  'zhihu.com',
   'amazon.com',
-  'google.com/mail',
-  'youtube.com',
-  'ximalaya.com',
-  'reddit.com',
-  'v2ex.com',
-  'xueqiu.com',
-  'linux.do',
-  'github.com',
-  'weixin.qq.com/article',
-  'fanqienovel.com/reader',
   'x.com',
 ];
+
+const BLOAT_KEYS = new Set(['fingerprint', 'verify_count', 'probation', 'description', 'hits', 'status', 'allow_methods']);
 
 function walkFiles(dir, out = []) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -55,10 +46,7 @@ function walkFiles(dir, out = []) {
 
 function findForbiddenKeys(obj, forbidden, trail = '', hits = []) {
   if (!obj || typeof obj !== 'object') return hits;
-  if (Array.isArray(obj)) {
-    obj.forEach((v, idx) => findForbiddenKeys(v, forbidden, `${trail}[${idx}]`, hits));
-    return hits;
-  }
+  if (Array.isArray(obj)) { obj.forEach((v, i) => findForbiddenKeys(v, forbidden, `${trail}[${i}]`, hits)); return hits; }
   for (const [k, v] of Object.entries(obj)) {
     const next = trail ? `${trail}.${k}` : k;
     if (forbidden.has(k)) hits.push(next);
@@ -67,77 +55,67 @@ function findForbiddenKeys(obj, forbidden, trail = '', hits = []) {
   return hits;
 }
 
-describe('Lean Dogfooded Sites Atlas & Minimal CLI Integrity', () => {
-  it('contains exactly the 13 active dogfooded sites and zero zombie sites or registry.json', () => {
-    assert.equal(fs.existsSync(path.join(SITES_DIR, 'registry.json')), false, 'sites/registry.json must be removed');
-    for (const zombie of FORBIDDEN_ZOMBIE_SITES) {
-      const zDir = path.join(SITES_DIR, ...zombie.split('/'));
-      assert.equal(fs.existsSync(zDir), false, `Zombie site must be deleted: sites/${zombie}`);
+describe('Flat 9x2 Static Sites Atlas & Minimal CLI Integrity', () => {
+  it('contains EXACTLY 9 active sites x 2 static files = 18 files and ZERO .js files under sites/', () => {
+    assert.equal(fs.existsSync(path.join(SITES_DIR, 'registry.json')), false);
+    for (const removed of FORBIDDEN_REMOVED_SITES) {
+      assert.equal(fs.existsSync(path.join(SITES_DIR, ...removed.split('/'))), false, `Removed site must not exist: sites/${removed}`);
     }
+
+    const allFiles = walkFiles(SITES_DIR);
+    assert.equal(allFiles.length, 18, `Expected EXACTLY 18 files under sites/, found ${allFiles.length}`);
+    assert.deepEqual(allFiles.filter((f) => /\.(?:m?js)$/.test(f)), [], 'ZERO .js/.mjs files allowed under sites/');
+    assert.deepEqual(listSites(REPO_ROOT), EXPECTED_SITES);
 
     const listRes = runCli(['list', '--sites-dir', SITES_DIR]);
     assert.equal(listRes.exitCode, 0);
-    const actualIds = listRes.envelope.data.sites.map((s) => s.id).sort();
-    assert.deepEqual(actualIds, EXPECTED_ACTIVE_SITES);
+    assert.deepEqual(listRes.envelope.data.sites.map((s) => s.id).sort(), EXPECTED_SITES);
   });
 
-  it('every kept site JSON parses cleanly with zero fingerprint/probation bloat, valid GUIDE.md, and valid runner.js', async () => {
-    const forbiddenKeys = new Set(['fingerprint', 'verify_count', 'probation']);
-    const allFiles = walkFiles(SITES_DIR);
-    const jsonFiles = allFiles.filter((f) => f.endsWith('.json'));
-    const runnerFiles = allFiles.filter((f) => path.basename(f) === 'runner.js');
+  it('every site leaf has crisp GUIDE.md + clean bloat-free selectors.json with valid pages and locators', async () => {
+    for (const siteId of EXPECTED_SITES) {
+      const leafDir = path.join(SITES_DIR, ...siteId.split('/'));
+      assert.deepEqual(fs.readdirSync(leafDir).sort(), ['GUIDE.md', 'selectors.json']);
 
-    assert.ok(jsonFiles.length > 0);
-    for (const jf of jsonFiles) {
-      const rel = path.relative(REPO_ROOT, jf).replace(/\\/g, '/');
-      const parsed = JSON.parse(fs.readFileSync(jf, 'utf8'));
-      const bloatHits = findForbiddenKeys(parsed, forbiddenKeys);
-      assert.deepEqual(bloatHits, [], `Forbidden bloat key(s) in ${rel}: ${bloatHits.join(', ')}`);
-    }
+      const guide = await loadSiteGuide(REPO_ROOT, siteId);
+      assert.ok(guide.trim().length > 100, `GUIDE.md too short for ${siteId}`);
 
-    // Syntax-check every runner.js cleanly
-    assert.ok(runnerFiles.length >= 8, `Expected >=8 active runner.js files, found ${runnerFiles.length}`);
-    for (const rf of runnerFiles) {
-      const src = fs.readFileSync(rf, 'utf8');
-      assert.doesNotThrow(() => new vm.Script(src, { filename: rf }), `runner.js must parse cleanly: ${rf}`);
-      assert.ok(src.includes('__gpsRunners'), `runner.js must register under window.__gpsRunners: ${rf}`);
-    }
+      const raw = JSON.parse(fs.readFileSync(path.join(leafDir, 'selectors.json'), 'utf8'));
+      assert.deepEqual(findForbiddenKeys(raw, BLOAT_KEYS), [], `Forbidden bloat key(s) in sites/${siteId}/selectors.json`);
 
-    // Load every active site + capability via loadSiteBundle and verify GUIDE.md exists
-    const listRes = runCli(['list', '--sites-dir', SITES_DIR]);
-    let bundleCount = 0;
-    for (const site of listRes.envelope.data.sites) {
-      for (const cap of site.capabilities) {
-        const bundle = await loadSiteBundle(site.id, cap.id, { home: REPO_ROOT });
-        assert.equal(bundle.site.id, site.id);
-        assert.equal(bundle.capability.id, cap.id);
-        assert.equal(bundle.fingerprintCount, 0);
-        const guidePath = path.join(SITES_DIR, ...site.id.split('/'), 'capabilities', cap.id, bundle.capability.guide || 'GUIDE.md');
-        assert.equal(fs.existsSync(guidePath), true, `Missing GUIDE.md: ${guidePath}`);
-        assert.ok(fs.readFileSync(guidePath, 'utf8').trim().length > 20, `Empty GUIDE.md: ${guidePath}`);
-        bundleCount++;
+      const site = await loadSite(REPO_ROOT, siteId);
+      assert.equal(site.id, siteId);
+      assert.ok(site.domains.length > 0);
+      assert.ok(Object.keys(site.pages).length > 0);
+      for (const [pid, page] of Object.entries(site.pages)) {
+        assert.equal(pid.includes('comment_manage'), false, `Unused draft page must be removed: ${siteId}/${pid}`);
+        assert.ok(Array.isArray(page.urls) && page.urls.length > 0, `Page ${siteId}/${pid} must declare urls`);
+        for (const [slot, loc] of Object.entries(page.locators)) {
+          assert.ok(loc.primary && typeof loc.primary.type === 'string', `Invalid primary locator ${siteId}/${pid}/${slot}`);
+        }
       }
     }
-    assert.ok(bundleCount >= 25, `Expected >=25 active site bundles, loaded ${bundleCount}`);
   });
 
-  it('minimal CLI doctor, list, inspect, radar, and build-skill-bundle all succeed cleanly', () => {
+  it('CLI doctor, list, guide, selectors, radar, and build-skill-bundle all succeed cleanly', () => {
     const doc = runCli(['doctor']);
     assert.equal(doc.exitCode, 0);
     assert.equal(doc.envelope.data.healthy, true);
-    assert.equal(doc.envelope.data.sites_count, EXPECTED_ACTIVE_SITES.length);
+    assert.equal(doc.envelope.data.sites_count, 9);
+    assert.equal(doc.envelope.data.files_checked, 18);
     assert.deepEqual(doc.envelope.data.errors, []);
 
     const filtered = runCli(['list', '--site', 'douyin.com']);
     assert.equal(filtered.exitCode, 0);
-    assert.deepEqual(
-      filtered.envelope.data.sites.map((s) => s.id).sort(),
-      ['douyin.com/creator', 'douyin.com/www'],
-    );
+    assert.deepEqual(filtered.envelope.data.sites.map((s) => s.id), ['douyin.com/creator']);
 
-    const inspected = runCli(['inspect', 'douyin.com/creator/publish_video', '--guide-only', '--raw']);
-    assert.equal(inspected.exitCode, 0);
-    assert.ok(inspected.output.trim().length > 30);
+    const guideRaw = runCli(['guide', 'douyin.com/creator', '--raw']);
+    assert.equal(guideRaw.exitCode, 0);
+    assert.ok(guideRaw.output.includes('688px') || guideRaw.output.includes('689px'));
+
+    const selPage = runCli(['selectors', 'douyin.com/creator', '--page', 'upload_publish']);
+    assert.equal(selPage.exitCode, 0);
+    assert.ok(selPage.envelope.data.locators.title_input);
 
     const help = runCli(['--help']);
     assert.equal(help.exitCode, 0);
@@ -148,9 +126,8 @@ describe('Lean Dogfooded Sites Atlas & Minimal CLI Integrity', () => {
       const built = buildSkillBundle(tmpOut);
       assert.equal(built.ok, true);
       assert.equal(fs.existsSync(path.join(tmpOut, 'core', 'dom_radar.js')), true);
-      assert.equal(fs.existsSync(path.join(tmpOut, 'core', 'cli.mjs')), true);
-      assert.equal(fs.existsSync(path.join(tmpOut, 'sites', 'douyin.com', 'creator', 'site.json')), true);
-      assert.equal(fs.existsSync(path.join(tmpOut, 'schemas')), false);
+      assert.equal(fs.existsSync(path.join(tmpOut, 'sites', 'douyin.com', 'creator', 'selectors.json')), true);
+      assert.equal(fs.existsSync(path.join(tmpOut, 'sites', 'douyin.com', 'creator', 'GUIDE.md')), true);
     } finally {
       fs.rmSync(tmpOut, { recursive: true, force: true });
     }

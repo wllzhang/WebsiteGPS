@@ -1,0 +1,98 @@
+{
+  "id": "qq.com/mail",
+  "domains": ["wx.mail.qq.com"],
+  "locale_region": "cn",
+  "auth": { "hosts": ["mail.qq.com", "ssl.ptlogin2.qq.com", "xui.ptlogin2.qq.com"], "paths": ["/cgi-bin/loginpage", "/cgi-bin/login", "/ptlogin"] },
+  "shared_locators": {
+    "shell_profile_btn": { "primary": { "type": "css", "selector": ".frame-header .xmail-cmp-profile-btn" } },
+    "shell_user_email_anchor": { "primary": { "type": "css", "selector": ".xmail-cmp-profile-btn .profile-user-info span.user-email" } },
+    "sidebar_compose_btn": {
+      "primary": { "type": "css", "selector": ".frame-sidebar-compose-btn" },
+      "fallbacks": [
+        { "type": "role_name", "role": "button", "name": { "zh-CN": ["写信"] } },
+        { "type": "css", "selector": ".frame-sidebar-compose-btn .compose-btn-text" }
+      ]
+    },
+    "sidebar_drafts_nav": {
+      "primary": { "type": "css", "selector": ".frame-sidebar-menu[data-sidebar-dir-id=\"4\"]" },
+      "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh-CN": ["草稿箱"] } }]
+    }
+  },
+  "pages": {
+    "home": {
+      "urls": ["https://wx.mail.qq.com/", "https://wx.mail.qq.com/home/index*", "https://wx.mail.qq.com/home/index*#/list/1*"]
+    },
+    "compose": {
+      "urls": ["https://wx.mail.qq.com/home/index*#/compose*", "https://wx.mail.qq.com/home/index*#/compose?mailid=:mailid"],
+      "overlays": {
+        "large_attach_popup": {
+          "detect": ".xmail-ui-popup",
+          "locators": {
+            "compose_more_popup_large_attach_item": {
+              "primary": { "type": "anchored", "anchor": { "css": ".xmail-ui-popup" }, "container": { "selector": ".xmail-ui-popup" }, "target": { "type": "text_bounds", "text": { "zh-CN": ["超大附件"] }, "match": "exact" } },
+              "fallbacks": [{ "type": "text_bounds", "text": { "zh-CN": ["超大附件"] }, "match": "exact" }]
+            },
+            "compose_large_attach_local_upload_item": {
+              "primary": { "type": "role_name", "role": "button", "name": { "zh-CN": ["本地上传"] } },
+              "fallbacks": [{ "type": "text_bounds", "text": { "zh-CN": ["本地上传"] }, "match": "exact" }]
+            }
+          }
+        }
+      },
+      "locators": {
+        "compose_sender_selector": { "primary": { "type": "css", "selector": ".mail-compose-footer .xmail-cmp-sender-selector" } },
+        "compose_to_container": { "primary": { "type": "css", "selector": ".receiver-editor" } },
+        "compose_to_input": { "primary": { "type": "css", "selector": ".receiver-editor input.cmp-account-input" } },
+        "compose_to_chip": { "primary": { "type": "css", "selector": ".receiver-editor .xmail-cmp-accounts-editor-account-btn" } },
+        "compose_cc_toggle_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh-CN": ["抄送"] } } },
+        "compose_cc_container": { "primary": { "type": "css", "selector": ".receiver-editor-wrap" } },
+        "compose_bcc_toggle_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh-CN": ["密送"] } } },
+        "compose_subject_input": { "primary": { "type": "css", "selector": "input.subject-input" } },
+        "compose_body_editor": {
+          "primary": { "type": "css", "selector": "div.xmail-cmp-editor-content.mail-content-editor-inner[contenteditable=\"true\"]" },
+          "fallbacks": [{ "type": "css", "selector": "div.xmail-cmp-editor-content" }]
+        },
+        "compose_normal_attach_btn": { "primary": { "type": "css", "selector": ".mail-compose-header .xmail-ui-split-btn .ui-split-btn-left" } },
+        "compose_normal_attach_input": { "primary": { "type": "css", "selector": "input.attach-file-input[type=\"file\"]" } },
+        "compose_large_attach_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh-CN": ["超大附件"] } },
+          "fallbacks": [{ "type": "text_bounds", "text": { "zh-CN": ["超大附件"] }, "match": "exact" }]
+        },
+        "compose_toolbar_more_btn_narrow": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh-CN": ["更多"] } },
+          "fallbacks": [{ "type": "text_bounds", "text": { "zh-CN": ["更多"] }, "match": "exact" }]
+        },
+        "compose_attach_list_container": { "primary": { "type": "css", "selector": ".mail-compose-attaches" } },
+        "compose_normal_attach_card": { "primary": { "type": "css", "selector": ".mail-compose-attaches .mail-compose-attach-card.attach-card-success .attach-file-info" } },
+        "compose_large_attach_card": { "primary": { "type": "css", "selector": ".mail-compose-attaches .mail-compose-attach-card.attach-card-success .attach-file-info" } },
+        "compose_save_tips_status": { "primary": { "type": "css", "selector": ".mail-compose-save-tips" } },
+        "compose_save_and_close_btn": { "primary": { "type": "css", "selector": ".mail-compose-header .xmail-ui-btn.close-btn" } },
+        "send_btn": {
+          "primary": { "type": "css", "selector": ".mail-compose-header .xmail-ui-btn.ui-btn-them-blue-lighten" },
+          "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh-CN": ["发送"] } }]
+        },
+        "compose_preview_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh-CN": ["预览"] } },
+          "fallbacks": [{ "type": "text_bounds", "text": { "zh-CN": ["预览"] }, "match": "exact" }]
+        },
+        "compose_send_settings_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh-CN": ["发信设置"] } },
+          "fallbacks": [{ "type": "text_bounds", "text": { "zh-CN": ["发信设置"] }, "match": "exact" }]
+        },
+        "compose_toggle_contacts_icon_btn": { "primary": { "type": "css", "selector": ".mail-compose-header .ui-btn-only-icon", "nth": 0 } },
+        "compose_popout_window_icon_btn": { "primary": { "type": "css", "selector": ".mail-compose-header .ui-btn-only-icon", "nth": 1 } }
+      }
+    },
+    "drafts_list": {
+      "urls": ["https://wx.mail.qq.com/home/index*#/list/4*"],
+      "locators": {
+        "drafts_list_row": { "primary": { "type": "css", "selector": ".mail-list-page-item" } },
+        "drafts_list_row_checkbox": { "primary": { "type": "css", "selector": ".mail-list-page-item .xmail-ui-checkbox, .mail-list-page-item [class*='checkbox']" } },
+        "drafts_toolbar_delete_btn": {
+          "primary": { "type": "role_name", "role": "button", "name": { "zh-CN": ["删除草稿"] } },
+          "fallbacks": [{ "type": "text_bounds", "text": { "zh-CN": ["删除草稿"] }, "match": "exact" }]
+        }
+      }
+    }
+  }
+}

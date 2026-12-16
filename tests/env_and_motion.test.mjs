@@ -134,7 +134,7 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
     assert.equal(firefoxClean.findings.length, 0);
 
     // CN site resolved from site.json metadata (or expectedRegion/locale_region) with non-CN locale + active proxy + software WebGL -> warn (and blocked in strict mode)
-    const douyinSite = JSON.parse(fs.readFileSync(path.resolve('sites/douyin.com/creator/site.json'), 'utf8'));
+    const douyinSite = JSON.parse(fs.readFileSync(path.resolve('sites/douyin.com/creator/selectors.json'), 'utf8'));
     const cnRisk = evaluateEnvSignals(
       {
         url: 'https://creator.douyin.com/creator-micro/content/upload',
