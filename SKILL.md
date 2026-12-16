@@ -62,6 +62,8 @@ await window.__gps.probeWebMCP();                             // document.modelC
 window.__gps.resolveLocator(pageLocators.prompt_input);       // -> { found, el, ref, source }; getViewportRect(el) -> { x, y }
 window.__gps.audit(locators, { selfHeal: false });            // strict replay (omit selfHeal for local fingerprint self-heal)
 window.__gps.snapshot({ maxTokens: 800, interactiveOnly: true });
+window.__gps.snapshot({ format: 'indexed_text' });            // ~2KB `@e0 role "label" [state]` table (reuses resolveRef)
+await window.__gps.settle({ quietMs: 350, timeoutMs: 5000 }); // MutationObserver quiet waiter (supports root: 'shadow:wujie-app')
 window.__gps.showOverlay();                                   // e0..eN vision debug overlay (hideOverlay() to clear)
 window.__gps.netTapStart();                                   // passive fetch/XHR -> netTapDump() redacted JSON shapes
 // { withDiff: true } atoms: find, setControlledValue, fillRichParagraphs, selectOption, dispatchMouseSequence, waitVisible, waitGone, waitEnabled, probeFloatingFeedback

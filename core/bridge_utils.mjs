@@ -654,6 +654,104 @@ export async function injectDomRadar(page, gpsHome, options = {}) {
   return { injected: true, reused: false };
 }
 
+/**
+ * Thin driver-agnostic wrapper over `window.__gps.settle()` (MutationObserver DOM quiet waiter).
+ * Isolates high-frequency `style`/`class` noise by default and fails closed on timeout or navigation.
+ */
+export async function waitForDomSettle(page, options = {}) {
+  const start = Date.now();
+  const quietRaw = Number(options.quietMs);
+  const timeoutRaw = Number(options.timeoutMs);
+  const quietMs = Number.isFinite(quietRaw) ? Math.max(10, Math.min(30000, quietRaw)) : 350;
+  const timeoutMs = Number.isFinite(timeoutRaw) ? Math.max(20, Math.min(120000, timeoutRaw)) : 5000;
+
+  if (!page || (typeof page.evaluate !== 'function' && typeof page.cdp !== 'function')) {
+    throw new Error('Page driver supports neither page.evaluate nor page.cdp');
+  }
+
+  const settleOpts = {
+    quietMs,
+    timeoutMs,
+    ignoreAttributes: options.ignoreAttributes !== undefined ? options.ignoreAttributes : ['style', 'class'],
+  };
+  const rootHint = options.root ?? options.rootHint ?? options.root_hint;
+  if (typeof rootHint === 'string' && rootHint.trim()) settleOpts.root = rootHint.trim();
+  if (options.ignoreCharacterData !== undefined) settleOpts.ignoreCharacterData = Boolean(options.ignoreCharacterData);
+  if (Array.isArray(options.ignoreSelectors) && options.ignoreSelectors.length > 0) {
+    settleOpts.ignoreSelectors = options.ignoreSelectors.map((s) => String(s || '').trim()).filter(Boolean);
+  }
+  if (options.includeShadow !== undefined) settleOpts.includeShadow = Boolean(options.includeShadow);
+  if (options.withDiff) settleOpts.withDiff = true;
+
+  if (options.autoInject !== false && typeof page.evaluate === 'function') {
+    const hasSettle = await page.evaluate(() => Boolean(window.__gps && typeof window.__gps.settle === 'function'));
+    if (!hasSettle) {
+      const gpsHome = options.gpsHome || options.home || resolveWebsiteGpsHome(options);
+      await injectDomRadar(page, gpsHome, options);
+    }
+  }
+
+  const hostGuardMs = timeoutMs + 2500;
+  let guardTimer = null;
+  const invoke = async () => {
+    if (typeof page.evaluate === 'function') {
+      return page.evaluate((opts) => {
+        if (!window.__gps || typeof window.__gps.settle !== 'function') {
+          return { settled: false, elapsedMs: 0, mutations: 0, ignoredMutations: 0, reason: 'radar_not_injected' };
+        }
+        return window.__gps.settle(opts);
+      }, settleOpts);
+    }
+    const expr = `(() => {
+      if (!window.__gps || typeof window.__gps.settle !== 'function') {
+        return { settled: false, elapsedMs: 0, mutations: 0, ignoredMutations: 0, reason: 'radar_not_injected' };
+      }
+      return window.__gps.settle(${JSON.stringify(settleOpts)});
+    })()`;
+    return evalTopLevelScript(page, expr, { returnByValue: true, awaitPromise: true });
+  };
+
+  try {
+    const res = await Promise.race([
+      invoke(),
+      new Promise((resolve) => {
+        guardTimer = setTimeout(() => {
+          resolve({
+            settled: false,
+            elapsedMs: Date.now() - start,
+            mutations: 0,
+            ignoredMutations: 0,
+            reason: 'host_timeout',
+          });
+        }, hostGuardMs);
+      }),
+    ]);
+    const settled = Boolean(res && res.settled);
+    return {
+      ok: settled,
+      settled,
+      elapsedMs: typeof res?.elapsedMs === 'number' ? res.elapsedMs : Date.now() - start,
+      mutations: typeof res?.mutations === 'number' ? res.mutations : 0,
+      ignoredMutations: typeof res?.ignoredMutations === 'number' ? res.ignoredMutations : 0,
+      ...(typeof res?.observedRoots === 'number' ? { observedRoots: res.observedRoots } : {}),
+      ...(res?.reason ? { reason: res.reason } : {}),
+      ...(res?.diff ? { diff: res.diff } : {}),
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      settled: false,
+      elapsedMs: Date.now() - start,
+      mutations: 0,
+      ignoredMutations: 0,
+      reason: 'eval_error',
+      error: redactSensitiveText(err && err.message ? err.message : String(err)),
+    };
+  } finally {
+    if (guardTimer !== null) clearTimeout(guardTimer);
+  }
+}
+
 export async function injectCapabilityRunner(page, gpsHome, siteSubapp, capabilityId, options = {}) {
   const runnerKey = `${siteSubapp}/${capabilityId}`;
   const already = await page.evaluate((k) => Boolean(window.__gpsRunners && window.__gpsRunners[k]), runnerKey);
