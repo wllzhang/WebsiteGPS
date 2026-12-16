@@ -879,6 +879,57 @@
     };
   }
 
+  const TAB_LIKE_CLASS_TOKEN_RE = /(?:^|[-_])(?:tab|tab-item|tab__nav|tabs-tab|tabs__item)(?:$|[-_])/i;
+  const TAB_CONTAINER_SUFFIX_RE = /(?:list|bar|content|panel|pane|wrap|wrapper|container|group|box|header|body|footer)$/i;
+
+  function hasInteractiveEventHint(el) {
+    if (
+      hasAttr(el, 'onclick') ||
+      hasAttr(el, 'onmousedown') ||
+      hasAttr(el, 'onpointerdown') ||
+      hasAttr(el, 'aria-selected') ||
+      hasAttr(el, 'aria-controls') ||
+      hasAttr(el, 'aria-expanded') ||
+      hasAttr(el, 'aria-haspopup') ||
+      hasAttr(el, 'data-action') ||
+      domGet(el, 'onclick') != null ||
+      domGet(el, 'onmousedown') != null ||
+      domGet(el, 'onpointerdown') != null
+    ) {
+      return true;
+    }
+    try {
+      const vei = el._vei;
+      if (vei && typeof vei === 'object' && (vei.onClick || vei.onMousedown || vei.onPointerdown)) {
+        return true;
+      }
+      const ownKeys = Object.keys(el);
+      for (let i = 0; i < ownKeys.length; i++) {
+        const k = ownKeys[i];
+        if (k.startsWith('__reactProps$')) {
+          const props = el[k];
+          if (props && (typeof props.onClick === 'function' || typeof props.onMouseDown === 'function' || typeof props.onPointerDown === 'function')) {
+            return true;
+          }
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function isTabLikeElement(el) {
+    if (hasAttr(el, 'aria-selected')) return true;
+    const cls = (typeof domGet(el, 'className') === 'string' ? domGet(el, 'className') : getAttr(el, 'class') || '').trim();
+    if (!cls) return false;
+    const tokens = cls.split(/\s+/);
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (!tok || TAB_CONTAINER_SUFFIX_RE.test(tok)) continue;
+      if (TAB_LIKE_CLASS_TOKEN_RE.test(tok)) return true;
+    }
+    return false;
+  }
+
   function isCustomClickable(el, styleCache, explicitOrImplicitRole) {
     const tag = getTag(el);
     if (NATIVE_INTERACTIVE_TAGS.has(tag) && explicitOrImplicitRole && explicitOrImplicitRole !== 'generic') {
@@ -890,10 +941,12 @@
     const cs = getStyle(el, styleCache);
     const hasCursorPointer = cs.cursor === 'pointer';
     const hasOnClick = hasAttr(el, 'onclick') || domGet(el, 'onclick') != null;
+    const hasEventHint = hasInteractiveEventHint(el);
     const tabIndex = getAttr(el, 'tabindex');
     const hasTabIndex = tabIndex !== null && tabIndex !== '-1';
     const ce = getAttr(el, 'contenteditable');
     const isEditable = ce === '' || (ce && ce.toLowerCase() === 'true');
+    const tabLikeRaw = isTabLikeElement(el);
 
     // Never heuristically promote semantic layout landmarks/containers to clickable buttons
     if (LAYOUT_CONTAINER_TAGS.has(tag) && !isEditable) {
@@ -903,36 +956,45 @@
     // Hidden radio/checkbox inside a <label> is always promoted even without inline cursor:pointer
     const hiddenInput = tag === 'label' || hasCursorPointer || hasOnClick ? getHiddenRadioCheckbox(el, styleCache) : null;
 
-    if (!hasCursorPointer && !hasOnClick && !hasTabIndex && !isEditable && !hiddenInput) {
+    if (!hasCursorPointer && !hasOnClick && !hasEventHint && !hasTabIndex && !isEditable && !hiddenInput && !tabLikeRaw) {
       return null;
     }
 
     // Guard against giant SPA wrapper <div>s with cursor:pointer / tabindex / onclick swallowing whole-page text
+    let descCount = 0;
     if (!isEditable && tag !== 'label') {
-      let descCount = 0;
       try {
         const desc = domCall(el, 'querySelectorAll', INTERACTIVE_DESCENDANT_SELECTOR);
         descCount = desc ? desc.length : 0;
       } catch (_) {}
       if (descCount >= 2) return null;
-      if (descCount === 1 && safeTextContent(el, 200).length > 160) return null;
-      if (descCount === 0 && !hasOnClick && !hasTabIndex && !hiddenInput && safeTextContent(el, 300).length > 260) {
+      const textLen = safeTextContent(el, 300).length;
+      if (descCount === 1 && textLen > 160) return null;
+      if (descCount === 0 && !hasOnClick && !hasTabIndex && !hiddenInput && textLen > 260) {
+        return null;
+      }
+      // Tab-like promotion without explicit click/cursor requires compact non-empty label text
+      if (tabLikeRaw && !hasCursorPointer && !hasOnClick && !hasEventHint && !hasTabIndex && (textLen === 0 || textLen > 60)) {
         return null;
       }
     }
 
     // Composed-parent cursor:pointer inheritance deduplication
-    if (hasCursorPointer && !hasOnClick && !hasTabIndex && !isEditable && !hiddenInput) {
+    if (hasCursorPointer && !hasOnClick && !hasEventHint && !hasTabIndex && !isEditable && !hiddenInput && !tabLikeRaw) {
       const parent = getComposedParent(el);
       if (parent && isElementNode(parent) && getStyle(parent, styleCache).cursor === 'pointer') {
         return null;
       }
     }
 
+    const isTabLike = Boolean(tabLikeRaw && !isEditable && !hiddenInput && descCount <= 1);
+
     return {
       hasCursorPointer,
       hasOnClick,
+      hasEventHint,
       hasTabIndex,
+      isTabLike,
       isEditable,
       hiddenInput,
     };
@@ -946,7 +1008,12 @@
       return tok;
     }
     const tag = getTag(el);
-    if (tag === 'a') return hasAttr(el, 'href') ? 'link' : 'generic';
+    if (tag === 'a') {
+      if (hasAttr(el, 'href')) return 'link';
+      const customA = isCustomClickable(el, styleCache, 'generic');
+      if (customA) return customA.isTabLike ? 'tab' : 'button';
+      return 'generic';
+    }
     if (tag === 'button') return 'button';
     if (tag === 'summary') return 'button';
     if (tag === 'textarea') return 'textbox';
@@ -980,7 +1047,14 @@
     if (tag === 'main') return 'main';
     if (tag === 'form') return 'form';
     if (tag === 'ul' || tag === 'ol') return 'list';
-    if (tag === 'li') return 'listitem';
+    if (tag === 'li') {
+      const customLi = isCustomClickable(el, styleCache, 'listitem');
+      if (customLi) {
+        if (customLi.hiddenInput) return customLi.hiddenInput.role;
+        return customLi.isTabLike ? 'tab' : 'button';
+      }
+      return 'listitem';
+    }
 
     const ce = getAttr(el, 'contenteditable');
     if (ce === '' || (ce && ce.toLowerCase() === 'true')) return 'textbox';
@@ -992,6 +1066,7 @@
     if (custom) {
       if (custom.isEditable) return 'textbox';
       if (custom.hiddenInput) return custom.hiddenInput.role;
+      if (custom.isTabLike) return 'tab';
       return 'button';
     }
 
@@ -1499,7 +1574,8 @@
     if (expectedEpoch && expectedEpoch !== epochId) {
       return { el: null, stale: true, reason: 'epoch_mismatch', epochId };
     }
-    const wr = refToEl.get(ref);
+    const key = typeof ref === 'string' && /^@e\d+$/.test(ref) ? ref.slice(1) : ref;
+    const wr = refToEl.get(key);
     if (!wr) return { el: null, stale: true, reason: 'unknown_ref', epochId };
     const el = wr.deref();
     if (!el || !domGet(el, 'isConnected')) {
@@ -1567,6 +1643,25 @@
     return line;
   }
 
+  function renderIndexedTextLine(n) {
+    const refPart = n.ref ? '@' + n.ref + ' ' : '';
+    const roleOrTag = n.role && n.role !== 'generic' && n.role !== 'text' ? n.role : (n.tag || 'node');
+    const rawLabel = (n.name || n.hint || '').replace(/\s+/g, ' ').trim();
+    const label = rawLabel.slice(0, 48).replace(/"/g, '\\"');
+    const states = [];
+    if (n.checked !== undefined) states.push('checked=' + String(n.checked));
+    if (n.selected) states.push('selected');
+    if (n.expanded) states.push('expanded');
+    if (n.disabled) states.push('disabled');
+    if (n.required) states.push('required');
+    if (n.value !== null && n.value !== undefined && String(n.value) !== '') {
+      states.push('val="' + String(n.value).slice(0, 24).replace(/"/g, '\\"') + '"');
+    }
+    if (n.inShadow) states.push('shadow');
+    if (n.frameDepth > 0) states.push('iframe:' + n.frameDepth);
+    return refPart + roleOrTag + ' "' + label + '"' + (states.length ? ' [' + states.join(' ') + ']' : '');
+  }
+
   function estimateTokens(strOrBytes) {
     const len = typeof strOrBytes === 'number' ? strOrBytes : String(strOrBytes || '').length;
     return Math.ceil(len / 4);
@@ -1578,21 +1673,27 @@
     return 2; // remainder
   }
 
-  function packNodesToMaxTokens(nodes, maxTokens) {
-    const rendered = nodes.map((n) => renderCompactLine(n));
-    const totalBytes = rendered.reduce((acc, s) => acc + s.length + 1, 0);
-    if (!maxTokens || estimateTokens(totalBytes) <= maxTokens) {
+  function packNodesToMaxTokens(nodes, maxTokens, renderFn, maxBytesOverride) {
+    const renderer = typeof renderFn === 'function' ? renderFn : renderCompactLine;
+    const rendered = nodes.map((n) => renderer(n));
+    const totalBytes = rendered.reduce((acc, s, i) => acc + s.length + (i > 0 ? 1 : 0), 0);
+    const maxBytes =
+      typeof maxBytesOverride === 'number' && maxBytesOverride > 0
+        ? Math.floor(maxBytesOverride)
+        : maxTokens > 0
+          ? Math.floor(maxTokens * 4)
+          : 0;
+    if (!maxBytes || totalBytes <= maxBytes) {
       return { keptIndices: nodes.map((_, i) => i), rendered, truncated: false, totalTokens: estimateTokens(totalBytes) };
     }
 
-    const maxBytes = maxTokens * 4;
     const keep = new Array(nodes.length).fill(false);
     let bytesUsed = 0;
 
     for (let tier = 0; tier <= 2; tier++) {
       for (let i = 0; i < nodes.length; i++) {
         if (keep[i] || budgetTier(nodes[i]) !== tier) continue;
-        const cost = rendered[i].length + 1;
+        const cost = rendered[i].length + (bytesUsed > 0 ? 1 : 0);
         if (bytesUsed + cost <= maxBytes) {
           keep[i] = true;
           bytesUsed += cost;
@@ -1712,6 +1813,15 @@
         if (domGet(el, 'required') || getAttr(el, 'aria-required') === 'true') {
           nodeObj.required = true;
         }
+        if (
+          getAttr(el, 'aria-selected') === 'true' ||
+          (role === 'tab' && /(?:^|\s)[^\s]*(?:active|current|selected)(?:\s|$)/i.test(getAttr(el, 'class') || ''))
+        ) {
+          nodeObj.selected = true;
+        }
+        if (getAttr(el, 'aria-expanded') === 'true') {
+          nodeObj.expanded = true;
+        }
         if (role === 'link' && options.withUrls !== false) {
           const href = getAttr(el, 'href');
           if (href) nodeObj.href = href;
@@ -1737,8 +1847,24 @@
 
   function snapshot(opts) {
     const options = opts || {};
-    const { rawNodes, modalScoped } = buildSnapshotNodes(options);
-    const packed = packNodesToMaxTokens(rawNodes, options.maxTokens || 0);
+    const isIndexedText = options.format === 'indexed_text' || options.compactTable === true;
+    const buildOpts = isIndexedText && options.interactiveOnly === undefined
+      ? Object.assign({}, options, { interactiveOnly: true })
+      : options;
+    const { rawNodes, modalScoped } = buildSnapshotNodes(buildOpts);
+    const defaultIndexedBytes = 2048;
+    const maxBytesOverride =
+      typeof options.maxBytes === 'number' && options.maxBytes > 0
+        ? options.maxBytes
+        : isIndexedText && !(options.maxTokens > 0)
+          ? defaultIndexedBytes
+          : 0;
+    const packed = packNodesToMaxTokens(
+      rawNodes,
+      options.maxTokens || 0,
+      isIndexedText ? renderIndexedTextLine : renderCompactLine,
+      maxBytesOverride
+    );
 
     const nodes = [];
     const lines = [];
@@ -1753,6 +1879,8 @@
       };
       if (n.value !== null && n.value !== undefined) cleanNode.value = n.value;
       if (n.checked !== undefined) cleanNode.checked = n.checked;
+      if (n.selected) cleanNode.selected = true;
+      if (n.expanded) cleanNode.expanded = true;
       if (n.disabled) cleanNode.disabled = true;
       if (n.required) cleanNode.required = true;
       if (n.href) cleanNode.href = n.href;
@@ -1785,12 +1913,14 @@
     const result = {
       version: VERSION,
       epochId,
+      format: isIndexedText ? 'indexed_text' : 'default',
       url: global.location ? global.location.href : '',
       lang: getDocLang(global.document),
       modalScoped,
       truncated: packed.truncated,
       totalNodes: rawNodes.length,
       keptNodes: nodes.length,
+      bytes: text.length,
       tokenEstimate,
       rawHtmlTokens,
       compressionRatio: Number(compressionRatio.toFixed(4)),
@@ -3629,6 +3759,284 @@
     });
   }
 
+  const activeSettleHandles = new Set();
+
+  function cancelAllSettles() {
+    for (const handle of activeSettleHandles) {
+      try {
+        handle.cancel('disposed');
+      } catch (_) {}
+    }
+    activeSettleHandles.clear();
+  }
+
+  function isGpsOverlayMutationTarget(node) {
+    let cur = node;
+    let guard = 0;
+    while (cur && guard < 16) {
+      guard++;
+      if (isElementNode(cur) && getAttr(cur, 'data-gps-overlay') === '1') {
+        return true;
+      }
+      cur = domGet(cur, 'parentNode');
+    }
+    return false;
+  }
+
+  function matchesAnyIgnoreSelector(node, selectors) {
+    if (!selectors || !selectors.length) return false;
+    let el = isElementNode(node) ? node : domGet(node, 'parentElement');
+    if (!el || !isElementNode(el)) return false;
+    for (let i = 0; i < selectors.length; i++) {
+      try {
+        if (domCall(el, 'closest', selectors[i])) return true;
+      } catch (_) {}
+    }
+    return false;
+  }
+
+  function collectOpenShadowRootsUnder(rootNode) {
+    const out = [];
+    const seen = new Set();
+    const walk = (container) => {
+      if (!container) return;
+      let all = [];
+      try {
+        all = domCall(container, 'querySelectorAll', '*') || [];
+      } catch (_) {
+        return;
+      }
+      for (let i = 0; i < all.length; i++) {
+        const sr = domGet(all[i], 'shadowRoot');
+        if (sr && !seen.has(sr)) {
+          seen.add(sr);
+          out.push(sr);
+          walk(sr);
+        }
+      }
+    };
+    walk(rootNode);
+    return out;
+  }
+
+  function settle(opts) {
+    const options = opts || {};
+    const start = Date.now();
+    const quietRaw = Number(options.quietMs);
+    const timeoutRaw = Number(options.timeoutMs);
+    const quietMs = Number.isFinite(quietRaw) ? Math.max(10, Math.min(30000, quietRaw)) : 350;
+    const timeoutMs = Number.isFinite(timeoutRaw) ? Math.max(20, Math.min(120000, timeoutRaw)) : 5000;
+
+    const MO = global.MutationObserver || (global.window && global.window.MutationObserver);
+    if (typeof MO !== 'function') {
+      return Promise.resolve(
+        maybeAttachDiff(
+          { settled: false, elapsedMs: 0, mutations: 0, ignoredMutations: 0, observedRoots: 0, reason: 'unsupported' },
+          options
+        )
+      );
+    }
+
+    // Resolve observation target(s): supports DOM Node/Element/ShadowRoot, root_hint ("shadow:wujie-app"), or CSS selector
+    const rootArg = options.root !== undefined ? options.root : options.root_hint;
+    const targets = [];
+    const targetSeen = new Set();
+    const addTarget = (node) => {
+      if (!node || targetSeen.has(node)) return;
+      // MutationObserver.observe requires a Node (Element / Document / ShadowRoot / DocumentFragment)
+      const nt = domGet(node, 'nodeType');
+      if (nt === 9) {
+        const docEl = domGet(node, 'documentElement') || domGet(node, 'body') || node;
+        if (docEl && !targetSeen.has(docEl)) {
+          targetSeen.add(docEl);
+          targets.push(docEl);
+        }
+        return;
+      }
+      if (nt === 1 || nt === 11) {
+        targetSeen.add(node);
+        targets.push(node);
+      }
+    };
+
+    if (rootArg && typeof rootArg === 'object' && domGet(rootArg, 'nodeType')) {
+      addTarget(rootArg);
+    } else if (typeof rootArg === 'string' && rootArg.trim()) {
+      const resolved = resolveRoots(rootArg.trim());
+      for (let i = 0; i < resolved.length; i++) addTarget(resolved[i]);
+      if (!targets.length) {
+        return Promise.resolve(
+          maybeAttachDiff(
+            {
+              settled: false,
+              elapsedMs: Date.now() - start,
+              mutations: 0,
+              ignoredMutations: 0,
+              observedRoots: 0,
+              reason: 'root_not_found',
+            },
+            options
+          )
+        );
+      }
+    } else if (global.document) {
+      addTarget(global.document);
+      if (options.includeShadow !== false) {
+        const shadows = collectOpenShadowRootsUnder(global.document);
+        for (let i = 0; i < shadows.length; i++) addTarget(shadows[i]);
+      }
+    }
+
+    if (!targets.length) {
+      return Promise.resolve(
+        maybeAttachDiff(
+          { settled: false, elapsedMs: 0, mutations: 0, ignoredMutations: 0, observedRoots: 0, reason: 'root_not_found' },
+          options
+        )
+      );
+    }
+
+    // Attribute noise filtering:
+    //  - undefined (default): isolate high-frequency style/class animation & spinner jitter
+    //  - true: ignore ALL attribute mutations
+    //  - false / []: observe and count all attribute mutations
+    //  - string[]: ignore listed attribute names (case-insensitive)
+    const ignoreAllAttributes = options.ignoreAttributes === true;
+    const ignoredAttrSet = new Set();
+    if (options.ignoreAttributes === undefined) {
+      ignoredAttrSet.add('style');
+      ignoredAttrSet.add('class');
+    } else if (Array.isArray(options.ignoreAttributes)) {
+      for (let i = 0; i < options.ignoreAttributes.length; i++) {
+        const name = String(options.ignoreAttributes[i] || '').trim().toLowerCase();
+        if (name) ignoredAttrSet.add(name);
+      }
+    }
+    const ignoreCharacterData = Boolean(options.ignoreCharacterData);
+    const ignoreSelectors = Array.isArray(options.ignoreSelectors)
+      ? options.ignoreSelectors.map((s) => String(s || '').trim()).filter(Boolean)
+      : [];
+
+    const observeConfig = {
+      childList: true,
+      subtree: true,
+      attributes: !ignoreAllAttributes,
+      characterData: !ignoreCharacterData,
+    };
+
+    return new Promise((resolve) => {
+      let finished = false;
+      let mutations = 0;
+      let ignoredMutations = 0;
+      let quietTimer = null;
+      let timeoutTimer = null;
+      const observers = [];
+
+      const cleanup = () => {
+        if (quietTimer !== null) {
+          clearTimeout(quietTimer);
+          quietTimer = null;
+        }
+        if (timeoutTimer !== null) {
+          clearTimeout(timeoutTimer);
+          timeoutTimer = null;
+        }
+        for (let i = 0; i < observers.length; i++) {
+          try {
+            observers[i].disconnect();
+          } catch (_) {}
+        }
+        observers.length = 0;
+        activeSettleHandles.delete(handle);
+      };
+
+      const finish = (settled, reason) => {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        const payload = {
+          settled,
+          elapsedMs: Date.now() - start,
+          mutations,
+          ignoredMutations,
+          observedRoots: targets.length,
+        };
+        if (reason) payload.reason = reason;
+        resolve(maybeAttachDiff(payload, options));
+      };
+
+      const scheduleQuiet = () => {
+        if (finished) return;
+        if (quietTimer !== null) clearTimeout(quietTimer);
+        quietTimer = setTimeout(() => finish(true), quietMs);
+      };
+
+      const handle = {
+        cancel(reason) {
+          finish(false, reason || 'cancelled');
+        },
+      };
+      activeSettleHandles.add(handle);
+
+      const onRecords = (records) => {
+        if (finished) return;
+        let substantial = 0;
+        for (let i = 0; i < records.length; i++) {
+          const rec = records[i];
+          if (!rec) continue;
+          if (isGpsOverlayMutationTarget(rec.target) || matchesAnyIgnoreSelector(rec.target, ignoreSelectors)) {
+            ignoredMutations++;
+            continue;
+          }
+          if (rec.type === 'attributes') {
+            const attrName = String(rec.attributeName || '').toLowerCase();
+            if (ignoreAllAttributes || (attrName && ignoredAttrSet.has(attrName))) {
+              ignoredMutations++;
+              continue;
+            }
+          } else if (rec.type === 'characterData' && ignoreCharacterData) {
+            ignoredMutations++;
+            continue;
+          } else if (rec.type === 'childList') {
+            // Skip childList records that solely touch WebsiteGPS overlay nodes
+            const added = rec.addedNodes || [];
+            const removed = rec.removedNodes || [];
+            let allOverlay = added.length + removed.length > 0;
+            for (let j = 0; j < added.length && allOverlay; j++) {
+              if (!isGpsOverlayMutationTarget(added[j])) allOverlay = false;
+            }
+            for (let j = 0; j < removed.length && allOverlay; j++) {
+              if (!isGpsOverlayMutationTarget(removed[j])) allOverlay = false;
+            }
+            if (allOverlay) {
+              ignoredMutations++;
+              continue;
+            }
+          }
+          substantial++;
+        }
+        if (substantial > 0) {
+          mutations += substantial;
+          scheduleQuiet();
+        }
+      };
+
+      try {
+        for (let i = 0; i < targets.length; i++) {
+          const obs = new MO(onRecords);
+          obs.observe(targets[i], observeConfig);
+          observers.push(obs);
+        }
+      } catch (_) {
+        finish(false, 'observe_failed');
+        return;
+      }
+
+      timeoutTimer = setTimeout(() => finish(false, 'timeout'), timeoutMs);
+      scheduleQuiet();
+    });
+  }
+
   function isInsideEditable(el) {
     let cur = el;
     let guard = 0;
@@ -4404,6 +4812,7 @@
     setReadOnly,
     isReadOnly,
     dispose() {
+      cancelAllSettles();
       hideOverlay();
       netTapStop();
       resetEpoch();
@@ -4423,6 +4832,7 @@
     waitVisible,
     waitGone,
     waitEnabled,
+    settle,
     probeFloatingFeedback,
     // W3C WebMCP
     probeWebMCP,

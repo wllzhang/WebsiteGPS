@@ -124,7 +124,7 @@ Defined formally in `schemas/locators.schema.json`:
 - **Action-Coupled Diff & 70% Fallback Gate**: `diff()` emits compact `[+]` / `[~]` / `[- ref]` deltas against the previous snapshot baseline. If serialized delta size exceeds **70%** of the full snapshot size, `diff()` automatically falls back to returning the full snapshot (`mode: 'full', fellBackFromDelta: true`). Every page interaction atom accepts `{ withDiff: true }` to piggyback this delta.
 
 ### 4.4 Public `window.__gps` API Surface & Execution Boundary
-- Observation & Resolution: `snapshot(opts)`, `find(query, opts)`, `diff(baseline, opts)`, `resolveLocator(spec, opts)`, `resolveRef(ref, expectedEpoch)`, `getClickPoint(target)`
+- Observation & Resolution: `snapshot(opts)` (default compact view plus `format: 'indexed_text'` / `compactTable: true` ~2KB `@ref role "label" [state]` table), `find(query, opts)`, `diff(baseline, opts)`, `resolveLocator(spec, opts)`, `resolveRef(ref, expectedEpoch)` (accepts `eN` or `@eN`), `getClickPoint(target)`
 - Hybrid Visual Fallback (Set-of-Marks): `showOverlay(opts)`, `hideOverlay()` — renders temporary `pointer-events: none` viewport badges matching the live `e0..eN` `WeakRef` RefBook (including Shadow DOM and same-origin iframes) without mutating target elements; filtered out from `snapshot()` and `probeFloatingFeedback()`, and auto-cleaned by `dispose()`
 - Passive Network Tap & JSON Shape Discovery: `inferShape(value, opts)`, `netTapStart(opts)`, `netTapDump(opts)`, `netTapStop()` — opt-in passive `fetch`/`XHR` tap returning redacted URLs and compact JSON path→type shape maps (`shapeOnly: true` by default, zero raw payload dump) to accelerate `page_fetch` endpoint discovery; `netTapStop()` and `dispose()` restore original globals cleanly
 - Fingerprinting, Coordinate Aiming & 0-Token Healing: `fingerprint(targetOrSelector)`, `scoreCandidate(savedFp, candFp, opts)`, `audit(locators, opts)`, `aim(locators, opts)` (returns exact viewport `rect` per matched/healed locator)
@@ -136,6 +136,7 @@ Defined formally in `schemas/locators.schema.json`:
   - `dispatchMouseSequence(target, opts)` — `pointerdown` → `mousedown` → `pointerup` → `mouseup` → `click` with iframe-adjusted coordinates
   - `waitVisible(targetOrLocator, opts)` / `waitGone(targetOrLocator, opts)` — bounded polling waiters for element mount/visibility or disappearance/detachment
   - `waitEnabled(targetOrLocator, opts)` — awaits visible & enabled state (`!disabled && aria-disabled !== 'true'` + UI-kit disabled classes)
+  - `settle(opts)` — `MutationObserver`-driven DOM quiet waiter (`{ quietMs, timeoutMs, root, ignoreAttributes, ignoreSelectors }`, ShadowRoot-aware, isolates `style`/`class` jitter by default, fail-closed on timeout; also exposed as `waitForDomSettle(page, opts)` in `core/bridge_utils.mjs`)
   - `probeFloatingFeedback(opts)` — captures visible toasts/alerts/popups/modals while **explicitly excluding `[contenteditable]`, `<textarea>`, and `<input>` editor bodies**
 - W3C WebMCP: `probeWebMCP(opts)`, `executeWebMCP(toolName, args, opts)`
 
