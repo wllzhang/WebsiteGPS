@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "generated_at": "2026-12-15T05:27:04.805Z",
+  "generated_at": "2026-12-16T08:17:01.465Z",
   "summary": {
     "sites": 18,
     "subapps": 26,
-    "capabilities": 38
+    "capabilities": 45
   },
   "tiers": {
     "sites": [
@@ -24,7 +24,7 @@
           "member",
           "www"
         ],
-        "capability_count": 3,
+        "capability_count": 4,
         "health_score": 0.98
       },
       {
@@ -34,7 +34,7 @@
           "creator",
           "www"
         ],
-        "capability_count": 3,
+        "capability_count": 4,
         "health_score": 0.98
       },
       {
@@ -109,14 +109,14 @@
           "channels",
           "mp"
         ],
-        "capability_count": 5,
+        "capability_count": 7,
         "health_score": 0.98
       },
       {
         "root_domain": "x.com",
         "layout": "flat",
         "subapps": [],
-        "capability_count": 1,
+        "capability_count": 3,
         "health_score": 0.95
       },
       {
@@ -126,7 +126,7 @@
           "creator",
           "www"
         ],
-        "capability_count": 3,
+        "capability_count": 4,
         "health_score": 0.98
       },
       {
@@ -204,10 +204,11 @@
         ],
         "status": "verified",
         "health_score": 0.96,
-        "page_count": 3,
+        "page_count": 4,
         "capability_ids": [
           "publish_video",
-          "read_creator_analytics"
+          "read_creator_analytics",
+          "manage_comments"
         ]
       },
       {
@@ -254,10 +255,11 @@
         ],
         "status": "verified",
         "health_score": 0.96,
-        "page_count": 4,
+        "page_count": 5,
         "capability_ids": [
           "publish_video",
-          "read_creator_analytics"
+          "read_creator_analytics",
+          "manage_comments"
         ]
       },
       {
@@ -566,10 +568,11 @@
         ],
         "status": "verified",
         "health_score": null,
-        "page_count": 4,
+        "page_count": 5,
         "capability_ids": [
           "publish_post",
-          "read_creator_analytics"
+          "read_creator_analytics",
+          "manage_comments"
         ]
       },
       {
@@ -592,10 +595,11 @@
         ],
         "status": "verified",
         "health_score": 0.96,
-        "page_count": 4,
+        "page_count": 6,
         "capability_ids": [
           "publish_article",
-          "read_creator_analytics"
+          "read_creator_analytics",
+          "manage_comments"
         ]
       },
       {
@@ -603,7 +607,7 @@
         "root_domain": "x.com",
         "subapp": null,
         "title": "X (Twitter)",
-        "description": "Single-app flat map for X composer modal drafting (<=4 images or 1 video) and unsent drafts verification.",
+        "description": "Single-app flat map for X composer modal drafting/publishing, home timeline & notifications inspection, and post engagement (reply, like, quote, bookmark).",
         "domains": [
           "x.com",
           "www.x.com"
@@ -621,9 +625,11 @@
         ],
         "status": "verified",
         "health_score": 0.95,
-        "page_count": 2,
+        "page_count": 5,
         "capability_ids": [
-          "publish_post"
+          "publish_post",
+          "read_timeline_and_notifications",
+          "engage_post"
         ]
       },
       {
@@ -648,7 +654,8 @@
         "page_count": 5,
         "capability_ids": [
           "publish_note",
-          "read_creator_analytics"
+          "read_creator_analytics",
+          "manage_comments"
         ]
       },
       {
@@ -667,7 +674,7 @@
         "auth_redirect_hosts": [],
         "status": "verified",
         "health_score": 1,
-        "page_count": 2,
+        "page_count": 3,
         "capability_ids": [
           "read_note"
         ]
@@ -815,6 +822,30 @@
       },
       {
         "site_id": "bilibili.com/member",
+        "id": "manage_comments",
+        "title": "Inspect and Reply to Bilibili Creator Comments",
+        "description": "Inspects Bilibili Member comments across 用户可见评论 / 待精选评论 and 视频评论 / 专栏评论 tabs, scopes replies to .reply.action a (avoiding .ci-title-split collisions), and supports verified inline replies.",
+        "status": "draft",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": true,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "read",
+          "ready_handoff",
+          "submit"
+        ],
+        "default_mode": null,
+        "retry_policy": "check_first",
+        "path": "bilibili.com/member/capabilities/manage_comments/capability.json"
+      },
+      {
+        "site_id": "bilibili.com/member",
         "id": "publish_video",
         "title": "Publish or Draft Bilibili Video",
         "description": "Verified Bilibili Creator Center video upload controls (nav credentials:include pre-check, video upload, title, Quill description, <=10 tags with visible width>40 filter and SVG close event, modal-scoped dual 4:3/16:9 covers with <div> 完成 confirm, unified 创作声明 dropdown, ?group=draft verification, and both draft/submit exits).",
@@ -884,6 +915,30 @@
         "default_mode": null,
         "retry_policy": "as_is",
         "path": "bilibili.com/www/capabilities/read_video/capability.json"
+      },
+      {
+        "site_id": "douyin.com/creator",
+        "id": "manage_comments",
+        "title": "Inspect and Reply to Douyin Creator Comments",
+        "description": "Navigates /creator-micro/interactive/comment, switches works via the 选择作品 modal, inspects existing replies, scopes inline reply editors without hitting the top comment box, and submits verified replies.",
+        "status": "draft",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": true,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "read",
+          "ready_handoff",
+          "submit"
+        ],
+        "default_mode": null,
+        "retry_policy": "check_first",
+        "path": "douyin.com/creator/capabilities/manage_comments/capability.json"
       },
       {
         "site_id": "douyin.com/creator",
@@ -1376,6 +1431,28 @@
       },
       {
         "site_id": "weixin.qq.com/channels",
+        "id": "manage_comments",
+        "title": "Inspect WeChat Channels Comments & Auth Gate",
+        "description": "Inspects WeChat Channels comment center (/platform/comment) inside wujie-app open shadowRoot across 视频 and 图文 tabs while deterministically surfacing frequent /login.html session expiry as AUTH_REQUIRED (77).",
+        "status": "draft",
+        "strategies": [
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "as_is",
+        "path": "weixin.qq.com/channels/capabilities/manage_comments/capability.json"
+      },
+      {
+        "site_id": "weixin.qq.com/channels",
         "id": "publish_post",
         "title": "Publish or Draft WeChat Channels Post",
         "description": "Verified WeChat Channels workflow inside wujie-app shadowRoot: video/carousel upload, dual 3:4/4:3 cover studio, scoped short title, caption/#topics, location, 2-step originality modal, AI video annotation, draft box verification, and optional publish exit.",
@@ -1420,6 +1497,30 @@
         "default_mode": null,
         "retry_policy": "as_is",
         "path": "weixin.qq.com/channels/capabilities/read_creator_analytics/capability.json"
+      },
+      {
+        "site_id": "weixin.qq.com/mp",
+        "id": "manage_comments",
+        "title": "Inspect and Reply to WeChat MP Comments and Messages",
+        "description": "Navigates from mp_home via the 互动管理 sidebar (preserving ephemeral session tokens in-browser) to inspect 留言 (/misc/appmsgcomment) and 私信 (/cgi-bin/message, including 未读 filter) and reply cleanly.",
+        "status": "draft",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": true,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "read",
+          "ready_handoff",
+          "submit"
+        ],
+        "default_mode": null,
+        "retry_policy": "check_first",
+        "path": "weixin.qq.com/mp/capabilities/manage_comments/capability.json"
       },
       {
         "site_id": "weixin.qq.com/mp",
@@ -1474,6 +1575,30 @@
       },
       {
         "site_id": "x.com",
+        "id": "engage_post",
+        "title": "Engage with X Post (Reply, Like, Quote, Bookmark)",
+        "description": "Maps X post engagement actions across timeline, notifications, and status detail pages: inline/modal Reply, Like/Unlike, Quote Post via repost menu, Bookmark, and rate-limit circuit-breaker detection.",
+        "status": "draft",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": true,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "ready_handoff",
+          "submit",
+          "checkpoint"
+        ],
+        "default_mode": null,
+        "retry_policy": "check_first",
+        "path": "x.com/capabilities/engage_post/capability.json"
+      },
+      {
+        "site_id": "x.com",
         "id": "publish_post",
         "title": "Publish or Draft X Post",
         "description": "Maps X modal composer controls scoped to [role=\"dialog\"] (tweet text, <=4 images or 1 video) and both unsent-draft save and tweetButton publish exits.",
@@ -1495,6 +1620,52 @@
         "default_mode": null,
         "retry_policy": "check_first",
         "path": "x.com/capabilities/publish_post/capability.json"
+      },
+      {
+        "site_id": "x.com",
+        "id": "read_timeline_and_notifications",
+        "title": "Read X Timeline & Notifications",
+        "description": "Read-only inspection of X Following/For You feeds (/home) and All/Mentions notifications (/notifications, /notifications/mentions) with session and rate-limit banner detection.",
+        "status": "draft",
+        "strategies": [
+          "dom_extract"
+        ],
+        "annotations": {
+          "readOnlyHint": true,
+          "untrustedContentHint": true,
+          "consequentialHint": false,
+          "debugging": false
+        },
+        "modes": [
+          "read"
+        ],
+        "default_mode": null,
+        "retry_policy": "as_is",
+        "path": "x.com/capabilities/read_timeline_and_notifications/capability.json"
+      },
+      {
+        "site_id": "xiaohongshu.com/creator",
+        "id": "manage_comments",
+        "title": "Inspect and Reply to Xiaohongshu Comments",
+        "description": "Hands off from creator.xiaohongshu.com to www.xiaohongshu.com/notification (评论和@), opens #noteContainer via the right-side note thumbnail to inspect slides and expanded sub-replies, and submits targeted replies via #content-textarea.",
+        "status": "draft",
+        "strategies": [
+          "slot_workflow"
+        ],
+        "annotations": {
+          "readOnlyHint": false,
+          "untrustedContentHint": true,
+          "consequentialHint": true,
+          "debugging": false
+        },
+        "modes": [
+          "read",
+          "ready_handoff",
+          "submit"
+        ],
+        "default_mode": null,
+        "retry_policy": "check_first",
+        "path": "xiaohongshu.com/creator/capabilities/manage_comments/capability.json"
       },
       {
         "site_id": "xiaohongshu.com/creator",

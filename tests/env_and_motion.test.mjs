@@ -557,6 +557,8 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
       'save_draft_btn', 'save_draft_role_btn', 'submit_publish_btn', 'next_step_btn', 'publish_btn',
       'publish_ebook_btn', 'post_btn', 'send_btn', 'close_composer_btn',
       'confirm_save_draft_btn', 'close_dialog_btn', 'generate_btn', 'confirm_sign_btn', 'submit_topic_btn',
+      'inline_reply_submit_btn', 'modal_reply_submit_btn', 'comment_reply_submit_btn', 'reply_submit_btn',
+      'message_reply_submit_btn', 'repost_confirm_item', 'like_btn', 'bookmark_btn',
     ]);
     const walk = (d) => {
       for (const e of fs.readdirSync(d, { withFileTypes: true })) {
@@ -590,8 +592,8 @@ describe('Optional Non-Intrusive Slices · Env Guard, Stealth Radar & Human Moti
       }
     };
     walk(path.resolve('sites'));
-    assert.equal(pageCount, 58);
-    assert.equal(capCount, 38);
+    assert.equal(pageCount, 67);
+    assert.equal(capCount, 45);
     for (const expected of ['css', 'role_name', 'anchored', 'text_bounds']) {
       assert.ok(primTypes.has(expected), `Expected primitive "${expected}" to be used in production sites/`);
     }

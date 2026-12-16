@@ -45,6 +45,17 @@
       ],
       "description": "Keyword search results feed on Xiaohongshu web.",
       "status": "verified"
+    },
+    {
+      "id": "notifications",
+      "kind": "canonical",
+      "path": "pages/canonical/notifications.json",
+      "url_patterns": [
+        "https://www.xiaohongshu.com/notification",
+        "https://xiaohongshu.com/notification"
+      ],
+      "description": "Notification center (/notification) hosting 评论和@ comment list and #noteContainer note-detail reply modal (cross-referenced by xiaohongshu.com/creator).",
+      "status": "draft"
     }
   ],
   "capabilities": [

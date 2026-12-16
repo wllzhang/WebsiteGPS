@@ -13,14 +13,14 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const SITES_DIR = path.join(REPO_ROOT, 'sites');
 
 test('Complete 18-Domain / 26-Subapp Atlas Verification', async (t) => {
-  await t.test('validates all 18 root domains, 26 subapps, 38 capabilities with synced url_patterns and non-empty GUIDE.md', () => {
+  await t.test('validates all 18 root domains, 26 subapps, 45 capabilities with synced url_patterns and non-empty GUIDE.md', () => {
     const val = validateSites({ repoRoot: REPO_ROOT, sitesDir: SITES_DIR });
     assert.equal(val.ok, true, JSON.stringify(val.errors, null, 2));
     assert.equal(val.securityViolations.length, 0);
     assert.equal(val.warnings.length, 0, JSON.stringify(val.warnings, null, 2));
     assert.equal(val.registry.summary.sites, 18);
     assert.equal(val.registry.summary.subapps, 26);
-    assert.equal(val.registry.summary.capabilities, 38);
+    assert.equal(val.registry.summary.capabilities, 45);
 
     const all = discoverAllSites(SITES_DIR);
     assert.equal(all.length, 26);
@@ -89,6 +89,17 @@ test('Complete 18-Domain / 26-Subapp Atlas Verification', async (t) => {
       ['https://www.v2ex.com/t/1042001', 'v2ex.com', 'topic_detail', { topic_id: '1042001' }],
       ['https://linux.do/t/topic/1776670', 'linux.do', 'topic_detail', { slug: 'topic', topic_id: '1776670' }],
       ['https://linux.do/latest', 'linux.do', 'forum_home', {}],
+      // Tier 1 comment management & X engagement routes
+      ['https://x.com/home', 'x.com', 'home_timeline', {}],
+      ['https://x.com/notifications', 'x.com', 'notifications', {}],
+      ['https://x.com/notifications/mentions', 'x.com', 'notifications', {}],
+      ['https://x.com/example_dev/status/1900000000000000001', 'x.com', 'post_detail', { handle: 'example_dev', tweet_id: '1900000000000000001' }],
+      ['https://creator.douyin.com/creator-micro/interactive/comment', 'douyin.com/creator', 'comment_manage', {}],
+      ['https://www.xiaohongshu.com/notification', 'xiaohongshu.com/www', 'notifications', {}],
+      ['https://member.bilibili.com/platform/comment/article', 'bilibili.com/member', 'comment_manage', {}],
+      ['https://mp.weixin.qq.com/misc/appmsgcomment?action=list_latest_comment&lang=zh_CN', 'weixin.qq.com/mp', 'comment_manage', {}],
+      ['https://mp.weixin.qq.com/cgi-bin/message?t=message/list&count=20&day=7', 'weixin.qq.com/mp', 'message_manage', {}],
+      ['https://channels.weixin.qq.com/platform/comment', 'weixin.qq.com/channels', 'comment_manage', {}],
     ];
 
     for (const [url, expectedSite, expectedPage, expectedParams] of routingCases) {
@@ -110,6 +121,7 @@ test('Complete 18-Domain / 26-Subapp Atlas Verification', async (t) => {
     assert.equal(matchUrl('https://kdp.amazon.com/en_US/signin', { sitesDir: SITES_DIR }).authRedirect, true);
     assert.equal(matchUrl('https://x.com/i/flow/login', { sitesDir: SITES_DIR }).authRedirect, true);
     assert.equal(matchUrl('https://www.zhihu.com/signin', { sitesDir: SITES_DIR }).authRedirect, true);
+    assert.equal(matchUrl('https://channels.weixin.qq.com/login.html', { sitesDir: SITES_DIR }).authRedirect, true);
   });
 
   await t.test('executes YouTube, Zhihu, Reddit, GitHub, and V2EX browser-native runners cleanly', () => {

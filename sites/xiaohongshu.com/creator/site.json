@@ -86,9 +86,22 @@
       "title": "Read Xiaohongshu Creator Analytics",
       "description": "Reads Xiaohongshu creator profile, account overview, per-note analytics table, inspiration topics (including 知识 category), and official events across 6 same-origin /api/galaxy/* endpoints with zero-hash DOM fallback.",
       "status": "verified"
+    },
+    {
+      "id": "manage_comments",
+      "path": "capabilities/manage_comments/capability.json",
+      "title": "Inspect and Reply to Xiaohongshu Comments",
+      "description": "Hands off from creator.xiaohongshu.com to www.xiaohongshu.com/notification (评论和@), opens #noteContainer via the right-side note thumbnail to inspect slides and expanded sub-replies, and submits targeted replies via #content-textarea.",
+      "status": "draft"
     }
   ],
-  "updated_at": "2026-12-14T12:30:00Z",
+  "cross_site_refs": [
+    {
+      "$ref": "xiaohongshu.com/www#/pages/notifications",
+      "description": "Xiaohongshu main-web notification center (/notification) and #noteContainer modal used for creator comment triage and replies."
+    }
+  ],
+  "updated_at": "2026-12-16T08:15:00Z",
   "auth_redirect_paths": [
     "/login",
     "/creator/login"

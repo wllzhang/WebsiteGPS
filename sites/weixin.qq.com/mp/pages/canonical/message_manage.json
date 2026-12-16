@@ -1,0 +1,131 @@
+{
+  "v": 1,
+  "id": "message_manage",
+  "kind": "canonical",
+  "title": "WeChat MP Private Messages (私信)",
+  "description": "Official Account private message inbox (/cgi-bin/message) hosting 近期私信 / 已收藏私信 tabs, 未读 filter, and .msg-user-item threads.",
+  "status": "draft",
+  "verify_count": 0,
+  "url_patterns": [
+    "https://mp.weixin.qq.com/cgi-bin/message"
+  ],
+  "wait_ready": {
+    "locator": "private_message_scope",
+    "timeout_ms": 15000
+  },
+  "locators": {
+    "private_message_scope": {
+      "description": "Root private message workspace container (.private-message-scope).",
+      "primary": {
+        "type": "css",
+        "selector": ".private-message-scope, .weui-desktop-panel"
+      },
+      "allow_methods": [
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "tab_recent_messages": {
+      "description": "Recent messages tab (近期私信).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "近期私信"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "tab_starred_messages": {
+      "description": "Starred/favorited messages tab (已收藏私信).",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "已收藏私信"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "filter_unread_toggle": {
+      "description": "Unread filter toggle ('未读') inside the private message panel.",
+      "primary": {
+        "type": "text_bounds",
+        "text": {
+          "zh": [
+            "未读"
+          ]
+        },
+        "match": "exact",
+        "leaf_only": true
+      },
+      "allow_methods": [
+        "click",
+        "read",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "message_user_item": {
+      "description": "Individual follower message row (.msg-user-item).",
+      "primary": {
+        "type": "css",
+        "selector": ".msg-user-item"
+      },
+      "allow_methods": [
+        "read",
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "message_content": {
+      "description": "Message body snippet inside a follower message row (.msg-item-con).",
+      "primary": {
+        "type": "css",
+        "selector": ".msg-user-item .msg-item-con"
+      },
+      "allow_methods": [
+        "read"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    },
+    "message_reply_submit_btn": {
+      "description": "Primary send button inside the private message reply panel (.weui-desktop-btn_primary).",
+      "primary": {
+        "type": "css",
+        "selector": ".private-message-scope .weui-desktop-btn_primary"
+      },
+      "allow_methods": [
+        "click",
+        "wait"
+      ],
+      "status": "draft",
+      "verify_count": 0
+    }
+  },
+  "updated_at": "2026-12-16T08:15:00Z"
+}

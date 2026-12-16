@@ -1,0 +1,85 @@
+{
+  "v": 1,
+  "id": "manage_comments",
+  "title": "Inspect and Reply to Xiaohongshu Comments",
+  "description": "Hands off from creator.xiaohongshu.com to www.xiaohongshu.com/notification (评论和@), opens #noteContainer via the right-side note thumbnail to inspect slides and expanded sub-replies, and submits targeted replies via #content-textarea.",
+  "status": "draft",
+  "verify_count": 0,
+  "guide": "GUIDE.md",
+  "pages": [
+    "creator_home",
+    {
+      "$ref": "xiaohongshu.com/www#/pages/notifications",
+      "description": "Main-web notification center (/notification) where Xiaohongshu creator comment inspection and #noteContainer modal replies are performed."
+    }
+  ],
+  "handoffs": [
+    {
+      "$ref": "xiaohongshu.com/www#/pages/notifications",
+      "trigger": "Navigate from creator.xiaohongshu.com to https://www.xiaohongshu.com/notification for comment triage and modal replies.",
+      "description": "Cross-subdomain handoff to www.xiaohongshu.com/notification sharing the same browser login session."
+    }
+  ],
+  "annotations": {
+    "readOnlyHint": false,
+    "untrustedContentHint": true,
+    "consequentialHint": true,
+    "debugging": false
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "target_comment_snippet": {
+        "type": "string",
+        "description": "Distinct comment text snippet used to locate the notification row and tightest .comment-item inside #noteContainer."
+      },
+      "reply_text": {
+        "type": "string",
+        "description": "Reply text pasted into #content-textarea inside #noteContainer."
+      }
+    },
+    "additionalProperties": false
+  },
+  "strategies": [
+    {
+      "type": "slot_workflow",
+      "description": "Open https://www.xiaohongshu.com/notification on the 评论和@ tab, click the right-side note cover thumbnail to open #noteContainer, expand 展开N条回复 threads, click the target .comment-item's reply trigger, verify #content-textarea placeholder matches the target user, paste reply_text, and optionally submit via 发送.",
+      "slots": {
+        "required": [
+          "tab_comments_and_mentions",
+          "notification_list_container"
+        ],
+        "optional": [
+          "notification_item_card",
+          "notification_reply_btn",
+          "note_modal_root",
+          "note_slider_next_btn",
+          "note_comment_item",
+          "note_expand_replies_btn",
+          "note_comment_reply_btn",
+          "comment_reply_input",
+          "comment_reply_submit_btn"
+        ]
+      }
+    }
+  ],
+  "modes": [
+    "read",
+    "ready_handoff",
+    "submit"
+  ],
+  "retry_policy": "check_first",
+  "risk_control": {
+    "max_retries": 0,
+    "cooldown_ms": 7500,
+    "notes": "Wait 7-11s between replies on the same note; always inspect #noteContainer after timeout before retrying (outcome: 'unknown')."
+  },
+  "verify": {
+    "description": "Submitted reply prefix renders inside #noteContainer / .note-detail-mask after clicking 发送.",
+    "strategy": "dom_state",
+    "locator": "note_modal_root",
+    "exclude_editable": true,
+    "timeout_ms": 15000
+  },
+  "updated_at": "2026-12-16T08:15:00Z"
+}

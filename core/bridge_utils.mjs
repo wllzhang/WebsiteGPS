@@ -324,7 +324,14 @@ export async function loadSiteBundle(siteSubapp, capabilityId, options = {}) {
     if (rej.length > 0) rejectedGuardrails[k] = rej;
   }
 
-  const expectedPageIds = pageFilter ? Array.from(pageFilter) : Object.keys(pagesById);
+  const capabilityPageIds = Array.isArray(capabilityJson.pages)
+    ? capabilityJson.pages.filter((p) => typeof p === 'string')
+    : [];
+  const expectedPageIds = pageFilter
+    ? Array.from(pageFilter)
+    : capabilityPageIds.length > 0
+      ? capabilityPageIds
+      : Object.keys(pagesById);
   const pageStatuses = Object.fromEntries(expectedPageIds.map((pid) => [pid, pagesById[pid]?.status || 'missing']));
   const pageUrls = Object.fromEntries(expectedPageIds.map((pid) => [pid, pagesById[pid]?.entry_url || '']));
   const allPagesVerified =
