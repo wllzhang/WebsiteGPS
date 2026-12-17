@@ -39,3 +39,11 @@
   - `/statistics/data-analysis`：`table.d-new-table`（`table.d-new-table.d-table-fixed`）与 `table tbody tr`。
   - `/new/inspiration`：点 `知识`（`div.d-tabs-header.d-clickable`）读 `.classic-topics-container`。
   - `/new/events`：`全部活动` 页签与 `.card-box` 活动卡片。
+
+## 评论与 @ 管理入口避坑（主站通知页）
+- **创作平台 404 坑**：`https://creator.xiaohongshu.com/new/comment-manage` 返回 **404**；真实评论与 `@` 管理入口位于主站 `https://www.xiaohongshu.com/notification`（「评论和@」Tab `.reds-tab-item.active.tab-item`）。
+- **身份核验 406 坑**：`edith.xiaohongshu.com/api/sns/web/v2/user/me` 裸调返回 **HTTP 406**；身份核验走创作者端无签名 HTTP 200 接口 `GET https://creator.xiaohongshu.com/api/galaxy/user/info`。
+- **主站通知页已验证零哈希 DOM 表面**：
+  - 评论列表项：`.tabs-content-container .container`
+  - 关键字段：`.user-info a`（评论者）、`.interaction-hint`（互动类型）、`.interaction-time`（相对时间）、`.interaction-content`（评论正文）、`.quote-info`（引用笔记/原评）、`.action-reply`（回复操作）。
+- **已删评论与去重坑**：已删除评论显示为 `原评论已删除` 且不渲染 `.action-reply`；`.interaction-time` 为相对时间，须结合评论者与内容做内容哈希去重。

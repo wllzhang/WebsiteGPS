@@ -152,6 +152,15 @@
           "fallbacks": [{ "type": "css", "selector": "a.bili-btn" }]
         }
       }
+    },
+    "comment_manage": {
+      "urls": ["https://member.bilibili.com/platform/comment/article"],
+      "locators": {
+        "comment_list_item": { "primary": { "type": "css", "selector": ".comment-list-item" } },
+        "comment_content": { "primary": { "type": "css", "selector": ".ci-content" } },
+        "comment_reply_trigger": { "primary": { "type": "css", "selector": ".ci-action .reply.action a" } },
+        "reply_textarea": { "primary": { "type": "css", "selector": "textarea" } }
+      }
     }
   }
 }

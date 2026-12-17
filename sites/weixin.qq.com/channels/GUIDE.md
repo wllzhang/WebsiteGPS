@@ -3,7 +3,7 @@
 ## 通用坑、Wujie Shadow DOM 与鉴权
 - **同域登录页拦截（无 `<wujie-app>`）**：会话过期时同域跳转 `https://channels.weixin.qq.com/login.html` 或 `/platform/login`（`AUTH_REQUIRED`, exit 77）。登录页不挂载 `<wujie-app>`，切勿在未登录时查 Shadow DOM；交由用户扫码回到 `/platform/post/create` 后再继续。
 - **Wujie 微前端架构 (`root_hint: "shadow:wujie-app"`)**：
-  - `/platform/post/create`、`/platform/post/draftListManager`、`/platform/statistic/post` 均挂载在 `<wujie-app>` 开放 `shadowRoot` 内，而其 JS 运行在隐藏 `0×0` 同源 `<iframe name="content" src="/empty.html">` 中。
+  - `/platform/post/create`、`/platform/post/draftListManager`、`/platform/statistic/post`、`/platform/comment` 均挂载在 `<wujie-app>` 开放 `shadowRoot` 内，而其 JS 运行在隐藏 `0×0` 同源 `<iframe name="content" src="/empty.html">` 中。
   - 始终通过 `dom_radar.js` + `root_hint: "shadow:wujie-app"` 遍历（绝不用裸 `document.querySelector`）；`dom_radar.js#getShadowHostDocument` 会跳过 `0×0` 沙箱 iframe 裁切，返回真实顶层视口坐标。所有封面弹窗与 `原创权益` 弹窗也均挂载在 `shadow:wujie-app` 内。
 - **隐藏 `.weui-desktop-dialog` 陷阱**：`shadow:wujie-app` 内预渲染了大量隐藏的 `.weui-desktop-dialog`（报错/扫码/带货模板），**严禁**裸查 `.weui-desktop-dialog` 判定弹窗存在，必须沿祖先链校验 `display !== 'none' && visibility !== 'hidden' && opacity > 0 && rect.width > 0`。
 - **`dom_hints`**：通过 `selectors.json#dom_hints` 配置 `weui-desktop-*` 与 `ant-*` 弹窗/禁用/提示类。
@@ -32,3 +32,10 @@
   - `POST /cgi-bin/mmfinderassistant-bin/auth/auth_data`
   - `POST /cgi-bin/mmfinderassistant-bin/auth/get_auth_info`
   - `POST /cgi-bin/mmfinderassistant-bin/notification/notification_list`
+
+## 评论管理 (`comment_manage`)
+- **入口与 Shadow 根**：`https://channels.weixin.qq.com/platform/comment`（`root_hint: "shadow:wujie-app"`）。
+- **语义定位器（`shadow:wujie-app`）**：`.feeds .scroll-list`（评论列表滚动容器）、`.weui-desktop-tab__nav`（页签导航）、`.weui-desktop-dropdown__list-ele`（筛选下拉项）。
+- **同源只读 POST API**：
+  - `POST /cgi-bin/mmfinderassistant-bin/post/post_list`
+  - `POST /cgi-bin/mmfinderassistant-bin/comment/comment_list`（通过 `levelTwoComment` 内 `@finder` 作者回复实现精确判重）。

@@ -211,6 +211,7 @@
       "locators": {
         "hot_story_card": { "primary": { "type": "css", "selector": ".hot-story-card" } },
         "category_tab": { "primary": { "type": "css", "selector": ".hot-story__category__item" } },
+        "active_category_tab": { "primary": { "type": "css", "selector": ".hot-story__category__item[class*='active'], .hot-story__category__item[class*='selected']" } },
         "story_title": { "primary": { "type": "css", "selector": ".hot-story-card__content__title" } },
         "story_author": { "primary": { "type": "css", "selector": ".hot-story-card__content__author" } },
         "story_brief": { "primary": { "type": "css", "selector": ".hot-story-card__content__brief" } },
@@ -230,6 +231,7 @@
     "short_income": {
       "urls": ["https://fanqienovel.com/main/writer/short-income", "https://fanqienovel.com/main/writer/short-income/", "https://www.fanqienovel.com/main/writer/short-income", "https://www.fanqienovel.com/main/writer/short-income/"],
       "locators": {
+        "income_summary_wrapper": { "primary": { "type": "css", "selector": ".short-income-sign-summary" } },
         "income_summary_card": { "primary": { "type": "css", "selector": ".short-income-sign-summary .summary-item" } },
         "income_summary_title": { "primary": { "type": "css", "selector": ".short-income-sign-summary .summary-item-title" } },
         "message_center_link": { "primary": { "type": "css", "selector": "a.muye-header-nav-item[href*='/main/writer/message']" } }

@@ -4,6 +4,7 @@
 - **零字节哈希后缀铁律**：抖音创作者页面会产出无数字 6 位混写 CSS-Modules 哈希（如 `*-DIeeiS`, `*-DIbwVi`, `*-EdbKED`, `*-YnxfqW`, `*-pQJmjk`, `*-sfaSzz`）；**严禁**写入选择器，只锚定 `.douyin-creator-master-*`、`.byted-table-cell-head`、属性子串或 `role_name`/`text_bounds`。
 - **鉴权跳转**：未登录跳转至 `sso.douyin.com` 或同域 `/login`、`/creator-micro/login`（`AUTH_REQUIRED`, exit 77）。
 - **Semi UI `dom_hints`**：通过 `selectors.json#dom_hints` 配置 `semi-modal`/`semi-sidesheet`/`semi-popover`/`semi-portal`、`semi-button-disabled`、`semi-toast`/`semi-notification`。
+- **隐藏验证码 iframe 误报坑（P0）**：抖音创作者页面默认预挂载隐藏 `iframe[src*="captcha"]`（`display: none; 0×0`），反风控检测必须校验计算可见性与非零包围盒，否则 100% 误报 `SECURITY_BLOCK`（exit `78`）。
 
 ## 视频与图文发布 (`upload_publish`)
 - **字数与素材约束**：视频标题 `<= 30` 加权字（原生图文 `?default-tab=3` `<= 20` 字，每个 emoji 算 2 字）；图文最多 18 张静态图（拒绝 `.gif`）。
@@ -32,3 +33,11 @@
   - `GET https://creator.douyin.com/web/api/media/user/info/?device_platform=android` — 昵称、抖音号与粉丝数。
   - `GET https://creator.douyin.com/api/v2/index/get_hot_words` 与 `GET https://creator.douyin.com/api/v2/hot/get_current_hot_topic` — 算数指数热词与热点。
 - **DOM 抓取**：`/janus/douyin/creator/pc/work_list` 需要 `a_bogus` 签名，改从 `/creator-micro/content/manage` 读 `article[class*="video-card"]`；`/creator-micro/creator-count/arithmetic-index` 读 `.byted-table-cell-head` 并切换 `关键词`（`role="button"`）。`/creator-micro/home` 已无顶层 `活动广场` 按钮。
+
+## 评论管理 (`comment_manage`)
+- **真实入口与重定向**：评论管理入口为 `https://creator.douyin.com/creator-micro/data/following/comment`（旧路径 `/creator-micro/interactive/comment` 会自动重定向至此）。
+- **语义定位器**：`select_work_btn`（`role=button[name="选择作品"]`）、`reply_textarea`（`textarea.semi-input-textarea`）、`reply_send_btn`（`role=button[name="发送"]`）；严禁写入 ByteDance 6 位混合大小写哈希类名。
+- **同源只读 API 链路（须用加密 `item_id`）**：
+  - `GET /aweme/v1/creator/item/list/?cursor=0&count=15&status=0` → 获取作品加密 `item_id`；
+  - `GET /aweme/v1/creator/comment/list/?item_id=<enc>&cursor=0&count=20&sort=time` → 获取一级评论列表；
+  - `GET /aweme/v1/creator/comment/reply/list/` → 获取二级回复列表。

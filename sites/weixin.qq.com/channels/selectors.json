@@ -215,6 +215,15 @@
           "fallbacks": [{ "type": "css", "selector": "label.check-item.ant-checkbox-wrapper", "root_hint": "shadow:wujie-app" }]
         }
       }
+    },
+    "comment_manage": {
+      "urls": ["https://channels.weixin.qq.com/platform/comment"],
+      "root_hint": "shadow:wujie-app",
+      "locators": {
+        "comment_feed_list": { "root_hint": "shadow:wujie-app", "primary": { "type": "css", "selector": ".feeds .scroll-list", "root_hint": "shadow:wujie-app" } },
+        "comment_tab_nav": { "root_hint": "shadow:wujie-app", "primary": { "type": "css", "selector": ".weui-desktop-tab__nav", "root_hint": "shadow:wujie-app" } },
+        "comment_dropdown_item": { "root_hint": "shadow:wujie-app", "primary": { "type": "css", "selector": ".weui-desktop-dropdown__list-ele", "root_hint": "shadow:wujie-app" } }
+      }
     }
   }
 }

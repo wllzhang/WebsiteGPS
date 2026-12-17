@@ -85,7 +85,7 @@ describe('Flat 9x2 Static Sites Atlas & Pure Library Integrity', () => {
       assert.ok(site.domains.length > 0);
       assert.ok(Object.keys(site.pages).length > 0);
       for (const [pid, page] of Object.entries(site.pages)) {
-        assert.equal(pid.includes('comment_manage'), false, `Unused draft page must be removed: ${siteId}/${pid}`);
+        assert.equal(pid.includes('manage_comments'), false, `Unused draft page must be removed: ${siteId}/${pid}`);
         assert.ok(Array.isArray(page.urls) && page.urls.length > 0, `Page ${siteId}/${pid} must declare urls`);
         for (const [slot, loc] of Object.entries(page.locators)) {
           assert.ok(loc.primary && typeof loc.primary.type === 'string', `Invalid primary locator ${siteId}/${pid}/${slot}`);

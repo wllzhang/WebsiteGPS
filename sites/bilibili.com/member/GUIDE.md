@@ -29,3 +29,10 @@
 - **DOM 活动扫描与兜底**：
   - `/platform/home` 已无 `有奖征稿` 顶栏文案，改读 `.cc-header`、`.data-card`、**`热门活动`**（`.notice-txt`）与侧栏 **`创作激励`**（`.bcc-nav-slider-item__wrap.group-item`）。
   - `/platform/upload-manager/article` 读 `.article-list_wrap` / `.article-card` / `.meta-footer`。
+
+## 评论管理 (`comment_manage`)
+- **入口 URL**：`https://member.bilibili.com/platform/comment/article`。
+- **语义定位器**：`.comment-list-item`（单条评论项）、`.ci-content`（评论内容）、`.ci-action .reply.action a`（回复触发按钮）、`textarea`（回复输入框）。
+- **只读 API 与旧接口避坑**：
+  - `GET https://api.bilibili.com/x/v2/reply/up/fulllist?order=1&filter=-1&type=1&pn=1&ps=25&charge_plus_filter=false`（必须带 `credentials: 'include'`，通过 `up_action.reply` 字段精确判重）；
+  - **避坑**：旧接口 `/x/web/replies` 返回空数组，切勿使用。

@@ -197,6 +197,14 @@
         },
         "metric_cards": { "primary": { "type": "css", "selector": "article[class*=\"card\"]" } }
       }
+    },
+    "comment_manage": {
+      "urls": ["https://creator.douyin.com/creator-micro/data/following/comment"],
+      "locators": {
+        "select_work_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["选择作品"], "en": ["Select Work"] }, "exact": true } },
+        "reply_textarea": { "primary": { "type": "css", "selector": "textarea.semi-input-textarea" } },
+        "reply_send_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["发送"], "en": ["Send"] }, "exact": true } }
+      }
     }
   }
 }

@@ -34,8 +34,8 @@ API 真相源：`GET /api/author/short_article/list/v0/?page_index=:p&page_count
 
 ## 爆款榜单与数据巡检 (`inspiration_hot_stories`, `short_data`, `short_income`)
 - **同源只读 API**：
-  - 热门短故事：`GET /api/author/short_article/douyin_hot_list/v0/?aid=2503&app_name=muye_novel&type=<0|1|2>`（`module: 1` 番茄高热 / `2` 渠道高热）；DOM 兜底 `/main/writer/inspiration?type=3`（`.hot-story-card`）。
-  - 核心总览：`GET /api/author/sa_stats/common/v0/?aid=2503&app_name=muye_novel`；留存漏斗：`GET /api/author/sa_stats/by_date/v0/?aid=2503&app_name=muye_novel&start_date=<ts>&end_date=<ts>`。
-  - 作品列表：`GET /api/author/short_article/list/v0/?page_index=<p>&page_count=20`（`page_count <= 20`）。
-  - 稿费统计：`GET /api/author/sa_income/book_monthly/v0/`（跨年区间会报 `code: -100`，保持 12 个月内）与 `GET /api/author/sa_income/book_list/v0/`。
-  - 审核提醒：`GET /reading/msgapi/getnotification/v0/?aid=2503&app_name=muye_novel&offset=0&count=<n>&max_msg_id=null&direction=0&source_type_list=5`。
+  - 热门短故事：`GET /api/author/short_article/douyin_hot_list/v0/?aid=2503&app_name=muye_novel&type=<0|1|2>`（`module: 1` 番茄高热 / `2` 渠道高热）；`type=0` 返回的 `category` 字段需同时兼容数组与分隔符字符串；DOM 兜底 `/main/writer/inspiration?type=3`（`.hot-story-card`、激活分类 `active_category_tab`），进入 `/main/writer/inspiration` 须联动 `runPageEnvCheck(region="cn")` 防风控，DOM 回退前须先执行拟人滚轮触发懒加载并配合 `waitForDomSettle`。
+  - 核心总览：`GET /api/author/sa_stats/common/v0/?aid=2503&app_name=muye_novel`；留存漏斗：`GET /api/author/sa_stats/by_date/v0/?aid=2503&app_name=muye_novel&start_date=<ts>&end_date=<ts>`（时间戳须传 **UTC+8 零点秒级**；`click_rate` 在 `(0, 1]` 区间时为小数比例，须 `× 100` 转为百分比）。
+  - 作品列表：`GET /api/author/short_article/list/v0/?page_index=<p>&page_count=20`（`page_count <= 20`；标题优先取 `multi_title[0]`）。
+  - 稿费统计：`GET /api/author/sa_income/book_monthly/v0/`（时间戳须传 **UTC+8 零点秒级**，跨年区间会报 `code: -100`，保持 12 个月内）与 `GET /api/author/sa_income/book_list/v0/`；页面总览容器为 `income_summary_wrapper`（`.short-income-sign-summary`）。
+  - 审核提醒：`GET /reading/msgapi/getnotification/v0/?aid=2503&app_name=muye_novel&offset=0&count=<n>&max_msg_id=null&direction=0&source_type_list=5`（筛选审核驳回消息时过滤 `未通过`）。
