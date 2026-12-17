@@ -18,7 +18,7 @@
   - 点 `<div>` **`请选择自主声明`**（`ai_disclosure_trigger`，非 `<button>`）→ 弹窗 `overlays.ai_disclosure_modal` 选 `<label class="semi-radio">内容由AI生成</label>` → **必须点 `确定`**（`ai_disclosure_confirm_btn`），核验 `ai_disclosure_selected` 变为 `内容由AI生成` 且右侧手机预览显示 `作者声明：内容由AI生成`。
 - **双封面工作台 (`横封面4:3` & `竖封面3:4`) 与 688px 矮视口裁切坑（P0）**：
   1. 主表单两个槽位 `cover_horiz_4_3_slot`（`160×120`）与 `cover_vert_3_4_slot`（`90×120`）：直接悬停/点击内部预览 `<img>` 热区（点外层壳或标签文字常不弹窗）。
-  2. 新版 `cover_studio_modal`（`.dy-creator-content-modal` / `[role="dialog"]`）移除了常驻可见 `input[type="file"]`：点击胶片条右侧 **`+ 上传封面`** 卡片（`cover_modal_upload_trigger`，限定弹窗内）配 `waitForFileChooser()` 上传；**切勿**用裸 `input[type='file'][accept*='image']`（会命中页外或 AI 封面参考图输入框）。
+  2. 新版 `cover_studio_modal`（`.dy-creator-content-modal` / `[role="dialog"]`）内存在 **4 枚 `input[type="file"]`**，其中第 1 枚属于左侧「AI 封面 → 生成参考图」槽位，第 3 枚才是主区域「点击上传文件或拖拽文件到这里」的真实封面上传框；优先点击胶片条右侧 **`+ 上传封面`** 卡片（`cover_modal_upload_trigger`，限定弹窗内）配 `waitForFileChooser()` 上传，或使用收窄 `container.max_depth: 2` 锚定「点击上传文件或拖拽文件到这里」的 `cover_modal_file_input`；**严禁**裸用 `input[type='file'][accept*='image']` 或宽泛 `max_depth: 5` 扫全弹窗（会误中 AI 参考图框导致封面静默保留视频首帧）。
   3. 比例不符时会弹出嵌套裁剪子弹窗（`overlays.cover_crop_submodal`），确认键严格为 **`保存`**（`cover_crop_save_btn`），原比例 `4:3`/`3:4` 跳过此步。
   4. **P0 矮视口 `完成` 裁切（`y ≈ 689px`）**：Windows DPI 缩放下视口高度约 `645–688px`，主确认键 **`完成`**（`cover_modal_finish_btn`）常位于 `y ≈ 689px` 被视口底边截断，原生坐标点击会静默失效！必须先 `scrollIntoView()` 再调 **DOM `btn.click()`**，等弹窗完全关闭（TOS 上传约 1.5–3s）并核验主槽位 `<img>` `src` 变化与 **`封面效果检测通过`**，再独立设置另一张封面。
   5. 首次完成时若未设竖封面，可能弹出 `overlays.cover_vert_upsell_modal`（`暂不设置` / `设置竖封面`）。

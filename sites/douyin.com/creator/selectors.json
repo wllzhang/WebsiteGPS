@@ -55,7 +55,13 @@
                 { "type": "anchored", "anchor": { "css": ".dy-creator-content-modal, [role='dialog'], .semi-modal" }, "container": { "selector": ".dy-creator-content-modal, [role='dialog'], .semi-modal", "max_depth": 2 }, "target": { "type": "text_bounds", "text": { "zh": ["上传封面"], "en": ["Upload Cover"] }, "match": "contains", "leaf_only": true } }
               ]
             },
-            "cover_modal_file_input": { "primary": { "type": "anchored", "anchor": { "text": { "zh": ["点击上传文件或拖拽文件到这里", "上传封面"], "en": ["Upload Cover"] } }, "container": { "max_depth": 5, "min_width": 80 }, "target": { "type": "css", "selector": "input.semi-upload-hidden-input[type='file'][accept*='image'], input[type='file'][accept*='image']" } } },
+            "cover_modal_file_input": {
+              "primary": { "type": "anchored", "anchor": { "text": { "zh": ["点击上传文件或拖拽文件到这里"], "en": ["Click or drag file here to upload"] } }, "container": { "max_depth": 2, "min_width": 80 }, "target": { "type": "css", "selector": "input.semi-upload-hidden-input[type='file'][accept*='image'], input[type='file'][accept*='image']" } },
+              "fallbacks": [
+                { "type": "css", "selector": ".dy-creator-content-modal .semi-upload[class*='upload-'] input[type='file'][accept*='image'], [role='dialog'] .semi-upload[class*='upload-'] input[type='file'][accept*='image']" },
+                { "type": "anchored", "anchor": { "text": { "zh": ["点击上传文件或拖拽文件到这里", "上传封面"], "en": ["Upload Cover"] } }, "container": { "max_depth": 3, "min_width": 80 }, "target": { "type": "css", "selector": "input.semi-upload-hidden-input[type='file'][accept*='image'], input[type='file'][accept*='image']" } }
+              ]
+            },
             "cover_modal_finish_btn": { "primary": { "type": "role_name", "role": "button", "name": { "zh": ["完成"], "en": ["Done"] } } }
           }
         },

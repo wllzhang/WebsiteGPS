@@ -49,6 +49,17 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
           <div class="datepicker-footer"><span id="hhmm-tab">09:30</span></div>
         </div>
         <div class="dy-creator-content-modal" role="dialog" id="cover-dlg">
+          <div class="ai-cover-side">
+            <div class="list-demo">
+              <div class="semi-upload"><input id="ai-ref-file" type="file" accept="image/*" class="semi-upload-hidden-input" /></div>
+            </div>
+          </div>
+          <div class="main-upload-zone">
+            <div class="semi-upload upload-demo">
+              <input id="real-cover-file" type="file" accept="image/*" class="semi-upload-hidden-input" />
+              <div class="upload-drop-area"><span id="drop-tip">点击上传文件或拖拽文件到这里</span></div>
+            </div>
+          </div>
           <div class="filmstrip-strip">
             <div class="upload-tips-wrapper"><span id="plus-upload">+ 上传封面</span></div>
           </div>
@@ -61,11 +72,21 @@ test('5-Platform Scheduled Publish, AI Disclosure & Checkpoint Guardrails', asyn
     mockRect(w.document.querySelector('.semi-portal-inner'), { left: 300, top: 200, width: 280, height: 280 });
     mockRect(w.document.getElementById('hhmm-tab'), { left: 360, top: 440, width: 48, height: 24 });
     mockRect(w.document.getElementById('cover-dlg'), { left: 200, top: 60, width: 800, height: 540 });
+    mockRect(w.document.querySelector('.ai-cover-side'), { left: 220, top: 100, width: 180, height: 200 });
+    mockRect(w.document.querySelector('.list-demo'), { left: 220, top: 120, width: 160, height: 140 });
+    mockRect(w.document.querySelector('.list-demo .semi-upload'), { left: 220, top: 120, width: 120, height: 80 });
+    mockRect(w.document.querySelector('.main-upload-zone'), { left: 420, top: 100, width: 320, height: 200 });
+    mockRect(w.document.querySelector('.main-upload-zone .semi-upload'), { left: 430, top: 110, width: 280, height: 160 });
+    mockRect(w.document.querySelector('.upload-drop-area'), { left: 440, top: 130, width: 240, height: 100 });
+    mockRect(w.document.getElementById('drop-tip'), { left: 460, top: 160, width: 200, height: 24 });
     mockRect(w.document.querySelector('.upload-tips-wrapper'), { left: 500, top: 300, width: 96, height: 60 });
     mockRect(w.document.getElementById('plus-upload'), { left: 500, top: 318, width: 96, height: 24 });
     w.eval(RADAR_SRC);
 
     assert.equal(w.__gps.resolveLocator(dyPage.locators.schedule_time_input).el.id, 'sched-input');
+    const fileInputHit = w.__gps.resolveLocator(dyPage.overlays.cover_studio_modal.locators.cover_modal_file_input);
+    assert.equal(fileInputHit.found, true);
+    assert.equal(fileInputHit.el.id, 'real-cover-file', 'Must resolve real cover upload input, NEVER AI reference input #1');
     assert.equal(
       w.__gps.resolveLocator(dyPage.overlays.schedule_datepicker_popover.locators.schedule_time_tab).el.id,
       'hhmm-tab'
