@@ -20,7 +20,23 @@
   },
   "pages": {
     "home": {
-      "urls": ["https://wx.mail.qq.com/", "https://wx.mail.qq.com/home/index*", "https://wx.mail.qq.com/home/index*#/list/1*"]
+      "urls": ["https://wx.mail.qq.com/", "https://wx.mail.qq.com/home/index*", "https://wx.mail.qq.com/home/index*#/list/1*"],
+      "locators": {
+        "inbox_list_row": {
+          "primary": { "type": "css", "selector": ".mail-list-page-item[data-mailid]" },
+          "fallbacks": [{ "type": "css", "selector": ".mail-list-page-item" }]
+        },
+        "inbox_row_sender": {
+          "primary": { "type": "css", "selector": ".mail-list-page-item[data-mailid] .mail-sender .senders-list" },
+          "fallbacks": [{ "type": "css", "selector": ".mail-list-page-item[data-mailid] .mail-sender" }]
+        },
+        "inbox_row_unread_marker": {
+          "primary": { "type": "css", "selector": ".mail-list-page-item[data-mailid] .mail-unread" }
+        },
+        "inbox_row_meta_line": {
+          "primary": { "type": "css", "selector": ".mail-list-page-item[data-mailid] .single-line" }
+        }
+      }
     },
     "compose": {
       "urls": ["https://wx.mail.qq.com/home/index*#/compose*", "https://wx.mail.qq.com/home/index*#/compose?mailid=:mailid"],

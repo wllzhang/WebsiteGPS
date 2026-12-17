@@ -5,6 +5,11 @@
 - **鉴权跳转**：未登录跳转至 `mail.qq.com`、`ssl.ptlogin2.qq.com`、`xui.ptlogin2.qq.com` 或同域 `/cgi-bin/loginpage`、`/cgi-bin/login`、`/ptlogin`（`AUTH_REQUIRED`, exit 77）。
 - **发件人身份核验**：编辑与上传前先比对 `shell_user_email_anchor`（`.xmail-cmp-profile-btn .profile-user-info span.user-email`）与页脚 `compose_sender_selector`（`.mail-compose-footer .xmail-cmp-sender-selector`）。
 
+## 收件箱只读列表 (`home`)
+- **严格只读防改 `\Seen`**：只读扫描收件箱时，仅读取列表行 `inbox_list_row`（`.mail-list-page-item[data-mailid]`）上的发件人（`.mail-sender .senders-list`）、未读标记（`.mail-unread`）、时间行（`.single-line` 末行）与正文摘要，**严禁点击进入单封邮件详情**，避免触发服务器已读状态变更。
+- **过滤聚合广告行**：列表顶部常混入聚合广告文件夹行，其 `data-mailid` 以 `CAD000_` 开头，提取收件箱邮件时须直接跳过。
+- **未登录扫码页判定**：若页面正文出现 `扫码登录` / `QQ扫码` / `微信扫码` / `登录QQ邮箱` 且 DOM 中无 `.mail-list-page-item`，须立刻抛出 `AUTH_REQUIRED`（exit 77）熔断，不重试。
+
 ## 写信、超大附件与草稿 (`compose`, `drafts_list`)
 - **无独立「存草稿」文字按钮**：
   - 写信工具栏没有 `存草稿` / `保存草稿` 文字按钮；草稿后台自动保存，在 `compose_save_tips_status`（`.mail-compose-save-tips`）显示 `上次保存 HH:MM` 且 Hash 路由追加 `?mailid=<id>`。
