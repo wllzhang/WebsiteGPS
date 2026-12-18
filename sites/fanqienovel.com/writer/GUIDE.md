@@ -12,6 +12,7 @@
 - **右侧配置栏状态机**：
   - **AI 声明**：点 `.publish_short_config_use_ai` 内的 `ai_yes_radio_label`（`是`）/ `ai_no_radio_label`（`否`）。
   - **分类下拉遮挡坑**：点 `category_select_trigger` 选完 `.publish-short-category-select-item` 后，多选下拉**不会自动关闭且忽略 `Escape`**，会挡住正下方的 `trial_ratio_btn`；必须显式再点 `category_select_trigger` 或空白区关闭并确认 `category_dropdown_popup` 消失。
+  - **分类分组面板**：`category_dropdown_popup` 内按 `category_group_label`（`.publish-short-category-select-label`）与 `category_group_list`（`.publish-short-category-select-item-list`）组织 5 维度分类（主分类单选必选 + 4 副维度多选，最多 8 个）。
   - **封面懒加载抽屉（`jpg/jpeg/png`, `<= 5 MB`, 推荐 `600×800` 3:4）**：`cover_file_input` 初始不挂载。顺序：① 点 `cover_config_trigger`（`封面制作`）开 `.byte-drawer-wrapper` → ② 点 `cover_drawer_local_upload_tab`（`本地上传`）→ ③ 上传到 `.byte-drawer-wrapper input[type='file']` → ④ 点可见的 **`确认上传`**（`cover_crop_confirm_upload_btn`，非 `.ai-cover-local-content-btn`）→ ⑤ 点可见且启用的 **`确定`**（`cover_drawer_confirm_done_btn` = `.ai-cover-local-content-btn`，非未激活 `制作封面` 页签的 `完成制作`）→ ⑥ 等抽屉关闭并校验 `cover_preview_img` `complete && naturalWidth > 0`。
   - **试读比例**：正文达标后才启用 `trial_ratio_btn`（`去设置`），选 `trial_payline_selection`（15%–85%，默认 75%）并校验 `trial_pay_badge`。
   - **协议勾选状态机**：新草稿点 `agreement_checkbox_label` 不会直接勾选，会弹出 `短故事发布事项` 弹窗（`overlays.agreement_notice_modal`）；等 `agreement_read_agree_btn`（`我已阅读并同意`）启用后点击，再校验 `agreement_checkbox_input.checked === true`。

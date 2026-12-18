@@ -118,6 +118,8 @@
           "fallbacks": [{ "type": "role_name", "role": "button", "name": { "zh": ["请选择作品分类"] } }]
         },
         "category_dropdown_popup": { "primary": { "type": "css", "selector": ".publish-short-category-select-pop, .arco-trigger-popup, .byte-select-popup, .arco-select-popup" } },
+        "category_group_label": { "primary": { "type": "css", "selector": ".publish-short-category-select-label" } },
+        "category_group_list": { "primary": { "type": "css", "selector": ".publish-short-category-select-item-list" } },
         "category_option_item": { "primary": { "type": "css", "selector": ".publish-short-category-select-item" } },
         "trial_ratio_btn": {
           "primary": { "type": "css", "selector": ".publish-short-config-pay-location-wrapper button, .publish-short-config-pay-location-wrapper" },
